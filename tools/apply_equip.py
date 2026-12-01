@@ -15,12 +15,37 @@ def rep(old, new, must=True):
     elif must: raise SystemExit('hook not found: ' + old[:80])
 
 CSS = """/* EQUIP-CSS */
-.eq-doll{display:grid;grid-template-columns:1fr 1.15fr 1fr;gap:8px;max-width:560px;margin:0 auto 10px}
-.eq-col{display:flex;flex-direction:column;gap:6px}.eq-col.mid{padding-top:14px}
-.eq-s{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:58px;padding:6px 4px;border:1px solid var(--line,#3a3328);border-radius:8px;background:rgba(255,255,255,.03);color:inherit;font:inherit;cursor:pointer;box-shadow:inset 0 0 0 1px var(--rc)}
-.eq-col.mid .eq-s{min-height:66px}.eq-s.full{background:rgba(255,255,255,.07)}.eq-s.sel{outline:2px solid var(--gold,#d8b25a)}.eq-s.pa .eq-i{color:#e8c46a}
-.eq-i{font-size:17px;opacity:.75;line-height:1}.eq-l{font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
-.eq-n{font-size:11.5px;line-height:1.15;text-align:center;color:var(--rc);font-weight:600;word-break:break-word}
+.eq-doll{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-areas:"lh helm rh" "pau chest brc" "glv chest cu1" "r1 belt cu2" "r2 pants cu3" "r3 boots bd" "gl ac gr";gap:6px;max-width:560px;margin:0 auto 10px}
+.eq-s{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:0;min-height:74px;padding:5px 4px;border:1px solid var(--line,#3a3328);border-radius:8px;background:radial-gradient(circle at 50% 45%,color-mix(in srgb,var(--rc) 16%,transparent),transparent 70%),rgba(255,255,255,.03);color:inherit;font:inherit;cursor:pointer;box-shadow:inset 0 0 0 1px var(--rc);overflow:hidden}
+.eq-s.full{background-color:rgba(255,255,255,.06)}.eq-s.sel{outline:2px solid var(--gold,#d8b25a)}.eq-s.pa .eq-i{color:#e8c46a}
+.eq-s.wp{border-color:var(--gold-dk,#7a5c1e);min-height:86px}.eq-s.two{opacity:.5}.eq-s.big{min-height:100%}
+.eq-pic{display:block;width:100%;max-width:150px;aspect-ratio:3/2;object-fit:contain;filter:drop-shadow(0 0 6px color-mix(in srgb,var(--rc) 45%,transparent))}
+.eq-s.big .eq-pic{max-width:170px;flex:1;min-height:0}
+.eq-wic{width:44px;height:44px}
+.eq-i{font-size:17px;opacity:.75;line-height:1}.eq-l{font-size:9.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+.eq-n{font-size:11px;line-height:1.15;text-align:center;color:var(--rc);font-weight:600;word-break:break-word}.eq-n.muted{color:var(--muted);font-weight:400}
+.eq-badge{display:flex;flex-direction:column;align-items:center;justify-content:center;border:1px dashed var(--line,#3a3328);border-radius:8px;font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.eq-badge b{font:700 20px var(--f-mono,ui-monospace,monospace);letter-spacing:0;color:var(--gold-hi,#ebcb7a)}.eq-badge.bad b{color:#e07a5f}
+.eq-th{width:54px;height:36px;object-fit:contain;flex:none}
+.eq-opt{display:flex;gap:8px;align-items:center}.eq-opt>span{min-width:0}
+.lo-pic{width:104px;aspect-ratio:3/2;object-fit:contain;filter:drop-shadow(0 0 8px color-mix(in srgb,var(--rc) 45%,transparent))}
+@media (max-width:560px){.lo-pic{width:84px}}
+.lo-tg{display:inline-flex;gap:0;border:1px solid var(--gold-dk,#7a5c1e);border-radius:var(--r,4px);overflow:hidden}
+.lo-tgb{background:none;border:0;padding:3px 12px;font:inherit;letter-spacing:inherit;text-transform:inherit;color:var(--muted);cursor:pointer}
+.lo-tgb.on{background:rgba(200,162,74,.18);color:var(--gold-hi,#ebcb7a)}
+.spb-slots{display:flex;flex-direction:column;gap:6px;margin:8px 0 10px}
+.spb-slot{display:flex;flex-wrap:wrap;align-items:center;gap:4px 5px;font-size:12.5px;padding:3px 6px;border-left:2px solid transparent}.spb-slot.on{border-left-color:var(--gold,#c8a24a);background:rgba(200,162,74,.06)}
+.spb-sl{font-family:var(--f-mono,monospace);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);width:38px}
+.spb-pact{font-size:11px;color:var(--warp,#8e5bc4);margin-left:6px}.spb-left{margin-left:auto;color:var(--muted);font-size:11.5px}
+.spb-tabs{margin-top:4px}
+.spb-row{align-items:center}.spb-cast{flex:none;align-self:center}
+.spb-will{flex:none;font-size:11.5px;color:var(--muted);font-family:var(--f-mono,monospace);text-transform:uppercase;letter-spacing:.08em}
+.spb-up{margin-top:16px;padding:6px 10px 4px;border:1px dashed var(--warp,#8e5bc4);border-radius:6px;background:rgba(142,91,196,.06)}
+.spb-up-h{font-family:var(--f-mono,monospace);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--warp,#8e5bc4);margin-bottom:2px}
+.spb-up-h small{display:block;letter-spacing:.02em;text-transform:none;color:var(--muted);font-size:12px}
+.spb-up .spb-row{border-bottom-color:rgba(142,91,196,.25)}
+.spb-lv{font-family:var(--f-mono,monospace);font-size:10.5px;font-weight:400;color:var(--warp,#8e5bc4);border:1px solid currentColor;border-radius:3px;padding:0 4px;margin-left:4px}
+.spb-hi{font-size:12.5px;color:#c7a8ee}
 .eq-pick{border:1px solid var(--line,#3a3328);border-radius:8px;padding:10px;margin:0 0 10px;background:rgba(0,0,0,.2)}
 .eq-list{display:flex;flex-direction:column;gap:6px;margin:8px 0}.eq-opt{text-align:left;padding:8px;border:1px solid var(--line,#3a3328);border-left:3px solid var(--rc);border-radius:6px;background:none;color:inherit;font:inherit;cursor:pointer}
 .eq-opt small{display:block;color:var(--muted);font-size:12px;margin-top:2px}
@@ -91,5 +116,11 @@ rep("hbDef:c.hbDef,hb:!!c.hb,icon:c.icon,armour:c.armour});\n return `${c.name} 
 rep("icon:it.icon,hb:!!it.hb,att:it.att,hbDef:it.hbDef,armour:it.armour};", "icon:it.icon,hb:!!it.hb,att:it.att,hbDef:it.hbDef,armour:it.armour,slot:it.slot,acb:it.acb,pa:it.pa,q:it.q};if(it.q)item.id+=':'+it.q;")
 # gear rows show quality
 rep("""aria-expanded="${open}">${esc(it.name)}""", """aria-expanded="${open}">${esc((typeof qPrefix==='function'?qPrefix(it):'')+it.name)}""")
+# loadout art uses the item picture when there is one
+rep('<div class="lo-art">${bigIcon(w)}<span class="lo-rar">', '<div class="lo-art">${wArt(w)}<span class="lo-rar">')
+# Loadout / Spells toggle
+rep(" if(!d.weapons.length)return '';\n const bs=bondState(ch,d);", " if((S.loView==='spells'||!d.weapons.length)&&canSpell(d))return vSpellbook(ch,d);\n if(!d.weapons.length)return '';\n const bs=bondState(ch,d);")
+rep('<h2 class="sec-h">Loadout<small>tap Hit or Damage for how to roll</small></h2>', '<h2 class="sec-h">${loToggle(d,\'lo\')}<small>tap Hit or Damage for how to roll</small></h2>')
+rep("  case 'eqopen':case 'eqput':case 'eqoff':eqClick(a,b,ch);break;", "  case 'eqopen':case 'eqput':case 'eqoff':eqClick(a,b,ch);break;\n  case 'loview':case 'sptab':case 'spcast':spClick(a,b,ch);break;")
 open(P, 'w').write(s)
 print('equip block + hooks applied to index.html')
