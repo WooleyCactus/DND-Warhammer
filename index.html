@@ -545,7 +545,7 @@ details.mc summary{cursor:pointer;font-family:var(--f-caps);font-weight:700;lett
  .brand small{display:none}
  .brand b{font-size:18px}
  .top-in{row-gap:6px}
- .nav{margin-left:0;width:100%;overflow-x:auto;gap:2px}
+ .nav{margin-left:0;width:100%;flex-wrap:wrap;gap:2px}
  .nav button,.nav a{padding:6px 10px;font-size:12px;letter-spacing:.1em;white-space:nowrap}
  .sheet-seal{display:none}
  .pk-head{position:static}
@@ -593,7 +593,7 @@ details.mc summary{cursor:pointer;font-family:var(--f-caps);font-weight:700;lett
 #printout .pr-foot{margin-top:10px;font-size:7.5pt;color:#777;border-top:1px solid #ccc;padding-top:3px}
 /* /EXPORT-CSS */
 /* roll panel: docked on the right on wide screens, a sheet at the bottom on phones; the page stays usable */
-#how{position:fixed;inset:auto;z-index:45}
+#how{position:fixed;inset:auto;z-index:45}#how.full{inset:0}
 #how .how-card.hw{position:fixed;left:auto;right:16px;top:calc(68px + env(safe-area-inset-top,0px));bottom:auto;transform:none;width:min(410px,calc(100vw - 24px));max-height:calc(100vh - 84px);box-shadow:0 14px 40px rgba(0,0,0,.75),0 0 0 1px rgba(0,0,0,.6)}
 .hw-terms{display:flex;flex-wrap:wrap;gap:6px 14px;margin:2px 0 4px}
 .hw-t{display:flex;flex-direction:column;min-width:0;max-width:170px}
@@ -2838,7 +2838,7 @@ function howText(h,R){const dice=R.T.filter(t=>t.dice);const flat=R.T.filter(t=>
  const ds=dice.map((t,i)=>t.d20==='adv'?'2d20 (keep higher)':t.d20==='dis'?'2d20 (keep lower)':t.savage?`${t.dice} twice (keep higher)`:t.dice);
  return `Roll ${ds.join(' + ')}${flat?` ${flat>0?'+':'−'} ${Math.abs(flat)}`:''}`;}
 function drawHow(){
- let el=document.getElementById('how');if(!el){el=document.createElement('div');el.id='how';document.body.appendChild(el);}
+ let el=document.getElementById('how');if(!el){el=document.createElement('div');el.id='how';document.body.appendChild(el);}el.className='';
  const h=S.how;if(!h){el.innerHTML='';el.hidden=true;return;}el.hidden=false;const R=howTerms(h);
  const term=(t,i)=>`<span class="hw-t${t.n<0?' neg':''}"><b class="mono">${i?(t.n<0?'− ':'+ '):''}${t.dice?esc(t.dice):Math.abs(t.n)}</b><small>${esc(t.src)}${t.note?` · ${esc(t.note)}`:''}${t.savage?' · twice, keep higher':''}</small></span>`;
  const groups={};
@@ -3498,7 +3498,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target&&e.target.i
 
 /* ---- GM unlock from anywhere ---- */
 function openGmPrompt(){S.gmPrompt=true;S.gmErr='';drawGmPrompt();setTimeout(()=>{const p=document.getElementById('gmpin');if(p)p.focus();},0);}
-function drawGmPrompt(){let el=document.getElementById('how');if(!el){el=document.createElement('div');el.id='how';document.body.appendChild(el);}
+function drawGmPrompt(){let el=document.getElementById('how');if(!el){el=document.createElement('div');el.id='how';document.body.appendChild(el);}el.className=S.gmPrompt?'full':'';
  if(!S.gmPrompt){el.innerHTML='';el.hidden=true;return;}el.hidden=false;const set=!(S.chart&&S.chart.gmHash);
  el.innerHTML=`<div class="how-scrim" data-act="gmx"></div><div class="how-card" role="dialog" aria-label="GM mode"><div class="how-h"><div><div class="eyebrow">GM mode</div><h3>${set?'Set a GM PIN':'Enter the GM PIN'}</h3></div><button class="step" data-act="gmx" aria-label="Close">×</button></div>
   <p class="note" style="margin-top:6px">${set?'Only the GM should do this. The PIN unlocks homebrew items, weapons in the armoury, and hidden star chart locations on a device.':'Unlocks GM tools on this device.'}</p>
@@ -4092,7 +4092,7 @@ function rollCard(r){if(r.total===''||r.total==null)return `<div class="die msg"
 /* ---------- views ---------- */
 function render(){
  ensureTestChar();
- $('#nav').innerHTML=[['party','Party'],['chart','Star Chart'],['build','Create'],['import','Import']].map(([v,l])=>`<button data-act="go" data-v="${v}" ${S.view===v||(v==='import'&&S.view==='review')||(v==='party'&&S.view==='sheet')?'aria-current="page"':''}>${l}</button>`).join('')+`<a href="map.html${S.view==='sheet'&&cur()?'?as='+encodeURIComponent(S.cur):''}">Map</a>`+(gmNow()||gmDevice()?'<a href="gm.html">GM</a>':'')+'<a href="guide.html">Guide</a>';
+ $('#nav').innerHTML=[['party','Party'],['chart','Star Chart'],['build','Create'],['import','Import']].map(([v,l])=>`<button data-act="go" data-v="${v}" ${S.view===v||(v==='import'&&S.view==='review')||(v==='party'&&S.view==='sheet')?'aria-current="page"':''}>${l}</button>`).join('')+`<a href="map.html${S.view==='sheet'&&cur()?'?as='+encodeURIComponent(S.cur):''}">Map</a>`+'<a href="gm.html" title="GM screen (needs the GM PIN)">GM</a>'+'<a href="guide.html">Guide</a>';
  const app=$('#app');app.classList.toggle('sheet-w',S.view==='sheet');
  if(S.view==='party')app.innerHTML=vParty();
  else if(S.view==='import')app.innerHTML=vImport();
