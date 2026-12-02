@@ -417,9 +417,9 @@ function vDrawer(){const d=G.drawer;
  if(d.type==='sessions')return G.data.sessions.map((x,i)=>`<div class="pc" style="cursor:default"><div class="row"><input type="date" data-k="sessions.${i}.date" value="${esc(x.date||'')}"><input class="grow" data-k="sessions.${i}.title" value="${esc(x.title||'')}"><button class="sm ghost" data-act="rmconfirm" data-p="sessions" data-i="${i}" data-name="${esc(x.title||'this session')}" aria-label="Remove">✕</button></div><textarea data-k="sessions.${i}.notes">${esc(x.notes||'')}</textarea></div>`).join('');
  if(d.type==='newmap'){const g=G.gen||(G.gen={theme:'ship',size:'m',seed:String(1000+Math.floor(Math.random()*9000))});const has=G.map&&G.map.meta&&G.map.meta.cells;
   return`${typeof FOOTFALL_MAPS!=='undefined'?`<h3 style="margin:0">Footfall locations</h3>
-   <label>Ready-made map<select id="ffPick">${FOOTFALL_MAPS.map(f=>`<option value="${esc(f.key)}" ${G.ff===f.key?'selected':''}>${esc(f.name)}</option>`).join('')}</select></label>
-   <p class="muted" style="margin:0">Town overview, the bars, every shop and the landmarks. Back rooms start locked (hidden from players); tap their label on the map to reveal them.</p>
-   <button class="pri" data-act="ffmap">Load this location</button>`:''}
+   <label>Find a location<input id="ffQ" placeholder="Start typing: grox, pit, guns, docks, Sabine…" autocomplete="off"></label>
+   <div id="ffRes" style="max-height:320px;overflow:auto">${ffResults('','ffmap')}</div>
+   <p class="muted" style="margin:0">Click a result to load it (Enter loads the top one). 🕘 = loaded recently. Back rooms start locked (hidden from players); tap their label on the map to reveal them.</p>`:''}
    <label class="ck" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="gClear" checked> Remove enemies from the last fight (party tokens stay)</label>
    <h3 style="margin:8px 0 0">Or generate a random map</h3>
    <p class="muted" style="margin:0">Each square is 5 ft. The new map starts <b>hidden from players</b>; reveal it from the top bar, or start combat on the map's Turn tab.${has?' Tokens already on the map stay and move to open squares (party at the start, enemies at the far end).':''}</p>
@@ -864,9 +864,11 @@ root.addEventListener('keydown',e=>{
  if(e.key!=='Enter'||e.target.tagName!=='INPUT')return;const map={newGoal:'addgoal',newArc:'addarc',newClock:'addclock',newFac:'addfac',newNpc:'addnpc',pcCondIn:'pccond',newMs:'addms',lPin:null};
  const a=map[e.target.id];if(a){e.preventDefault();const b=e.target.parentElement.querySelector(`[data-act=${a}]`);if(b)b.click();}});
 $('#drawer').addEventListener('click',e=>{if(e.target.id==='drawer')closeDrawer();});
+$('#drawer').addEventListener('input',e=>{if(e.target.id==='ffQ'&&$('#ffRes'))$('#ffRes').innerHTML=ffResults(e.target.value,'ffmap');});
+$('#drawer').addEventListener('keydown',e=>{if(e.target.id==='ffQ'&&e.key==='Enter'){const f=$('#ffRes .ffres');if(f)f.click();}});
 function openDrawer(type,id){
  G.drawer={type,id};
- $('#dBody')._h='';render();setTimeout(()=>{$('#dBody').scrollTop=0;},0);return true;}
+ $('#dBody')._h='';render();setTimeout(()=>{$('#dBody').scrollTop=0;if(type==='newmap'&&$('#ffQ'))$('#ffQ').focus();},0);return true;}
 function closeDrawer(){G.drawer=null;render();}
 root.addEventListener('click',async e=>{
  if(e.target.matches('input,select,textarea,label'))return;
@@ -976,7 +978,7 @@ root.addEventListener('click',async e=>{
   case'endcombat':if(confirm('End combat for everyone?'))await mapMeta(m=>{m.init={on:false,order:[],turn:0,round:1};},'Combat ended.');break;
   case'reroll':G.gen={theme:$('#gTheme').value,size:$('#gSize').value,seed:String(1000+Math.floor(Math.random()*9000))};render();break;
   case'genmap':await genMap();break;
-  case'ffmap':G.ff=$('#ffPick').value;await genMap(FOOTFALL_MAPS.find(f=>f.key===G.ff));break;
+  case'ffmap':{const f=FOOTFALL_MAPS.find(x=>x.key===b.dataset.key);if(f){ffTouch(f.key);await genMap(f);}break;}
   case'clearfoes':{if(!confirm('Remove every enemy token from the map? Party tokens stay.'))return;await clearFoes();toast('Enemies cleared.',true);await loadMap();reloadMapFrame();break;}
   case'pto':{const id=b.dataset.id;const t=G.pollDraft.to;const i=t.indexOf(id);i<0?t.push(id):t.splice(i,1);render();break;}
   case'ptoall':G.pollDraft.to=G.chars.map(r=>r.id);render();break;

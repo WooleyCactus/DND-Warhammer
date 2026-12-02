@@ -99,13 +99,29 @@ class M:
     def out(s):
         s.edge_walls()
         s.check()
-        return {'key': s.key, 'name': s.name, 'blurb': s.blurb, 'w': s.w, 'h': s.h, 'theme': 'footfall',
+        return {'key': s.key, 'name': s.name, 'blurb': s.blurb, 'tags': TAGS.get(s.key, ''), 'w': s.w, 'h': s.h, 'theme': 'footfall',
                 'seed': s.key, 'cells': ''.join(''.join(r) for r in s.g),
                 'start': {'x': s.start[0], 'y': s.start[1]}, 'foe': {'x': s.foe[0], 'y': s.foe[1]},
                 'rooms': s.rooms}
 
 
 MAPS = []
+# Extra search words for the type-ahead lookup (people, jobs, what you'd type at the table).
+TAGS = {
+    'town': 'overview district street spine chase riot whole station',
+    'grox': 'bar tavern inn pub drink rooms ma ketta home base vell sit-down rumours',
+    'pit': 'bar orks ork fight ring arena gitgrabba banner squig',
+    'den': 'bar dive gambling dice cards thugs bookie spine',
+    'brass': 'guns gunsmith ammo weapons grenades brass uncle bazaar shop',
+    'hacksaw': 'melee armour armor shields forge sister gristle shop',
+    'shrine': 'church chapel healing medicine holy mother sabine bram saints sundries choir shop',
+    'junk': 'scrap gear tools cybernetics curios granny ferris servitors shop claw',
+    'ghhul': 'xenos stryxis memories jars gaunt-ghhul bazaar shop',
+    'wazbolt': 'ork orks mek kustom shop repair ship',
+    'claw': 'docks dock berth ship ironjaw salvage press-gang crane hangar',
+    'ledger': 'bank debt auditor venn ledgerers vault collection',
+    'hush': 'lower decks dark sewer smugglers mutants choir cell cult sump',
+}
 
 
 def reg(f):
@@ -519,13 +535,27 @@ def hush():
     return m
 
 
+FIND_JS = r"""// Type-ahead lookup: every word typed must appear in the map's name, description or room names. Recently loaded maps rank first.
+function ffRecent(){try{return JSON.parse(localStorage.getItem('rtm.ff.recent')||'[]');}catch(e){return[];}}
+function ffTouch(k){try{const r=ffRecent().filter(x=>x!==k);r.unshift(k);localStorage.setItem('rtm.ff.recent',JSON.stringify(r.slice(0,8)));}catch(e){}}
+function ffFind(q){const words=String(q||'').toLowerCase().split(/\s+/).filter(Boolean);const rec=ffRecent();
+ return FOOTFALL_MAPS.map(f=>{const name=f.name.toLowerCase(),hay=(f.name+' '+(f.tags||'')+' '+f.blurb+' '+f.rooms.map(r=>r.name).join(' ')).toLowerCase();
+  if(!words.every(w=>hay.includes(w)))return null;let sc=0;words.forEach(w=>{if(name.startsWith(w))sc+=40;else if(new RegExp('\\b'+w.replace(/[^a-z0-9]/g,'')).test(name))sc+=25;else if(name.includes(w))sc+=10;});
+  const ri=rec.indexOf(f.key);if(ri>=0)sc+=(words.length?5:100)-ri;return{f,sc};}).filter(Boolean).sort((a,b)=>b.sc-a.sc).map(x=>x.f);}
+// Results list: one button per match. act = the data-act the page's click handler loads with (data-key holds the map).
+function ffResults(q,act){const e=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const rec=ffRecent(),list=ffFind(q);if(!list.length)return'<p class="muted" style="margin:0">No Footfall map matches that. Try "bar", "guns", "docks" or a name.</p>';
+ return list.map(f=>`<button class="ffres" data-act="${act}" data-key="${e(f.key)}" title="${e(f.blurb)}" style="display:block;width:100%;text-align:left;margin:0 0 4px">${rec.includes(f.key)?'🕘 ':'🗺 '}${e(f.name)}</button>`).join('');}
+"""
+
+
 def main():
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     js = ('/* Footfall battle maps (built by tools/footfall_maps.py; edit that, not this). Loaded by map.html. */\n'
           'const FOOTFALL_MAPS=' + json.dumps(MAPS, separators=(',', ':')) + ';\n'
           '// A fresh map meta from a Footfall preset (deep copy; keeps the current initiative tracker; starts hidden).\n'
           'function ffMeta(f,old){const m=JSON.parse(JSON.stringify(f));delete m.blurb;delete m.key;delete m.name;m.title=f.name;'
-          'm.init=old&&old.init||{on:false,order:[],turn:0,round:1};m.live=false;return m;}\n')
+          'm.init=old&&old.init||{on:false,order:[],turn:0,round:1};m.live=false;return m;}\n' + FIND_JS)
     open(os.path.join(root, 'footfall-maps.js'), 'w').write(js)
     print('wrote', len(MAPS), 'maps,', len(js), 'bytes')
 
