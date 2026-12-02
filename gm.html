@@ -306,7 +306,7 @@ function vCmd(){
  const curId=I.on?(I.order||[])[I.turn]:null;const cur=curId&&toks[curId];
  const nm=t=>!t?'?':t.kind==='pc'&&t.charId?charName(t.charId):t.name;
  const waiting=new Set(G.polls.filter(p=>p.answer==null).map(p=>p.id.split(':')[0])).size;
- return`<div class="grp"><span class="lbl">Map</span>${has?`<span class="tag ${meta.live===false?'bad':'ok'}">${meta.live===false?'🔒 Hidden from players':'👁 Players can see it'}</span><button class="sm ${meta.live===false?'pri':''}" data-act="maplive" data-v="${meta.live===false?1:0}">${meta.live===false?'Reveal':'Hide'}</button>`:'<span class="tag">No map yet</span>'}<button class="sm ${has?'':'pri'}" data-act="dnewmap">${has?'New map':'Generate a map'}</button></div>
+ return`<div class="grp"><span class="lbl">Map</span>${has?`<span class="tag ${meta.live===false?'bad':'ok'}">${meta.live===false?'🔒 Hidden from players':'👁 Players can see it'}</span><button class="sm ${meta.live===false?'pri':''}" data-act="maplive" data-v="${meta.live===false?1:0}">${meta.live===false?'Reveal':'Hide'}</button>`:'<span class="tag">No map yet</span>'}<button class="sm ${has?'':'pri'}" data-act="dnewmap">${has?'New map':'Generate a map'}</button><button class="sm" data-act="dnewmap">🗺 Footfall maps</button>${Object.values(toks).some(t=>t.kind!=='pc')?`<button class="sm bad" data-act="clearfoes">Clear enemies (${Object.values(toks).filter(t=>t.kind!=='pc').length})</button>`:''}</div>
  <div class="grp"><span class="lbl">Combat</span>${I.on?`<span>Round <b>${I.round}</b> · <b>${esc(nm(cur))}</b></span><button class="sm" data-act="prevturn" aria-label="Previous turn">◂</button><button class="sm pri" data-act="nextturn">Next turn ▸</button><button class="sm bad" data-act="endcombat">End</button>`:`<span class="muted">${has?'Not started. Initiative and Start combat are on the map’s Turn tab.':'—'}</span>`}</div>
  <div class="grp"><span class="lbl">Polls</span><span class="muted">${waiting?waiting+' waiting for answers':'none waiting'}</span><button class="sm" data-act="dpoll">Send a poll</button></div>`;
 }
@@ -416,15 +416,17 @@ function vDrawer(){const d=G.drawer;
    <div class="row"><button class="pri" data-act="import">Import</button><button data-act="export">Copy current story as JSON</button></div>`;
  if(d.type==='sessions')return G.data.sessions.map((x,i)=>`<div class="pc" style="cursor:default"><div class="row"><input type="date" data-k="sessions.${i}.date" value="${esc(x.date||'')}"><input class="grow" data-k="sessions.${i}.title" value="${esc(x.title||'')}"><button class="sm ghost" data-act="rmconfirm" data-p="sessions" data-i="${i}" data-name="${esc(x.title||'this session')}" aria-label="Remove">✕</button></div><textarea data-k="sessions.${i}.notes">${esc(x.notes||'')}</textarea></div>`).join('');
  if(d.type==='newmap'){const g=G.gen||(G.gen={theme:'ship',size:'m',seed:String(1000+Math.floor(Math.random()*9000))});const has=G.map&&G.map.meta&&G.map.meta.cells;
-  return`<p class="muted" style="margin:0">Each square is 5 ft. The new map starts <b>hidden from players</b>; reveal it from the top bar, or start combat on the map's Turn tab.${has?' Tokens already on the map stay and move to open squares (party at the start, enemies at the far end).':''}</p>
+  return`${typeof FOOTFALL_MAPS!=='undefined'?`<h3 style="margin:0">Footfall locations</h3>
+   <label>Ready-made map<select id="ffPick">${FOOTFALL_MAPS.map(f=>`<option value="${esc(f.key)}" ${G.ff===f.key?'selected':''}>${esc(f.name)}</option>`).join('')}</select></label>
+   <p class="muted" style="margin:0">Town overview, the bars, every shop and the landmarks. Back rooms start locked (hidden from players); tap their label on the map to reveal them.</p>
+   <button class="pri" data-act="ffmap">Load this location</button>`:''}
+   <label class="ck" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="gClear" checked> Remove enemies from the last fight (party tokens stay)</label>
+   <h3 style="margin:8px 0 0">Or generate a random map</h3>
+   <p class="muted" style="margin:0">Each square is 5 ft. The new map starts <b>hidden from players</b>; reveal it from the top bar, or start combat on the map's Turn tab.${has?' Tokens already on the map stay and move to open squares (party at the start, enemies at the far end).':''}</p>
    <div class="grid"><label>Setting<select id="gTheme">${Object.entries(THEMES).map(([k,n])=>`<option value="${k}" ${g.theme===k?'selected':''}>${n}</option>`).join('')}</select></label>
    <label>Size<select id="gSize">${Object.entries(SIZES).map(([k,v])=>`<option value="${k}" ${g.size===k?'selected':''}>${v[2]}</option>`).join('')}</select></label></div>
    <div class="row"><label class="grow">Seed (same seed = same map)<input id="gSeed" value="${esc(g.seed)}"></label><button data-act="reroll" title="New seed" style="align-self:flex-end">🎲</button></div>
    <button class="pri" data-act="genmap">${has?'Replace the current map':'Generate map'}</button>
-   ${typeof FOOTFALL_MAPS!=='undefined'?`<h3 style="margin:8px 0 0">Footfall locations</h3>
-   <label>Ready-made map<select id="ffPick">${FOOTFALL_MAPS.map(f=>`<option value="${esc(f.key)}">${esc(f.name)}</option>`).join('')}</select></label>
-   <p class="muted" style="margin:0">Town overview, the bars, every shop and the landmarks. Back rooms start locked (hidden from players); tap their label on the map to reveal them.</p>
-   <button class="pri" data-act="ffmap">Load this location</button>`:''}
    <p class="muted" style="margin:0">To paint walls or add enemies, use the GM tab on the map itself.</p>`;}
  return'';
 }
@@ -974,7 +976,8 @@ root.addEventListener('click',async e=>{
   case'endcombat':if(confirm('End combat for everyone?'))await mapMeta(m=>{m.init={on:false,order:[],turn:0,round:1};},'Combat ended.');break;
   case'reroll':G.gen={theme:$('#gTheme').value,size:$('#gSize').value,seed:String(1000+Math.floor(Math.random()*9000))};render();break;
   case'genmap':await genMap();break;
-  case'ffmap':await genMap(FOOTFALL_MAPS.find(f=>f.key===$('#ffPick').value));break;
+  case'ffmap':G.ff=$('#ffPick').value;await genMap(FOOTFALL_MAPS.find(f=>f.key===G.ff));break;
+  case'clearfoes':{if(!confirm('Remove every enemy token from the map? Party tokens stay.'))return;await clearFoes();toast('Enemies cleared.',true);await loadMap();reloadMapFrame();break;}
   case'pto':{const id=b.dataset.id;const t=G.pollDraft.to;const i=t.indexOf(id);i<0?t.push(id):t.splice(i,1);render();break;}
   case'ptoall':G.pollDraft.to=G.chars.map(r=>r.id);render();break;
   case'psend':await sendPoll();break;
@@ -1008,10 +1011,16 @@ async function mapMeta(fn,msg){
   if(msg)toast(msg,true);await loadMap();
  }catch(err){toast(err.message||'Couldn’t update the map.');}
 }
+function reloadMapFrame(){const f=$('#mapf');if(f&&f.contentWindow){try{f.contentWindow.location.reload();}catch(err){f.src=f.src;}}}
+async function clearFoes(){const r=await rpc('map_get',{p_party:G.code,p_pin:G.pin});
+ for(const t of Object.values(r.tokens||{}))if(t.kind!=='pc')await rpc('map_token_del',{p_party:G.code,p_pin:G.pin,p_id:t.id});
+ try{G.mchan.send({type:'broadcast',event:'reload',payload:{}});}catch(err){}}
 async function genMap(ff){
+ const clear=!$('#gClear')||$('#gClear').checked;
  const g=ff?G.gen:(G.gen={theme:$('#gTheme').value,size:$('#gSize').value,seed:($('#gSeed').value||'').trim()||'1'});
  try{const r=await rpc('map_get',{p_party:G.code,p_pin:G.pin});const old=r.meta||{};
-  if(old.cells&&!confirm('Replace the current map for everyone?'))return;
+  if(old.cells&&!confirm('Replace the current map for everyone?'+(clear?' Enemies from the last fight are removed.':'')))return;
+  if(clear){await clearFoes();for(const k of Object.keys(r.tokens||{}))if(r.tokens[k].kind!=='pc')delete r.tokens[k];}
   let m;if(ff)m=ffMeta(ff,old);else{const[w,h]=SIZES[g.size];m=generate(g.theme,w,h,g.seed);m.init=old.init||{on:false,order:[],turn:0,round:1};m.live=false;}
   await rpc('map_save_meta',{p_party:G.code,p_pin:G.pin,p_meta:m});
   const placed=[];for(const t of Object.values(r.tokens||{})){const s=t.size||1;const anchor=t.kind==='pc'?m.start:m.foe;
