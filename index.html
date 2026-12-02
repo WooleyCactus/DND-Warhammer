@@ -3957,8 +3957,20 @@ let DB=null;
 function lsLoad(){try{const v=JSON.parse(localStorage.getItem(LS)||'[]');return Array.isArray(v)?v:[];}catch(e){return [];}}
 function lsSave(){if(DB)return;try{localStorage.setItem(LS,JSON.stringify(S.party));}catch(e){}}
 const writeQ={},writeT={};
+/* A compact, already-worked-out summary for the GM Command Center (gm.html reads ch.gmv): slots, limited uses, bonded weapons with ammo, carried ammo. */
+const GMV=1;
+function gmSnap(ch){if(!ch||ch.example||!ch.src)return;try{const d=derive(ch);const st=ch.state||{};const used=st.slots||{};
+ const slots=[];(d.cast&&d.cast.slots||[]).forEach((n,i)=>{if(n)slots.push([i+1,Math.max(0,n-(used[i+1]||0)),n]);});
+ const pact=d.cast&&d.cast.pact&&d.cast.pact[0]?[Math.max(0,d.cast.pact[0]-(st.pact||0)),d.cast.pact[0],d.cast.pact[1]]:null;
+ const ru=st.res||{};const res=resources(ch,d).map(r=>({n:r.label,left:Math.max(0,r.max-(ru[r.k]||0)),max:r.max,reset:r.reset,pool:!!r.pool}));
+ const bs=bondState(ch,d);const am=st.ammo||{};
+ const wpn=d.weapons.map((w,i)=>bs.on[i]?{n:w.to,kind:w.kind,clip:+w.clip||0,left:w.clip?(am[i]==null?+w.clip:+am[i]):null,spare:w.clip?spareOf(ch,i,w):null}:null).filter(Boolean);
+ const ammo=(st.inv||[]).filter(x=>x.cat==='ammo'&&(+x.qty||0)>0).map(x=>({n:x.name,q:+x.qty||0}));
+ ch.gmv={v:GMV,at:Date.now(),slots,pact,res,wpn,ammo,raging:!!st.raging};}catch(e){}}
+function logRoll(r){const ch=S.view==='sheet'&&cur();if(!ch||ch.example||r.total===''||r.total==null)return;const st=ch.state=ch.state||{};
+ st.rollLog=[{l:String(r.label||'Roll').slice(0,80),t:r.total,d:String(r.detail||'').slice(0,80),c:r.crit?1:r.fail?-1:0,at:Date.now()},...(st.rollLog||[])].slice(0,5);persist(ch);}
 function persist(ch,now){
- ch.updatedAt=Date.now();
+ ch.updatedAt=Date.now();gmSnap(ch);
  if(!DB){lsSave();return;}
  clearTimeout(writeT[ch.id]);
  const go=()=>{const body=clone(ch);delete body.id;writeQ[ch.id]=(writeQ[ch.id]||Promise.resolve()).then(()=>DB.collection('party').doc(ch.id).set(body)).catch(e=>{toastMsg(e&&e.code==='invalid_argument'?'You can view this party but not change it.':'Couldn\'t save: '+(e&&e.message||'unknown error'));if(DB&&DB.refresh)DB.refresh();});};
@@ -4081,7 +4093,7 @@ function rollExpr(expr){
  return {total,detail:parts.join(' ')+(flats.length?' '+flats.join(' ').replace(/\s+/g,''):'')};
 }
 function d20(label,mod){const r=die(20);pushRoll({label,total:r+mod,detail:`d20[${r}] ${sgn(mod)}`,crit:r===20,fail:r===1});return r;}
-function pushRoll(r){const tape=TAPE.splice(0);if(tape.length)r.dice=tape;if(tape.length&&window.Dice3D&&Dice3D.on()){Dice3D.roll(tape).then(()=>showRoll(r));return;}showRoll(r);}
+function pushRoll(r){logRoll(r);const tape=TAPE.splice(0);if(tape.length)r.dice=tape;if(tape.length&&window.Dice3D&&Dice3D.on()){Dice3D.roll(tape).then(()=>showRoll(r));return;}showRoll(r);}
 function showRoll(r){S.rolls.unshift(r);S.rolls=S.rolls.slice(0,4);drawDice();clearTimeout(showRoll.t);showRoll.t=setTimeout(()=>{S.rolls=[];drawDice();},9000);}
 function toastMsg(t){pushRoll({label:t,total:'',detail:''});}
 function drawDice(){$('#dice').innerHTML=S.rolls.map(rollCard).join('');}
@@ -4432,6 +4444,7 @@ function ladList(ch,key){const L=LADS[key];const st=ch.state||{};const fx=st[L.f
  return `<div class="mm-fx">${ks.map(k=>{const i=ladInfo(key,k,fx[k]);const hid=pend.includes(k);const b=show.includes(k);
   return `<div class="mm-f${hid?' hid':''}${b?' rev':''}"><span class="mm-st mono">${k*10}</span><div>${hid?`<b>${key==='insanity'?'Something slips…':'Something stirs…'}</b><span class="mm-ft">${hint}</span>`:`<b${b?` ${attr}="${esc(i.n)}"`:''}>${b?'':esc(i.n)}</b><span class="mm-ft"${b?` ${attr}="${esc(i.t)}"`:''}>${b?'':esc(i.t)}</span>${key==='corruption'&&fx[k].id==='stain'&&!b?huntedTable():''}`}</div></div>`;}).join('')}</div>`;}
 function meterBar(ch){const st=ch.state||{};const ex=!!ch.example;
+ if(!ex&&DB&&!(ch.gmv&&ch.gmv.v===GMV)&&authFor(getCode(),ch.id))setTimeout(()=>persist(ch),0);
  if(ladSync(ch,'corruption')|ladSync(ch,'insanity'))setTimeout(()=>persist(ch),0);
  if((S.corrBurn||[]).length||(S.insShow||[]).length)setTimeout(revealIn,0);
  const segs=v=>Array.from({length:10},(_,i)=>{const f=Math.max(0,Math.min(10,v-i*10))*10;return `<span class="mm-sg${f>=100?' full':''}"><span style="width:${f}%"></span></span>`;}).join('');

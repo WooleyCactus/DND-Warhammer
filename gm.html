@@ -96,6 +96,31 @@ details>summary{cursor:pointer;color:var(--muted);font-size:13px}
 #drawer{position:fixed;inset:0;z-index:20;background:rgba(5,4,3,.55);display:flex;justify-content:flex-end}
 #drawer .dp{width:min(560px,100%);height:100%;background:var(--plate);border-left:1px solid var(--gold-dk);display:flex;flex-direction:column;box-shadow:-10px 0 40px rgba(0,0,0,.6)}
 #drawer.wide .dp{width:min(1180px,100%)}
+#drawer.mid .dp{width:min(680px,100%)}
+.mono{font-family:var(--f-mono)}
+.ghp{background:var(--sunk);border:1px solid var(--line);padding:8px 10px;display:flex;flex-direction:column;gap:6px}
+.ghp .hpbar{height:10px}.ghpn{font-size:24px;color:var(--ink)}.ghpn small{font-size:15px;color:var(--muted)}
+.ginsp{font:700 13px var(--f-display);letter-spacing:.06em;border-color:var(--gold-dk);color:var(--muted)}
+.ginsp.on{background:linear-gradient(180deg,var(--gold-hi),var(--gold));color:#140F06;border-color:var(--gold)}
+.gsec{background:var(--sunk);border:1px solid var(--line);padding:6px 10px;display:flex;flex-direction:column;gap:3px}
+.gst{font:700 11px var(--f-display);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:2px}
+.grr{display:flex;gap:8px;align-items:center;min-height:22px;font-size:14px}
+.grr .gk{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gpips{display:flex;gap:3px;flex-wrap:wrap;justify-content:flex-end}.gpips i{width:11px;height:11px;border-radius:50%;border:1px solid var(--gold-dk);background:transparent}.gpips i.f{background:var(--gold);border-color:var(--gold)}
+.gn{min-width:3.2em;text-align:right;color:var(--gold-hi)}
+.gclip{width:90px;height:7px;background:#2a241e;position:relative;flex:none}.gclip i{position:absolute;inset:0 auto 0 0}
+.gmm{background:var(--sunk);border:1px solid var(--line);border-left:3px solid var(--mc);padding:6px 10px;display:flex;flex-direction:column;gap:5px}
+.gmm.cor{--mc:var(--blood)}.gmm.ins{--mc:var(--warp)}
+.gmm-h{display:flex;gap:6px;align-items:center}.gmm-h b{font:700 13px var(--f-display);letter-spacing:.08em;text-transform:uppercase;color:var(--ink)}.gmm-h .mono{font-size:16px;color:var(--ink)}.gmm-h small{color:var(--muted);font-size:12px}.gmm-h .sp{flex:1}.gmm-h button{min-width:38px}
+.gsgs{display:grid;grid-template-columns:repeat(10,1fr);gap:3px}.gsg{height:8px;background:#2a241e;position:relative}.gsg i{position:absolute;inset:0 auto 0 0;background:var(--mc)}.gsg.full i{box-shadow:0 0 6px var(--mc)}
+.gfx{display:flex;flex-direction:column;gap:3px;font-size:13px}.gfx small{display:block;color:var(--muted);font-size:12px}.gfx .mono{color:var(--muted)}
+.groll{display:flex;gap:10px;align-items:center;padding:5px 8px;background:var(--sunk);border:1px solid var(--line)}
+.groll b{font-size:18px;min-width:2.2em;text-align:right;color:var(--gold-hi)}.groll .t{flex:1;min-width:0}.groll small{display:block;color:var(--muted);font:12px var(--f-mono);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.groll.crit{border-color:var(--ok)}.groll.crit b{color:#9BD08A}.groll.fail{border-color:var(--blood-dk)}.groll.fail b{color:#ff8487}
+.voxw{display:grid;gap:12px;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr) minmax(0,.9fr);align-items:start}
+@media (max-width:1180px){.voxw{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.voxw .vsent{grid-column:1/-1}}
+@media (max-width:760px){.voxw{grid-template-columns:minmax(0,1fr)}}
+.voxw .box{display:flex;flex-direction:column;gap:10px}
 .cx-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px}
 .cx{background:var(--sunk);border:1px solid var(--line);border-left:3px solid var(--rc,#A0957D);padding:8px 10px;display:flex;flex-direction:column;gap:3px}
 .cx b{color:var(--ink)}.cx .st{font:13px var(--f-mono);color:var(--gold-hi)}.cx .ds{font-size:13px;color:var(--muted)}
@@ -159,7 +184,7 @@ table.st s{color:var(--muted)}
 <body>
 <header id="hdr">
  <h1>☩ GM Command Center</h1><nav class="tabs" id="tabs"></nav><span class="dot" id="dot"></span><span class="code" id="codeLbl"></span><span id="save"></span>
- <span class="sp"></span><a href="./">Sheets</a><button class="sm ghost" id="lockBtn" title="Lock this device">Lock</button>
+ <span class="sp"></span><button class="sm ghost" id="testBtn" data-act="showtest" title="Show or hide your Test Character in the party">Test character: hidden</button><a href="./">Sheets</a><button class="sm ghost" id="lockBtn" title="Lock this device">Lock</button>
 </header>
 <div class="cmd" id="cmd"></div>
 <div class="cc" id="cc">
@@ -183,6 +208,8 @@ table.st s{color:var(--muted)}
 </div></div>
 <div id="toast" hidden></div>
 <script src="mapgen.js"></script>
+<script src="corruption.js"></script>
+<script src="insanity.js"></script>
 <script>
 const SUPA_URL='https://xpljuyatduvrbhiwfbwn.supabase.co',SUPA_KEY='sb_publishable_zU8au39xaYFxmL3cZH09gQ_w95iJkD5',
  SUPA_LIB='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.3/dist/umd/supabase.js';
@@ -201,7 +228,7 @@ const NPCSTAT={alive:'Alive',dead:'Dead',missing:'Missing',unknown:'Unknown'};
 const CONDS=['Prone','Grappled','Restrained','Stunned','Frightened','Poisoned','Blinded','Unconscious','Concentrating','Dodging'];
 const NPC_COLORS=['#B3262A','#7E2B2B','#5E7A2E','#6B4A9E','#555048','#2E5E7A'];
 
-const G={code:'',pin:'',client:null,data:null,chars:[],claims:[],map:null,polls:[],vox:[],voxDraft:{to:[],style:'static'},drawer:null,edit:null,pollDraft:{to:[]},npcq:'',status:'connecting',gen:null};
+const G={code:'',pin:'',client:null,data:null,chars:[],allChars:[],showTest:!!lsGet('rtm.gm.showtest'),claims:[],map:null,polls:[],vox:[],voxDraft:{to:[],style:'static'},drawer:null,pollDraft:{to:[]},npcq:'',status:'connecting',gen:null};
 
 /* ---------- connection ---------- */
 function loadScript(src){return new Promise((ok,no)=>{if(window.supabase)return ok();const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.appendChild(s);});}
@@ -231,7 +258,8 @@ function subscribe(){
 function setStatus(st){G.status=st==='SUBSCRIBED'?'live':st==='CHANNEL_ERROR'||st==='TIMED_OUT'?'off':'connecting';$('#dot').className='dot '+(G.status==='live'?'live':G.status==='off'?'off':'');}
 async function loadAll(){await Promise.all([loadData(),loadChars(),loadMap(),loadPolls(),loadVox()]);render();}
 async function loadData(){try{const r=await rpc('gm_get',{p_party:G.code,p_pin:G.pin});G.data=norm(r.data);}catch(e){toast(e.message);if(/PIN/.test(e.message||''))relock();}}
-async function loadChars(){try{G.chars=(await rpc('party_list',{p_party:G.code}))||[];try{G.claims=(await rpc('char_claims',{p_party:G.code}))||[];}catch(e){}render();}catch(e){}}
+function filterChars(){G.chars=G.allChars.filter(r=>G.showTest||!(r.data&&r.data.gmTest));const b=$('#testBtn');if(b){b.textContent='Test character: '+(G.showTest?'shown':'hidden');b.classList.toggle('on',G.showTest);}}
+async function loadChars(){try{G.allChars=(await rpc('party_list',{p_party:G.code}))||[];applyPending();filterChars();try{G.claims=(await rpc('char_claims',{p_party:G.code}))||[];}catch(e){}render();}catch(e){}}
 async function loadMap(){try{G.map=await rpc('map_get',{p_party:G.code,p_pin:G.pin});render();}catch(e){}}
 let mapT=0;function loadMapSoon(){clearTimeout(mapT);mapT=setTimeout(loadMap,700);}
 async function loadPolls(){try{G.polls=(await rpc('poll_list',{p_party:G.code,p_pin:G.pin}))||[];render();}catch(e){}}
@@ -260,7 +288,7 @@ function charInfo(r){const d=r.data||{},src=d.src||{},st=d.state||{};const lvl=(
   hp:st.hp==null?max:+st.hp,max,temp:+st.temp||0,ac:src.ac,speed:+src.speed||30,pp:10+mod((src.abilities||{}).wis)+pb*per,
   corruption:+st.corruption||0,insanity:+st.insanity||0,thrones:st.thrones==null?null:+st.thrones,abil:src.abilities||{}};}
 const tokenFor=id=>(G.map&&G.map.tokens&&G.map.tokens['pc-'+id])||null;
-const charName=id=>{const r=G.chars.find(x=>x.id===id);return r?charInfo(r).name:'(removed character)';};
+const charName=id=>{const r=(G.allChars.length?G.allChars:G.chars).find(x=>x.id===id);return r?charInfo(r).name:'(removed character)';};
 let toastT=0;function toast(m,ok){const t=$('#toast');t.textContent=m;t.className=ok?'ok':'';t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,3200);}
 
 /* ---------- render: each panel separately so typing and the map iframe are never disturbed ---------- */
@@ -269,8 +297,8 @@ function paint(sel,html){const el=$(sel);if(!el)return;const a=document.activeEl
 document.addEventListener('focusout',()=>setTimeout(()=>{const a=document.activeElement;[...pend].forEach(sel=>{const el=$(sel);if(!(a&&el&&el.contains(a)&&a.matches('input,textarea,select'))){pend.delete(sel);render();}});},0));
 let rT=0;function render(){if(rT)return;rT=requestAnimationFrame(()=>{rT=0;if(!G.data)return;
  paint('#cmd',vCmd());paint('#pParty',vParty());paint('#pSession',vSession());paint('#pGoals',vGoals());paint('#pStory',vStory());paint('#pPolls',vPolls());paint('#pNpcs',vNpcs());paint('#pClocks',vClocks());
- paint('#tabs',vTabs());{const tv=$('#tabView');const onCC=G.tab==='cc';$('#cc').hidden=!onCC;tv.hidden=onCC;if(!onCC)paint('#tabView',G.tab==='items'?`<section class="box"><h2>Give items</h2>${vItemsDrawer()}</section>`:G.tab==='codex'?`<section class="box"><h2>Codex · every weapon, armour and item</h2>${vCodex()}</section>`:vShops());}
- if(G.drawer){$('#drawer').hidden=false;$('#drawer').classList.toggle('wide',G.drawer.type==='codex');$('#dTitle').textContent=drawerTitle();paint('#dBody',vDrawer());}else $('#drawer').hidden=true;});}
+ paint('#tabs',vTabs());{const tv=$('#tabView');const onCC=G.tab==='cc';$('#cc').hidden=!onCC;tv.hidden=onCC;if(!onCC)paint('#tabView',G.tab==='items'?`<section class="box"><h2>Give items</h2>${vItemsDrawer()}</section>`:G.tab==='codex'?`<section class="box"><h2>Codex · every weapon, armour and item</h2>${vCodex()}</section>`:G.tab==='vox'?vVoxTab():vShops());}
+ if(G.drawer){$('#drawer').hidden=false;$('#drawer').classList.toggle('wide',G.drawer.type==='codex');$('#drawer').classList.toggle('mid',G.drawer.type==='pc');$('#dTitle').textContent=drawerTitle();paint('#dBody',vDrawer());}else $('#drawer').hidden=true;});}
 
 function vCmd(){
  const m=G.map;const meta=(m&&m.meta)||{};const has=!!meta.cells;const I=meta.init||{};const toks=(m&&m.tokens)||{};
@@ -279,7 +307,7 @@ function vCmd(){
  const waiting=new Set(G.polls.filter(p=>p.answer==null).map(p=>p.id.split(':')[0])).size;
  return`<div class="grp"><span class="lbl">Map</span>${has?`<span class="tag ${meta.live===false?'bad':'ok'}">${meta.live===false?'🔒 Hidden from players':'👁 Players can see it'}</span><button class="sm ${meta.live===false?'pri':''}" data-act="maplive" data-v="${meta.live===false?1:0}">${meta.live===false?'Reveal':'Hide'}</button>`:'<span class="tag">No map yet</span>'}<button class="sm ${has?'':'pri'}" data-act="dnewmap">${has?'New map':'Generate a map'}</button></div>
  <div class="grp"><span class="lbl">Combat</span>${I.on?`<span>Round <b>${I.round}</b> · <b>${esc(nm(cur))}</b></span><button class="sm" data-act="prevturn" aria-label="Previous turn">◂</button><button class="sm pri" data-act="nextturn">Next turn ▸</button><button class="sm bad" data-act="endcombat">End</button>`:`<span class="muted">${has?'Not started. Initiative and Start combat are on the map’s Turn tab.':'—'}</span>`}</div>
- <div class="grp"><span class="lbl">Vox</span>${(G.data.voxReady||[]).map(r=>`<button class="sm pri" data-act="vfire" data-id="${esc(r.id)}" title="${esc(r.text)}">📡 ${esc(r.label||r.from||'Vox')}</button>`).join('')}<button class="sm" data-act="dvox">${(G.data.voxReady||[]).length?'Vox…':'Send a vox'}</button></div>
+ <div class="grp"><span class="lbl">Vox</span>${(G.data.voxReady||[]).map(r=>`<button class="sm pri" data-act="vfire" data-id="${esc(r.id)}" title="${esc(r.text)}">📡 ${esc(r.label||r.from||'Vox')}</button>`).join('')}<button class="sm" data-act="tab" data-v="vox">${(G.data.voxReady||[]).length?'Vox tab':'Send a vox'}</button></div>
  <div class="grp"><span class="lbl">Polls</span><span class="muted">${waiting?waiting+' waiting for answers':'none waiting'}</span><button class="sm" data-act="dpoll">Send a poll</button></div>`;
 }
 function hpBar(hp,max){const f=max?Math.max(0,Math.min(1,hp/max)):1;return`<div class="hpbar"><i style="width:${f*100}%;background:${f>.5?'var(--ok)':f>.25?'var(--warn)':'var(--blood)'}"></i></div>`;}
@@ -297,7 +325,7 @@ function combatCard(t,o){const cur=curTurn()===t.id;const dead=t.maxHp&&t.hp<=0;
   ${t.maxHp?`<div class="row"><input type="number" inputmode="numeric" class="qd" placeholder="amt" style="width:64px" aria-label="Amount"><button class="sm bad" data-act="${o.kind}dmg" data-id="${esc(o.id)}">− Damage</button><button class="sm" data-act="${o.kind}heal" data-id="${esc(o.id)}">+ Heal</button></div>`:''}</div>`;}
 function vParty(){
  const pcs=G.chars.map(r=>{const c=charInfo(r);const t=tokenFor(c.id);const cur=t&&curTurn()===t.id;
-  return`<div class="pc" data-act="dpc" data-id="${esc(c.id)}" style="${cur?'border-color:var(--gold);background:#2a2216;':''}"><div class="top"><b>${esc(c.name)}</b>${cur?'<span class="tag main">Turn</span>':''}${G.claims.includes(c.id)?'<span title="Player PIN set">🔒</span>':'<span class="tag" title="No player PIN yet">unclaimed</span>'}</div>
+  return`<div class="pc" data-act="dpc" data-id="${esc(c.id)}" style="${cur?'border-color:var(--gold);background:#2a2216;':''}"><div class="top"><b>${esc(c.name)}</b>${((r.data||{}).state||{}).insp?'<span title="Has Heroic Inspiration" style="color:var(--gold-hi)">★</span>':''}${(r.data||{}).gmTest?'<span class="tag">test</span>':''}${cur?'<span class="tag main">Turn</span>':''}${G.claims.includes(c.id)?'<span title="Player PIN set">🔒</span>':'<span class="tag" title="No player PIN yet">unclaimed</span>'}</div>
    <div class="muted" style="margin-top:-3px">${esc(c.player?c.player+' · ':'')}${esc(c.cls)}</div>
    ${hpBar(c.hp,c.max)}
    <div class="stats"><span>HP <b>${c.hp}/${c.max}${c.temp?' +'+c.temp:''}</b></span><span>AC <b>${esc(c.ac==null?'–':c.ac)}</b></span><span>PP <b>${c.pp}</b></span>${t&&t.init!=null&&t.init!==''?`<span>Init <b>${esc(t.init)}</b></span>`:''}${c.corruption?`<span>Corr <b style="${c.corruption>=25?'color:#ff8487':''}">${c.corruption}</b></span>`:''}${c.insanity?`<span>Ins <b>${c.insanity}</b></span>`:''}${c.thrones!=null?`<span>₮ <b style="${c.thrones<0?'color:#ff8487':''}">${c.thrones.toLocaleString()}</b></span>`:''}</div>
@@ -409,43 +437,74 @@ function vTok(id){const t=mapToks()[id];if(!t){G.drawer=null;return'';}const ref
   <p class="muted" style="margin:0">Changes show on the battle map for everyone right away. Move tokens on the map itself.</p>`;}
 const PC_CONDS=['Blinded','Charmed','Deafened','Exhaustion','Frightened','Grappled','Incapacitated','Invisible','Paralyzed','Petrified','Poisoned','Prone','Restrained','Stunned','Unconscious','Concentrating'];
 function pcConds(r){const c=r&&r.data&&r.data.state&&r.data.state.cond;return Array.isArray(c)?c.filter(x=>typeof x==='string'&&x):[];}
+/* GM writes to a player's sheet. Each change shows at once, then is queued per character and re-applied to the freshest copy, so quick clicks never undo each other. */
+G.pendFx={};G.pq={};
+function applyPending(){Object.entries(G.pendFx).forEach(([id,fns])=>{const r=G.allChars.find(x=>x.id===id);if(!r||!fns.length)return;r.data=clone(r.data||{});fns.forEach(f=>{try{f(r.data);}catch(e){}});});}
+function pcWrite(id,fn,okMsg){const r=G.allChars.find(x=>x.id===id);if(!r)return;
+ r.data=clone(r.data||{});r.data.state=r.data.state||{};fn(r.data);(G.pendFx[id]=G.pendFx[id]||[]).push(fn);render();
+ G.pq[id]=(G.pq[id]||Promise.resolve()).then(async()=>{
+  try{const rows=await rpc('party_list',{p_party:G.code});const fresh=rows.find(x=>x.id===id);if(!fresh){toast('That character is gone.');return;}
+   const d=clone(fresh.data);d.state=d.state||{};fn(d);d.updatedAt=Date.now();
+   await rpc('party_save',{p_party:G.code,p_id:id,p_data:Object.assign({},d,{_auth:G.pin})});try{G.pchan.send({type:'broadcast',event:'changed',payload:{t:Date.now()}});}catch(err){}
+   if(okMsg)toast(typeof okMsg==='function'?okMsg(d):okMsg,true);
+  }catch(err){toast('Couldn’t change their sheet: '+(err.message||'unknown error'));}
+  finally{G.pendFx[id]=(G.pendFx[id]||[]).filter(f=>f!==fn);}
+ }).then(()=>{if(!(G.pendFx[id]||[]).length)return loadChars();});}
 /* Set or clear a condition on a player's character: it goes straight to their sheet. */
-async function pcCond(id,c,remove){if(!c)return;
- try{const rows=await rpc('party_list',{p_party:G.code});const fresh=rows.find(r=>r.id===id);if(!fresh){toast('That character is gone.');return;}
-  const d=clone(fresh.data);d.state=d.state||{};let cs=Array.isArray(d.state.cond)?d.state.cond.filter(x=>typeof x==='string'&&x):[];const nm=((d.src&&d.src.name)||'?').split(',')[0];
+function pcCond(id,c,remove){if(!c)return;
+ pcWrite(id,d=>{let cs=Array.isArray(d.state.cond)?d.state.cond.filter(x=>typeof x==='string'&&x):[];
   const ex=cs.find(x=>/^Exhaustion/.test(x));const lv=ex?+((ex.match(/\d+/)||[])[0]||1):0;
   if(remove){cs=cs.filter(x=>x!==c);const m=c.match(/^Exhaustion (\d)/);if(m&&+m[1]>1)cs.push('Exhaustion '+(+m[1]-1));}
   else if(c==='Exhaustion'){cs=cs.filter(x=>!/^Exhaustion/.test(x));cs.push('Exhaustion '+Math.min(6,lv+1));}
   else if(cs.includes(c))cs=cs.filter(x=>x!==c);else cs.push(c);
-  d.state.cond=cs;d.updatedAt=Date.now();
-  await rpc('party_save',{p_party:G.code,p_id:id,p_data:Object.assign({},d,{_auth:G.pin})});try{G.pchan.send({type:'broadcast',event:'changed',payload:{t:Date.now()}});}catch(err){}
-  toast(`${nm}: ${cs.length?cs.join(', '):'no conditions'}.`,true);await loadChars();render();
- }catch(err){toast('Couldn’t change that condition: '+(err.message||'unknown error'));}}
-function vPc(id){const r=G.chars.find(x=>x.id===id);if(!r){G.drawer=null;return'';}const c=charInfo(r);
- return`<div class="stats"><span>HP <b>${c.hp}/${c.max}${c.temp?' +'+c.temp:''}</b></span><span>AC <b>${esc(c.ac==null?'–':c.ac)}</b></span><span>Speed <b>${c.speed}</b></span><span>PP <b>${c.pp}</b></span><span>Corruption <b>${c.corruption}</b></span><span>Insanity <b>${c.insanity}</b></span></div>
-  <div class="muted">${esc(c.player?c.player+' · ':'')}${esc(c.cls)}</div>
-  <div class="row">${G.claims.includes(id)?`<span class="tag ok">🔒 Player PIN set</span><button class="sm ghost" data-act="pinreset" data-id="${esc(id)}" data-name="${esc(c.name)}">Reset PIN</button>`:'<span class="tag">No player PIN yet. Their player sets one on their sheet.</span>'}</div>
+  d.state.cond=cs;},d=>`${((d.src&&d.src.name)||'?').split(',')[0]}: ${(d.state.cond||[]).length?d.state.cond.join(', '):'no conditions'}.`);}
+/* Corruption and Insanity: same fields and the same random draw as the sheet (corruption.js / insanity.js), so the GM sees the effect they got. */
+const LADS={corruption:{fx:'corrFx',nw:'corrNew',pv:'corrPrev',lbl:'Corruption',cls:'cor'},insanity:{fx:'insFx',nw:'insNew',pv:'insPrev',lbl:'Insanity',cls:'ins'}};
+const ladSteps=key=>((window.RTM_LADDERS||{})[key]||{}).steps;
+function ladSync(st,key,quiet){const steps=ladSteps(key);if(!steps)return;const L=LADS[key];const step=Math.min(10,Math.floor((st[key]||0)/10));const fx=st[L.fx]=st[L.fx]||{};
+ for(let k=1;k<=10;k++){const have=fx[k]&&steps[k].some(e=>e.id===fx[k].id);
+  if(k<=step&&!have){const prev=(st[L.pv]||{})[k];const pool=steps[k].length>1?steps[k].filter(e=>e.id!==prev):steps[k];fx[k]={id:pool[Math.floor(Math.random()*pool.length)].id};
+   st[L.nw]=(st[L.nw]||[]).filter(x=>x!==k);if(!quiet)st[L.nw].push(k);}
+  else if(k>step&&fx[k]){if(have){st[L.pv]=st[L.pv]||{};st[L.pv][k]=fx[k].id;}delete fx[k];st[L.nw]=(st[L.nw]||[]).filter(x=>x!==k);}}}
+function ladInfo(key,k,f){const s=ladSteps(key);return (s&&s[k]&&s[k].find(e=>e.id===f.id))||{n:'?',t:''};}
+G.sneaky=false;
+function vMeter(r,key){const st=(r.data&&r.data.state)||{};const L=LADS[key];const v=Math.max(0,Math.min(100,+st[key]||0));const fx=st[L.fx]||{};const nw=st[L.nw]||[];
+ const segs=Array.from({length:10},(_,i)=>{const f=Math.max(0,Math.min(10,v-i*10))*10;return`<span class="gsg${f>=100?' full':''}"><i style="width:${f}%"></i></span>`;}).join('');
+ const ks=Object.keys(fx).map(Number).sort((a,b)=>b-a);
+ return`<div class="gmm ${L.cls}"><div class="gmm-h"><b>${L.lbl}</b><span class="mono">${v}<small>/100</small></span><span class="sp"></span>
+   ${[-10,-1,1,10].map(n=>`<button class="sm" data-act="pcmeter" data-id="${esc(r.id)}" data-k="${key}" data-d="${n}" ${v+n<0&&v===0||v===100&&n>0?'disabled':''}>${n>0?'+':'−'}${Math.abs(n)}</button>`).join('')}</div>
+  <div class="gsgs">${segs}</div>
+  ${ks.length?`<div class="gfx">${ks.map(k=>{const i=ladInfo(key,k,fx[k]);return`<div title="${esc(i.t)}"><span class="mono">${k*10}</span> <b>${esc(i.n)}</b>${nw.includes(k)?' <span class="tag" title="Their sheet shows a pulsing alert they haven’t opened yet">not seen yet</span>':''}<small>${esc(i.t)}</small></div>`;}).join('')}</div>`:''}</div>`;}
+const ago=t=>{if(!t)return'';const m=Math.round((Date.now()-t)/60000);return m<1?'just now':m<60?m+' min ago':m<1440?Math.round(m/60)+' h ago':new Date(t).toLocaleDateString([],{month:'short',day:'numeric'});};
+const ord=n=>n+(n===1?'st':n===2?'nd':n===3?'rd':'th');
+const pips=(left,max)=>max>12?`<span class="mono">${left}/${max}</span>`:`<span class="gpips">${Array.from({length:max},(_,j)=>`<i class="${j<left?'f':''}"></i>`).join('')}</span><span class="mono gn">${left}/${max}</span>`;
+function vRes(r,c){const g=r.data&&r.data.gmv;
+ if(!g)return`<p class="empty">Their spell slots, limited uses and ammo show here once ${esc(c.name.split(',')[0])}’s sheet has been opened since this update.</p>`;
+ const slots=(g.slots||[]).map(([l,left,max])=>`<div class="grr"><span class="gk">${ord(l)}</span>${pips(left,max)}</div>`).join('')+(g.pact?`<div class="grr"><span class="gk">Pact (${ord(g.pact[2])})</span>${pips(g.pact[0],g.pact[1])}</div>`:'');
+ const res=(g.res||[]).map(x=>`<div class="grr"><span class="gk" title="${x.reset==='short'?'Back on a short rest':'Back on a long rest'}">${esc(x.n)}</span>${x.pool?`<span class="mono">${x.left}/${x.max}</span>`:pips(x.left,x.max)}</div>`).join('');
+ const wpn=(g.wpn||[]).map(w=>`<div class="grr"><span class="gk">${esc(w.n)}</span>${w.clip?`<span class="gclip"><i style="width:${Math.round(100*w.left/w.clip)}%;background:${w.left===0?'var(--blood)':w.left/w.clip<=.34?'var(--warn)':'var(--ok)'}"></i></span><span class="mono gn">${w.left}/${w.clip}</span><span class="muted">${w.spare} spare clip${w.spare===1?'':'s'}</span>`:`<span class="muted">${w.kind==='ranged'?'no clip':'melee'}</span>`}</div>`).join('');
+ const ammo=(g.ammo||[]).map(a=>`<span class="tag">${esc(a.n)} ×${a.q}</span>`).join('');
+ return`${slots?`<div class="gsec"><div class="gst">Spell slots left</div>${slots}</div>`:''}
+  ${res?`<div class="gsec"><div class="gst">Limited-use powers${g.raging?' <span class="tag bad">Raging</span>':''}</div>${res}</div>`:''}
+  <div class="gsec"><div class="gst">Bonded weapons</div>${wpn||'<p class="empty">No weapons bonded.</p>'}${ammo?`<div class="row" style="margin-top:4px"><span class="muted">Carried ammo</span>${ammo}</div>`:''}</div>
+  <div class="muted" style="font-size:12px">From their sheet, ${ago(g.at)}.</div>`;}
+function vRolls(r){const L=((r.data&&r.data.state)||{}).rollLog||[];
+ return L.length?`<div class="lst">${L.map(x=>`<div class="groll${x.c>0?' crit':x.c<0?' fail':''}"><b class="mono">${esc(x.t)}</b><span class="t">${esc(x.l)}<small>${esc(x.d)}</small></span><span class="muted">${ago(x.at)}</span></div>`).join('')}</div>`:'<p class="empty">No rolls in the app yet.</p>';}
+function vPc(id){const r=G.chars.find(x=>x.id===id);if(!r){G.drawer=null;return'';}const c=charInfo(r);const st=(r.data&&r.data.state)||{};const cs=pcConds(r);
+ return`<div class="muted" style="margin-top:-4px">${esc(c.player?c.player+' · ':'')}${esc(c.cls)}</div>
+  <div class="ghp">${hpBar(c.hp,c.max)}<div class="row"><span class="ghpn mono">${c.hp}<small>/${c.max}</small>${c.temp?` <span style="color:#8fc7e8">+${c.temp} temp</span>`:''}</span><span class="sp" style="flex:1"></span>
+   <span class="stats"><span>AC <b>${esc(c.ac==null?'–':c.ac)}</b></span><span>Speed <b>${c.speed}</b></span><span>PP <b>${c.pp}</b></span></span>
+   <button class="ginsp${st.insp?' on':''}" data-act="pcinsp" data-id="${esc(id)}" title="${st.insp?'Take away':'Give'} Heroic Inspiration">${st.insp?'★ Inspired':'☆ Inspiration'}</button></div></div>
+  <h2>Resources<span class="sp"></span></h2>${vRes(r,c)}
+  <h2>Corruption &amp; Insanity<span class="sp"></span><label class="ck" style="font:13px var(--f-body);letter-spacing:0;text-transform:none" title="New effects land on their sheet without the pulsing alert, so they find out when they notice"><input type="checkbox" id="pcSneaky" ${G.sneaky?'checked':''}> Sneaky (no alert)</label></h2>
+  ${vMeter(r,'corruption')}${vMeter(r,'insanity')}
   <h2>Conditions<span class="sp"></span><span class="n">shows on their sheet</span></h2>
-  <div class="row" style="flex-wrap:wrap">${PC_CONDS.map(k=>{const cs=pcConds(r);const on=cs.some(x=>x===k||x.startsWith(k+' '));const ex=k==='Exhaustion'?cs.find(x=>/^Exhaustion/.test(x)):null;return `<button class="sm ${on?'on':''}" data-act="pccond" data-id="${esc(id)}" data-c="${k}">${ex?esc(ex)+' +1':k}</button>`;}).join('')}</div>
-  ${pcConds(r).length?`<div class="row" style="flex-wrap:wrap">${pcConds(r).map(x=>`<button class="sm bad" data-act="pccondx" data-id="${esc(id)}" data-c="${esc(x)}" title="Remove">${esc(x)} ✕</button>`).join('')}</div>`:''}
+  <div class="row" style="flex-wrap:wrap">${PC_CONDS.map(k=>{const on=cs.some(x=>x===k||x.startsWith(k+' '));const ex=k==='Exhaustion'?cs.find(x=>/^Exhaustion/.test(x)):null;return `<button class="sm ${on?'on':''}" data-act="pccond" data-id="${esc(id)}" data-c="${k}">${ex?esc(ex)+' +1':k}</button>`;}).join('')}</div>
+  ${cs.length?`<div class="row" style="flex-wrap:wrap">${cs.map(x=>`<button class="sm bad" data-act="pccondx" data-id="${esc(id)}" data-c="${esc(x)}" title="Remove">${esc(x)} ✕</button>`).join('')}</div>`:''}
   <div class="row"><input id="pcCondIn" placeholder="Other condition" style="flex:1"><button class="sm" data-act="pccond" data-id="${esc(id)}" data-c="">Add</button></div>
+  <h2>Last rolls<span class="sp"></span><span class="n">made in the app</span></h2>${vRolls(r)}
   <label>Private GM notes<textarea data-k="pcNotes.${esc(id)}">${esc(G.data.pcNotes[id]||'')}</textarea></label>
-  ${editor()}`;}
-function editor(){
- const e=G.edit.d;const src=e.src||{},st=e.state||{};const inv=Array.isArray(st.inv)?st.inv:null;const n=G.edit.changed.size;
- return`<h2>GM override<span class="sp"></span><span class="n">goes straight to their sheet</span></h2>
-  <div class="ab">${ABIL.map(a=>`<label>${a.toUpperCase()}<input type="number" data-e="src.abilities.${a}" value="${esc((src.abilities||{})[a]??10)}"></label>`).join('')}</div>
-  <div class="grid"><label>Max HP<input type="number" data-e="src.maxHp" value="${esc(src.maxHp??'')}"></label><label>Current HP (blank = full)<input type="number" data-e="state.hp" value="${esc(st.hp??'')}"></label>
-   <label>Temp HP<input type="number" data-e="state.temp" value="${esc(st.temp??'')}"></label><label>AC<input type="number" data-e="src.ac" value="${esc(src.ac??'')}"></label>
-   <label>Speed (ft)<input type="number" step="5" data-e="src.speed" value="${esc(src.speed??30)}"></label><label>Corruption<input type="number" data-e="state.corruption" value="${esc(st.corruption??0)}"></label>
-   <label>Insanity<input type="number" data-e="state.insanity" value="${esc(st.insanity??0)}"></label><label>Thrones ₮<input type="number" data-e="state.thrones" value="${esc(st.thrones??0)}"></label></div>
-  <h2>Weapons</h2><div class="lst">${(src.weapons||[]).map((w,i)=>`<div class="row"><input class="grow" data-e="src.weapons.${i}.name" value="${esc(w.name)}" placeholder="Name"><input data-e="src.weapons.${i}.atk" value="${esc(w.atk||'')}" placeholder="Attack" style="width:70px"><input data-e="src.weapons.${i}.dmg" value="${esc(w.dmg||'')}" placeholder="Damage" style="width:120px"><button class="sm ghost" data-act="erm" data-p="src.weapons" data-i="${i}" aria-label="Remove">✕</button></div>`).join('')||'<p class="empty">No weapons.</p>'}</div>
-  <div class="row"><button class="sm" data-act="eaddw">+ Weapon</button></div>
-  <h2>Gear</h2>${inv?`<div class="lst">${inv.map((it,i)=>`<div class="row"><input class="grow" data-e="state.inv.${i}.name" value="${esc(it.name)}"><input type="number" data-e="state.inv.${i}.qty" value="${esc(it.qty??1)}" style="width:64px" aria-label="Quantity"><button class="sm ghost" data-act="erm" data-p="state.inv" data-i="${i}" aria-label="Remove">✕</button></div>`).join('')||'<p class="empty">No gear.</p>'}</div>
-   <div class="row"><input class="grow" id="newItem" placeholder="Add an item"><input type="number" id="newQty" value="1" style="width:64px" aria-label="Quantity"><button class="sm" data-act="eaddi">Add</button></div>`
-  :`<label>Equipment (their gear list hasn't been opened on the sheet yet, so edit the text)<textarea data-e="src.equipment">${esc(src.equipment||'')}</textarea></label>`}
-  <div class="row" style="position:sticky;bottom:0;background:var(--plate);padding:8px 0"><span style="flex:1" class="muted" id="eCount">${n?n+' change'+(n>1?'s':'')+' not applied yet':'No changes yet'}</span><button data-act="ecancel" ${n?'':'disabled'}>Discard</button><button class="pri" data-act="eapply" ${n?'':'disabled'}>Apply to sheet</button></div>`;
-}
+  <div class="row">${G.claims.includes(id)?`<span class="tag ok">🔒 Player PIN set</span><button class="sm ghost" data-act="pinreset" data-id="${esc(id)}" data-name="${esc(c.name)}">Reset PIN</button>`:'<span class="tag">No player PIN yet. Their player sets one on their sheet.</span>'}</div>`;}
 function vPollDrawer(){const D=G.pollDraft;const chars=G.chars.map(charInfo);
  const seen=G.data.seen;let ch=false;G.polls.forEach(p=>{if(p.answer!=null&&!seen[p.id]){seen[p.id]=1;ch=true;}});if(ch)dirty();
  return`<p class="muted" style="margin:0">Each chosen player gets their own private popup on their sheet or map. Answers come back here.</p>
@@ -580,8 +639,8 @@ document.addEventListener('change',e=>{const el=e.target;const f=G.cx&&G.cx.form
  if(el.id==='cxKind'){f.kind=el.value;cxRepaint();}if(el.id==='cxCat'){f.cat=el.value;cxRepaint();}if(el.id==='cxRar')f.rarity=el.value;if(el.id==='cxBase')f.base=el.value;if(el.id==='cxBonus')f.bonus=+el.value;});
 /* CODEX-END */
 /* SHOPS-START: tabs + the Shops tab (act as shopkeeper). Shop stock lives in gm_data.data.shops, seeded from shops.json. */
-G.tab=(()=>{const t=lsGet('rtm.gm.tab');return ['cc','items','codex','shops'].includes(t)?t:'cc';})();
-function vTabs(){return [['cc','Command center'],['items','Give items'],['codex','Codex'],['shops','Shops']].map(([k,l])=>`<button class="${G.tab===k?'on':''}" data-act="tab" data-v="${k}">${l}</button>`).join('');}
+G.tab=(()=>{const t=lsGet('rtm.gm.tab');return ['cc','items','codex','shops','vox'].includes(t)?t:'cc';})();
+function vTabs(){return [['cc','Command center'],['items','Give items'],['codex','Codex'],['shops','Shops'],['vox','Vox']].map(([k,l])=>`<button class="${G.tab===k?'on':''}" data-act="tab" data-v="${k}">${l}</button>`).join('');}
 function setTab(t){G.tab=t;lsSet('rtm.gm.tab',t==='cc'?null:t);if(G.drawer&&['items','codex'].includes(G.drawer.type))G.drawer=null;if(t!=='cc')loadCatalog();if(t==='shops')ensureShops();window.scrollTo(0,0);render();}
 G.shop={sel:null,buyer:null,back:false,trusted:false,pct:0,cart:[],edit:false,q:'',deliver:'buyer',offers:{},cf:{name:'',cost:'',desc:'',service:false,back:false}};
 let shopsLoading=false;
@@ -756,6 +815,18 @@ function schedFront(force){clearTimeout(frontT);frontT=setTimeout(async()=>{cons
 /* SHOPS-END */
 const VSTY={static:'Static (garbled, then clears)',clear:'Clear channel',cipher:'Encrypted (they tap Decrypt)'};
 function voxTo(to){return !to||!to.length?'Whole party':to.map(charName).join(', ');}
+function vVoxTab(){const D=G.voxDraft;const chars=G.chars.map(charInfo);const R=G.data.voxReady||[];
+ return`<div class="voxw"><section class="box"><h2>${D.editing?'Edit ready message':'Write a vox'}<span class="sp"></span>${D.editing||D.text?'<button class="sm ghost" data-act="vnew">Clear</button>':''}</h2>
+  <p class="muted" style="margin:0">Players get an “Incoming vox” alert on their sheet or map, then it stays in their Vox log. Save one as <b>ready</b> to pre-write it before the session: it gets a one-tap Send button here and in the Command center bar.</p>
+  <label>From (what the players see)<input id="vFrom" list="vFromList" value="${esc(D.from||'')}" placeholder="Unknown source"></label>
+  <datalist id="vFromList"><option value="Unknown source"><option value="Ship's vox">${G.data.npcs.map(n=>`<option value="${esc(n.name)}">`).join('')}</datalist>
+  <label>Message<textarea id="vText" style="min-height:220px" placeholder="Brother? Is it done?">${esc(D.text||'')}</textarea></label>
+  <div class="grid"><label>Signal<select id="vStyle">${Object.entries(VSTY).map(([k,v])=>`<option value="${k}" ${D.style===k?'selected':''}>${v}</option>`).join('')}</select></label>
+   <label>Button label (ready only)<input id="vLabel" value="${esc(D.label||'')}" placeholder="Choir leader"></label></div>
+  <div><div class="muted" style="margin-bottom:4px">Send to (none picked = whole party)</div><div class="row">${chars.map(c=>`<button class="sm ${D.to.includes(c.id)?'on':''}" data-act="vto" data-id="${esc(c.id)}">${esc(c.name)}</button>`).join('')}${D.to.length?'<button class="sm ghost" data-act="vtoall">Whole party</button>':''}</div></div>
+  <div class="row"><span style="flex:1"></span><button data-act="vsave">${D.editing?'Update ready':'Save as ready'}</button><button class="pri" data-act="vsend">Send now</button></div></section>
+ <section class="box"><h2>Ready to send<span class="sp"></span><span class="n">${R.length}</span></h2>${R.length?R.map((r,i)=>`<div class="pc" style="cursor:default${D.editing===r.id?';border-color:var(--gold)':''}"><div class="row"><b class="grow">📡 ${esc(r.label||r.from||'Vox')}</b><button class="sm pri" data-act="vfire" data-id="${esc(r.id)}">Send</button><button class="sm" data-act="vedit" data-id="${esc(r.id)}">Edit</button><button class="sm ghost" data-act="up" data-p="voxReady" data-i="${i}" aria-label="Move up" ${i?'':'disabled'}>↑</button><button class="sm ghost" data-act="vrm" data-id="${esc(r.id)}" aria-label="Remove">✕</button></div><div class="muted">${esc(r.from||'Unknown source')} → ${esc(voxTo(r.to))} · ${esc((VSTY[r.style]||'').split(' ')[0])}</div><div style="white-space:pre-wrap">${esc(r.text)}</div></div>`).join(''):'<p class="empty">Nothing ready yet. Write your session’s transmissions on the left and save them as ready.</p>'}</section>
+ <section class="box vsent"><h2>Sent<span class="sp"></span><span class="n">${G.vox.length}</span></h2>${G.vox.length?G.vox.slice(0,40).map(v=>`<div class="pc" style="cursor:default"><div class="row"><b class="grow">${esc((v.data||{}).from||'Unknown source')}</b><span class="muted">${esc(new Date(v.created_at).toLocaleString([],{weekday:'short',hour:'numeric',minute:'2-digit'}))}</span><button class="sm ghost" data-act="vdel" data-id="${esc(v.id)}" title="Remove from players' logs">Retract</button></div><div class="muted">→ ${esc(voxTo(v.chars))}</div><div style="white-space:pre-wrap">${esc((v.data||{}).text||'')}</div></div>`).join(''):'<p class="empty">Nothing sent yet.</p>'}</section></div>`;}
 function vVoxDrawer(){const D=G.voxDraft;const chars=G.chars.map(charInfo);const R=G.data.voxReady||[];
  return`<p class="muted" style="margin:0">Players get an “Incoming vox” alert on their sheet or map, then it stays in their Vox log. Save one as <b>ready</b> to get a one-tap button in the command bar.</p>
   <label>From (what the players see)<input id="vFrom" list="vFromList" value="${esc(D.from||'')}" placeholder="Unknown source"></label>
@@ -778,14 +849,11 @@ async function voxSend(m){if(!m.text){toast('Write the message first.');return f
 const root=document.body;
 root.addEventListener('input',e=>{const el=e.target;if(el.closest('#lock'))return;
  if(el.dataset.k){setPath(G.data,el.dataset.k,el.value);dirty();return;}
- if(el.dataset.e&&G.edit){let v=el.value;if(el.type==='number')v=v===''?null:+v;setPath(G.edit.d,el.dataset.e,v);
-  G.edit.changed.add(/^(src\.weapons|state\.inv)/.test(el.dataset.e)?el.dataset.e.split('.').slice(0,2).join('.'):el.dataset.e);updApply();return;}
  if(el.id==='npcq'){G.npcq=el.value;const pos=el.selectionStart;const box=$('#pNpcs');pend.delete('#pNpcs');box.innerHTML=box._h=vNpcs();const n=$('#npcq');if(n){n.focus();n.setSelectionRange(pos,pos);}return;}
  if(el.id==='vFrom')G.voxDraft.from=el.value;if(el.id==='vText')G.voxDraft.text=el.value;if(el.id==='vLabel')G.voxDraft.label=el.value;
  if(el.id==='pQ')G.pollDraft.q=el.value;if(el.id==='pO')G.pollDraft.o=el.value;
  if(el.id==='gSeed'&&G.gen)G.gen.seed=el.value;
 });
-function updApply(){const n=G.edit.changed.size;const a=$('[data-act=eapply]'),c=$('[data-act=ecancel]'),t=$('#eCount');if(a)a.disabled=!n;if(c)c.disabled=!n;if(t)t.textContent=n?n+' change'+(n>1?'s':'')+' not applied yet':'No changes yet';}
 root.addEventListener('change',e=>{const el=e.target;if(el.closest('#lock'))return;
  if(el.dataset.ck){setPath(G.data,el.dataset.ck,el.checked);const r=el.closest('.ck-row');if(r)r.classList.toggle('done',el.checked);dirty();render();return;}
  if(el.dataset.ch){let v=el.value;if(/attitude|standing/.test(el.dataset.ch))v=+v;setPath(G.data,el.dataset.ch,v);dirty();render();return;}
@@ -794,17 +862,18 @@ root.addEventListener('change',e=>{const el=e.target;if(el.closest('#lock'))retu
  if(el.dataset.n!=null&&el.dataset.i!=null){const n=G.data.npcs[+el.dataset.i];if(!n)return;n[el.dataset.n]=el.value===''?null:+el.value;dirty();const t=npcToken(n);
   if(t&&['hp','maxHp','ac','speed'].includes(el.dataset.n))tokPut(Object.assign({},t,{[el.dataset.n]:n[el.dataset.n]}));render();return;}
  if(el.id==='pF')G.pollDraft.free=el.checked;
+ if(el.id==='pcSneaky')G.sneaky=el.checked;
  if(el.id==='vStyle')G.voxDraft.style=el.value;
  if((el.id==='gTheme'||el.id==='gSize')&&G.gen){G.gen.theme=$('#gTheme').value;G.gen.size=$('#gSize').value;}
 });
 root.addEventListener('keydown',e=>{
- if(e.key!=='Enter'||e.target.tagName!=='INPUT')return;const map={newGoal:'addgoal',newArc:'addarc',newClock:'addclock',newFac:'addfac',newNpc:'addnpc',newItem:'eaddi',newMs:'addms',lPin:null};
+ if(e.key!=='Enter'||e.target.tagName!=='INPUT')return;const map={newGoal:'addgoal',newArc:'addarc',newClock:'addclock',newFac:'addfac',newNpc:'addnpc',pcCondIn:'pccond',newMs:'addms',lPin:null};
  const a=map[e.target.id];if(a){e.preventDefault();const b=e.target.parentElement.querySelector(`[data-act=${a}]`);if(b)b.click();}});
 $('#drawer').addEventListener('click',e=>{if(e.target.id==='drawer')closeDrawer();});
-function openDrawer(type,id){if(G.edit&&G.edit.changed.size&&!confirm('Discard your unapplied changes?'))return false;G.edit=null;
- G.drawer={type,id};if(type==='pc'){const r=G.chars.find(x=>x.id===id);if(r)G.edit={id,d:clone(r.data),changed:new Set()};}
+function openDrawer(type,id){
+ G.drawer={type,id};
  $('#dBody')._h='';render();setTimeout(()=>{$('#dBody').scrollTop=0;},0);return true;}
-function closeDrawer(){if(G.edit&&G.edit.changed.size&&!confirm('Discard your unapplied changes?'))return;G.edit=null;G.drawer=null;render();}
+function closeDrawer(){G.drawer=null;render();}
 root.addEventListener('click',async e=>{
  if(e.target.matches('input,select,textarea,label'))return;
  const b=e.target.closest('[data-act]');if(!b||b.closest('#lock'))return;const a=b.dataset.act;const D=G.data;if(!D)return;
@@ -817,8 +886,11 @@ root.addEventListener('click',async e=>{
    const sign=/dmg$/.test(a)?-1:1;if(a[0]==='t'){const t=mapToks()[b.dataset.id];if(!t)return;const base=t.hp==null?(+t.maxHp||0):+t.hp;const hp=Math.max(0,Math.min(+t.maxHp||Infinity,base+sign*v));await tokPut(Object.assign({},t,{hp}));}
    else{const n=D.npcs.find(x=>x.id===b.dataset.id);if(!n)return;const base=n.hp==null?(+n.maxHp||0):+n.hp;n.hp=Math.max(0,Math.min(+n.maxHp||Infinity,base+sign*v));dirty();render();}
    if(inp)inp.value='';break;}
-  case'pccond':{let c=b.dataset.c;if(!c){const i=document.getElementById('pcCondIn');c=i&&i.value.trim().slice(0,40);if(!c)return;}await pcCond(b.dataset.id,c,false);break;}
-  case'pccondx':await pcCond(b.dataset.id,b.dataset.c,true);break;
+  case'pccond':{let c=b.dataset.c;if(!c){const i=document.getElementById('pcCondIn');c=i&&i.value.trim().slice(0,40);if(!c)return;i.value='';}pcCond(b.dataset.id,c,false);break;}
+  case'pccondx':pcCond(b.dataset.id,b.dataset.c,true);break;
+  case'pcinsp':{const r=G.allChars.find(x=>x.id===b.dataset.id);if(!r)break;const on=!((r.data||{}).state||{}).insp;pcWrite(b.dataset.id,d=>{d.state.insp=on;},d=>`${((d.src&&d.src.name)||'?').split(',')[0]}: Heroic Inspiration ${on?'given':'taken away'}.`);break;}
+  case'pcmeter':{const k=b.dataset.k,n=+b.dataset.d,q=G.sneaky;pcWrite(b.dataset.id,d=>{d.state[k]=Math.max(0,Math.min(100,(+d.state[k]||0)+n));ladSync(d.state,k,q);});break;}
+  case'showtest':G.showTest=!G.showTest;lsSet('rtm.gm.showtest',G.showTest?'1':null);filterChars();if(G.drawer&&G.drawer.type==='pc'&&!G.chars.some(r=>r.id===G.drawer.id))G.drawer=null;render();break;
   case'tcond':{const t=mapToks()[b.dataset.id];if(!t)return;const c=new Set(t.cond||[]);c.has(b.dataset.c)?c.delete(b.dataset.c):c.add(b.dataset.c);await tokPut(Object.assign({},t,{cond:[...c]}));break;}
   case'tdel':{const t=mapToks()[b.dataset.id];if(!t||!confirm(`Remove ${t.name||'this token'} from the map?`))return;try{await rpc('map_token_del',{p_party:G.code,p_pin:G.pin,p_id:t.id});try{G.mchan.send({type:'broadcast',event:'del',payload:{id:t.id}});}catch(err){}delete G.map.tokens[t.id];G.drawer=null;render();}catch(err){toast(err.message);}break;}
   case'tok2npc':{const t=mapToks()[b.dataset.id];if(!t)return;const id=uid();D.npcs.unshift({id,name:t.name||'NPC',faction:'',role:'',attitude:-1,status:'alive',where:'',notes:'',secret:'',hp:t.hp,maxHp:t.maxHp,ac:t.ac,speed:t.speed});dirty();await tokPut(Object.assign({},t,{npcRef:id}));openDrawer('npc',id);break;}
@@ -826,7 +898,7 @@ root.addEventListener('click',async e=>{
   case'darc':openDrawer('arc',b.dataset.id);break;
   case'dnpc':openDrawer('npc',b.dataset.id);break;
   case'dpoll':openDrawer('poll');break;
-  case'dvox':openDrawer('vox');break;
+  case'dvox':setTab('vox');break;
   case'tab':setTab(b.dataset.v);break;
   case'shshow':{const s=curShop();if(!s)break;G.data.shopShow=s.id;dirty();schedFront(true);toast(`Players can now see ${s.name}.`,true);render();break;}
   case'shhide':{G.data.shopShow=null;dirty();schedFront(true);toast('Shop hidden from players.',true);render();break;}
@@ -869,11 +941,12 @@ root.addEventListener('click',async e=>{
   case'ithr':await giveThrones(G.items.thr);break;
   case'vto':{const t=G.voxDraft.to;const i=t.indexOf(b.dataset.id);i<0?t.push(b.dataset.id):t.splice(i,1);Object.assign(G.voxDraft,voxFromForm(),{to:t});render();break;}
   case'vtoall':Object.assign(G.voxDraft,voxFromForm(),{to:[]});render();break;
-  case'vsend':{const m=voxFromForm();if(await voxSend(m)){G.voxDraft={to:[],style:m.style};render();}break;}
+  case'vsend':{const m=voxFromForm();if(await voxSend(m)){G.voxDraft={to:[],style:m.style};pend.delete('#tabView');$('#tabView')._h='';render();}break;}
+  case'vnew':G.voxDraft={to:[],style:G.voxDraft.style||'static'};pend.delete('#tabView');$('#tabView')._h='';render();break;
   case'vsave':{const m=voxFromForm();if(!m.text){toast('Write the message first.');break;}const R=D.voxReady;const ed=G.voxDraft.editing;const i=ed?R.findIndex(r=>r.id===ed):-1;
-   const r=Object.assign({id:ed||uid()},m);i>=0?R.splice(i,1,r):R.push(r);dirty();G.voxDraft={to:[],style:m.style};toast('Saved. It’s a button in the command bar now.',true);render();break;}
+   const r=Object.assign({id:ed||uid()},m);i>=0?R.splice(i,1,r):R.push(r);dirty();G.voxDraft={to:[],style:m.style};pend.delete('#tabView');$('#tabView')._h='';toast('Saved. It’s a button in the command bar now.',true);render();break;}
   case'vfire':{const r=D.voxReady.find(x=>x.id===b.dataset.id);if(!r)break;if(!confirm(`Send “${r.label||r.from}” to ${voxTo(r.to)} now?`))break;await voxSend(r);break;}
-  case'vedit':{const r=D.voxReady.find(x=>x.id===b.dataset.id);if(!r)break;G.voxDraft=Object.assign({},r,{to:[...(r.to||[])],editing:r.id});openDrawer('vox');render();break;}
+  case'vedit':{const r=D.voxReady.find(x=>x.id===b.dataset.id);if(!r)break;G.voxDraft=Object.assign({},r,{to:[...(r.to||[])],editing:r.id});if(G.tab!=='vox')setTab('vox');pend.delete('#tabView');$('#tabView')._h='';render();window.scrollTo(0,0);break;}
   case'vrm':{const i=D.voxReady.findIndex(x=>x.id===b.dataset.id);if(i>=0&&confirm('Remove this ready message?')){D.voxReady.splice(i,1);dirty();render();}break;}
   case'vdel':if(confirm('Retract this vox? It disappears from players’ logs.')){try{await rpc('vox_delete',{p_party:G.code,p_pin:G.pin,p_id:b.dataset.id});await loadVox();}catch(err){toast(err.message);}}break;
   case'dfactions':openDrawer('factions');break;
@@ -902,11 +975,6 @@ root.addEventListener('click',async e=>{
    dirty();G.drawer=null;render();toast(`Added ${n} item${n===1?'':'s'}.`,true);break;}
   case'export':{const s=D.story;const out={arcs:s.arcs.map(a=>({title:a.title,kind:a.kind,status:a.status,summary:a.summary,milestones:a.milestones.map(m=>({text:m.text,done:m.done}))})),goals:s.goals.map(g=>g.text),clocks:s.clocks.map(c=>({name:c.name,size:c.size,filled:c.filled}))};
    const txt=JSON.stringify(out,null,2);try{await navigator.clipboard.writeText(txt);toast('Story copied as JSON.',true);}catch(err){$('#impTxt').value=txt;toast('Copy didn’t work; the JSON is in the box.');}break;}
-  case'ecancel':{const id=G.edit.id;G.edit=null;openDrawer('pc',id);break;}
-  case'eaddw':G.edit.d.src.weapons=G.edit.d.src.weapons||[];G.edit.d.src.weapons.push({name:'New weapon',atk:'',dmg:''});G.edit.changed.add('src.weapons');render();break;
-  case'eaddi':{const t=val('newItem');if(!t)return;const q=+$('#newQty').value||1;G.edit.d.state.inv.push({id:'g'+uid(),name:t,qty:q,cat:'gear'});G.edit.changed.add('state.inv');render();break;}
-  case'erm':getPath(G.edit.d,b.dataset.p).splice(+b.dataset.i,1);G.edit.changed.add(b.dataset.p);render();break;
-  case'eapply':await applyEdit();break;
   case'pinreset':if(confirm(`Clear ${b.dataset.name}'s player PIN? Their player sets a new one next time.`)){try{await rpc('char_reset',{p_party:G.code,p_gm_pin:G.pin,p_char:b.dataset.id});toast('PIN cleared.',true);await loadChars();}catch(err){toast(err.message);}}break;
   case'maplive':await mapMeta(m=>{m.live=b.dataset.v==='1';},b.dataset.v==='1'?'Map revealed to players.':'Map hidden from players.');break;
   case'nextturn':case'prevturn':await mapMeta(m=>{const I=m.init;const toks=G.map.tokens||{};const order=(I.order||[]).filter(id=>toks[id]);if(!order.length)return false;let i=order.indexOf(I.order[I.turn]);if(i<0)i=0;
@@ -920,17 +988,6 @@ root.addEventListener('click',async e=>{
   case'pdel':if(confirm('Remove this poll for everyone?')){try{await rpc('poll_delete',{p_party:G.code,p_pin:G.pin,p_group:b.dataset.g});loadPolls();}catch(err){toast(err.message);}}break;
  }
 });
-async function applyEdit(){
- const E=G.edit;if(!E||!E.changed.size)return;
- try{const rows=await rpc('party_list',{p_party:G.code});const fresh=rows.find(x=>x.id===E.id);if(!fresh){toast('That character no longer exists.');return;}
-  const d=clone(fresh.data);d.src=d.src||{};d.state=d.state||{};
-  E.changed.forEach(p=>{const v=getPath(E.d,p);setPath(d,p,v===undefined?null:clone(v));});
-  d.updatedAt=Date.now();
-  await rpc('party_save',{p_party:G.code,p_id:E.id,p_data:Object.assign({},d,{_auth:G.pin})});
-  try{G.pchan.send({type:'broadcast',event:'changed',payload:{t:Date.now()}});}catch(err){}
-  toast('Applied to '+((d.src&&d.src.name)||'the sheet')+'.',true);G.edit=null;await loadChars();openDrawer('pc',E.id);
- }catch(err){toast('Couldn’t apply: '+(err.message||'unknown error'));}
-}
 // Write one token as GM, tell the map (and players, unless it's secret), and keep a linked NPC record's HP in step.
 async function tokPut(t){
  try{await rpc('map_token_put',{p_party:G.code,p_pin:G.pin,p_token:t});G.map.tokens[t.id]=t;
