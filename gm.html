@@ -301,7 +301,7 @@ function vParty(){
    <div class="muted" style="margin-top:-3px">${esc(c.player?c.player+' · ':'')}${esc(c.cls)}</div>
    ${hpBar(c.hp,c.max)}
    <div class="stats"><span>HP <b>${c.hp}/${c.max}${c.temp?' +'+c.temp:''}</b></span><span>AC <b>${esc(c.ac==null?'–':c.ac)}</b></span><span>PP <b>${c.pp}</b></span>${t&&t.init!=null&&t.init!==''?`<span>Init <b>${esc(t.init)}</b></span>`:''}${c.corruption?`<span>Corr <b style="${c.corruption>=25?'color:#ff8487':''}">${c.corruption}</b></span>`:''}${c.insanity?`<span>Ins <b>${c.insanity}</b></span>`:''}${c.thrones!=null?`<span>₮ <b style="${c.thrones<0?'color:#ff8487':''}">${c.thrones.toLocaleString()}</b></span>`:''}</div>
-   ${t&&t.cond&&t.cond.length?`<div class="row">${t.cond.map(x=>`<span class="tag bad">${esc(x)}</span>`).join('')}</div>`:''}
+   ${(()=>{const cs=[...new Set([...pcConds(r),...((t&&t.cond)||[])])];return cs.length?`<div class="row">${cs.map(x=>`<span class="tag bad">${esc(x)}</span>`).join('')}</div>`:'';})()}
    ${G.data.pcNotes[c.id]?`<div class="muted" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">📝 ${esc(G.data.pcNotes[c.id])}</div>`:''}</div>`;}).join('');
  const comps=G.data.npcs.filter(n=>n.companion).map(n=>{const t=npcToken(n);const st=t||n;
   return combatCard(st,{act:t?'dtok':'dnpc',id:t?t.id:n.id,name:n.name||'Unnamed',sub:[n.role,n.faction].filter(Boolean).join(' · '),kind:t?'t':'n',onMap:!!t});}).join('');
@@ -407,10 +407,28 @@ function vTok(id){const t=mapToks()[id];if(!t){G.drawer=null;return'';}const ref
   <label class="ck"><input type="checkbox" data-tf="free" ${t.free?'checked':''}> Players can move it</label>
   <div class="row" style="margin-top:6px">${ref?`<button class="sm" data-act="dnpc" data-id="${esc(ref.id)}">Open ${esc(ref.name)} in NPC list</button>`:`<button class="sm" data-act="tok2npc" data-id="${esc(id)}">Save to NPC list</button>`}<span style="flex:1"></span><button class="sm bad" data-act="tdel" data-id="${esc(id)}">Remove from map</button></div>
   <p class="muted" style="margin:0">Changes show on the battle map for everyone right away. Move tokens on the map itself.</p>`;}
+const PC_CONDS=['Blinded','Charmed','Deafened','Exhaustion','Frightened','Grappled','Incapacitated','Invisible','Paralyzed','Petrified','Poisoned','Prone','Restrained','Stunned','Unconscious','Concentrating'];
+function pcConds(r){const c=r&&r.data&&r.data.state&&r.data.state.cond;return Array.isArray(c)?c.filter(x=>typeof x==='string'&&x):[];}
+/* Set or clear a condition on a player's character: it goes straight to their sheet. */
+async function pcCond(id,c,remove){if(!c)return;
+ try{const rows=await rpc('party_list',{p_party:G.code});const fresh=rows.find(r=>r.id===id);if(!fresh){toast('That character is gone.');return;}
+  const d=clone(fresh.data);d.state=d.state||{};let cs=Array.isArray(d.state.cond)?d.state.cond.filter(x=>typeof x==='string'&&x):[];const nm=((d.src&&d.src.name)||'?').split(',')[0];
+  const ex=cs.find(x=>/^Exhaustion/.test(x));const lv=ex?+((ex.match(/\d+/)||[])[0]||1):0;
+  if(remove){cs=cs.filter(x=>x!==c);const m=c.match(/^Exhaustion (\d)/);if(m&&+m[1]>1)cs.push('Exhaustion '+(+m[1]-1));}
+  else if(c==='Exhaustion'){cs=cs.filter(x=>!/^Exhaustion/.test(x));cs.push('Exhaustion '+Math.min(6,lv+1));}
+  else if(cs.includes(c))cs=cs.filter(x=>x!==c);else cs.push(c);
+  d.state.cond=cs;d.updatedAt=Date.now();
+  await rpc('party_save',{p_party:G.code,p_id:id,p_data:Object.assign({},d,{_auth:G.pin})});try{G.pchan.send({type:'broadcast',event:'changed',payload:{t:Date.now()}});}catch(err){}
+  toast(`${nm}: ${cs.length?cs.join(', '):'no conditions'}.`,true);await loadChars();render();
+ }catch(err){toast('Couldn’t change that condition: '+(err.message||'unknown error'));}}
 function vPc(id){const r=G.chars.find(x=>x.id===id);if(!r){G.drawer=null;return'';}const c=charInfo(r);
  return`<div class="stats"><span>HP <b>${c.hp}/${c.max}${c.temp?' +'+c.temp:''}</b></span><span>AC <b>${esc(c.ac==null?'–':c.ac)}</b></span><span>Speed <b>${c.speed}</b></span><span>PP <b>${c.pp}</b></span><span>Corruption <b>${c.corruption}</b></span><span>Insanity <b>${c.insanity}</b></span></div>
   <div class="muted">${esc(c.player?c.player+' · ':'')}${esc(c.cls)}</div>
   <div class="row">${G.claims.includes(id)?`<span class="tag ok">🔒 Player PIN set</span><button class="sm ghost" data-act="pinreset" data-id="${esc(id)}" data-name="${esc(c.name)}">Reset PIN</button>`:'<span class="tag">No player PIN yet. Their player sets one on their sheet.</span>'}</div>
+  <h2>Conditions<span class="sp"></span><span class="n">shows on their sheet</span></h2>
+  <div class="row" style="flex-wrap:wrap">${PC_CONDS.map(k=>{const cs=pcConds(r);const on=cs.some(x=>x===k||x.startsWith(k+' '));const ex=k==='Exhaustion'?cs.find(x=>/^Exhaustion/.test(x)):null;return `<button class="sm ${on?'on':''}" data-act="pccond" data-id="${esc(id)}" data-c="${k}">${ex?esc(ex)+' +1':k}</button>`;}).join('')}</div>
+  ${pcConds(r).length?`<div class="row" style="flex-wrap:wrap">${pcConds(r).map(x=>`<button class="sm bad" data-act="pccondx" data-id="${esc(id)}" data-c="${esc(x)}" title="Remove">${esc(x)} ✕</button>`).join('')}</div>`:''}
+  <div class="row"><input id="pcCondIn" placeholder="Other condition" style="flex:1"><button class="sm" data-act="pccond" data-id="${esc(id)}" data-c="">Add</button></div>
   <label>Private GM notes<textarea data-k="pcNotes.${esc(id)}">${esc(G.data.pcNotes[id]||'')}</textarea></label>
   ${editor()}`;}
 function editor(){
@@ -799,6 +817,8 @@ root.addEventListener('click',async e=>{
    const sign=/dmg$/.test(a)?-1:1;if(a[0]==='t'){const t=mapToks()[b.dataset.id];if(!t)return;const base=t.hp==null?(+t.maxHp||0):+t.hp;const hp=Math.max(0,Math.min(+t.maxHp||Infinity,base+sign*v));await tokPut(Object.assign({},t,{hp}));}
    else{const n=D.npcs.find(x=>x.id===b.dataset.id);if(!n)return;const base=n.hp==null?(+n.maxHp||0):+n.hp;n.hp=Math.max(0,Math.min(+n.maxHp||Infinity,base+sign*v));dirty();render();}
    if(inp)inp.value='';break;}
+  case'pccond':{let c=b.dataset.c;if(!c){const i=document.getElementById('pcCondIn');c=i&&i.value.trim().slice(0,40);if(!c)return;}await pcCond(b.dataset.id,c,false);break;}
+  case'pccondx':await pcCond(b.dataset.id,b.dataset.c,true);break;
   case'tcond':{const t=mapToks()[b.dataset.id];if(!t)return;const c=new Set(t.cond||[]);c.has(b.dataset.c)?c.delete(b.dataset.c):c.add(b.dataset.c);await tokPut(Object.assign({},t,{cond:[...c]}));break;}
   case'tdel':{const t=mapToks()[b.dataset.id];if(!t||!confirm(`Remove ${t.name||'this token'} from the map?`))return;try{await rpc('map_token_del',{p_party:G.code,p_pin:G.pin,p_id:t.id});try{G.mchan.send({type:'broadcast',event:'del',payload:{id:t.id}});}catch(err){}delete G.map.tokens[t.id];G.drawer=null;render();}catch(err){toast(err.message);}break;}
   case'tok2npc':{const t=mapToks()[b.dataset.id];if(!t)return;const id=uid();D.npcs.unshift({id,name:t.name||'NPC',faction:'',role:'',attitude:-1,status:'alive',where:'',notes:'',secret:'',hp:t.hp,maxHp:t.maxHp,ac:t.ac,speed:t.speed});dirty();await tokPut(Object.assign({},t,{npcRef:id}));openDrawer('npc',id);break;}
