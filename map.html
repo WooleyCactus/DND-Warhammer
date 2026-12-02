@@ -132,6 +132,7 @@ body.embed .hud .chip{display:none}
 </div></div>
 
 <script src="mapgen.js"></script>
+<script src="footfall-maps.js"></script>
 <script>
 const SUPA_URL='https://xpljuyatduvrbhiwfbwn.supabase.co';
 const SUPA_KEY='sb_publishable_zU8au39xaYFxmL3cZH09gQ_w95iJkD5';
@@ -588,6 +589,10 @@ function gmPanel(){
  <div class="row"><label style="flex:1">Seed (same seed = same map)<input id="gSeed" value="${esc(g.seed)}"></label><button data-act="reroll" title="New seed" style="align-self:flex-end">🎲</button></div>
  <button class="pri" data-act="gen">${S.meta?'Replace map':'Generate map'}</button>
  <p class="muted" style="margin:0">New maps start hidden from players. Starting combat reveals it, or use Reveal on the Turn tab.</p>
+ ${typeof FOOTFALL_MAPS!=='undefined'?`<h3>Footfall locations</h3>
+ <label>Ready-made map<select id="ffPick">${FOOTFALL_MAPS.map(f=>`<option value="${esc(f.key)}" ${S.ff===f.key?'selected':''}>${esc(f.name)}</option>`).join('')}</select></label>
+ <p class="muted" style="margin:0">${esc((FOOTFALL_MAPS.find(f=>f.key===S.ff)||FOOTFALL_MAPS[0]).blurb)} Rooms marked 🔒 (back rooms) stay hidden from players until you tap them.</p>
+ <button class="pri" data-act="ffload">Load this location</button>`:''}
  ${S.meta?`<h3>Edit terrain</h3><div class="row"><button data-act="mode-move" class="${S.mode==='move'?'on':''}">Move tokens</button><button data-act="mode-paint" class="${S.mode==='paint'?'on':''}">Paint</button></div>
  ${S.mode==='paint'?`<div class="chips">${[['.','Floor'],['#','Wall'],['+','Door'],['c','Cover'],['d','Rubble'],['h','Hazard'],[' ','Erase']].map(([k,n])=>`<button data-brush="${k}" class="${S.brush===k?'on':''}">${n}</button>`).join('')}</div><p class="muted" style="margin:0">Drag across the map to paint. Two fingers still pan and zoom.</p>`:''}
  <h3>Add enemies</h3>
@@ -629,6 +634,13 @@ $('#side').addEventListener('click',e=>{
     const p=nearestWalk(m,anchor.x,anchor.y,s,(x,y,ss)=>Object.values(placed).some(o=>x<o.x+o.s&&x+ss>o.x&&y<o.y+o.s&&y+ss>o.y));
     if(p){placed[tk.id]={x:p.x,y:p.y,s};if(p.x!==tk.x||p.y!==tk.y)saveToken(Object.assign({},tk,{x:p.x,y:p.y}));}});
    changed();break;}
+  case'ffload':{const f=FOOTFALL_MAPS.find(x=>x.key===($('#ffPick')&&$('#ffPick').value||S.ff));if(!f)return;
+   if(S.meta&&!confirm('Replace the current map with '+f.name+' for everyone? Tokens stay and get moved to open squares.'))return;
+   const m=ffMeta(f,S.meta);S.meta=m;terrainDirty();S.fitted=true;fit();saveMeta(true);
+   const placed={};Object.values(S.tokens).forEach(tk=>{const s=tk.size||1;const anchor=tk.kind==='pc'?m.start:m.foe;
+    const p=nearestWalk(m,anchor.x,anchor.y,s,(x,y,ss)=>Object.values(placed).some(o=>x<o.x+o.s&&x+ss>o.x&&y<o.y+o.s&&y+ss>o.y));
+    if(p){placed[tk.id]={x:p.x,y:p.y,s};if(p.x!==tk.x||p.y!==tk.y)saveToken(Object.assign({},tk,{x:p.x,y:p.y}));}});
+   changed();toast(f.name+' loaded. It\u2019s hidden from players until you reveal it.');break;}
   case'room':toggleRoom(b.dataset.id);break;
   case'rinit':rollRoomInit(b.dataset.id);break;
   case'sroll':if(t&&t.sheet)sheetRoll(t,+b.dataset.i);break;
@@ -667,6 +679,7 @@ $('#side').addEventListener('change',e=>{
  if(el.dataset.f&&t){const f=el.dataset.f;let v=el.value;if(['hp','maxHp','ac','speed','size'].includes(f))v=v===''?null:+v;
   const nt=Object.assign({},t,{[f]:v});if(f==='size'&&!walkable(S.meta,t.x,t.y,v)){const p=freeSpot(t.x,t.y,v,t.id);if(p){nt.x=p.x;nt.y=p.y;}}saveToken(nt);return;}
  if(el.dataset.flag&&t){saveToken(Object.assign({},t,{[el.dataset.flag]:el.checked}));return;}
+ if(el.id==='ffPick'){S.ff=el.value;renderPanel(true);return;}
  if(el.id==='gTheme'||el.id==='gSize'||el.id==='gSeed'){S.gen={theme:$('#gTheme').value,size:$('#gSize').value,seed:$('#gSeed').value};}
 });
 $('#side').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='pin')$('[data-act=pin]').click();});

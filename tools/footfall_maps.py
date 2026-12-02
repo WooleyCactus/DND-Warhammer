@@ -1,0 +1,534 @@
+#!/usr/bin/env python3
+"""Builds footfall-maps.js: hand-laid battle maps for Footfall (town overview, bars, shops, landmarks).
+Terrain codes match mapgen.js: ' ' void, '.' floor, '#' wall, '+' door, 'c' cover (half cover, difficult),
+'d' difficult, 'h' hazard. Rooms are labelled zones; rooms with on=False start hidden from players.
+Run: python3 tools/footfall_maps.py  (writes footfall-maps.js next to map.html)."""
+import json, os
+
+
+class M:
+    def __init__(s, key, name, w, h, blurb):
+        s.key, s.name, s.w, s.h, s.blurb = key, name, w, h, blurb
+        s.g = [[' '] * w for _ in range(h)]
+        s.rooms = []
+        s.start = s.foe = None
+
+    def put(s, x, y, c):
+        if 0 <= x < s.w and 0 <= y < s.h:
+            s.g[y][x] = c
+
+    def fill(s, x0, y0, x1, y1, c='.'):
+        for y in range(y0, y1 + 1):
+            for x in range(x0, x1 + 1):
+                s.put(x, y, c)
+
+    def box(s, x0, y0, x1, y1, floor='.'):
+        """Walls on the border, floor inside. Doesn't overwrite existing floor on the border (so boxes can share space)."""
+        for y in range(y0, y1 + 1):
+            for x in range(x0, x1 + 1):
+                edge = x in (x0, x1) or y in (y0, y1)
+                if edge:
+                    if s.g[y][x] in (' ',):
+                        s.put(x, y, '#')
+                else:
+                    s.put(x, y, floor)
+
+    def wallbox(s, x0, y0, x1, y1):
+        for x in range(x0, x1 + 1):
+            s.put(x, y0, '#'); s.put(x, y1, '#')
+        for y in range(y0, y1 + 1):
+            s.put(x0, y, '#'); s.put(x1, y, '#')
+
+    def hline(s, x0, x1, y, c):
+        for x in range(x0, x1 + 1): s.put(x, y, c)
+
+    def vline(s, x, y0, y1, c):
+        for y in range(y0, y1 + 1): s.put(x, y, c)
+
+    def pts(s, c, *xy):
+        for x, y in xy: s.put(x, y, c)
+
+    def room(s, name, x0, y0, x1, y1, on=True):
+        s.rooms.append({'id': 'r%d' % (len(s.rooms) + 1), 'name': name, 'x0': x0, 'y0': y0, 'x1': x1, 'y1': y1, 'on': on})
+
+    def edge_walls(s):
+        """Any void touching floor becomes wall, so open edges read as the edge of the map."""
+        walk = set('.+cdh')
+        out = [r[:] for r in s.g]
+        for y in range(s.h):
+            for x in range(s.w):
+                if s.g[y][x] != ' ':
+                    continue
+                for dy in (-1, 0, 1):
+                    for dx in (-1, 0, 1):
+                        yy, xx = y + dy, x + dx
+                        if 0 <= yy < s.h and 0 <= xx < s.w and s.g[yy][xx] in walk:
+                            out[y][x] = '#'
+        s.g = out
+        # floor on the map border becomes wall
+        for x in range(s.w):
+            for y in (0, s.h - 1):
+                if s.g[y][x] in walk: s.g[y][x] = '#'
+        for y in range(s.h):
+            for x in (0, s.w - 1):
+                if s.g[y][x] in walk: s.g[y][x] = '#'
+
+    def check(s):
+        walk = set('.+cdh')
+        cells = [[c for c in r] for r in s.g]
+        sx, sy = s.start
+        assert cells[sy][sx] in walk, (s.key, 'start not walkable', s.start)
+        fx, fy = s.foe
+        assert cells[fy][fx] in walk, (s.key, 'foe not walkable', s.foe)
+        seen = {(sx, sy)}; q = [(sx, sy)]
+        while q:
+            x, y = q.pop()
+            for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                n = (x + dx, y + dy)
+                if 0 <= n[0] < s.w and 0 <= n[1] < s.h and n not in seen and cells[n[1]][n[0]] in walk:
+                    seen.add(n); q.append(n)
+        total = [(x, y) for y in range(s.h) for x in range(s.w) if cells[y][x] in walk]
+        cut = [p for p in total if p not in seen]
+        if cut:
+            print('WARN', s.key, 'unreachable cells:', len(cut), cut[:6])
+        if s.rooms:
+            lost = [p for p in total if not any(r['x0'] - 1 <= p[0] <= r['x1'] + 1 and r['y0'] - 1 <= p[1] <= r['y1'] + 1 for r in s.rooms)]
+            if lost:
+                print('WARN', s.key, 'cells outside every room:', len(lost), lost[:6])
+
+    def out(s):
+        s.edge_walls()
+        s.check()
+        return {'key': s.key, 'name': s.name, 'blurb': s.blurb, 'w': s.w, 'h': s.h, 'theme': 'footfall',
+                'seed': s.key, 'cells': ''.join(''.join(r) for r in s.g),
+                'start': {'x': s.start[0], 'y': s.start[1]}, 'foe': {'x': s.foe[0], 'y': s.foe[1]},
+                'rooms': s.rooms}
+
+
+MAPS = []
+
+
+def reg(f):
+    MAPS.append(f().out())
+    return f
+
+
+# ---------------------------------------------------------------- TOWN
+@reg
+def town():
+    m = M('town', 'Footfall: the Spine and districts', 84, 60,
+          'The whole town at 5 ft squares: the Spine runs east to west, every district opens off it. Use for chases, ambushes in the street, or a riot.')
+    # The Spine: main street, y 26..33
+    m.fill(1, 26, 82, 33)
+    m.room('The Spine', 1, 26, 82, 33)
+    # market carts / barricades along the Spine
+    for x in (8, 22, 36, 50, 64, 76):
+        m.pts('c', (x, 28), (x + 1, 28), (x, 31), (x + 1, 31))
+    m.pts('d', (30, 29), (31, 29), (31, 30), (57, 30), (58, 30), (58, 31))
+    # --- The Claw (docks), west, north of Spine
+    m.fill(1, 2, 24, 25)
+    m.room('The Claw (docks)', 1, 2, 24, 25)
+    # docking pads: open drops (hazard) with walkways
+    m.fill(3, 4, 10, 10, 'h'); m.fill(14, 4, 22, 10, 'h')
+    m.hline(3, 10, 11, '.'); m.hline(14, 22, 11, '.')
+    # cargo stacks
+    for (x, y) in ((3, 14), (7, 14), (11, 14), (15, 14), (19, 14), (3, 19), (11, 19), (19, 19)):
+        m.fill(x, y, x + 2, y + 1, 'c')
+    m.fill(6, 21, 9, 23, '#')  # crane foot
+    m.wallbox(13, 21, 18, 25); m.fill(14, 22, 17, 24, '.'); m.put(15, 25, '+')
+    m.room("Ironjaw's crane", 14, 22, 17, 24)
+    # --- Junk Tithe: west, south of Spine (the Claw)
+    m.wallbox(1, 34, 20, 47); m.fill(2, 35, 19, 46, '.')
+    m.put(10, 34, '+'); m.put(11, 34, '+')
+    for (x, y) in ((3, 37), (8, 38), (14, 37), (4, 42), (10, 43), (15, 42)):
+        m.fill(x, y, x + 2, y + 1, 'd')
+    m.pts('c', (7, 40), (13, 40), (17, 45))
+    m.room('The Junk Tithe', 2, 35, 19, 46)
+    # --- The Hush: south-west lower decks via a ramp
+    m.wallbox(1, 47, 34, 58); m.fill(2, 48, 33, 57, '.')
+    m.put(18, 47, '+')
+    for i in range(14):
+        m.put(3 + (i * 7) % 29, 49 + (i * 5) % 8, 'd'); m.put(4 + (i * 7) % 29, 49 + (i * 5) % 8, 'd')
+    m.fill(24, 50, 27, 53, 'h')  # flooded sump
+    m.fill(8, 51, 9, 55, '#'); m.fill(15, 49, 16, 52, '#'); m.fill(30, 54, 31, 57, '#')
+    m.room('The Hush (lower decks)', 2, 48, 33, 57)
+    # ramp from Spine down to the Hush
+    m.wallbox(21, 34, 34, 47); m.fill(22, 35, 33, 46, '.')
+    m.put(27, 34, '+'); m.put(28, 34, '+'); m.put(26, 47, '+'); m.put(27, 47, '+')
+    m.fill(22, 41, 24, 46, 'd'); m.pts('c', (30, 37), (31, 37))
+    # the Hush door on south wall of ramp hall leads into the Hush
+    m.room('Flophouse row', 22, 35, 33, 46)
+    m.put(18, 47, '#')  # keep Hush reached through flophouse row only
+    # --- Bazaar of Hulls: north centre, big gutted battleship hall
+    m.wallbox(25, 1, 54, 25); m.fill(26, 2, 53, 24, '.')
+    for x in (30, 31, 39, 40, 48, 49):
+        m.put(x, 25, '+')
+    # stall rows (cover)
+    for y in (5, 10, 15, 20):
+        for x0 in (28, 37, 46):
+            m.fill(x0, y, x0 + 4, y, 'c')
+    # fallen bulkhead pillars
+    m.fill(34, 7, 34, 8, '#'); m.fill(43, 12, 43, 13, '#'); m.fill(34, 17, 34, 18, '#')
+    m.room('Bazaar of Hulls', 26, 2, 53, 24)
+    # Brass Uncle's turret stall in the bazaar corner
+    m.wallbox(26, 2, 31, 6); m.fill(27, 3, 30, 5, '.'); m.put(29, 6, '+')
+    m.fill(28, 5, 30, 5, '.')
+    m.room("Brass Uncle's", 27, 3, 30, 5)
+    m.wallbox(48, 2, 53, 6); m.fill(49, 3, 52, 5, '.'); m.put(50, 6, '+')
+    m.room("Gaunt-Ghhul's stall", 49, 3, 52, 5)
+    # --- The Pit: north-east
+    m.wallbox(55, 1, 82, 25); m.fill(56, 2, 81, 24, '.')
+    m.put(66, 25, '+'); m.put(67, 25, '+'); m.put(75, 25, '+')
+    # the ring
+    m.wallbox(61, 7, 72, 17); m.fill(62, 8, 71, 16, '.')
+    m.put(66, 7, '+'); m.put(66, 17, '+')
+    m.pts('h', (64, 10), (69, 14))  # blood-slick
+    # tables
+    for (x, y) in ((57, 4), (57, 20), (76, 4), (76, 10), (58, 12)):
+        m.fill(x, y, x + 1, y + 1, 'c')
+    m.room('The Pit', 56, 2, 81, 24)
+    # Wazbolt's crashed fighter shack
+    m.wallbox(74, 18, 81, 24); m.fill(75, 19, 80, 23, '.'); m.put(74, 21, '+')
+    m.pts('c', (76, 20), (79, 22))
+    m.room("Wazbolt's", 75, 19, 80, 23)
+    # --- Gilded Grox: south of Spine, centre
+    m.wallbox(35, 34, 52, 46); m.fill(36, 35, 51, 45, '.')
+    m.put(43, 34, '+'); m.put(44, 34, '+')
+    for (x, y) in ((38, 37), (42, 37), (46, 37), (38, 41), (42, 41)):
+        m.fill(x, y, x + 1, y + 1, 'c')
+    m.hline(47, 50, 41, 'c')  # bar
+    m.room('The Gilded Grox', 36, 35, 51, 45)
+    # --- Shrine of the Last Light: south centre-east
+    m.wallbox(35, 47, 60, 58); m.fill(36, 48, 59, 57, '.')
+    m.put(47, 46, '+'); m.put(48, 46, '+')  # from the Grox? no: from passage below
+    m.put(47, 46, '#'); m.put(48, 46, '#')
+    for y in (50, 52, 54):
+        m.hline(39, 44, y, 'c'); m.hline(50, 55, y, 'c')
+    m.fill(46, 56, 49, 57, 'c')  # altar
+    m.room('Shrine of the Last Light', 36, 48, 59, 57)
+    # passage from Spine down to Shrine
+    m.wallbox(53, 34, 60, 47); m.fill(54, 35, 59, 46, '.')
+    m.put(56, 34, '+'); m.put(57, 34, '+'); m.put(56, 47, '+'); m.put(57, 47, '+')
+    m.pts('c', (54, 40), (59, 42))
+    m.room('Hacksaw Saint forge', 54, 35, 59, 46)
+    m.fill(58, 36, 59, 37, 'h')  # forge mouth
+    # --- Ledger House: east, south of Spine
+    m.wallbox(61, 34, 82, 50); m.fill(62, 35, 81, 49, '.')
+    m.put(70, 34, '+'); m.put(71, 34, '+')
+    m.hline(63, 80, 44, '#'); m.put(71, 44, '+')
+    for x in (64, 68, 72, 76):
+        m.fill(x, 38, x + 1, 39, 'c')
+    m.room('Ledger House', 62, 35, 81, 43)
+    m.room('Vault (Ledger House)', 62, 45, 81, 49, on=False)
+    m.start = (3, 29)
+    m.foe = (80, 30)
+    return m
+
+
+# ---------------------------------------------------------------- BARS
+@reg
+def grox():
+    m = M('grox', 'The Gilded Grox (tavern)', 34, 24,
+          "Ma Ketta's tavern, a former officers' wardroom. Common room, bar, kitchen, the private back room (Vell sit-down) and the stairs to the rooms. Street outside.")
+    m.fill(1, 1, 30, 4); m.room('The Spine (street)', 1, 1, 30, 4)
+    m.pts('c', (5, 2), (6, 2), (24, 3), (25, 3))  # carts
+    m.wallbox(1, 5, 30, 22)
+    m.fill(2, 6, 19, 21); m.room('Common room', 2, 6, 19, 21)
+    m.put(9, 5, '+'); m.put(10, 5, '+')
+    # tables (cover) and booths
+    for (x, y) in ((4, 8), (9, 9), (14, 8), (4, 13), (9, 14), (14, 13), (5, 18)):
+        m.fill(x, y, x + 1, y + 1, 'c')
+    m.hline(2, 4, 21, 'c')  # booth
+    # the bar
+    m.vline(17, 8, 17, 'c'); m.hline(17, 19, 18, 'c')
+    m.room('Behind the bar', 18, 7, 19, 17)
+    # kitchen
+    m.vline(20, 6, 21, '#'); m.put(20, 12, '+')
+    m.wallbox(20, 5, 30, 13); m.put(20, 12, '+')
+    m.fill(21, 6, 29, 12); m.room('Kitchen', 21, 6, 29, 12)
+    m.fill(27, 7, 29, 8, 'h')  # stove
+    m.hline(22, 25, 10, 'c')
+    m.put(30, 9, '+')  # back alley door
+    # back room
+    m.fill(21, 14, 29, 21); m.room('Back room (private)', 21, 14, 29, 21, on=False)
+    m.hline(21, 29, 13, '#'); m.put(20, 17, '+')
+    m.fill(23, 16, 27, 18, 'c')  # long table
+    m.put(29, 21, '+')  # bolt-hole
+    # stairs to rooms (difficult)
+    m.fill(2, 6, 3, 7, 'd')
+    # alley outside
+    m.fill(31, 6, 32, 22); m.room('Back alley', 31, 6, 32, 22)
+    m.wallbox(20, 5, 30, 22); m.put(20, 12, '+'); m.put(20, 17, '+'); m.put(30, 9, '+'); m.put(29, 21, '.'); m.put(30, 21, '+')
+    m.put(9, 5, '+'); m.put(10, 5, '+')
+    m.start = (10, 3); m.foe = (25, 17)
+    return m
+
+
+@reg
+def pit():
+    m = M('pit', 'The Pit (Ork bar and fight ring)', 34, 26,
+          "Kaptin Gitgrabba's Ork bar. Sunken ring in the middle (difficult to climb out of), crowd benches, the bar made from a gutted engine, and Gitgrabba's loft.")
+    m.wallbox(0, 0, 33, 25)
+    m.fill(1, 1, 32, 24); m.room('The Pit (bar floor)', 1, 1, 32, 24)
+    m.put(16, 25, '+'); m.put(17, 25, '+')
+    # ring: low wall with gaps, inner floor
+    m.wallbox(10, 7, 23, 17)
+    m.put(16, 7, '+'); m.put(10, 12, '+'); m.put(23, 12, '+'); m.put(17, 17, '+')
+    m.fill(11, 8, 22, 16, '.'); m.room('The ring', 11, 8, 22, 16)
+    m.pts('h', (13, 10), (14, 10), (19, 14))  # blood and promethium slick
+    m.pts('d', (16, 12), (17, 12), (12, 15), (21, 9))  # teef and junk
+    # crowd benches
+    for y in (5, 19):
+        m.hline(8, 14, y, 'c'); m.hline(19, 25, y, 'c')
+    m.vline(7, 9, 15, 'c'); m.vline(26, 9, 15, 'c')
+    # engine bar
+    m.fill(2, 2, 2, 10, 'c'); m.hline(2, 5, 10, 'c')
+    m.fill(1, 1, 1, 9, '#')
+    # Gitgrabba's loft (difficult stairs)
+    m.wallbox(26, 0, 33, 6); m.fill(27, 1, 32, 5)
+    m.put(29, 6, '+'); m.room("Gitgrabba's loft", 27, 1, 32, 5, on=False)
+    m.fill(30, 2, 31, 3, 'c')
+    m.fill(27, 7, 28, 8, 'd')
+    # squig pen
+    m.wallbox(1, 18, 6, 24); m.fill(2, 19, 5, 23, 'd'); m.put(6, 21, '+')
+    m.room('Squig pen', 2, 19, 5, 23)
+    m.start = (16, 23); m.foe = (16, 12)
+    return m
+
+
+@reg
+def den():
+    m = M('den', 'Spine dive and gambling den', 28, 20,
+          'Any cheap Spine drinking hole: dice pit, card tables, a cage bookie and a back exit into the alley. Use it for the thugs.')
+    m.fill(1, 1, 26, 3); m.room('The Spine (street)', 1, 1, 26, 3)
+    m.wallbox(1, 4, 26, 18)
+    m.fill(2, 5, 25, 17); m.room('Den floor', 2, 5, 25, 17)
+    m.put(6, 4, '+'); m.put(7, 4, '+')
+    m.hline(2, 8, 9, 'c')  # bar
+    for (x, y) in ((11, 7), (15, 7), (11, 12), (15, 12)):
+        m.fill(x, y, x + 1, y + 1, 'c')
+    m.fill(19, 6, 23, 9, 'd')  # sunken dice pit
+    # bookie cage
+    m.wallbox(19, 12, 25, 18); m.fill(20, 13, 24, 17); m.put(19, 15, '+')
+    m.room("Bookie's cage", 20, 13, 24, 17, on=False)
+    m.fill(22, 15, 23, 16, 'c')
+    m.put(2, 18, '+'); m.fill(1, 19, 10, 19)  # back exit
+    m.vline(2, 14, 17, 'c')
+    m.start = (6, 2); m.foe = (20, 8)
+    return m
+
+
+# ---------------------------------------------------------------- SHOPS
+@reg
+def brass():
+    m = M('brass', "Brass Uncle's Arms", 26, 20,
+          'A gunsmith stall built into an old gun turret in the Bazaar. Racks are full cover, the counter is half cover, the back room holds the rare stock and the powder store.')
+    m.fill(1, 1, 24, 5); m.room('Bazaar aisle', 1, 1, 24, 5)
+    for x in (3, 9, 17):
+        m.hline(x, x + 3, 3, 'c')
+    m.wallbox(1, 6, 24, 18)
+    # turret: round-ish shop
+    m.fill(2, 7, 16, 17); m.room('Turret shop floor', 2, 7, 16, 17)
+    m.put(8, 6, '+'); m.put(9, 6, '+')
+    m.vline(2, 8, 16, '#'); m.vline(16, 8, 10, '#')  # wall racks
+    m.hline(4, 6, 10, '#'); m.hline(10, 12, 10, '#')  # display racks
+    m.hline(4, 13, 14, 'c')  # counter
+    m.put(17, 12, '+')
+    m.vline(17, 7, 17, '#'); m.put(17, 12, '+')
+    m.fill(18, 7, 23, 17); m.room('Back room', 18, 7, 23, 17, on=False)
+    m.fill(21, 15, 23, 17, 'h')  # powder and promethium store
+    m.pts('c', (19, 9), (22, 9), (19, 12))
+    m.start = (8, 3); m.foe = (8, 16)
+    return m
+
+
+@reg
+def hacksaw():
+    m = M('hacksaw', 'The Hacksaw Saint (forge)', 28, 20,
+          "Sister Gristle's forge in an old ship's furnace on the Spine. The furnace mouth and slag channel burn (hazard). Anvils and armour stands are cover.")
+    m.fill(1, 1, 26, 4); m.room('The Spine (street)', 1, 1, 26, 4)
+    m.pts('c', (4, 2), (20, 3))
+    m.wallbox(1, 5, 26, 18)
+    m.fill(2, 6, 25, 17); m.room('Forge floor', 2, 6, 25, 17)
+    m.put(12, 5, '+'); m.put(13, 5, '+')
+    m.fill(10, 14, 16, 17, 'h')  # furnace mouth
+    m.fill(12, 13, 14, 13, 'h')
+    m.hline(2, 9, 12, 'h')  # slag channel
+    m.pts('c', (6, 8), (7, 8), (18, 9), (19, 9), (8, 15))  # anvils
+    m.vline(25, 7, 12, 'c')  # armour stands
+    m.vline(2, 6, 10, 'c')  # weapon hooks
+    m.wallbox(19, 12, 26, 18); m.fill(20, 13, 25, 17); m.put(19, 15, '+')
+    m.room('Back room (good steel)', 20, 13, 25, 17, on=False)
+    m.pts('c', (22, 14), (24, 16))
+    m.start = (12, 2); m.foe = (20, 8)
+    return m
+
+
+@reg
+def shrine():
+    m = M('shrine', 'Shrine of the Last Light & Saints and Sundries', 30, 24,
+          "Mother Sabine's shrine. Pews are cover, candles are a fire hazard near the altar. Saints & Sundries is the side chapel; Bram's crate is under its altar. A hidden stair leads down toward the Choir.")
+    m.fill(1, 1, 28, 3); m.room('Shrine steps', 1, 1, 28, 3)
+    m.wallbox(1, 4, 28, 22)
+    m.fill(2, 5, 19, 21); m.room('Nave', 2, 5, 19, 21)
+    m.put(10, 4, '+'); m.put(11, 4, '+')
+    for y in (8, 10, 12, 14, 16):
+        m.hline(3, 8, y, 'c'); m.hline(13, 18, y, 'c')
+    m.fill(8, 19, 13, 20, 'c')  # altar
+    m.pts('h', (7, 20), (14, 20), (7, 19), (14, 19))  # candle banks
+    m.vline(20, 5, 21, '#'); m.put(20, 9, '+'); m.put(20, 18, '+')
+    m.fill(21, 5, 27, 12); m.room('Saints & Sundries (side chapel)', 21, 5, 27, 12)
+    m.hline(21, 27, 13, '#')
+    m.vline(27, 6, 11, 'c'); m.fill(22, 11, 24, 11, 'c')  # shelves and altar
+    m.fill(21, 14, 27, 21); m.room("Sabine's vestry", 21, 14, 27, 21, on=False)
+    m.put(25, 20, 'd'); m.put(26, 20, 'd')  # hidden stair down
+    m.pts('c', (23, 16), (24, 16))
+    m.start = (10, 2); m.foe = (10, 18)
+    return m
+
+
+@reg
+def junk():
+    m = M('junk', 'The Junk Tithe (scrapyard)', 34, 26,
+          "Granny Ferris's scrap heap the size of a cathedral, in the Claw. Junk piles are difficult, scrap walls are cover, the crusher is a hazard. Two combat servitors.")
+    m.wallbox(0, 0, 33, 25)
+    m.fill(1, 1, 32, 24); m.room('Scrapyard', 1, 1, 32, 24)
+    m.put(0, 12, '+'); m.put(0, 13, '+')
+    piles = ((3, 3, 7, 6), (12, 2, 17, 5), (24, 3, 29, 7), (4, 17, 9, 21), (20, 18, 26, 22), (13, 10, 16, 13))
+    for (a, b, c, d) in piles:
+        m.fill(a, b, c, d, 'd')
+    for (x, y, l) in ((10, 8, 4), (20, 9, 5), (8, 14, 3), (22, 14, 4)):
+        m.hline(x, x + l, y, 'c')
+    m.fill(28, 11, 31, 15, 'h'); m.room('Crusher', 28, 11, 31, 15)
+    m.fill(18, 2, 20, 3, '#')  # crane leg
+    m.fill(11, 20, 12, 23, '#')
+    m.wallbox(26, 18, 33, 25); m.fill(27, 19, 32, 24); m.put(28, 18, '+')
+    m.room("Granny's den (back room)", 27, 19, 32, 24, on=False)
+    m.pts('c', (29, 21), (31, 23))
+    m.start = (2, 12); m.foe = (24, 12)
+    return m
+
+
+@reg
+def ghhul():
+    m = M('ghhul', "Gaunt-Ghhul's Memory Stall", 24, 18,
+          'A maze of shelves full of glowing memory jars. Shelves block sight. Smashed jars (hazard) release memories: Wis save DC 12 or stunned for a turn.')
+    m.fill(1, 1, 22, 4); m.room('Bazaar aisle', 1, 1, 22, 4)
+    m.hline(5, 8, 2, 'c'); m.hline(15, 18, 3, 'c')
+    m.wallbox(1, 5, 22, 16); m.fill(2, 6, 21, 15); m.room('Stall of jars', 2, 6, 15, 15)
+    m.put(4, 5, '+')
+    for x in (4, 8, 12):
+        m.vline(x, 7, 12, '#')
+    m.put(4, 10, '.'); m.put(12, 8, '.')
+    m.pts('h', (6, 8), (10, 13), (14, 7))
+    m.vline(16, 6, 15, '#'); m.put(16, 13, '+')
+    m.fill(17, 6, 21, 15); m.room("Ghhul's nest", 17, 6, 21, 15, on=False)
+    m.fill(18, 8, 20, 9, 'c')
+    m.put(21, 15, '+')  # bolt-hole
+    m.fill(22, 15, 22, 16)
+    m.put(22, 16, '.')
+    m.start = (4, 2); m.foe = (19, 12)
+    return m
+
+
+@reg
+def wazbolt():
+    m = M('wazbolt', "Wazbolt's Kustom Shop", 26, 20,
+          'A shack welded out of a crashed Ork fighter, next to the Pit. Wing and fuselage are cover, the leaking engine is a hazard, scrap everywhere.')
+    m.fill(1, 1, 24, 18); m.room("Wazbolt's yard", 1, 1, 24, 18)
+    # fuselage
+    m.wallbox(5, 6, 20, 12); m.fill(6, 7, 19, 11); m.room('Fuselage workshop', 6, 7, 19, 11)
+    m.put(5, 9, '+'); m.put(12, 12, '+')
+    m.hline(7, 18, 9, '.'); m.pts('c', (8, 8), (14, 10), (17, 8))
+    m.fill(20, 8, 23, 10, 'h')  # leaking engine
+    m.put(20, 9, '+')
+    # wings
+    m.hline(9, 14, 3, 'c'); m.hline(9, 14, 15, 'c')
+    m.vline(11, 4, 5, 'c'); m.vline(11, 13, 14, 'c')
+    for (a, b) in ((2, 2), (2, 15), (21, 2), (21, 15)):
+        m.fill(a, b, a + 1, b + 1, 'd')
+    m.wallbox(15, 13, 21, 18); m.fill(16, 14, 20, 17); m.put(15, 16, '+')
+    m.room("Wazbolt's stash (back room)", 16, 14, 20, 17, on=False)
+    m.start = (2, 9); m.foe = (12, 9)
+    return m
+
+
+@reg
+def claw():
+    m = M('claw', "The Claw docks & Ironjaw's office", 34, 24,
+          "Berths, cargo stacks and cranes. The berth edges are an open drop (hazard). Ironjaw's office is a crane cab reached by a ladder (difficult). Good for press-gangs or Ironjaw's salvage job.")
+    m.fill(1, 1, 32, 22); m.room('Dockside', 1, 8, 32, 22); m.room('Gantry', 13, 1, 19, 7)
+    m.fill(1, 1, 12, 7, 'h'); m.room('Berth 7 (open drop)', 1, 1, 12, 7); m.room('Berth 9 (open drop)', 20, 1, 32, 7)
+    m.fill(3, 3, 10, 5, '#')  # docked shuttle hull
+    m.hline(1, 12, 8, '.')
+    m.fill(20, 1, 32, 6, 'h'); m.fill(22, 2, 30, 4, '#')
+    for (x, y) in ((4, 11), (9, 11), (4, 16), (9, 16), (16, 9), (16, 14), (22, 11), (27, 11)):
+        m.fill(x, y, x + 2, y + 2, 'c')
+    m.fill(14, 18, 15, 22, 'd')  # chains
+    m.fill(25, 16, 26, 18, '#')  # crane leg
+    m.wallbox(26, 17, 33, 23); m.fill(27, 18, 32, 22); m.put(28, 17, '+')
+    m.room("Ironjaw's crane cab", 27, 18, 32, 22, on=False)
+    m.pts('d', (28, 16), (28, 15))  # ladder
+    m.pts('c', (30, 20), (31, 20))
+    m.start = (2, 19); m.foe = (24, 9)
+    return m
+
+
+@reg
+def ledger():
+    m = M('ledger', 'The Ledger House', 30, 22,
+          "Auditor Venn's counting house: silent, white, the only clean deck on the station. Desks are cover, the vault door is the only way to the vault, and the guards are armed.")
+    m.fill(1, 1, 28, 3); m.room('Ledger steps', 1, 1, 28, 3)
+    m.wallbox(1, 4, 28, 20)
+    m.fill(2, 5, 27, 12); m.room('Counting hall', 2, 5, 27, 12)
+    m.put(14, 4, '+'); m.put(15, 4, '+')
+    for x in (4, 9, 19, 24):
+        m.fill(x, 7, x + 1, 7, 'c'); m.fill(x, 10, x + 1, 10, 'c')
+    m.hline(12, 17, 11, 'c')  # Venn's high desk
+    m.hline(2, 27, 13, '#'); m.put(6, 13, '+'); m.put(22, 13, '+')
+    m.fill(2, 14, 13, 19); m.room("Venn's office", 2, 14, 13, 19)
+    m.vline(14, 14, 19, '#')
+    m.fill(4, 16, 7, 16, 'c')
+    m.fill(15, 14, 27, 19); m.room('Vault', 15, 14, 27, 19, on=False)
+    m.fill(17, 16, 25, 17, 'c')
+    m.put(14, 16, '#')
+    m.start = (14, 2); m.foe = (14, 9)
+    return m
+
+
+@reg
+def hush():
+    m = M('hush', 'The Hush (dark lower decks)', 34, 26,
+          'Lower decks where the lights died. Damp, dark, humming. Flooded sumps (hazard), collapsed decking (difficult). A Choir cell meets in the old pump chamber.')
+    m.fill(1, 1, 32, 3); m.room('Service ramp', 1, 1, 32, 3)
+    m.wallbox(0, 4, 33, 25)
+    m.fill(1, 5, 20, 24); m.room('Corridors', 1, 5, 20, 24)
+    m.put(5, 4, '+'); m.put(6, 4, '+')
+    # maze-ish walls
+    for (x0, y0, x1, y1) in ((4, 7, 4, 13), (8, 5, 8, 10), (12, 8, 17, 8), (8, 14, 15, 14), (17, 11, 17, 20), (4, 17, 12, 17), (11, 19, 11, 24)):
+        m.fill(x0, y0, x1, y1, '#')
+    m.fill(2, 20, 6, 23, 'h')  # flooded sump
+    for (x, y) in ((6, 6), (10, 11), (14, 16), (3, 15), (14, 22), (19, 6)):
+        m.fill(x, y, x + 1, y, 'd')
+    m.vline(21, 5, 24, '#'); m.put(21, 12, '+'); m.put(21, 21, '+')
+    m.fill(22, 5, 32, 24); m.room('Pump chamber (Choir cell)', 22, 5, 32, 24, on=False)
+    m.fill(25, 9, 29, 13, 'c')  # pump housings
+    m.fill(24, 18, 30, 20, 'h')  # sump
+    m.pts('c', (23, 16), (31, 16), (27, 23))
+    m.start = (5, 2); m.foe = (27, 15)
+    return m
+
+
+def main():
+    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    js = ('/* Footfall battle maps (built by tools/footfall_maps.py; edit that, not this). Loaded by map.html. */\n'
+          'const FOOTFALL_MAPS=' + json.dumps(MAPS, separators=(',', ':')) + ';\n'
+          '// A fresh map meta from a Footfall preset (deep copy; keeps the current initiative tracker; starts hidden).\n'
+          'function ffMeta(f,old){const m=JSON.parse(JSON.stringify(f));delete m.blurb;delete m.key;delete m.name;m.title=f.name;'
+          'm.init=old&&old.init||{on:false,order:[],turn:0,round:1};m.live=false;return m;}\n')
+    open(os.path.join(root, 'footfall-maps.js'), 'w').write(js)
+    print('wrote', len(MAPS), 'maps,', len(js), 'bytes')
+
+
+if __name__ == '__main__':
+    main()

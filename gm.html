@@ -208,6 +208,7 @@ table.st s{color:var(--muted)}
 </div></div>
 <div id="toast" hidden></div>
 <script src="mapgen.js"></script>
+<script src="footfall-maps.js"></script>
 <script src="corruption.js"></script>
 <script src="insanity.js"></script>
 <script>
@@ -420,6 +421,10 @@ function vDrawer(){const d=G.drawer;
    <label>Size<select id="gSize">${Object.entries(SIZES).map(([k,v])=>`<option value="${k}" ${g.size===k?'selected':''}>${v[2]}</option>`).join('')}</select></label></div>
    <div class="row"><label class="grow">Seed (same seed = same map)<input id="gSeed" value="${esc(g.seed)}"></label><button data-act="reroll" title="New seed" style="align-self:flex-end">🎲</button></div>
    <button class="pri" data-act="genmap">${has?'Replace the current map':'Generate map'}</button>
+   ${typeof FOOTFALL_MAPS!=='undefined'?`<h3 style="margin:8px 0 0">Footfall locations</h3>
+   <label>Ready-made map<select id="ffPick">${FOOTFALL_MAPS.map(f=>`<option value="${esc(f.key)}">${esc(f.name)}</option>`).join('')}</select></label>
+   <p class="muted" style="margin:0">Town overview, the bars, every shop and the landmarks. Back rooms start locked (hidden from players); tap their label on the map to reveal them.</p>
+   <button class="pri" data-act="ffmap">Load this location</button>`:''}
    <p class="muted" style="margin:0">To paint walls or add enemies, use the GM tab on the map itself.</p>`;}
  return'';
 }
@@ -969,6 +974,7 @@ root.addEventListener('click',async e=>{
   case'endcombat':if(confirm('End combat for everyone?'))await mapMeta(m=>{m.init={on:false,order:[],turn:0,round:1};},'Combat ended.');break;
   case'reroll':G.gen={theme:$('#gTheme').value,size:$('#gSize').value,seed:String(1000+Math.floor(Math.random()*9000))};render();break;
   case'genmap':await genMap();break;
+  case'ffmap':await genMap(FOOTFALL_MAPS.find(f=>f.key===$('#ffPick').value));break;
   case'pto':{const id=b.dataset.id;const t=G.pollDraft.to;const i=t.indexOf(id);i<0?t.push(id):t.splice(i,1);render();break;}
   case'ptoall':G.pollDraft.to=G.chars.map(r=>r.id);render();break;
   case'psend':await sendPoll();break;
@@ -1002,11 +1008,11 @@ async function mapMeta(fn,msg){
   if(msg)toast(msg,true);await loadMap();
  }catch(err){toast(err.message||'Couldn’t update the map.');}
 }
-async function genMap(){
- const g=G.gen={theme:$('#gTheme').value,size:$('#gSize').value,seed:($('#gSeed').value||'').trim()||'1'};
+async function genMap(ff){
+ const g=ff?G.gen:(G.gen={theme:$('#gTheme').value,size:$('#gSize').value,seed:($('#gSeed').value||'').trim()||'1'});
  try{const r=await rpc('map_get',{p_party:G.code,p_pin:G.pin});const old=r.meta||{};
   if(old.cells&&!confirm('Replace the current map for everyone?'))return;
-  const[w,h]=SIZES[g.size];const m=generate(g.theme,w,h,g.seed);m.init=old.init||{on:false,order:[],turn:0,round:1};m.live=false;
+  let m;if(ff)m=ffMeta(ff,old);else{const[w,h]=SIZES[g.size];m=generate(g.theme,w,h,g.seed);m.init=old.init||{on:false,order:[],turn:0,round:1};m.live=false;}
   await rpc('map_save_meta',{p_party:G.code,p_pin:G.pin,p_meta:m});
   const placed=[];for(const t of Object.values(r.tokens||{})){const s=t.size||1;const anchor=t.kind==='pc'?m.start:m.foe;
    const p=nearestWalk(m,anchor.x,anchor.y,s,(x,y,ss)=>placed.some(o=>x<o.x+o.s&&x+ss>o.x&&y<o.y+o.s&&y+ss>o.y));
