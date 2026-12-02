@@ -583,16 +583,17 @@ function gmPanel(){
  if(!S.gm){return`<h3>${S.hasPin?'GM PIN':'Set a GM PIN'}</h3><p class="muted" style="margin:0">${S.hasPin?'Enter the GM PIN for this party.':'You\'re the first GM here. Pick a PIN (4+ characters). Players never need it; it stops them editing the map or enemies.'}</p>
   <div class="row"><input id="pin" type="password" autocomplete="off" placeholder="PIN"><button class="pri" data-act="pin">${S.hasPin?'Unlock':'Set PIN'}</button></div>`;}
  const m=S.meta||{};const g=S.gen||(S.gen={theme:m.theme||'ship',size:'m',seed:m.seed||String(1000+Math.floor(Math.random()*9000))});
- return`<h3>Generate a map</h3>
+ return`${typeof FOOTFALL_MAPS!=='undefined'?`<h3>Footfall locations</h3>
+ <label>Find a location<input id="ffQ" placeholder="Start typing: grox, pit, guns, docks, Sabine…" autocomplete="off"></label>
+ <div id="ffRes" style="max-height:260px;overflow:auto">${ffResults('','ffload')}</div>
+ <p class="muted" style="margin:0">Click a result to load it (Enter loads the top one). 🕘 = loaded recently. Back rooms stay hidden from players until you tap them.</p>`:''}
+ <label class="ck"><input type="checkbox" id="gClear" checked> Remove enemies from the last fight</label>
+ <h3>Or generate a random map</h3>
  <div class="grid2"><label>Setting<select id="gTheme">${Object.entries(THEMES).map(([k,n])=>`<option value="${k}" ${g.theme===k?'selected':''}>${n}</option>`).join('')}</select></label>
  <label>Size<select id="gSize">${Object.entries(SIZES).map(([k,v])=>`<option value="${k}" ${g.size===k?'selected':''}>${v[2]}</option>`).join('')}</select></label></div>
  <div class="row"><label style="flex:1">Seed (same seed = same map)<input id="gSeed" value="${esc(g.seed)}"></label><button data-act="reroll" title="New seed" style="align-self:flex-end">🎲</button></div>
  <button class="pri" data-act="gen">${S.meta?'Replace map':'Generate map'}</button>
  <p class="muted" style="margin:0">New maps start hidden from players. Starting combat reveals it, or use Reveal on the Turn tab.</p>
- ${typeof FOOTFALL_MAPS!=='undefined'?`<h3>Footfall locations</h3>
- <label>Ready-made map<select id="ffPick">${FOOTFALL_MAPS.map(f=>`<option value="${esc(f.key)}" ${S.ff===f.key?'selected':''}>${esc(f.name)}</option>`).join('')}</select></label>
- <p class="muted" style="margin:0">${esc((FOOTFALL_MAPS.find(f=>f.key===S.ff)||FOOTFALL_MAPS[0]).blurb)} Rooms marked 🔒 (back rooms) stay hidden from players until you tap them.</p>
- <button class="pri" data-act="ffload">Load this location</button>`:''}
  ${S.meta?`<h3>Edit terrain</h3><div class="row"><button data-act="mode-move" class="${S.mode==='move'?'on':''}">Move tokens</button><button data-act="mode-paint" class="${S.mode==='paint'?'on':''}">Paint</button></div>
  ${S.mode==='paint'?`<div class="chips">${[['.','Floor'],['#','Wall'],['+','Door'],['c','Cover'],['d','Rubble'],['h','Hazard'],[' ','Erase']].map(([k,n])=>`<button data-brush="${k}" class="${S.brush===k?'on':''}">${n}</button>`).join('')}</div><p class="muted" style="margin:0">Drag across the map to paint. Two fingers still pan and zoom.</p>`:''}
  <h3>Add enemies</h3>
@@ -607,6 +608,7 @@ function gmPanel(){
  <h3>Clear</h3><div class="row"><button class="bad" data-act="clearnpc">Remove all enemies</button><button class="bad" data-act="clearall">Remove all tokens</button></div>`:''}
  <p class="muted" style="margin:0">Party ${esc(S.code)} · Forgot the PIN? Ask Claude to reset it in the database.</p>`;
 }
+function clearFoesLocal(){for(const t of Object.values(S.tokens))if(t.kind!=='pc')delToken(t.id);}
 function readNpcForm(){S.npc={name:$('#nName').value.trim()||'Enemy',count:Math.max(1,Math.min(20,+$('#nCount').value||1)),hp:+$('#nHp').value||1,ac:+$('#nAc').value||10,speed:+$('#nSp').value||30,size:+$('#nSize').value||1,hidden:$('#nHid').checked};return S.npc;}
 function viewCenterCell(){const r=$('#stage').getBoundingClientRect();return cellAt(r.width/2,r.height/2);}
 $('#side').addEventListener('click',e=>{
@@ -627,16 +629,16 @@ $('#side').addEventListener('click',e=>{
   case'reroll':S.gen={theme:$('#gTheme').value,size:$('#gSize').value,seed:String(1000+Math.floor(Math.random()*9000))};renderPanel(true);break;
   case'gen':{S.gen={theme:$('#gTheme').value,size:$('#gSize').value,seed:$('#gSeed').value.trim()||'1'};
    if(S.meta&&!confirm('Replace the current map for everyone? Tokens stay and get moved to open squares.'))return;
-   const[w,h]=SIZES[S.gen.size];const m=generate(S.gen.theme,w,h,S.gen.seed);m.init=S.meta&&S.meta.init||{on:false,order:[],turn:0,round:1};m.live=false;
+   if($('#gClear')&&$('#gClear').checked)clearFoesLocal();const[w,h]=SIZES[S.gen.size];const m=generate(S.gen.theme,w,h,S.gen.seed);m.init=S.meta&&S.meta.init||{on:false,order:[],turn:0,round:1};m.live=false;
    S.meta=m;terrainDirty();S.fitted=true;fit();saveMeta(true);
    const toks=Object.values(S.tokens);const placed={};
    toks.forEach(tk=>{const s=tk.size||1;const anchor=tk.kind==='pc'?m.start:m.foe;
     const p=nearestWalk(m,anchor.x,anchor.y,s,(x,y,ss)=>Object.values(placed).some(o=>x<o.x+o.s&&x+ss>o.x&&y<o.y+o.s&&y+ss>o.y));
     if(p){placed[tk.id]={x:p.x,y:p.y,s};if(p.x!==tk.x||p.y!==tk.y)saveToken(Object.assign({},tk,{x:p.x,y:p.y}));}});
    changed();break;}
-  case'ffload':{const f=FOOTFALL_MAPS.find(x=>x.key===($('#ffPick')&&$('#ffPick').value||S.ff));if(!f)return;
+  case'ffload':{const f=FOOTFALL_MAPS.find(x=>x.key===b.dataset.key);if(!f)return;ffTouch(f.key);
    if(S.meta&&!confirm('Replace the current map with '+f.name+' for everyone? Tokens stay and get moved to open squares.'))return;
-   const m=ffMeta(f,S.meta);S.meta=m;terrainDirty();S.fitted=true;fit();saveMeta(true);
+   if($('#gClear')&&$('#gClear').checked)clearFoesLocal();const m=ffMeta(f,S.meta);S.meta=m;terrainDirty();S.fitted=true;fit();saveMeta(true);
    const placed={};Object.values(S.tokens).forEach(tk=>{const s=tk.size||1;const anchor=tk.kind==='pc'?m.start:m.foe;
     const p=nearestWalk(m,anchor.x,anchor.y,s,(x,y,ss)=>Object.values(placed).some(o=>x<o.x+o.s&&x+ss>o.x&&y<o.y+o.s&&y+ss>o.y));
     if(p){placed[tk.id]={x:p.x,y:p.y,s};if(p.x!==tk.x||p.y!==tk.y)saveToken(Object.assign({},tk,{x:p.x,y:p.y}));}});
@@ -673,13 +675,14 @@ $('#side').addEventListener('click',e=>{
   case'endcombat':S.meta.init={on:false,order:[],turn:0,round:1};saveMeta(true);changed();break;
  }
 });
+$('#side').addEventListener('input',e=>{if(e.target.id==='ffQ'&&$('#ffRes'))$('#ffRes').innerHTML=ffResults(e.target.value,'ffload');});
+$('#side').addEventListener('keydown',e=>{if(e.target.id==='ffQ'&&e.key==='Enter'){const f=$('#ffRes .ffres');if(f)f.click();}});
 $('#side').addEventListener('change',e=>{
  const el=e.target,t=S.sel&&S.tokens[S.sel];
  if(el.dataset.init){const tk=S.tokens[el.dataset.init];if(tk&&canEdit(tk))saveToken(Object.assign({},tk,{init:el.value===''?null:+el.value}));return;}
  if(el.dataset.f&&t){const f=el.dataset.f;let v=el.value;if(['hp','maxHp','ac','speed','size'].includes(f))v=v===''?null:+v;
   const nt=Object.assign({},t,{[f]:v});if(f==='size'&&!walkable(S.meta,t.x,t.y,v)){const p=freeSpot(t.x,t.y,v,t.id);if(p){nt.x=p.x;nt.y=p.y;}}saveToken(nt);return;}
  if(el.dataset.flag&&t){saveToken(Object.assign({},t,{[el.dataset.flag]:el.checked}));return;}
- if(el.id==='ffPick'){S.ff=el.value;renderPanel(true);return;}
  if(el.id==='gTheme'||el.id==='gSize'||el.id==='gSeed'){S.gen={theme:$('#gTheme').value,size:$('#gSize').value,seed:$('#gSeed').value};}
 });
 $('#side').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='pin')$('[data-act=pin]').click();});
