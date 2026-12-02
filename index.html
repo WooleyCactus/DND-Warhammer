@@ -592,6 +592,16 @@ details.mc summary{cursor:pointer;font-family:var(--f-caps);font-weight:700;lett
 #printout section,#printout .pr-t tr{break-inside:avoid-page}
 #printout .pr-foot{margin-top:10px;font-size:7.5pt;color:#777;border-top:1px solid #ccc;padding-top:3px}
 /* /EXPORT-CSS */
+/* roll panel: docked on the right on wide screens, a sheet at the bottom on phones; the page stays usable */
+#how{position:fixed;inset:auto;z-index:45}
+#how .how-card.hw{position:fixed;left:auto;right:16px;top:calc(68px + env(safe-area-inset-top,0px));bottom:auto;transform:none;width:min(410px,calc(100vw - 24px));max-height:calc(100vh - 84px);box-shadow:0 14px 40px rgba(0,0,0,.75),0 0 0 1px rgba(0,0,0,.6)}
+.hw-terms{display:flex;flex-wrap:wrap;gap:6px 14px;margin:2px 0 4px}
+.hw-t{display:flex;flex-direction:column;min-width:0;max-width:170px}
+.hw-t b{font-size:17px;font-weight:400;color:var(--gold-hi);white-space:nowrap}.hw-t.neg b{color:#ff8487}
+.hw-t small{font-size:11px;line-height:1.2;color:var(--muted)}
+.how-add label.dim{opacity:.5}
+.hw-why{font-style:normal;font-size:11px;font-family:var(--f-mono);letter-spacing:.06em;color:var(--gold);border:1px solid var(--gold-dk);border-radius:3px;padding:0 4px;margin-left:4px;white-space:nowrap}
+@media (max-width:700px){#how .how-card.hw{left:8px;right:8px;top:auto;bottom:calc(8px + env(safe-area-inset-bottom,0px));width:auto;max-height:70vh}}
 /* REST-HP-CSS: wounds block (Heal / Damage / Temp), heroic inspiration, rest dialog */
 .hpb{display:grid;grid-template-columns:auto auto auto auto auto;grid-template-areas:"adj cur sl max tmp" "adj lab lab lab lab";align-items:center;gap:2px 10px}
 .hpb .k{display:block;font-family:var(--f-mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);text-align:center}
@@ -2579,7 +2589,7 @@ function powerAttacks(ch,d){
   const tier=info.lvl===0?(lvl>=17?4:lvl>=11?3:lvl>=5?2:1):1;let n=+m[1],beams=1;
   if(info.lvl===0){if(/beam/i.test(info.desc))beams=tier;else n=n*tier;}
   const flat=sp.src==='Eldritch Blast'&&c.agon?d.mods.cha:0;
-  out.push({name:sp.name40k,src:sp.src,lvl:info.lvl,atk:atk?t.atk:null,save:sv||null,dc:t.dc,dice:`${n}d${m[2]}`,flat,beams,type:m[3],note:info.lvl>0?'More damage from a higher slot (see the power).':''});}
+  out.push({name:sp.name40k,src:sp.src,lvl:info.lvl,atk:atk?t.atk:null,save:sv||null,dc:t.dc+(typeof dcBonus==='function'?dcBonus(ch,d):0),dice:`${n}d${m[2]}`,flat,beams,type:m[3],note:info.lvl>0?'More damage from a higher slot (see the power).':''});}
  return out;
 }
 /* ---- limited resources ---- */
@@ -2644,66 +2654,205 @@ function turnKit(ch,d){
 }
 
 /* ---- How-to-roll card ---- */
+/* ===== Roll panel: every roll on the sheet goes through here.
+   A roll is base dice + flat parts (always on) + addons (toggles the player picks, some pre-ticked by conditions,
+   gear or features). Each piece carries where it comes from, shown under the formula so mistakes are easy to spot. ===== */
+const DIE_UP={4:6,6:8,8:10,10:12,12:12};
+function condRollFx(ch,kind,abil){/* conditions that force advantage or disadvantage on this roll */
+ const has=n=>hasCond(ch,n);const adv=[],dis=[];
+ if(kind==='atk'||kind==='patk'){['Blinded','Frightened','Poisoned','Prone','Restrained'].forEach(n=>{if(has(n))dis.push(n);});if(has('Invisible'))adv.push('Invisible');}
+ if(kind==='check'||kind==='skill'){['Frightened','Poisoned'].forEach(n=>{if(has(n))dis.push(n);});}
+ if(kind==='save'&&abil==='dex'&&has('Restrained'))dis.push('Restrained');
+ if(kind==='init'&&has('Invisible'))adv.push('Invisible');
+ return {adv,dis};}
+function autoFail(ch,kind,abil){if(kind!=='save'||!['str','dex'].includes(abil))return '';const n=['Paralyzed','Petrified','Stunned','Unconscious'].find(x=>hasCond(ch,x));return n||'';}
+function upcastOf(src){const i=SPELL_INFO[N(src)];if(!i||!i.lvl)return null;const t=String(i.higher||'')+' '+String(i.desc||'');
+ const m=t.match(/increases by (\d+)d(\d+) for each (?:spell |prayer |power )?slot level above (\d+)/i);return m?{n:+m[1],f:+m[2],base:+m[3]}:null;}
 function openHow(ch,kind,key){
- const d=derive(ch);const c=rollCtx(ch,d);const st=ch.state||{};const raging=!!st.raging;
- let h={kind,title:'',dice:'1d20',parts:[],notes:[],addons:[],d20:true,crit:c.crit};
- const adv=[{k:'adv',label:'Advantage: roll 2d20, keep the higher',d20:'adv'},{k:'dis',label:'Disadvantage: roll 2d20, keep the lower',d20:'dis'}];
- const bless={k:'bless',label:'Blessed (Bless / Emperor\'s Blessing): add 1d4',expr:'1d4'};
- if(kind==='skill'){const sk=d.skills.find(x=>x.key===key);const r=skillParts(ch,d,key);h.title=`${sk.w40} check`;h.sub=`${sk.name} · ${ABIL_FULL[sk.ab]}`;h.parts=r.parts;h.notes=r.notes;h.addons=[...adv,{k:'ins',label:'Inspired by an ally: add their die (e.g. 1d6)',expr:'1d6'}];if(sk.ab==='str'&&raging)h.addons[0].on=true;if(c.reliable&&r.prof)h.reliable=true;}
- else if(kind==='check'){h.title=`${ABIL_FULL[key]} check`;h.parts=[[ABIL_FULL[key],d.mods[key]]];if(c.jack)h.parts.push(['Jack of All Trades',c.jack]);h.addons=[...adv];if(key==='str'&&raging)h.addons[0].on=true;}
- else if(kind==='save'){const sv=d.saves.find(x=>x.a===key);h.title=`${ABIL_FULL[key]} save`;h.parts=[[ABIL_FULL[key],d.mods[key]]];if(sv.prof)h.parts.push(['Proficiency',c.pb]);h.addons=[...adv,bless];if(key==='str'&&raging)h.addons[0].on=true;
-  if(clsLevel(ch.src,'paladin')>=6)h.parts.push(['Aura of Faith',Math.max(1,d.mods.cha)]);}
- else if(kind==='init'){h.title='Initiative';h.parts=initParts(ch,d);h.addons=[...adv];if(clsLevel(ch.src,'barbarian')>=7)h.addons[0].on=true,h.notes.push('Feral Instinct: advantage on initiative.');}
- else if(kind==='atk'){const wc=weaponCalc(ch,d)[key];h.title=`${wc.w.to} attack`;h.sub=wc.w.from;h.parts=wc.atkParts||[['Bonus',num(wc.w.atk)||0]];h.wi=key;
-  h.addons=[...adv,bless];if(clsLevel(ch.src,'barbarian')>=2&&wc.strMelee)h.addons.push({k:'reck',label:'Reckless Assault: advantage (foes get advantage on you)',d20:'adv'});
-  if((c.o.maneuvers||[]).includes('precision'))h.addons.push({k:'prec',label:`Aimed Shot: add a superiority die (1d${c.sup})`,expr:`1d${c.sup}`,res:'sup'});
+ const d=derive(ch);const c=rollCtx(ch,d);const st=ch.state||{};const raging=!!st.raging;const s=ch.src;const L=c.L;const ok=d.origin.key;
+ const fx=itemEffects(ch);const exh=exhLevel(ch);const sub=(cls,rx)=>s.classes.some(x=>x.cls===cls&&rx.test(x.sub||''));
+ let h={kind,title:'',sub:'',d20:true,dice:'',diceSrc:'',parts:[],addons:[],notes:[],crit:c.crit};
+ const A=(o)=>h.addons.push(o);
+ const advDis=()=>{A({k:'adv',label:'Advantage',d20:'adv',src:'Advantage'});A({k:'dis',label:'Disadvantage',d20:'dis',src:'Disadvantage'});};
+ const lucky=()=>{if(c.lucky){const used=(st.res||{}).luck||0;A({k:'luck',label:`Spend a Luck point: advantage (${Math.max(0,c.pb-used)} left)`,d20:'adv',res:'luck',src:'The Emperor\'s Favour (Lucky)',off:used>=c.pb});}};
+ const bless=()=>A({k:'bless',label:'Blessed (Bless / Emperor\'s Blessing): +1d4',expr:'1d4',src:'Bless'});
+ const d20Common=(abil)=>{
+  const cf=condRollFx(ch,kind,abil);
+  cf.dis.forEach(n=>{const a=h.addons.find(x=>x.k==='dis');if(a){a.on=true;a.why=(a.why?a.why+', ':'')+n;}});
+  cf.adv.forEach(n=>{const a=h.addons.find(x=>x.k==='adv');if(a){a.on=true;a.why=(a.why?a.why+', ':'')+n;}});
+  if(exh)h.parts.push([`Exhaustion ${exh}`,-2*exh]);
+  if(st.insp)h.notes.push('You have Heroic Inspiration: you can spend it to reroll this die (tap the toggle on the sheet when you do).');
+  if(ok==='ratling')h.notes.push('Luck (Ratling): reroll a natural 1 and use the new roll. Roll does this for you.'),h.halfling=true;
+ };
+ if(kind==='skill'||kind==='check'){
+  const sk=kind==='skill'?d.skills.find(x=>x.key===key):null;const ab=sk?sk.ab:key;
+  if(sk){const r=skillParts(ch,d,key);h.title=`${sk.w40} check`;h.sub=`${sk.name} · ${ABIL_FULL[ab]}`;h.parts=r.parts;h.notes=r.notes;if(c.reliable&&r.prof)h.reliable=true;}
+  else{h.title=`${ABIL_FULL[key]} check`;h.parts=[[ABIL_FULL[key],d.mods[key]]];if(c.jack)h.parts.push(['Jack of All Trades',c.jack]);}
+  advDis();lucky();
+  A({k:'guid',label:'Guidance: +1d4',expr:'1d4',src:'Guidance'});
+  A({k:'ins',label:'An ally\'s inspiration die (Rousing Oratory): +1d6',expr:'1d6',src:'Ally\'s inspiration'});
+  if(ab==='str'&&raging){const a=h.addons[0];a.on=true;a.why='Raging';}
+  if(key==='stealth'&&h.notes.some(n=>/armour gives disadvantage/.test(n))){const a=h.addons[1];a.on=true;a.why='Armour';h.notes=h.notes.filter(n=>!/armour gives disadvantage/.test(n));}
+  if(sk&&key==='athletics'&&L('fighter')>=3&&sub('fighter',/champion/i)){const a=h.addons[0];a.on=true;a.why=(a.why?a.why+', ':'')+'Remarkable Athlete';}
+  fx.filter(e=>e.k==='chk'&&(e.key===key||e.key===ab||/^all$/i.test(e.what)||(/every other/i.test(e.what)&&ABIL_FULL[ab]&&e.what.toLowerCase().endsWith(ABIL_FULL[ab].toLowerCase())&&!(fx.some(f=>f.src===e.src&&f.key===key))))).forEach(e=>
+   A({k:'it'+N(e.src),label:`${e.adv?'Advantage':'Disadvantage'}: ${e.src}${e.cond?' ('+e.cond+')':''}`,d20:e.adv?'adv':'dis',src:e.src,on:e.always,why:e.always?'gear':''}));
+  if(ok==='squat'&&key==='history')h.notes.push('Voidcunning: double proficiency on History checks about ships, hulls and void stations.');
+  if(hasFeat(s,'actor')&&(key==='deception'||key==='performance'))A({k:'actor',label:'Hive Impersonator: advantage when passing as someone else',d20:'adv',src:'Actor'});
+  if(hasFeat(s,'skulker')&&key==='stealth')A({k:'skulk',label:'Infiltrator: advantage in dim light',d20:'adv',src:'Skulker'});
+  d20Common(ab);}
+ else if(kind==='save'){h.abil=key;const sv=d.saves.find(x=>x.a===key);h.title=`${ABIL_FULL[key]} save`;h.parts=[[ABIL_FULL[key],d.mods[key]]];if(sv.prof)h.parts.push(['Proficiency',c.pb]);
+  if(L('paladin')>=6)h.parts.push(['Aura of Faith',Math.max(1,d.mods.cha)]);
+  fx.filter(e=>e.k==='saveb').forEach(e=>h.parts.push([e.src,e.n]));
+  advDis();lucky();bless();
+  if(key==='str'&&raging){const a=h.addons[0];a.on=true;a.why='Raging';}
+  if(key==='dex'&&L('barbarian')>=2&&!hasCond(ch,'Incapacitated')){const a=h.addons[0];a.on=true;a.why=(a.why?a.why+', ':'')+'Danger Sense';}
+  if(key==='con')A({k:'conc',label:`Keeping concentration${hasFeat(s,'warcaster')?' (Battle Psyker: advantage)':''}`,d20:hasFeat(s,'warcaster')?'adv':undefined,src:'War Caster',hide:!hasFeat(s,'warcaster')});
+  if(ok==='techinitiate'&&['int','wis','cha'].includes(key))A({k:'gnome',label:'Against a psychic power: advantage (Gnomish Cunning)',d20:'adv',src:'Gnomish Cunning'});
+  if(['aeldari','halfblood','drukhari'].includes(ok))A({k:'fey',label:'Against being charmed: advantage (Warp-Sensitive)',d20:'adv',src:'Fey Ancestry'});
+  if(ok==='squat'&&key==='con')A({k:'dwarf',label:'Against poison: advantage (Dwarven Resilience)',d20:'adv',src:'Dwarven Resilience'});
+  if(ok==='ratling')A({k:'brave',label:'Against being frightened: advantage (Brave)',d20:'adv',src:'Brave'});
+  if(hasFeat(s,'mageslayer')&&['int','wis','cha'].includes(key))h.notes.push('Witch Hunter: once per rest, turn a failed Int, Wis or Cha save into a success.');
+  if(L('fighter')>=9)h.notes.push('Iron Will (Indomitable): reroll a failed save with +'+L('fighter')+'.');
+  fx.filter(e=>e.k==='save').forEach(e=>A({k:'sv'+N(e.src),label:`${e.adv?'Advantage':'Disadvantage'} against ${e.cond} (${e.src})`,d20:e.adv?'adv':'dis',src:e.src}));
+  const af=autoFail(ch,kind,key);if(af)h.notes.unshift(`${af}: you automatically fail Strength and Dexterity saves.`);
+  d20Common(key);}
+ else if(kind==='init'){h.title='Initiative';h.parts=initParts(ch,d);fx.filter(e=>e.k==='init').forEach(e=>h.parts.push([e.src,e.n]));advDis();lucky();
+  if(L('barbarian')>=7){const a=h.addons[0];a.on=true;a.why='Feral Instinct';}
+  if(L('fighter')>=3&&sub('fighter',/champion/i)){const a=h.addons[0];a.on=true;a.why=(a.why?a.why+', ':'')+'Remarkable Athlete';}
+  d20Common('dex');}
+ else if(kind==='atk'){const wc=weaponCalc(ch,d)[key];h.title=`${titleCase(wc.w.to)} attack`;h.sub=wc.w.from;h.parts=(wc.atkParts||[['Bonus',num(wc.w.atk)||0]]).slice();h.wi=key;
+  if(ok==='ratling'&&wc.ranged&&/two/.test(wc.props))h.parts.push(['Sharpshooter\'s Eye (Ratling)',1]);
+  fx.filter(e=>e.k==='atk').forEach(e=>h.parts.push([e.src,e.n]));
+  advDis();lucky();bless();
+  if(L('barbarian')>=2&&wc.strMelee)A({k:'reck',label:'Reckless Assault: advantage (foes get advantage on you)',d20:'adv',src:'Reckless Attack'});
+  if(L('rogue')>=3)A({k:'aim',label:'Steady Aim: advantage (you haven\'t moved)',d20:'adv',src:'Steady Aim'});
+  if(L('paladin')>=3&&sub('paladin',/devotion/i))A({k:'sacred',label:`Sacred Weapon (Channel Divinity): +${Math.max(1,d.mods.cha)}`,flat:Math.max(1,d.mods.cha),src:'Sacred Weapon'});
+  if(L('paladin')>=3&&sub('paladin',/vengeance/i))A({k:'vow',label:'Vow of Enmity: advantage against the sworn foe',d20:'adv',src:'Vow of Enmity'});
+  if((c.o.maneuvers||[]).includes('precision'))A({k:'prec',label:`Aimed Shot: add a superiority die (1d${c.sup})`,expr:`1d${c.sup}`,res:'sup',src:'Precision Attack'});
+  if(hasFeat(s,'mountedcombatant'))A({k:'mount',label:'Rough Rider: advantage against an unmounted foe',d20:'adv',src:'Mounted Combatant'});
+  if(hasFeat(s,'grappler')&&wc.strMelee)A({k:'grap',label:'Grappler: advantage against a creature you are grappling',d20:'adv',src:'Grappler'});
   h.notes.push(c.crit<20?`Critical hit on a natural ${c.crit}–20: roll double damage dice.`:'Critical hit on a natural 20: roll double damage dice.');
   const mk=wc.k&&(c.o.masteries||[]).includes(wc.k)&&MASTERY_KINDS.find(x=>x.key===wc.k);if(mk)h.notes.push(`Mastery ${mk.prop}: ${reskinText(MASTERY_PROPS[mk.prop])}`);
-  if(c.extraAtk>1)h.notes.push(`You get ${c.extraAtk} attacks with the Attack action.`);}
- else if(kind==='dmg'){const wc=weaponCalc(ch,d)[key];h.title=`${wc.w.to} damage`;h.sub=wc.dmgType;h.d20=false;h.dice=wc.dmgDice||'0';h.parts=wc.dmgFlat;
-  h.addons=[{k:'crit',label:'Critical hit: double the damage dice',crit:true}];
-  if(c.rageDmg&&wc.strMelee)h.addons.push({k:'rage',label:`Raging: +${c.rageDmg}`,flat:c.rageDmg,on:raging});
-  if(c.sneak&&(wc.ranged||/finesse/.test(wc.props)))h.addons.push({k:'sneak',label:`Killing Strike (once per turn): +${c.sneak}d6`,expr:`${c.sneak}d6`});
-  if(c.mark)h.addons.push({k:'mark',label:'Target is marked (Markerlight / Hex): +1d6',expr:'1d6'});
-  if(c.sup)h.addons.push({k:'sup',label:`Manoeuvre: add a superiority die (1d${c.sup})`,expr:`1d${c.sup}`,res:'sup'});
-  if(/two/.test(wc.props)&&ch.src.style==='greatweapon')h.notes.push('Heavy Weapons Doctrine: treat any 1 or 2 on a damage die as a 3.');
-  if(hasFeat(ch.src,'savageattacker'))h.notes.push('Savage Attacker (once per turn): roll the weapon dice twice and keep either total.');
-  const wp=(d.weapons[key]||{}).props||[];if(wp.includes('Chain (crit +1d6)'))h.notes.push('Chain weapon: on a critical hit, add another 1d6.');if(wp.includes('Explosive'))h.notes.push('Explosive: on a critical hit, roll the damage dice three times instead of twice.');
-  if(/versatile/.test(wc.props))h.notes.push('Versatile: used two-handed, the weapon\'s die is one size larger.');}
- else if(kind==='patk'){const pa=powerAttacks(ch,d)[key];h.title=`${pa.name} attack`;h.sub=pa.src;h.parts=[['Power attack',pa.atk]];h.addons=[...adv,bless];h.notes.push(pa.beams>1?`${pa.beams} separate beams: roll each attack separately.`:'Critical hit on a natural 20: double the damage dice.');}
- else if(kind==='pdmg'){const pa=powerAttacks(ch,d)[key];h.title=`${pa.name} damage`;h.sub=`${pa.type}${pa.save?` · ${pa.save} save DC ${pa.dc}, half on a success`:''}`;h.d20=false;h.dice=pa.dice;h.parts=pa.flat?[['Agonising Warp Blast',pa.flat]]:[];h.addons=[{k:'crit',label:'Critical hit: double the damage dice',crit:true}];if(pa.beams>1)h.notes.push(`Per beam (${pa.beams} beams).`);if(pa.note)h.notes.push(pa.note);}
+  if(c.extraAtk>1)h.notes.push(`You get ${c.extraAtk} attacks with the Attack action.`);
+  if(hasCond(ch,'Grappled'))h.notes.push('Grappled: disadvantage if you attack anyone other than the grappler.');
+  d20Common(wc.abil);}
+ else if(kind==='dmg'){const wc=weaponCalc(ch,d)[key];const W=d.weapons[key]||{};const wp=W.props||[];const melee=!wc.ranged;
+  h.title=`${titleCase(wc.w.to)} damage`;h.sub=wc.dmgType;h.d20=false;h.dice=wc.dmgDice||'0';h.diceSrc=titleCase(wc.w.to)+(wc.w.from&&wc.w.from!==wc.w.to?` (${wc.w.from})`:'');h.parts=(wc.dmgFlat||[]).slice();h.wi=key;
+  fx.filter(e=>e.k==='dmg').forEach(e=>h.parts.push([e.src,e.n]));
+  const duel=h.parts.find(p=>p[0]==='Duellist Doctrine');
+  A({k:'crit',label:'Critical hit: double the damage dice',crit:true,src:'Critical hit'});
+  if(/versatile/.test(wc.props))A({k:'two',label:`Two-handed grip: ${h.dice} becomes ${String(h.dice).replace(/d(\d+)/,(m,f)=>'d'+DIE_UP[f])}${duel?' (no Duellist bonus)':''}`,upsize:true,flat:duel?-duel[1]:0,src:'Versatile, two hands'});
+  if(/thrown/.test(wc.props)){A({k:'thrown',label:`Thrown${ch.src.style==='thrown'?' (Grenadier Doctrine +2)':''}${duel&&melee?' (no Duellist bonus)':''}`,flat:(ch.src.style==='thrown'?2:0)-(duel&&melee?duel[1]:0),src:ch.src.style==='thrown'?'Grenadier Doctrine':'Thrown'});}
+  if(hasFeat(s,'savageattacker'))A({k:'savage',label:'Savage Attacker (once per turn): roll the weapon dice twice, keep the higher',savage:true,src:'Savage Attacker'});
+  if(ch.src.style==='greatweapon'&&melee&&(/two/.test(wc.props)||/versatile/.test(wc.props)))A({k:'gwf',label:'Heavy Weapons Doctrine: 1s and 2s on damage dice count as 3 (two hands)',gwf:true,on:/two/.test(wc.props),src:'Great Weapon Fighting'});
+  if(c.rageDmg&&wc.strMelee)A({k:'rage',label:`Raging: +${c.rageDmg}`,flat:c.rageDmg,on:raging,why:raging?'Raging':'',src:'Blood Frenzy (Rage)'});
+  if(L('barbarian')>=9&&wc.strMelee)A({k:'brutal',label:`Brutal Strike (gave up advantage): +${L('barbarian')>=17?'2d10':'1d10'}`,expr:L('barbarian')>=17?'2d10':'1d10',src:'Brutal Strike'});
+  if(c.sneak&&(wc.ranged||/finesse/.test(wc.props)))A({k:'sneak',label:`Killing Strike (once per turn): +${c.sneak}d6`,expr:`${c.sneak}d6`,src:'Sneak Attack'});
+  if(L('paladin')>=2&&melee){slotLevels(d).forEach(l=>{const left=slotsLeft(ch,d,l).total;const n=1+l;A({k:'smite'+l,label:`Divine Smite with a ${ORD[l]}-level slot: +${n}d8 radiant (${left} left)`,expr:`${n}d8`,slot:l,group:'smite',src:`Divine Smite (${ORD[l]} slot)`,off:!left});});
+   if(slotLevels(d).length)A({k:'smiteu',label:'Smite against a fiend or undead: +1d8 more',expr:'1d8',needGroup:'smite',src:'Divine Smite vs fiend/undead'});}
+  if(L('paladin')>=11&&melee)h.extra=[...(h.extra||[]),{expr:'1d8',src:'Radiant Strikes (radiant)'}];
+  if((s.spells||[]).some(n=>/^Divine Favor$/i.test(n)))A({k:'dfav',label:'Emperor\'s Favour (Divine Favor) is up: +1d4 radiant',expr:'1d4',src:'Divine Favor'});
+  if(c.mark)A({k:'mark',label:'Target is marked (Markerlight / Hex): +1d6',expr:'1d6',src:'Hunter\'s Mark / Hex'});
+  if(L('ranger')>=3&&sub('ranger',/hunter/i))A({k:'colos',label:'Colossus Slayer (target already hurt, once per turn): +1d8',expr:'1d8',src:'Colossus Slayer'});
+  if(L('ranger')>=3&&sub('ranger',/gloom/i))A({k:'dread',label:'Dreadful Strike (once per turn): +2d6 psychic',expr:L('ranger')>=11?'2d8':'2d6',src:'Dread Ambusher'});
+  if(L('cleric')>=7)A({k:'dstrike',label:'Divine Strike (Blessed Strikes, once per turn): +1d8',expr:L('cleric')>=14?'2d8':'1d8',src:'Blessed Strikes'});
+  if(c.sup)A({k:'sup',label:`Manoeuvre: add a superiority die (1d${c.sup})`,expr:`1d${c.sup}`,res:'sup',src:'Superiority die'});
+  if(hasFeat(s,'charger')&&melee)A({k:'charge',label:'Shock Charge (moved 10 ft straight, once per turn): +1d8',expr:'1d8',src:'Charger'});
+  if(ok==='drukhari'&&melee)A({k:'agon',label:'Agonizer (once per long rest): +1d6 psychic',expr:'1d6',src:'Agonizer (Drukhari)'});
+  if(ok==='sainted'&&d.lvl>=3)A({k:'celes',label:`Celestial Revelation (transformed, once per turn): +${c.pb}`,flat:c.pb,src:'Celestial Revelation'});
+  if(ok==='ogryn'){A({k:'gfire',label:'Fire\'s Burn (Giant Ancestry): +1d10 fire',expr:'1d10',src:'Giant Ancestry: Fire'});A({k:'gfrost',label:'Frost\'s Chill (Giant Ancestry): +1d6 cold',expr:'1d6',src:'Giant Ancestry: Frost'});
+   A({k:'savatk',label:'Savage Attacks (on a crit): one extra weapon die',critDie:true,needCrit:true,src:'Savage Attacks'});}
+  if(hasFeat(s,'piercer')&&/piercing/i.test(wc.dmgType))A({k:'pierce',label:'Impaler (on a crit): one extra weapon die',critDie:true,needCrit:true,on:true,src:'Piercer'});
+  if(wp.includes('Chain (crit +1d6)'))h.critExtra=[{expr:'1d6',src:'Chain teeth (crit)'}];
+  if(wp.includes('Explosive'))h.critMult=3;
+  if(hasFeat(s,'crusher')&&/bludgeoning/i.test(wc.dmgType))h.notes.push('Bonebreaker: on a crit, attacks against the target have advantage until your next turn.');
+  if(hasFeat(s,'slasher')&&/slashing/i.test(wc.dmgType))h.notes.push('Flensing Strikes: on a crit, the target has disadvantage on attacks until your next turn.');
+  if(c.gwm&&/heavy/.test(wc.props)&&!wc.ranged)h.notes.push('Executioner\'s Stroke: a crit or a kill lets you make one attack as a bonus action.');
+  if(ch.src.style==='twoweapon')h.notes.push('Off-hand attack: Twin-weapon Doctrine lets you add your ability modifier to its damage.');
+  else if(/light/.test(wc.props))h.notes.push('Off-hand attack (Light weapon): don\'t add your ability modifier unless it\'s negative.');}
+ else if(kind==='patk'){const pa=powerAttacks(ch,d)[key];h.title=`${pa.name} attack`;h.sub=pa.src;h.parts=[['Power attack (prof + '+(d.cast.trads[0]?d.cast.trads[0].abil.toUpperCase():'')+')',pa.atk]];advDis();lucky();bless();
+  h.notes.push(pa.beams>1?`${pa.beams} separate beams: roll each attack separately.`:'Critical hit on a natural 20: double the damage dice.');d20Common(d.cast.trads[0]?d.cast.trads[0].abil:'int');}
+ else if(kind==='pdmg'){const pa=powerAttacks(ch,d)[key];h.title=`${pa.name} damage`;h.sub=`${pa.type}${pa.save?` · ${pa.save} save DC ${pa.dc}, half on a success`:''}`;h.d20=false;h.dice=pa.dice;h.diceSrc=pa.name+(pa.lvl===0?' (cantrip dice grow with level)':'');h.parts=pa.flat?[['Agonising Warp Blast',pa.flat]]:[];
+  if(pa.atk!=null)A({k:'crit',label:'Critical hit: double the damage dice',crit:true,src:'Critical hit'});
+  const up=upcastOf(pa.src);if(up&&pa.lvl>0){slotLevels(d).filter(l=>l>pa.lvl).forEach(l=>A({k:'up'+l,label:`Cast with a ${ORD[l]}-level slot: +${up.n*(l-up.base)}d${up.f}`,expr:`${up.n*(l-up.base)}d${up.f}`,group:'up',src:`Upcast (${ORD[l]} slot)`}));}
+  else if(pa.note)h.notes.push(pa.note);
+  if(pa.lvl===0&&L('cleric')>=7)A({k:'potent',label:`Potent Spellcasting (Blessed Strikes): +${d.mods.wis}`,flat:d.mods.wis,src:'Potent Spellcasting'});
+  if(L('wizard')>=10&&sub('wizard',/evocation|evoker/i))A({k:'evok',label:`Empowered Evocation: +${d.mods.int}`,flat:d.mods.int,on:true,src:'Empowered Evocation'});
+  if(L('sorcerer')>=6&&sub('sorcerer',/draconic/i))A({k:'drac',label:`Elemental Affinity (your ancestry's type): +${d.mods.cha}`,flat:d.mods.cha,src:'Elemental Affinity'});
+  if(hasFeat(s,'elementaladept'))A({k:'eladept',label:'Elemental Mastery (your chosen type): 1s count as 2s',min:2,src:'Elemental Adept'});
+  if(pa.beams>1)h.notes.push(`Per beam (${pa.beams} beams).`);}
+ h.addons.forEach(a=>{if(a.off)a.on=false;});h.addons=h.addons.filter(a=>!a.hide);
  S.how={id:ch.id,...h};drawHow();
 }
-function howFormula(h){
- const on=h.addons.filter(a=>a.on);const advOn=on.some(a=>a.d20==='adv'),disOn=on.some(a=>a.d20==='dis');
- let dice=h.d20?(advOn&&!disOn?'2d20, keep the higher':disOn&&!advOn?'2d20, keep the lower':'1d20'):h.dice;
- if(!h.d20&&on.some(a=>a.crit))dice=String(h.dice).replace(/(\d+)d(\d+)/,(m,n,f)=>`${2*n}d${f}`);
- const extras=on.filter(a=>a.expr).map(a=>a.crit===undefined&&!h.d20&&on.some(x=>x.crit)?a.expr.replace(/(\d+)d(\d+)/,(m,n,f)=>`${2*n}d${f}`):a.expr);
- const flat=totalOf(h.parts)+on.filter(a=>a.flat).reduce((s,a)=>s+a.flat,0);
- return {dice,extras,flat,text:`Roll ${dice}${extras.length?' + '+extras.join(' + '):''}${flat?` ${flat>0?'+':'−'} ${Math.abs(flat)}`:''}`};
-}
+function speedOf(ch,d){const s=ch.src;const base=+s.speed||30;let v=base;const why=[`Base ${base} ft`];
+ itemEffects(ch).filter(e=>e.k==='speed').forEach(e=>{v+=e.n;why.push(`${e.src} +${e.n}`);});
+ if(s.built&&hasFeat(s,'speedy')){v+=10;why.push('Fleet +10');}
+ const ex=exhLevel(ch);if(ex){v-=5*ex;why.push(`Exhaustion −${5*ex}`);}
+ if(['Grappled','Restrained','Paralyzed','Petrified','Stunned','Unconscious'].some(n=>hasCond(ch,n))){v=0;why.push('Speed 0 from a condition');}
+ return {v:Math.max(0,v),base,why};}
+function dcBonus(ch,d){return itemEffects(ch).filter(e=>e.k==='dc'&&(!e.psy||(d.cast.primaryTrad||'psyker')==='psyker')).reduce((a,e)=>a+e.n,0);}
+/* Turn the current state into terms: [{dice:'2d8'|null, n (flat), src, crit}] */
+function howTerms(h){
+ const on=h.addons.filter(a=>a.on&&(!a.needGroup||h.addons.some(x=>x.on&&x.group===a.needGroup))&&(!a.needCrit||h.addons.some(x=>x.on&&x.crit)));
+ const crit=on.some(a=>a.crit);const mult=crit?(h.critMult||2):1;const T=[];
+ const scale=(e,m)=>String(e).replace(/(\d+)d(\d+)/,(x,n,f)=>`${n*m}d${f}`);
+ if(h.d20){const adv=on.some(a=>a.d20==='adv'),dis=on.some(a=>a.d20==='dis');const mode=adv&&!dis?'adv':dis&&!adv?'dis':'';
+  T.push({dice:mode?'2d20':'1d20',d20:mode,src:mode==='adv'?'Advantage: keep the higher':mode==='dis'?'Disadvantage: keep the lower':adv&&dis?'Advantage and disadvantage cancel':'d20'});}
+ else if(h.dice&&h.dice!=='0'){let base=h.dice;if(on.some(a=>a.upsize))base=base.replace(/d(\d+)/,(m,f)=>'d'+DIE_UP[f]);
+  const extraDie=on.filter(a=>a.critDie).length;const m=base.match(/(\d+)d(\d+)/);
+  let dice=crit?scale(base,mult):base;if(crit&&extraDie&&m)dice=`${(+m[1])*mult+extraDie}d${m[2]}`;
+  T.push({dice,src:h.diceSrc||'Weapon',weapon:true,savage:on.some(a=>a.savage),note:crit?(mult===3?'crit: ×3 (Explosive)':'crit: doubled')+(extraDie?` +${extraDie} extra`:''):''});}
+ (h.extra||[]).forEach(e=>T.push({dice:crit?scale(e.expr,2):e.expr,src:e.src}));
+ if(crit)(h.critExtra||[]).forEach(e=>T.push({dice:e.expr,src:e.src}));
+ on.filter(a=>a.expr).forEach(a=>T.push({dice:!h.d20&&crit?scale(a.expr,2):a.expr,src:a.src||a.label}));
+ h.parts.forEach(p=>{if(p[1])T.push({n:p[1],src:p[0]});});
+ on.filter(a=>a.flat).forEach(a=>T.push({n:a.flat,src:a.src||a.label}));
+ return {T,on,crit,gwf:on.some(a=>a.gwf),min:Math.max(0,...on.filter(a=>a.min).map(a=>a.min))};}
+function howText(h,R){const dice=R.T.filter(t=>t.dice);const flat=R.T.filter(t=>t.n).reduce((a,t)=>a+t.n,0);
+ const ds=dice.map((t,i)=>t.d20==='adv'?'2d20 (keep higher)':t.d20==='dis'?'2d20 (keep lower)':t.savage?`${t.dice} twice (keep higher)`:t.dice);
+ return `Roll ${ds.join(' + ')}${flat?` ${flat>0?'+':'−'} ${Math.abs(flat)}`:''}`;}
 function drawHow(){
  let el=document.getElementById('how');if(!el){el=document.createElement('div');el.id='how';document.body.appendChild(el);}
- const h=S.how;if(!h){el.innerHTML='';el.hidden=true;return;}el.hidden=false;const f=howFormula(h);
- el.innerHTML=`<div class="how-scrim" data-act="howclose"></div><div class="how-card" role="dialog" aria-label="${esc(h.title)}">
-  <div class="how-h"><div><div class="eyebrow">How to roll</div><h3>${esc(h.title)}</h3>${h.sub?`<div class="muted" style="font-size:13px">${esc(h.sub)}</div>`:''}</div><button class="step" data-act="howclose" aria-label="Close">×</button></div>
-  <div class="how-f mono">${esc(f.text)}</div>
-  ${h.parts.length?`<div class="how-parts">${h.parts.map(p=>`<span>${esc(p[0])} <b class="mono">${sgn(p[1])}</b></span>`).join('')}</div>`:''}
-  ${h.addons.length?`<div class="how-add">${h.addons.map((a,i)=>`<label><input type="checkbox" data-how="${i}"${a.on?' checked':''}> ${esc(a.label)}</label>`).join('')}</div>`:''}
+ const h=S.how;if(!h){el.innerHTML='';el.hidden=true;return;}el.hidden=false;const R=howTerms(h);
+ const term=(t,i)=>`<span class="hw-t${t.n<0?' neg':''}"><b class="mono">${i?(t.n<0?'− ':'+ '):''}${t.dice?esc(t.dice):Math.abs(t.n)}</b><small>${esc(t.src)}${t.note?` · ${esc(t.note)}`:''}${t.savage?' · twice, keep higher':''}</small></span>`;
+ const groups={};
+ el.innerHTML=`<div class="how-card hw" role="dialog" aria-label="${esc(h.title)}">
+  <div class="how-h"><div><div class="eyebrow">${h.d20?'Roll':'Damage'}</div><h3>${esc(h.title)}</h3>${h.sub?`<div class="muted" style="font-size:13px">${esc(h.sub)}</div>`:''}</div><button class="step" data-act="howclose" aria-label="Close">×</button></div>
+  <div class="how-f mono">${esc(howText(h,R))}</div>
+  <div class="hw-terms">${R.T.map(term).join('')}</div>
+  ${R.gwf||R.min?`<div class="muted" style="font-size:12.5px;margin-top:4px">${R.gwf?'Any 1 or 2 on a damage die counts as 3.':'Any 1 on a damage die counts as 2.'}</div>`:''}
+  ${h.addons.length?`<div class="how-add">${h.addons.map((a,i)=>{const dim=(a.needGroup&&!h.addons.some(x=>x.on&&x.group===a.needGroup))||(a.needCrit&&!h.addons.some(x=>x.on&&x.crit));return `<label class="${dim?'dim':''}${a.off?' dim':''}"><input type="checkbox" data-how="${i}"${a.on?' checked':''}${a.off?' disabled':''}> <span>${esc(a.label)}${a.why?` <em class="hw-why">${esc(a.why)}</em>`:''}${a.slot?' <em class="hw-why">Roll spends the slot</em>':''}</span></label>`;}).join('')}</div>`:''}
   ${h.notes.length||h.reliable?`<ul class="how-notes">${h.notes.map(n=>`<li>${esc(n)}</li>`).join('')}${h.reliable&&!h.notes.some(n=>/Reliable/.test(n))?'<li>Reliable Talent: treat a d20 of 9 or lower as 10.</li>':''}</ul>`:''}
-  <div class="row" style="justify-content:space-between;margin-top:12px"><span class="muted" style="font-size:13px">Rolling your own dice? Use the line above.</span><button class="btn primary" data-act="howroll">Roll for me</button></div></div>`;
+  <div class="row" style="justify-content:space-between;margin-top:12px"><span class="muted" style="font-size:12.5px">Rolling your own dice? Use the line above.</span><button class="btn primary" data-act="howroll">Roll</button></div></div>`;
 }
+function howToggle(i,on){const h=S.how;const ad=h.addons[i];if(!ad)return;ad.on=on;
+ if(on){if(ad.d20)h.addons.forEach(x=>{if(x!==ad&&x.d20&&x.d20!==ad.d20&&!x.why)x.on=false;});if(ad.group)h.addons.forEach(x=>{if(x!==ad&&x.group===ad.group)x.on=false;});}
+ drawHow();}
+function rollDie(f,o){let v=die(f);if(o&&o.gwf&&v<3)v=3;else if(o&&o.min&&v<o.min)v=o.min;return v;}
+function rollTerm(expr,o){const m=String(expr).match(/(\d+)d(\d+)/);if(!m)return {total:0,detail:''};const n=+m[1],f=+m[2];
+ const once=()=>{const v=[];for(let i=0;i<n;i++)v.push(rollDie(f,o));return v;};
+ let a=once();let detail=`${n}d${f}[${a.join(',')}]`;
+ if(o&&o.savage){const b=once();const sa=a.reduce((x,y)=>x+y,0),sb=b.reduce((x,y)=>x+y,0);detail=`${n}d${f}[${a.join(',')}|${b.join(',')}→${sa>=sb?'1st':'2nd'}]`;if(sb>sa)a=b;}
+ return {total:a.reduce((x,y)=>x+y,0),detail};}
 function howRoll(){
- const h=S.how;if(!h)return;const ch=S.party.find(c=>c.id===h.id)||exampleChar();const f=howFormula(h);const on=h.addons.filter(a=>a.on);
+ const h=S.how;if(!h)return;const ch=S.party.find(c=>c.id===h.id)||exampleChar();const R=howTerms(h);
  let total=0,detail=[],crit=false,fail=false;
- if(h.d20){const adv=on.some(x=>x.d20==='adv'),dis=on.some(x=>x.d20==='dis');const ia=TAPE.length;const a=die(20),b=adv!==dis?die(20):1+Math.floor(Math.random()*20);let r=adv&&!dis?Math.max(a,b):dis&&!adv?Math.min(a,b):a;if(adv!==dis&&TAPE[ia+1])TAPE[r===a?ia+1:ia][2]=1;
-  detail.push(adv!==dis?`d20[${a},${b}]`:`d20[${a}]`);if(h.reliable&&r<10){detail.push('reliable→10');r=10;}crit=h.kind==='atk'?r>=h.crit:r===20;fail=r===1;total+=r;}
- else{const r=rollExpr(f.dice);total+=r.total;detail.push(r.detail);}
- for(const x of f.extras){const r=rollExpr(x);total+=r.total;detail.push(r.detail);}
- total+=f.flat;if(f.flat)detail.push(sgn(f.flat));
- const usesSup=on.some(a=>a.res==='sup');if(usesSup&&ch&&ch.state){ch.state.res=ch.state.res||{};ch.state.res.sup=(ch.state.res.sup||0)+1;persist(ch);}
- pushRoll({label:h.title+(crit?' · CRITICAL':''),total,detail:detail.join(' '),crit,fail});
- S.how=null;drawHow();if(usesSup)render();
+ for(const t of R.T){
+  if(t.d20!==undefined&&h.d20&&t.dice&&/d20/.test(t.dice)&&t===R.T[0]){const ia=TAPE.length;let a=die(20);let b=t.d20?die(20):0;
+   if(h.halfling){if(a===1){a=die(20);detail.push('luck: rerolled 1');}if(t.d20&&b===1){b=die(20);}}
+   let r=t.d20==='adv'?Math.max(a,b):t.d20==='dis'?Math.min(a,b):a;if(t.d20&&TAPE[ia+1])TAPE[r===a?ia+1:ia][2]=1;
+   detail.push(t.d20?`d20[${a},${b}]`:`d20[${a}]`);if(h.reliable&&r<10){detail.push('reliable→10');r=10;}
+   crit=h.kind==='atk'?r>=h.crit:r===20;fail=r===1;total+=r;continue;}
+  if(t.dice){const r=rollTerm(t.dice,{gwf:R.gwf,min:R.min,savage:t.savage});total+=r.total;detail.push(r.detail);continue;}
+  if(t.n){total+=t.n;detail.push(sgn(t.n));}}
+ let changed=false;
+ if(ch&&ch.state&&!ch.example){const st=ch.state;
+  R.on.forEach(a=>{if(a.res){st.res=st.res||{};st.res[a.res]=(st.res[a.res]||0)+1;changed=true;}
+   if(a.slot){const d=derive(ch);const sl=slotsLeft(ch,d,a.slot);if(sl.left){st.slots=st.slots||{};st.slots[a.slot]=(st.slots[a.slot]||0)+1;}else if(sl.pact)st.pact=(st.pact||0)+1;changed=true;}});
+  if(changed)persist(ch);}
+ const af=h.kind==='save'&&autoFail(ch,'save',h.abil);
+ pushRoll({label:h.title+(crit?' · CRITICAL':'')+(af?` · auto-fail (${af})`:''),total,detail:detail.join(' '),crit,fail});
+ S.how=null;drawHow();if(changed)render();
 }
 
 /* ===== Gear: icons, quantities, spare clips ===== */
@@ -3003,8 +3152,8 @@ function recalcAC(ch){const s=ch.src;const inv=(ch.state&&ch.state.inv)||[];cons
  const pcs=typeof pieceAC==='function'?pieceAC(ch).used:0;
  if(!body&&!sh&&!pcs){if(s.acBase!=null){s.ac=s.acBase;delete s.acBase;}return;}
  if(s.acBase==null)s.acBase=s.ac||10+dex;
- if(body){const [b,cap]=armourSpec(body);const def=/\"defense\"|Bulwark Doctrine/.test(JSON.stringify(s.opts||{})+(s.features||''))?1:0;
-  s.ac=Math.min(ARMOUR_CEIL,b+Math.min(dex,cap)+chestQPen(body)+pcs)+((sh||s.shield)?2:0)+def;}
+ if(body){const [b,cap]=armourSpec(body);const def=s.style==='defense'||/Bulwark Doctrine/.test(s.features||'')?1:0;const mam=(s.feats||[]).some(f=>f.key==='mediumarmormaster')&&cap===2?3:cap;
+  s.ac=Math.min(ARMOUR_CEIL,b+Math.min(dex,mam)+chestQPen(body)+pcs)+((sh||s.shield)?2:0)+def;}
  else s.ac=s.acBase+(sh&&!s.shield?2:0)+pcs;}
 /* WEAR-END */
 /* EQUIP-START: quality, equipment slots, bonded weapons (claude/item-ladder.md) */
@@ -3183,7 +3332,7 @@ function vSpellbook(ch,d){const st=ch.state||{};const used=st.slots||{};const tr
   return `<div class="spb-slot${+tab===l?' on':''}"><span class="spb-sl">${ORD[l]}</span>${Array.from({length:n},(_,j)=>`<button class="pip${j<u?' used':''}" data-act="slot" data-l="${l}" data-j="${j}" aria-label="${ORD[l]}-level slot ${j+1}${j<u?' (spent: tap to restore)':''}"></button>`).join('')}${pk?`<span class="spb-pact">pact</span>${Array.from({length:d.cast.pact[0]},(_,j)=>`<button class="pip${j<(st.pact||0)?' used':''}" data-act="pact" data-j="${j}" aria-label="Pact slot ${j+1}"></button>`).join('')}`:''}<span class="spb-left mono">${slotsLeft(ch,d,l).total} left</span></div>`;}).join('');
  const tabs=['all',...lv].map(k=>`<button class="tab${String(tab)===String(k)?' on':''}" data-act="sptab" data-v="${k}">${k==='all'?'All':k===0?'Cantrips':ORD[k]}</button>`).join('');
  return `<section class="sec loadout spb"><h2 class="sec-h">${esc(TRAD[trad].power)}<small>tap a power for the full text · tap a spent slot to restore it</small></h2>
-  ${d.cast.trads.map(t=>`<div class="trad"><b>${esc(TRAD[t.trad].name)}</b><span>Save DC <span class="mono">${t.dc}</span></span><span>Attack <button class="roll" data-act="d20" data-l="${esc(TRAD[t.trad].name)} attack" data-m="${t.atk}">${sgn(t.atk)}</button></span></div>`).join('')}
+  ${d.cast.trads.map(t=>`<div class="trad"><b>${esc(TRAD[t.trad].name)}</b><span>Save DC <span class="mono">${t.dc+dcBonus(ch,d)}</span>${dcBonus(ch,d)?` <small class="muted">(gear +${dcBonus(ch,d)})</small>`:''}</span><span>Attack <button class="roll" data-act="d20" data-l="${esc(TRAD[t.trad].name)} attack" data-m="${t.atk}">${sgn(t.atk)}</button></span></div>`).join('')}
   ${slotRows?`<div class="spb-slots">${slotRows}</div>`:''}
   ${psy?`<div class="row" style="margin-bottom:6px"><button class="btn sm danger" data-act="perils">Perils of the Warp check</button><span class="muted" style="font-size:13px">Wis save DC 10 when casting at Corruption 10+, at your highest slot, or on a natural 1.</span></div>${S.perils?`<div class="perils-out">${S.perils}</div>`:''}`:''}
   <div class="pk-tabs spb-tabs">${tabs}</div>
@@ -4215,7 +4364,7 @@ function sheetRow1(ch,d){const s=ch.src;
  return `<div class="sh-r1">
   <div class="sb-abs">${ab}</div>
   <div class="sb sb-num"><span class="k">Proficiency</span><span class="v mono">${sgn(d.pb)}</span><span class="k">bonus</span></div>
-  <div class="sb sb-num"><span class="k">Walking</span><span class="v mono">${s.speed||30}<small>ft</small></span><span class="k">speed</span></div>
+  ${(()=>{const sp=speedOf(ch,d);return `<div class="sb sb-num" title="${esc(sp.why.join(' · '))}"><span class="k">Walking</span><span class="v mono"${sp.v!==sp.base?' style="color:'+(sp.v<sp.base?'#ff8487':'#9BD08A')+'"':''}>${sp.v}<small>ft</small></span><span class="k">speed</span></div>`;})()}
   <div class="sb sb-insp">${inspBox(ch)}</div>
   <div class="sb sb-hp">${hpBlock(ch,d)}</div></div>`;}
 function sheetRow2(ch,d){const st=ch.state||{};const ex=!!ch.example;
@@ -4505,7 +4654,7 @@ document.addEventListener('change',e=>{
  if(S.view==='sheet'&&loInput(t))return;
  if(S.view==='sheet'&&eqInput(t))return;
  if(S.view==='chart'&&chartInput(t,true))return;
- if(t.dataset.how!=null&&S.how){const ad=S.how.addons[+t.dataset.how];ad.on=t.checked;if(ad.d20&&t.checked)S.how.addons.forEach(x=>{if(x!==ad&&x.d20&&x.d20!==ad.d20)x.on=false;});drawHow();return;}
+ if(t.dataset.how!=null&&S.how){howToggle(+t.dataset.how,t.checked);return;}
  if(S.view==='build'&&(t.dataset.b||t.dataset.fp)){buildInput(t,true);return;}
  if(S.view==='levelup'&&t.dataset.fp){luInput(t,true);return;}
  if(t.dataset.c){
