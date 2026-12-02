@@ -1,0 +1,143 @@
+#!/usr/bin/env python3
+"""Build footfall-npcs.js (roleplay notes + 5e 2024 stat blocks for every named NPC)
+from tools/footfall-npc-sheets.md plus the Reckoner's Due crew below.
+gm.html fills these into the GM's NPC list (only empty fields; nothing the GM typed is overwritten)
+and uses `maps` to rank NPCs to the top when that Footfall map is loaded.
+Run: python3 tools/footfall_npcs.py"""
+import json, re, pathlib
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+SRC = ROOT / 'tools' / 'footfall-npc-sheets.md'
+
+# name in the sheet -> (word(s) that identify the same NPC already in the GM list, faction, Footfall map keys)
+META = {
+ 'Auditor Tobias Venn': ('venn', 'Footfall Guild of Ledgerers', ['ledger']),
+ 'Senior Assessor Lady Merrow Quill': ('quill', 'Footfall Guild of Ledgerers', ['ledger']),
+ 'Dockmaster Mabrenn "Ironjaw"': ('ironjaw|mabrenn', 'Footfall', ['claw']),
+ 'Warden-Captain Hesk Damarr': ('damarr', 'Claw Wardens', ['claw', 'town']),
+ 'Ma Ketta': ('ketta', 'Footfall', ['grox']),
+ 'Don Lucan Vell': ('lucan', 'Vell family', ['den', 'town']),
+ 'Dario Vell': ('dario', 'Vell family', ['den']),
+ 'Signora Pell Hask': ('hask', 'Vell family', ['den']),
+ 'Vell capo "Big Sal" Morrano': ('morrano|big sal', 'Vell family', ['den']),
+ '"Low" Ennis Marr': ('ennis marr', 'Footfall', ['den', 'hush']),
+ 'Old Sorrow': ('old sorrow', 'Footfall', ['grox']),
+ 'Teska Vane': ('teska', 'Footfall', ['grox', 'den']),
+ 'Jory Kell (and the Kell brothers)': ('jory', 'Footfall', ['grox', 'town']),
+ 'Mother Sabine Varro': ('sabine', 'Ecclesiarchy', ['shrine']),
+ 'Acolyte Bram': ('bram', 'Hollow Choir', ['shrine']),
+ 'Ennie': ('ennie', 'Ecclesiarchy', ['shrine', 'den']),
+ 'Brother Hollis, the Remade Preacher': ('hollis', 'Hollow Choir', ['hush']),
+ 'Choir Whisperer': ('whisperer', 'Hollow Choir', ['hush', 'shrine']),
+ 'Kaptin Gitgrabba': ('gitgrabba', "Gitgrabba's Freebooterz", ['pit']),
+ 'Wazbolt the Mek': ('wazbolt', "Gitgrabba's Freebooterz", ['wazbolt', 'pit']),
+ 'Grubnatz': ('grubnatz', "Gitgrabba's Freebooterz", ['pit']),
+ 'Skabrak': ('skabrak', "Gitgrabba's Freebooterz", ['pit']),
+ 'Gorbad Bigmouf': ('gorbad', 'Da Rusty Fangz', ['pit']),
+ 'Brass Uncle': ('brass uncle', 'Footfall', ['brass']),
+ 'Sister Gristle': ('gristle', 'Footfall', ['hacksaw']),
+ 'Granny Ferris': ('ferris', 'Footfall', ['junk', 'claw']),
+ 'Gaunt-Ghhul': ('ghhul', 'Stryxis', ['ghhul']),
+ 'Factor Iolo Strand': ('iolo', 'House Strand', ['grox']),
+ 'Vladaym Tocara': ('tocara', 'Kasballica Mission', ['town']),
+ 'Calcus Calinnicus': ('calinnicus', 'Black Brotherhood', ['hush']),
+ 'Attar Soloket': ('soloket', 'Footfall', ['town']),
+ '"Crowmother" Nix': ('crowmother', 'Rustcrows', ['claw']),
+ 'Helmsman Dask': ('dask', 'Hollow Choir', []),
+}
+
+# NPCs who aren't in the Footfall sheet (the Reckoner's Due crew). Written to match session logs 1-2.
+EXTRA = [
+ dict(name='Gaius', match='gaius', tagline="Antonio's cousin · the muscle", look="Huge, shaven-headed, neck wider than his head, knuckles taped. Wears a dead Guardsman's flak vest two sizes too small.",
+  personality="Simple, loyal, cheerful about violence. Talks in short sentences and calls Antonio 'boss'. Voice: slow, deep, Old-Hive accent. 'He was hummin', boss. A guy hums like that, somethin's wrong with him.'",
+  background="Grew up running numbers for the Sopranius Syndicate with Antonio. Never learned to read; learned to hit first. Came aboard the Reckoner's Due because Antonio did.",
+  wants="Antonio safe, a decent meal, someone to punch who deserves it.",
+  lever="An Ork in Footfall wants to buy him as a pit fighter. He's flattered, not offended.",
+  howto="Comic muscle and a loyal body. Give him one line of bad advice per scene ('We could just hit him'). He'll carry anything and guard anyone the party asks.",
+  attacked="Wades in swinging. Never runs while Antonio is in the fight. Drops to his knees and surrenders if Antonio tells him to.",
+  stats="CR 2 · AC 13 (flak vest) · HP 52 (7d8+21) · Speed 30\nSTR 18 DEX 10 CON 16 INT 7 WIS 10 CHA 9\nSkills: Athletics +6, Intimidation +1\n- Multiattack: two fist or club attacks.\n- Fists / club. +6, 1d6+4 bludgeoning.\n- Stub pistol. +2, 1d6 piercing, 50/150.\n- *Brute: a melee hit can shove the target 10 ft or knock it prone (his choice).*",
+  loot="Brass knuckles, 15₮, a photo-pict of his mum.", faction='Sopranius Syndicate', maps=[]),
+ dict(name='Silvian', match='silvian|sylvian', tagline="Antonio's cousin · the books", look="Narrow, neat, round lenses, a data-slate always under one arm. Sleeves rolled exactly twice.",
+  personality="Calm, dry, quietly smug. Takes notes during arguments. Speaks softly so people lean in. 'I've written that down. You'll want me to have written that down.'",
+  background="The Syndicate's bookkeeper since he was fifteen. Knows every debt, bribe and hidey-hole the family ever used. Antonio's right hand in all but title.",
+  wants="Order, leverage, and to be the one who knows where everything is.",
+  lever="Keeps a private ledger of what everyone in the family owes everyone else, Antonio included.",
+  howto="The party's fixer and memory. Ask him for a fact and he has it on the slate. He haggles well (advantage on one Persuasion check per shop visit if he's there). Makes deals the party didn't quite agree to.",
+  attacked="Hides behind cover and shoots only when he's sure. Surrenders the moment it's sensible, then negotiates.",
+  stats="CR 1/2 · AC 12 · HP 16 (3d8+3) · Speed 30\nSTR 9 DEX 14 CON 12 INT 16 WIS 13 CHA 12\nSkills: Insight +3, Investigation +5, Persuasion +3, Sleight of Hand +4\n- Laspistol. +4, 1d6+2 radiant, 40/120.\n- Stiletto. +4, 1d4+2 piercing.\n- *Careful Shot: advantage on a ranged attack if he didn't move this turn.*",
+  loot="Data-slate (family accounts), 60₮ in sealed notes.", faction='Sopranius Syndicate', maps=[]),
+ dict(name='Paulianus', match='paulianus', tagline="Antonio's cousin · the paranoid one", look="Wiry, twitchy, three days unshaven, a wrench in one hand and a stub-gun in his boot. Checks behind every door.",
+  personality="Loud, nervous, sure everyone is out to get them. Talks fast, waves his hands. 'I TOLD you! Nobody listens to me!'",
+  background="Survived two Syndicate purges by trusting no one. Spotted Dask's sabotage before anyone else and was ignored.",
+  wants="To be listened to. To be proved right, loudly.",
+  lever="He's right more often than people think. He noticed the Choir's three-note hum on the ship weeks ago.",
+  howto="The early warning system. Have him blurt a true suspicion once a session (the Choir's hum, a tail, a rigged door) wrapped in three false ones.",
+  attacked="Panics, fires wildly, then fights like a cornered rat. Never surrenders: he's sure they'll kill him anyway.",
+  stats="CR 1/2 · AC 13 · HP 22 (4d8+4) · Speed 35\nSTR 11 DEX 16 CON 12 INT 11 WIS 14 CHA 8\nSkills: Perception +6, Stealth +5\n- Wrench. +2, 1d6 bludgeoning.\n- Stub-gun. +5, 1d8+3 piercing, 40/120.\n- *Paranoid: can't be surprised; advantage on initiative.*",
+  loot="Wrench, stub-gun, a list of 'suspects' that includes the whole party.", faction='Sopranius Syndicate', maps=[]),
+ dict(name='Deacon Morrow', match='morrow', tagline="Choir priest · went into the breach", look="Thin, kindly-faced, deacon's robes stained at the hem, a hymn-book always open in one hand. Smiles like an old friend.",
+  personality="Gentle, warm, utterly certain. Sings when he could speak. Never raises his voice. 'I'll be remade. Will you?'",
+  background="Chaplain of the Penitent Fortune, turned to the Hollow Choir by Navigator Oriel's notes. Led the bilge-chapel ritual that opened the breach and brought the Bloodletter through.",
+  wants="To be 'remade' and to bring everyone he loves with him.",
+  lever="The hymn-book he dropped holds Oriel's margin notes and coordinate fragment #1. If he returns, he wants it back.",
+  howto="He went to 0 HP and fell into the tear; whether he died is open. If he returns 'remade', he is calmer, wrong in small ways (no shadow, hums in two voices at once).",
+  attacked="Doesn't flee from pain; walks backward into danger singing. Uses cultists as shields.",
+  stats="CR 2 · AC 13 (chain shirt) · HP 38 (7d8+7) · Speed 25\nSTR 10 DEX 10 CON 12 INT 13 WIS 16 CHA 14\nSkills: Medicine +7, Persuasion +4, Religion +5\n- Mace. +2, 1d6 bludgeoning plus 2d6 psychic (once per turn).\n- Spellcasting (Wis, DC 13): sacred flame, thaumaturgy; 3/day each: cure wounds, command, spiritual weapon.\n- *Hymn of the Hollow (1/day): cultists within 30 ft gain 2d6 temp HP.*",
+  loot="(Already looted: the hymn-book.)", faction='Hollow Choir', maps=[]),
+ dict(name='Captain Talia', match='talia|ventalia', tagline="The party's pilot · Battle Master 7", look="Lean, sun-scarred, flight jacket with the Ashgrave crest picked off. Keeps a lho-stick behind one ear she never lights.",
+  personality="Dry, competent, protective of the crew. Gives orders like suggestions. 'Here's where I'd stop first.'",
+  background="Ashgrave Dynasty officer who escaped the Penitent Fortune with the party. Took the helm of the Reckoner's Due once Dask was exposed.",
+  wants="The dynasty to survive; her ship and crew home in one piece.",
+  lever="Loyal to the Warrant, not to any one heir. If the party acts against the dynasty, she says so plainly.",
+  howto="Always 2 levels above the PCs. Give her a job every scene (guard Venn, hold a door, fix the drive) and give her to whichever group is weaker in a split.",
+  attacked="Full fighter; see her character sheet in the party list.",
+  stats="See her party character sheet (Battle Master fighter 7).", loot='', faction='Ashgrave Dynasty', maps=[]),
+]
+
+FIELDS = {'Look': 'look', 'Personality & voice': 'personality', 'Background': 'background', 'Wants': 'wants',
+          'Secret / lever': 'lever', 'How to run': 'howto', 'If attacked': 'attacked'}
+
+def num(stats, pat):
+    m = re.search(pat, stats)
+    return int(m.group(1)) if m else None
+
+def parse():
+    txt = SRC.read_text()
+    out = []
+    body = txt.split('## Nobodies')[0]
+    for blk in re.split(r'^### ', body, flags=re.M)[1:]:
+        lines = blk.strip('\n').split('\n')
+        name = lines[0].strip()
+        if name not in META:
+            raise SystemExit('No META for ' + name)
+        match, fac, maps = META[name]
+        e = dict(name=name, match=match, faction=fac, maps=maps, tagline=lines[1].strip('* '))
+        rest = '\n'.join(lines[2:])
+        for lab, key in FIELDS.items():
+            m = re.search(r'^- \*\*' + re.escape(lab) + r':\*\*\s*(.+)$', rest, re.M)
+            e[key] = m.group(1).strip() if m else ''
+        m = re.search(r'\*\*Stats:\*\*(.*?)(?=\n\*\*Loot|\Z)', rest, re.S)
+        e['stats'] = re.sub(r'  +\n', '\n', m.group(1)).strip() if m else ''
+        m = re.search(r'\*\*Loot:\*\*\s*(.+)', rest)
+        e['loot'] = m.group(1).strip() if m else ''
+        out.append(e)
+    nob = '## Nobodies' + txt.split('## Nobodies')[1]
+    nob = re.sub(r'^## .*\n', '', nob).strip()
+    out.append(dict(name='Footfall nobodies (generic stat blocks)', match='nobodies', faction='Footfall',
+        maps=['town', 'grox', 'pit', 'den', 'brass', 'hacksaw', 'shrine', 'junk', 'ghhul', 'wazbolt', 'claw', 'ledger', 'hush'],
+        tagline='Civilians, shopkeepers, urchins, pilgrims, sell-swords, mutants, servitors, Collectors, assassins',
+        howto='Use these for anyone unnamed: a shop clerk who draws a gun, a crowd that turns, the Heat 4 hunters.',
+        stats=nob))
+    out += EXTRA
+    for e in out:
+        s = e.get('stats', '')
+        e['ac'] = num(s, r'AC (\d+)'); e['hp'] = num(s, r'HP (\d+)'); e['speed'] = num(s, r'hover-chair (\d+)') or num(s, r'Speed (\d+)')
+        if e['match'] == 'nobodies': e['ac'] = e['hp'] = e['speed'] = None
+        e['role'] = e['tagline'].split(' · ')[0]
+    return out
+
+if __name__ == '__main__':
+    d = parse()
+    js = ('/* Footfall NPC roleplay sheets + 5e 2024 stat blocks (built by tools/footfall_npcs.py from tools/footfall-npc-sheets.md; edit those, not this). Loaded by gm.html. */\n'
+          'const FOOTFALL_NPCS=' + json.dumps(d, ensure_ascii=False, separators=(',', ':')) + ';\n')
+    (ROOT / 'footfall-npcs.js').write_text(js)
+    print(len(d), 'NPCs ->', ROOT / 'footfall-npcs.js')
