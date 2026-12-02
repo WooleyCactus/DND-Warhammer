@@ -13,9 +13,10 @@ function wCls(w){const k=wKeyOf(w);return (k&&WEAPONS[k]&&WEAPONS[k].cls)||'';}
 const RAR_ORD=['common','uncommon','rare','veryrare','legendary'];
 function rarMax(a,b){return RAR_ORD.indexOf(a)>=RAR_ORD.indexOf(b)?a:b;}
 
-/* ---- bonded weapons: 4 slots (two hands, two guns). One-handed weapons take 1; two-handed and heavy weapons take 2; a worn shield takes 1 ---- */
+/* ---- bonded weapons: 4 slots (two hands, two guns). Heavy weapons and two-handed melee take 2; everything else (rifles included) takes 1; a worn shield takes 1 ---- */
 const BOND_MAX=4;
-function twoHanded(w){return wCls(w)==='heavy'||(w.props||[]).includes('Two-handed');}
+function twoHanded(w){return wCls(w)==='heavy'||(w.kind!=='ranged'&&(w.props||[]).includes('Two-handed'));}
+function bigWhy(w){return wCls(w)==='heavy'?'heavy weapon':'two-handed';}
 function bondCost(w){return twoHanded(w)?2:1;}
 function shieldBond(ch){return ((ch.state||{}).inv||[]).some(x=>x.worn&&isShield(x))?1:0;}
 /* explicit wx.bond true/false wins; weapons with no choice yet fill what's left, in order */
@@ -24,15 +25,16 @@ function bondState(ch,d){const wx=(ch.state||{}).wx||{};let used=shieldBond(ch);
  d.weapons.forEach((w,i)=>{const b=(wx[i]||{}).bond;if(b==null&&used+bondCost(w)<=BOND_MAX){on[i]=true;used+=bondCost(w);}});
  return {on,used};}
 function bondFix(ch,d){const st=ch.state=ch.state||{};st.wx=st.wx||{};const {on}=bondState(ch,d);on.forEach((v,i)=>{(st.wx[i]=st.wx[i]||{}).bond=v;});}
+function titleCase(t){return String(t||'').replace(/(^|[\s(\/-])([a-z])/g,(m,a,b)=>a+b.toUpperCase());}
 function bondBar(ch,d,bs){const over=bs.used>BOND_MAX;const pips=[];let n=0;
- d.weapons.forEach((w,i)=>{if(bs.on[i])for(let c=0;c<bondCost(w);c++)pips.push(`<span class="bd-pip on" title="${esc(w.to)}">${c?'':esc((w.to||'').split(' ').slice(-1)[0].slice(0,9))}</span>`);});
- if(shieldBond(ch))pips.push('<span class="bd-pip on sh" title="Worn shield">Shield</span>');
- while(pips.length<BOND_MAX)pips.push('<span class="bd-pip">empty</span>');
+ let used=0;d.weapons.forEach((w,i)=>{if(!bs.on[i])return;const n=bondCost(w);used+=n;pips.push(`<span class="bd-pip on${n>1?' two':''}" title="${esc(titleCase(w.to))}${n>1?` (${bigWhy(w)}: 2 slots)`:''}">${esc(titleCase(w.to))}${n>1?'<small>×2</small>':''}</span>`);});
+ if(shieldBond(ch)){used++;pips.push('<span class="bd-pip on sh" title="Worn shield">Shield</span>');}
+ for(;used<BOND_MAX;used++)pips.push('<span class="bd-pip">Empty</span>');
  return `<div class="bd-bar${over?' over':''}"><span class="bd-k">Bonded ${bs.used}/${BOND_MAX}</span>${pips.join('')}${over?'<span class="bd-warn">Over the limit: unbond something</span>':''}</div>`;}
 function bondAskPanel(ch,d,bs,where){const a=S.bondAsk;if(a==null||!d.weapons[a]||(S.bondAskFrom||'lo')!==(where||'lo'))return '';const w=d.weapons[a];const need=bondCost(w)-(BOND_MAX-bs.used);
  const opts=d.weapons.map((x,i)=>bs.on[i]?`<button class="btn sm" data-act="bdswap" data-i="${a}" data-v="${i}">Unbond ${esc(x.to)}${bondCost(x)>1?' (2 slots)':''}</button>`:'').join('');
- return `<div class="bd-ask"><b>${esc(w.to)} needs ${bondCost(w)} slot${bondCost(w)>1?'s':''}${twoHanded(w)?' (two-handed)':''}.</b> Free ${need} more by unbonding:<div class="row" style="flex-wrap:wrap;gap:6px;margin-top:6px">${opts}${shieldBond(ch)?'<span class="muted">or take off your shield</span>':''}<button class="btn sm ghost" data-act="bdcancel">Cancel</button></div></div>`;}
-function bondStowed(ch,d,bs){const ex=!!ch.example;const off=d.weapons.map((w,i)=>bs.on[i]?'':`<div class="bd-off" style="--rc:${rarColor(w.rarity)}"><span><b>${esc(w.to)}</b><small>${esc(RARITY[w.rarity][0])}${bondCost(w)>1?' · two-handed, 2 slots':''}</small></span>${ex?'':`<button class="btn sm" data-act="bdon" data-i="${i}">Bond</button>`}</div>`).join('');
+ return `<div class="bd-ask"><b>${esc(w.to)} needs ${bondCost(w)} slot${bondCost(w)>1?'s':''}${twoHanded(w)?` (${bigWhy(w)})`:''}.</b> Free ${need} more by unbonding:<div class="row" style="flex-wrap:wrap;gap:6px;margin-top:6px">${opts}${shieldBond(ch)?'<span class="muted">or take off your shield</span>':''}<button class="btn sm ghost" data-act="bdcancel">Cancel</button></div></div>`;}
+function bondStowed(ch,d,bs){const ex=!!ch.example;const off=d.weapons.map((w,i)=>bs.on[i]?'':`<div class="bd-off" style="--rc:${rarColor(w.rarity)}"><span><b>${esc(w.to)}</b><small>${esc(RARITY[w.rarity][0])}${bondCost(w)>1?` · ${bigWhy(w)}, 2 slots`:''}</small></span>${ex?'':`<button class="btn sm" data-act="bdon" data-i="${i}">Bond</button>`}</div>`).join('');
  return off?`<details class="bd-stow"${S.bondAsk!=null?' open':''}><summary>Stowed weapons (not bonded)</summary><div class="bd-offs">${off}</div><p class="note">Only bonded weapons can be used in a fight. Swap bonds on a short rest.</p></details>`:'';}
 function bondClick(a,b,ch){const st=ch.state=ch.state||{};const d=derive(ch);const i=+b.dataset.i;
  if(b.dataset.from)S.bondAskFrom=b.dataset.from;else if(a==='bdon')S.bondAskFrom='lo';
@@ -101,16 +103,16 @@ function vEquip(ch,d){const inv=invOf(ch);const ex=!!ch.example;const gm=gmNow()
   return `<button class="eq-s${it?' full':''}${f?' pic':''}${on?' sel':''}${it&&it.pa?' pa':''}${id==='chest'?' big':''}" data-act="eqopen" data-s="${id}" style="grid-area:${EQ_AREA[id]};--rc:${it?rarColor(it.rarity):'transparent'}"${ex?' disabled':''}><span class="eq-l">${esc(l)}</span>${f?picOr(f,`<span class="eq-i">${EQ_ICON[t]}</span>`,'eq-pic'):`<span class="eq-i">${EQ_ICON[t]}</span>`}${it?`<span class="eq-n">${esc(qPrefix(it)+it.name)}</span>`:''}</button>`;};
  const wcell=id=>{const p=WP[id];const on=S.eqOpen===id;const area=id.slice(2);
   if(p&&p.sh){const it=p.sh;const f=itImg(it);return `<button class="eq-s wp full${f?' pic':''}${on?' sel':''}" data-act="eqopen" data-s="${id}" style="grid-area:${area};--rc:${rarColor(it.rarity)}"${ex?' disabled':''}><span class="eq-l">Shield</span>${picOr(f,`<span class="eq-i">${EQ_ICON.shield}</span>`,'eq-pic')}<span class="eq-n">${esc(qPrefix(it)+it.name)}</span></button>`;}
-  if(p){const w=d.weapons[p.i];const f=wImg(w);return `<button class="eq-s wp full${f?' pic':''}${on?' sel':''}${p.two?' two':''}" data-act="eqopen" data-s="${id}" style="grid-area:${area};--rc:${RARITY[w.rarity][1]}"${ex?' disabled':''}><span class="eq-l">${p.two?'Two-handed':esc(WSLOT[id])}</span>${picOr(f,bigIcon(w).replace('class="lo-ic"','class="eq-wic"'),'eq-pic')}<span class="eq-n">${esc(w.to)}</span></button>`;}
+  if(p){const w=d.weapons[p.i];const f=wImg(w);return `<button class="eq-s wp full${f?' pic':''}${on?' sel':''}${p.two?' two':''}" data-act="eqopen" data-s="${id}" style="grid-area:${area};--rc:${RARITY[w.rarity][1]}"${ex?' disabled':''}><span class="eq-l">${p.two?(wCls(w)==='heavy'?'Heavy':'Two-handed'):esc(WSLOT[id])}</span>${picOr(f,bigIcon(w).replace('class="lo-ic"','class="eq-wic"'),'eq-pic')}<span class="eq-n">${esc(titleCase(w.to))}</span></button>`;}
   return `<button class="eq-s wp${on?' sel':''}" data-act="eqopen" data-s="${id}" style="grid-area:${area};--rc:transparent"${ex?' disabled':''}><span class="eq-l">${esc(WSLOT[id])}</span><span class="eq-i">${id==='w_rh'?'⛉':id.startsWith('w_g')?'⌐':'†'}</span><span class="eq-n muted">empty</span></button>`;};
  const wpicker=id=>{const p=WP[id];const shields=id==='w_rh'?inv.filter(x=>itemSlot(x)==='shield'&&!(p&&p.sh===x)):[];
   const curW=p&&!p.sh?d.weapons[p.i]:null;const ranged=id.startsWith('w_g');
   const off=d.weapons.map((w,i)=>({w,i})).filter(x=>!bs.on[x.i]).sort((a,b)=>((a.w.kind==='ranged')!==ranged)-((b.w.kind==='ranged')!==ranged));
   return `<div class="eq-pick"><div class="tk-h">${esc(WSLOT[id])}${curW?`: <b>${esc(curW.to)}</b>`:p&&p.sh?`: <b>${esc(p.sh.name)}</b>`:' (empty)'}</div>
-   ${curW?`<div class="row" style="gap:6px;flex-wrap:wrap;margin-bottom:6px"><button class="btn sm" data-act="bdoff" data-from="eq" data-i="${p.i}">Unbond ${esc(curW.to)}</button><span class="muted" style="font-size:12.5px">${bondCost(curW)>1?'Two-handed: uses 2 of your 4 weapon slots.':'One-handed: uses 1 of your 4 weapon slots.'}</span></div>`:''}
+   ${curW?`<div class="row" style="gap:6px;flex-wrap:wrap;margin-bottom:6px"><button class="btn sm" data-act="bdoff" data-from="eq" data-i="${p.i}">Unbond ${esc(curW.to)}</button><span class="muted" style="font-size:12.5px">${bondCost(curW)>1?`${wCls(curW)==='heavy'?'Heavy weapon':'Two-handed melee'}: uses 2 of your 4 weapon slots.`:'Uses 1 of your 4 weapon slots.'}</span></div>`:''}
    ${p&&p.sh?`<div class="row" style="gap:6px;margin-bottom:6px"><button class="btn sm" data-act="eqoff" data-id="${p.sh.id}">Take off shield</button></div>`:''}
    ${bondAskPanel(ch,d,bs,'eq')}
-   ${off.length||shields.length?`<div class="eq-list">${off.map(({w,i})=>`<button class="eq-opt" data-act="bdon" data-from="eq" data-i="${i}" style="--rc:${RARITY[w.rarity][1]}">${picOr(wImg(w),'','eq-th')}<span><b>Bond ${esc(w.to)}</b><small>${w.kind==='ranged'?'Ranged':'Melee'} · ${bondCost(w)>1?'two-handed, 2 slots':'one-handed, 1 slot'} · ${esc(RARITY[w.rarity][0])}</small></span></button>`).join('')}${shields.map(x=>`<button class="eq-opt" data-act="eqput" data-s="shield" data-id="${x.id}" style="--rc:${rarColor(x.rarity)}">${eqThumb(x)}<span><b>Wear ${esc(qPrefix(x)+x.name)}</b><small>Shield · takes 1 weapon slot · ${esc((x.desc||'').slice(0,90))}</small></span></button>`).join('')}</div>`:`<p class="muted">No stowed weapons${id==='w_rh'?' or shields':''} to add. Weapons fill the slots automatically: melee in your hands, guns below.</p>`}
+   ${off.length||shields.length?`<div class="eq-list">${off.map(({w,i})=>`<button class="eq-opt" data-act="bdon" data-from="eq" data-i="${i}" style="--rc:${RARITY[w.rarity][1]}">${picOr(wImg(w),'','eq-th')}<span><b>Bond ${esc(w.to)}</b><small>${w.kind==='ranged'?'Ranged':'Melee'} · ${bondCost(w)>1?bigWhy(w)+', 2 slots':'1 slot'} · ${esc(RARITY[w.rarity][0])}</small></span></button>`).join('')}${shields.map(x=>`<button class="eq-opt" data-act="eqput" data-s="shield" data-id="${x.id}" style="--rc:${rarColor(x.rarity)}">${eqThumb(x)}<span><b>Wear ${esc(qPrefix(x)+x.name)}</b><small>Shield · takes 1 weapon slot · ${esc((x.desc||'').slice(0,90))}</small></span></button>`).join('')}</div>`:`<p class="muted">No stowed weapons${id==='w_rh'?' or shields':''} to add. Weapons fill the slots automatically: melee in your hands, guns below.</p>`}
    <button class="btn sm ghost" data-act="eqopen" data-s="">Close</button></div>`;};
  const picker=()=>{const id=S.eqOpen;if(!id||ex)return '';if(WSLOT[id])return wpicker(id);const t=slotType(id);const cur=inSlot(inv,id);
   const fits=inv.filter(x=>itemSlot(x)===t&&x!==cur);
@@ -143,26 +145,28 @@ function eqInput(t){if(!t.dataset.eqq)return false;if(!gmNow())return true;const
 /* ---- Loadout / Spells toggle: spell list by level, upcasts shown apart, slots spent by Cast ---- */
 const ORD=['Cantrips','1st','2nd','3rd','4th','5th','6th','7th','8th','9th'];
 function canSpell(d){return !!(d.cast.trads.length||d.spells.length);}
-function loToggle(d,on){const sp=canSpell(d);if(!sp)return 'Loadout';
- return `<span class="lo-tg" role="tablist">${d.weapons.length?`<button class="lo-tgb${on==='lo'?' on':''}" role="tab" aria-selected="${on==='lo'}" data-act="loview" data-v="lo">Loadout</button>`:''}<button class="lo-tgb${on==='spells'?' on':''}" role="tab" aria-selected="${on==='spells'}" data-act="loview" data-v="spells">Spells</button></span>`;}
 function spHigher(x,trad){const i=SPELL_INFO[N(x.src)];if(!i)return '';if(i.higher)return spellText(x.src,trad,'higher');const m=spellText(x.src,trad).match(/With a higher slot:\s*([^\n]+)/);return m?m[1]:'';}
 function slotLevels(d){const L=[];d.cast.slots.forEach((n,i)=>{if(n>0)L.push(i+1);});if(d.cast.pact&&!L.includes(d.cast.pact[1]))L.push(d.cast.pact[1]);return L.sort((a,b)=>a-b);}
 function slotsLeft(ch,d,l){const st=ch.state||{};const left=Math.max(0,(d.cast.slots[l-1]||0)-((st.slots||{})[l]||0));const pact=d.cast.pact&&d.cast.pact[1]===l?Math.max(0,d.cast.pact[0]-(st.pact||0)):0;return {left,pact,total:left+pact};}
 /* wide screens: the effect text sits between the title and Cast (click to show all); phones keep the foldout */
 function spEff(x,trad,hi){const t=spellText(x.src,trad);if(!t&&!hi)return '';
  const ps=t.split(/\n+/).map(p=>p.trim()).filter(p=>p&&!/^Summary written for this table/.test(p));
- return `<div class="spb-eff" onclick="this.classList.toggle('open')" title="Click to show all / less">${hi?`<p class="spb-effhi">▲ ${esc(hi)}</p>`:''}${ps.map(p=>`<p>${esc(p)}</p>`).join('')}</div>`;}
+ return `<div class="spb-eff">${hi?`<p class="spb-effhi">▲ ${esc(hi)}</p>`:''}${ps.map(p=>`<p>${esc(p)}</p>`).join('')}</div>`;}
 function vSpellbook(ch,d){const st=ch.state||{};const used=st.slots||{};const trad=d.cast.primaryTrad||'psyker';
  const spells=d.spells.slice().sort((a,b)=>(a.lvl==null?99:a.lvl)-(b.lvl==null?99:b.lvl)||String(a.name40k).localeCompare(b.name40k));
  const SL=slotLevels(d);const lv=[...new Set(spells.map(x=>x.lvl).filter(x=>x!=null).concat(SL))].sort((a,b)=>a-b);
  let tab=S.spTab==null?'all':S.spTab;if(tab!=='all'&&!lv.includes(+tab))tab='all';
+ const PA=powerAttacks(ch,d);const ex=!!ch.example;
+ const rolls=x=>{const i=PA.findIndex(p=>p.src===x.src);if(i<0)return '';const p=PA[i];return `<span class="spb-rl">${p.atk!=null?`<button class="roll" data-act="how" data-kind="patk" data-k="${i}">${sgn(p.atk)}</button>`:p.save?`<span class="mono">${esc(p.save.slice(0,3).toUpperCase())} ${p.dc}</span>`:''}<button class="roll" data-act="how" data-kind="pdmg" data-k="${i}">${esc(p.dice)}${p.flat?' '+sgn(p.flat):''}</button></span>`;};
  const row=(x,castL,up)=>{const left=castL?slotsLeft(ch,d,castL).total:0;const hi=up?spHigher(x,trad):'';
-  return `<div class="sp sheet-sp spb-row${up?' up':''}"><details class="sp-d" data-sp="${esc(x.src)}" data-trad="${trad}"><summary><span class="sp-n">${esc(x.name40k)}${x.perils?' <span class="perils">PERILS</span>':''}${up?` <span class="spb-lv">${ORD[x.lvl]} → ${ORD[castL]}</span>`:''}</span><span class="sp-m">${esc(x.src)}${x.discipline?' · '+esc(x.discipline):''}</span>${up&&hi?`<span class="spb-hi">▲ ${esc(hi.length>150?hi.slice(0,150)+'…':hi)}</span>`:`<span class="sp-q">${esc(powerSummary(powerMeta(x.src,trad)))}</span>`}</summary><div class="sp-body"></div></details>
+  return `<div class="sp sheet-sp spb-row${up?' up':''}${S.spOpen===x.src?' sel':''}" data-act="spopen" data-sp="${esc(x.src)}" role="button" tabindex="0" title="Show the full power"><div class="spb-nm"><span class="sp-n">${esc(x.name40k)}${x.perils?' <span class="perils">PERILS</span>':''}${up?` <span class="spb-lv">${ORD[x.lvl]} → ${ORD[castL]}</span>`:''}</span><span class="sp-m">${esc(x.src)}${x.discipline?' · '+esc(x.discipline):''}</span>${up&&hi?`<span class="spb-hi">▲ ${esc(hi.length>150?hi.slice(0,150)+'…':hi)}</span>`:`<span class="sp-q">${esc(powerSummary(powerMeta(x.src,trad)))}</span>`}${rolls(x)}</div>
    ${spEff(x,trad,up?hi:'')}
-   ${castL?`<button class="btn sm${left?' primary':''} spb-cast" data-act="spcast" data-l="${castL}" data-n="${esc(x.name40k)}"${left?'':' disabled'}>${left?(up?`Cast at ${ORD[castL]}`:'Cast'):'No slots'}</button>`:x.lvl===0?'<span class="spb-will">At will</span>':''}</div>`;};
+   ${castL?`<button class="btn sm${left?' primary':''} spb-cast" data-act="spcast" data-l="${castL}" data-n="${esc(x.name40k)}"${left&&!ex?'':' disabled'}>${left?(up?`Cast at ${ORD[castL]}`:'Cast'):'No slots'}</button>`:x.lvl===0?'<span class="spb-will">At will</span>':''}</div>`;};
+ const res=resources(ch,d);const resTop=res.length?`<div class="slvl">Limited-use powers</div><div class="spb-res">${res.map(r=>resRowHtml(r,st.res||{})).join('')}</div>`:'';
+ const psy=d.cast.trads.some(t=>t.trad==='psyker');
  let list='';
  if(tab==='all'){const by={};spells.forEach(x=>{const k=x.lvl==null?'?':x.lvl;(by[k]=by[k]||[]).push(x);});
-  list=Object.keys(by).sort((a,b)=>(a==='?'?99:+a)-(b==='?'?99:+b)).map(k=>`<div class="slvl">${k==='?'?'Unlisted':k==='0'?'Cantrips':ORD[k]+' level'}</div>${by[k].map(x=>row(x,x.lvl>0&&SL.includes(x.lvl)?x.lvl:0,false)).join('')}`).join('')
+  list=resTop+Object.keys(by).sort((a,b)=>(a==='?'?99:+a)-(b==='?'?99:+b)).map(k=>`<div class="slvl">${k==='?'?'Unlisted':k==='0'?'Cantrips':ORD[k]+' level'}</div>${by[k].map(x=>row(x,x.lvl>0&&SL.includes(x.lvl)?x.lvl:0,false)).join('')}`).join('')
    +(SL.length>1?`<p class="note">Casting a power with a higher slot is listed under that level's tab.</p>`:'');}
  else{const L=+tab;const own=spells.filter(x=>x.lvl===L);const ups=L>0&&SL.includes(L)?spells.filter(x=>x.lvl>0&&x.lvl<L&&spHigher(x,trad)):[];
   list=(own.length?own.map(x=>row(x,L>0&&SL.includes(L)?L:0,false)).join(''):`<p class="muted">No ${L?ORD[L]+'-level':'minor'} powers known.</p>`)
@@ -170,13 +174,13 @@ function vSpellbook(ch,d){const st=ch.state||{};const used=st.slots||{};const tr
  const slotRows=SL.map(l=>{const n=d.cast.slots[l-1]||0;const u=used[l]||0;const pk=d.cast.pact&&d.cast.pact[1]===l;
   return `<div class="spb-slot${+tab===l?' on':''}"><span class="spb-sl">${ORD[l]}</span>${Array.from({length:n},(_,j)=>`<button class="pip${j<u?' used':''}" data-act="slot" data-l="${l}" data-j="${j}" aria-label="${ORD[l]}-level slot ${j+1}${j<u?' (spent: tap to restore)':''}"></button>`).join('')}${pk?`<span class="spb-pact">pact</span>${Array.from({length:d.cast.pact[0]},(_,j)=>`<button class="pip${j<(st.pact||0)?' used':''}" data-act="pact" data-j="${j}" aria-label="Pact slot ${j+1}"></button>`).join('')}`:''}<span class="spb-left mono">${slotsLeft(ch,d,l).total} left</span></div>`;}).join('');
  const tabs=['all',...lv].map(k=>`<button class="tab${String(tab)===String(k)?' on':''}" data-act="sptab" data-v="${k}">${k==='all'?'All':k===0?'Cantrips':ORD[k]}</button>`).join('');
- return `<section class="sec loadout spb"><h2 class="sec-h">${loToggle(d,'spells')}<small>Cast spends a slot · tap a spent slot to restore it</small></h2>
-  ${d.cast.trads.map(t=>`<div class="trad"><b>${esc(TRAD[t.trad].name)}</b><span>Save DC <span class="mono">${t.dc}</span></span><span>Attack <button class="roll" data-act="d20" data-l="${esc(TRAD[t.trad].name)} attack" data-m="${t.atk}">${sgn(t.atk)}</button></span></div>`).join('')}
+ return `<section class="sec loadout spb"><h2 class="sec-h">${esc(TRAD[trad].power)}<small>tap a power for the full text · tap a spent slot to restore it</small></h2>
+  ${d.cast.trads.map(t=>`<div class="trad"><b>${esc(TRAD[t.trad].name)}</b><span>Save DC <span class="mono">${t.dc+dcBonus(ch,d)}</span>${dcBonus(ch,d)?` <small class="muted">(gear +${dcBonus(ch,d)})</small>`:''}</span><span>Attack <button class="roll" data-act="d20" data-l="${esc(TRAD[t.trad].name)} attack" data-m="${t.atk}">${sgn(t.atk)}</button></span></div>`).join('')}
   ${slotRows?`<div class="spb-slots">${slotRows}</div>`:''}
+  ${psy?`<div class="row" style="margin-bottom:6px"><button class="btn sm danger" data-act="perils">Perils of the Warp check</button><span class="muted" style="font-size:13px">Wis save DC 10 when casting at Corruption 10+, at your highest slot, or on a natural 1.${corrPerilsD10(ch)?' The warp is watching you: the save is rolled on a d10.':''}</span></div>${S.perils?`<div class="perils-out">${S.perils}</div>`:''}`:''}
   <div class="pk-tabs spb-tabs">${tabs}</div>
   <div class="spb-list">${list||'<p class="muted">No powers known yet.</p>'}</div></section>`;}
 function spClick(a,b,ch){const st=ch.state=ch.state||{};
- if(a==='loview'){S.loView=b.dataset.v;render();return true;}
  if(a==='sptab'){S.spTab=b.dataset.v==='all'?'all':+b.dataset.v;render();return true;}
  if(a==='spcast'){const d=derive(ch);const l=+b.dataset.l;const sl=slotsLeft(ch,d,l);if(!sl.total){toastMsg(`No ${ORD[l]}-level slots left.`);return true;}
   if(sl.left){st.slots=st.slots||{};st.slots[l]=(st.slots[l]||0)+1;}else st.pact=(st.pact||0)+1;persist(ch);render();
