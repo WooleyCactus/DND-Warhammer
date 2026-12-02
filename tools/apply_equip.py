@@ -15,10 +15,11 @@ def rep(old, new, must=True):
     elif must: raise SystemExit('hook not found: ' + old[:80])
 
 CSS = """/* EQUIP-CSS */
-.eq-doll{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-areas:"lh helm rh" "pau chest brc" "glv chest cu1" "r1 belt cu2" "r2 pants cu3" "r3 boots bd" "gl ac gr";gap:6px;max-width:560px;margin:0 auto 10px}
+.eq-doll{display:grid;grid-template-columns:minmax(0,1fr) 8px repeat(3,minmax(0,1fr)) 8px minmax(0,1fr);grid-template-areas:"lh . pau helm brc . rh" "lh . glv chest cu1 . rh" "lh . r1 chest cu2 . rh" "gl . r2 belt cu3 . gr" "gl . r3 pants bd . gr" "gl . ac boots bd . gr";gap:6px 4px;max-width:640px;margin:0 auto 10px}
+.eq-s.wp .eq-pic{max-width:none;width:100%}
 .eq-s{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:0;min-height:74px;padding:5px 4px;border:1px solid var(--line,#3a3328);border-radius:8px;background:radial-gradient(circle at 50% 45%,color-mix(in srgb,var(--rc) 16%,transparent),transparent 70%),rgba(255,255,255,.03);color:inherit;font:inherit;cursor:pointer;box-shadow:inset 0 0 0 1px var(--rc);overflow:hidden}
 .eq-s.full{background-color:rgba(255,255,255,.06)}.eq-s.sel{outline:2px solid var(--gold,#d8b25a)}.eq-s.pa .eq-i{color:#e8c46a}
-.eq-s.wp{border-color:var(--gold-dk,#7a5c1e);min-height:86px}.eq-s.two{opacity:.5}.eq-s.big{min-height:100%}
+.eq-s.wp{border-color:var(--gold-dk,#7a5c1e)}.eq-s.two{opacity:.5}.eq-s.big{min-height:100%}
 .eq-pic{display:block;width:100%;max-width:150px;aspect-ratio:3/2;object-fit:contain;filter:drop-shadow(0 0 6px color-mix(in srgb,var(--rc) 45%,transparent))}
 .eq-s.big .eq-pic{max-width:170px;flex:1;min-height:0}
 .eq-wic{width:44px;height:44px}
