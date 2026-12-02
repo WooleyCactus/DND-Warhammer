@@ -86,7 +86,7 @@
   const c=code();const role=c&&get('rtm.map.role.'+c);
   let target=null,mode='';
   if(needPin&&needPin===role){target={id:role,name:(ch&&ch.id===role&&ch.src&&ch.src.name)||'your character'};mode='again';}
-  else if(ch&&c&&!role&&!get('rtm.me.skip.'+c+'.'+ch.id)&&!(typeof gmNow==='function'&&gmNow())){target={id:ch.id,name:(ch.src&&ch.src.name)||'this character'};mode='ask';}
+  else if(ch&&c&&!role&&!ch.gmTest&&!get('rtm.me.skip.'+c+'.'+ch.id)&&!(typeof gmNow==='function'&&gmNow())){target={id:ch.id,name:(ch.src&&ch.src.name)||'this character'};mode='ask';}
   if(!target){if(el)el.remove();return;}
   const h=host('rtm-me');const step=h.dataset.step==='pin'||mode==='again'?'pin':'ask';const sig=target.id+step;if(h.dataset.id===sig)return;h.dataset.id=sig;
   if(step==='ask'){h.innerHTML=`<span>Is <b>${esc(target.name)}</b> your character?</span><button data-a="me">Yes, that's me</button><button class="x" data-a="nome" data-id="${esc(target.id)}" aria-label="No">✕</button>`;return;}
@@ -101,7 +101,8 @@
  // Sheets app on a GM device: one tap to the command center.
  function gmFab(){const isSheets=!/(map|gm)\.html$/.test(location.pathname)&&typeof S!=='undefined'&&S&&typeof S.view==='string';const c=code();const el=document.getElementById('rtm-gm');
   const R=document.documentElement.style;const h=document.querySelector('header.top');R.setProperty('--rtm-tr-top',((h?h.getBoundingClientRect().bottom:0)+10)+'px');
-  if(!isSheets||!c||!get('rtm.map.pin.'+c)){if(el)el.remove();R.setProperty('--rtm-gm-h','0px');return;}
+  let testSheet=false;try{testSheet=isSheets&&S.view==='sheet'&&typeof cur==='function'&&!!(cur()||{}).gmTest;}catch(e){}
+  if(!isSheets||!c||!get('rtm.map.pin.'+c)||testSheet){if(el)el.remove();R.setProperty('--rtm-gm-h','0px');return;}
   R.setProperty('--rtm-gm-h','50px');if(el)return;const a=document.createElement('a');a.id='rtm-gm';a.href='gm.html';a.textContent='☩ GM Command Center';
   a.style.cssText="position:fixed;right:max(14px,env(safe-area-inset-right));top:var(--rtm-tr-top,14px);z-index:39;background:linear-gradient(180deg,#EBCB7A,#C8A24A);color:#140F06;border:1px solid #7A5C1E;padding:8px 13px;font:700 13px 'Cinzel',Georgia,serif;letter-spacing:.06em;text-decoration:none;box-shadow:0 6px 20px rgba(0,0,0,.6)";
   document.body.appendChild(a);}
