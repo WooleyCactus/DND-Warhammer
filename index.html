@@ -625,6 +625,15 @@ details.mc summary{cursor:pointer;font-family:var(--f-caps);font-weight:700;lett
 .spb-up .spb-row{border-bottom-color:rgba(142,91,196,.25)}
 .spb-lv{font-family:var(--f-mono,monospace);font-size:10.5px;font-weight:400;color:var(--warp,#8e5bc4);border:1px solid currentColor;border-radius:3px;padding:0 4px;margin-left:4px}
 .spb-hi{font-size:12.5px;color:#c7a8ee}
+.spb-eff{display:none}
+@media (min-width:860px){
+.spb-row{display:grid;grid-template-columns:minmax(190px,250px) minmax(0,1fr) auto;gap:6px 18px;align-items:start}
+.spb-row .sp-d summary{cursor:default;pointer-events:none}.spb-row .sp-d summary::after{display:none}.spb-row .sp-body{display:none}
+.spb-row .spb-hi{display:none}.spb-row .spb-cast,.spb-row .spb-will{align-self:start;margin-top:2px}
+.spb-eff{display:block;font-size:13.5px;line-height:1.4;color:var(--ink,#e8dec6);max-height:8.6em;overflow:hidden;cursor:pointer;position:relative;-webkit-mask-image:linear-gradient(#000 70%,transparent);mask-image:linear-gradient(#000 70%,transparent)}
+.spb-eff.open{max-height:none;-webkit-mask-image:none;mask-image:none}
+.spb-eff p{margin:0 0 6px}.spb-effhi{color:#c7a8ee}
+}
 .eq-pick{border:1px solid var(--line,#3a3328);border-radius:8px;padding:10px;margin:0 0 10px;background:rgba(0,0,0,.2)}
 .eq-list{display:flex;flex-direction:column;gap:6px;margin:8px 0}.eq-opt{text-align:left;padding:8px;border:1px solid var(--line,#3a3328);border-left:3px solid var(--rc);border-radius:6px;background:none;color:inherit;font:inherit;cursor:pointer}
 .eq-opt small{display:block;color:var(--muted);font-size:12px;margin-top:2px}
@@ -3004,12 +3013,17 @@ function loToggle(d,on){const sp=canSpell(d);if(!sp)return 'Loadout';
 function spHigher(x,trad){const i=SPELL_INFO[N(x.src)];if(!i)return '';if(i.higher)return spellText(x.src,trad,'higher');const m=spellText(x.src,trad).match(/With a higher slot:\s*([^\n]+)/);return m?m[1]:'';}
 function slotLevels(d){const L=[];d.cast.slots.forEach((n,i)=>{if(n>0)L.push(i+1);});if(d.cast.pact&&!L.includes(d.cast.pact[1]))L.push(d.cast.pact[1]);return L.sort((a,b)=>a-b);}
 function slotsLeft(ch,d,l){const st=ch.state||{};const left=Math.max(0,(d.cast.slots[l-1]||0)-((st.slots||{})[l]||0));const pact=d.cast.pact&&d.cast.pact[1]===l?Math.max(0,d.cast.pact[0]-(st.pact||0)):0;return {left,pact,total:left+pact};}
+/* wide screens: the effect text sits between the title and Cast (click to show all); phones keep the foldout */
+function spEff(x,trad,hi){const t=spellText(x.src,trad);if(!t&&!hi)return '';
+ const ps=t.split(/\n+/).map(p=>p.trim()).filter(p=>p&&!/^Summary written for this table/.test(p));
+ return `<div class="spb-eff" onclick="this.classList.toggle('open')" title="Click to show all / less">${hi?`<p class="spb-effhi">▲ ${esc(hi)}</p>`:''}${ps.map(p=>`<p>${esc(p)}</p>`).join('')}</div>`;}
 function vSpellbook(ch,d){const st=ch.state||{};const used=st.slots||{};const trad=d.cast.primaryTrad||'psyker';
  const spells=d.spells.slice().sort((a,b)=>(a.lvl==null?99:a.lvl)-(b.lvl==null?99:b.lvl)||String(a.name40k).localeCompare(b.name40k));
  const SL=slotLevels(d);const lv=[...new Set(spells.map(x=>x.lvl).filter(x=>x!=null).concat(SL))].sort((a,b)=>a-b);
  let tab=S.spTab==null?'all':S.spTab;if(tab!=='all'&&!lv.includes(+tab))tab='all';
  const row=(x,castL,up)=>{const left=castL?slotsLeft(ch,d,castL).total:0;const hi=up?spHigher(x,trad):'';
   return `<div class="sp sheet-sp spb-row${up?' up':''}"><details class="sp-d" data-sp="${esc(x.src)}" data-trad="${trad}"><summary><span class="sp-n">${esc(x.name40k)}${x.perils?' <span class="perils">PERILS</span>':''}${up?` <span class="spb-lv">${ORD[x.lvl]} → ${ORD[castL]}</span>`:''}</span><span class="sp-m">${esc(x.src)}${x.discipline?' · '+esc(x.discipline):''}</span>${up&&hi?`<span class="spb-hi">▲ ${esc(hi.length>150?hi.slice(0,150)+'…':hi)}</span>`:`<span class="sp-q">${esc(powerSummary(powerMeta(x.src,trad)))}</span>`}</summary><div class="sp-body"></div></details>
+   ${spEff(x,trad,up?hi:'')}
    ${castL?`<button class="btn sm${left?' primary':''} spb-cast" data-act="spcast" data-l="${castL}" data-n="${esc(x.name40k)}"${left?'':' disabled'}>${left?(up?`Cast at ${ORD[castL]}`:'Cast'):'No slots'}</button>`:x.lvl===0?'<span class="spb-will">At will</span>':''}</div>`;};
  let list='';
  if(tab==='all'){const by={};spells.forEach(x=>{const k=x.lvl==null?'?':x.lvl;(by[k]=by[k]||[]).push(x);});

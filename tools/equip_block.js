@@ -148,12 +148,17 @@ function loToggle(d,on){const sp=canSpell(d);if(!sp)return 'Loadout';
 function spHigher(x,trad){const i=SPELL_INFO[N(x.src)];if(!i)return '';if(i.higher)return spellText(x.src,trad,'higher');const m=spellText(x.src,trad).match(/With a higher slot:\s*([^\n]+)/);return m?m[1]:'';}
 function slotLevels(d){const L=[];d.cast.slots.forEach((n,i)=>{if(n>0)L.push(i+1);});if(d.cast.pact&&!L.includes(d.cast.pact[1]))L.push(d.cast.pact[1]);return L.sort((a,b)=>a-b);}
 function slotsLeft(ch,d,l){const st=ch.state||{};const left=Math.max(0,(d.cast.slots[l-1]||0)-((st.slots||{})[l]||0));const pact=d.cast.pact&&d.cast.pact[1]===l?Math.max(0,d.cast.pact[0]-(st.pact||0)):0;return {left,pact,total:left+pact};}
+/* wide screens: the effect text sits between the title and Cast (click to show all); phones keep the foldout */
+function spEff(x,trad,hi){const t=spellText(x.src,trad);if(!t&&!hi)return '';
+ const ps=t.split(/\n+/).map(p=>p.trim()).filter(p=>p&&!/^Summary written for this table/.test(p));
+ return `<div class="spb-eff" onclick="this.classList.toggle('open')" title="Click to show all / less">${hi?`<p class="spb-effhi">▲ ${esc(hi)}</p>`:''}${ps.map(p=>`<p>${esc(p)}</p>`).join('')}</div>`;}
 function vSpellbook(ch,d){const st=ch.state||{};const used=st.slots||{};const trad=d.cast.primaryTrad||'psyker';
  const spells=d.spells.slice().sort((a,b)=>(a.lvl==null?99:a.lvl)-(b.lvl==null?99:b.lvl)||String(a.name40k).localeCompare(b.name40k));
  const SL=slotLevels(d);const lv=[...new Set(spells.map(x=>x.lvl).filter(x=>x!=null).concat(SL))].sort((a,b)=>a-b);
  let tab=S.spTab==null?'all':S.spTab;if(tab!=='all'&&!lv.includes(+tab))tab='all';
  const row=(x,castL,up)=>{const left=castL?slotsLeft(ch,d,castL).total:0;const hi=up?spHigher(x,trad):'';
   return `<div class="sp sheet-sp spb-row${up?' up':''}"><details class="sp-d" data-sp="${esc(x.src)}" data-trad="${trad}"><summary><span class="sp-n">${esc(x.name40k)}${x.perils?' <span class="perils">PERILS</span>':''}${up?` <span class="spb-lv">${ORD[x.lvl]} → ${ORD[castL]}</span>`:''}</span><span class="sp-m">${esc(x.src)}${x.discipline?' · '+esc(x.discipline):''}</span>${up&&hi?`<span class="spb-hi">▲ ${esc(hi.length>150?hi.slice(0,150)+'…':hi)}</span>`:`<span class="sp-q">${esc(powerSummary(powerMeta(x.src,trad)))}</span>`}</summary><div class="sp-body"></div></details>
+   ${spEff(x,trad,up?hi:'')}
    ${castL?`<button class="btn sm${left?' primary':''} spb-cast" data-act="spcast" data-l="${castL}" data-n="${esc(x.name40k)}"${left?'':' disabled'}>${left?(up?`Cast at ${ORD[castL]}`:'Cast'):'No slots'}</button>`:x.lvl===0?'<span class="spb-will">At will</span>':''}</div>`;};
  let list='';
  if(tab==='all'){const by={};spells.forEach(x=>{const k=x.lvl==null?'?':x.lvl;(by[k]=by[k]||[]).push(x);});
