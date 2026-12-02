@@ -707,8 +707,14 @@ details.mc summary{cursor:pointer;font-family:var(--f-caps);font-weight:700;lett
 @keyframes ember{0%{color:#fff6c2;text-shadow:0 0 4px #fff2a8,0 0 10px #ffb347,0 0 18px #ff4d1a;filter:blur(1.2px)}35%{color:#ffd08a;text-shadow:0 0 6px #ff8a3d,0 0 14px #ff3d14;filter:none}100%{text-shadow:none}}
 .burn-c{display:inline-block;width:.5em;height:1em;margin-left:2px;vertical-align:-2px;background:radial-gradient(circle at 50% 70%,#fff2a8,#ff7a1a 45%,transparent 70%);animation:flick .18s steps(2) infinite}
 @keyframes flick{50%{opacity:.45;transform:scaleY(.8)}}
+.mm-alert.eye{border-color:#b98af0;background:radial-gradient(circle,#7a4cc0,#1e0f38);color:#efe2ff;animation:insPulse 1.3s ease-in-out infinite}
+@keyframes insPulse{0%,100%{box-shadow:0 0 0 0 rgba(170,120,255,.75),0 0 8px rgba(170,120,255,.6);transform:scale(1) rotate(0)}50%{box-shadow:0 0 0 9px rgba(170,120,255,0),0 0 22px rgba(140,90,240,.9);transform:scale(1.12) rotate(8deg)}}
+.mm.ins .mm-f{border-color:#2c1a46;background:linear-gradient(90deg,rgba(60,30,110,.35),transparent 70%)}.mm.ins .mm-f b{color:#d6bcff}.mm.ins .mm-st{color:#c7a3f0;border-color:#3b2466}
+.mm.ins .mm-f.hid{border-color:#7a4cc0;animation:insHint 1.6s ease-in-out infinite}@keyframes insHint{50%{background-color:rgba(120,80,200,.18)}}
+.glitching{color:#e9dcff;text-shadow:-1px 0 #ff3df0,1px 0 #3df0ff;animation:jit .12s steps(2) infinite;font-family:var(--f-mono)}
+@keyframes jit{50%{transform:translateX(1px) skewX(-4deg)}}
 .mm-gm{margin-top:6px;font-size:13px;color:var(--muted)}.mm-gm summary{cursor:pointer;color:#ff8487}.mm-gm ol{margin:4px 0 0 18px;padding:0}
-@media (prefers-reduced-motion:reduce){.mm-alert,.mm-f.hid,.ember,.burn-c{animation:none}}
+@media (prefers-reduced-motion:reduce){.mm-alert,.mm-f.hid,.ember,.burn-c,.glitching{animation:none}}
 
 .mm-e{grid-column:1/-1;margin:0;font-size:14.5px;line-height:1.45;color:var(--muted)}.mm-e.on{color:var(--ink,#e8e0cc)}
 .pas-box{margin-top:10px;display:flex;flex-direction:column;gap:5px}
@@ -838,6 +844,7 @@ details.mc summary{cursor:pointer;font-family:var(--f-caps);font-weight:700;lett
 <footer class="wrap srd-note">Rules text for powers, weapon mastery and some feats comes from the System Reference Document 5.2 by Wizards of the Coast LLC, licensed under <a href="https://creativecommons.org/licenses/by/4.0/legalcode">CC-BY-4.0</a>. Warhammer 40,000 names are used for a private fan game; this site is unofficial.</footer>
 <div class="dice" id="dice" aria-live="polite"></div>
 <script src="corruption.js"></script>
+<script src="insanity.js"></script>
 
 <script>
 /* ===== Rogue Trader Manifest — conversion engine (pure, no DOM) ===== */
@@ -1118,8 +1125,6 @@ function spell40k(name,trad){
 }
 
 const PERILS=[[1,5,'Warp whispers: gain 1 Insanity.'],[6,9,'Psychic backlash: take 1d6 psychic damage per spell level.'],[10,12,'Lights die, temperature drops: Frightened until the end of your next turn.'],[13,15,'The power fails; the slot is spent; gain 1d4 Corruption.'],[16,17,'Warp surge: roll on the Wild Magic Surge table.'],[18,19,'Daemonic attention: the GM summons a minor warp entity within 30 ft.'],[20,20,'A gate opens: gain 1d10 Corruption and a major daemonic event.']];
-const CORRUPTION=[[25,'Minor mutation (cosmetic).'],[50,'Faith casters lose spellcasting until cleansed; a mutation with a mechanical cost.'],[75,'Disadvantage on saves against Warp effects.'],[100,'Lost to Chaos: the character becomes an NPC.']];
-const INSANITY=[[25,'Short-term madness after any Insanity gain.'],[50,'Long-term madness.'],[75,'Indefinite madness.'],[100,'Broken: retire or rebuild the character.']];
 
 const SLOTS={1:[2],2:[3],3:[4,2],4:[4,3],5:[4,3,2],6:[4,3,3],7:[4,3,3,1],8:[4,3,3,2],9:[4,3,3,3,1],10:[4,3,3,3,2],11:[4,3,3,3,2,1],12:[4,3,3,3,2,1],13:[4,3,3,3,2,1,1],14:[4,3,3,3,2,1,1],15:[4,3,3,3,2,1,1,1],16:[4,3,3,3,2,1,1,1],17:[4,3,3,3,2,1,1,1,1],18:[4,3,3,3,3,1,1,1,1],19:[4,3,3,3,3,2,1,1,1],20:[4,3,3,3,3,2,2,1,1]};
 const PACT=l=>l<1?null:l===1?[1,1]:l<=2?[2,1]:l<=4?[2,2]:l<=6?[2,3]:l<=8?[2,4]:l<=10?[2,5]:l<=16?[3,5]:[4,5];
@@ -3360,7 +3365,7 @@ function vSpellbook(ch,d){const st=ch.state||{};const used=st.slots||{};const tr
  return `<section class="sec loadout spb"><h2 class="sec-h">${esc(TRAD[trad].power)}<small>tap a power for the full text · tap a spent slot to restore it</small></h2>
   ${d.cast.trads.map(t=>`<div class="trad"><b>${esc(TRAD[t.trad].name)}</b><span>Save DC <span class="mono">${t.dc+dcBonus(ch,d)}</span>${dcBonus(ch,d)?` <small class="muted">(gear +${dcBonus(ch,d)})</small>`:''}</span><span>Attack <button class="roll" data-act="d20" data-l="${esc(TRAD[t.trad].name)} attack" data-m="${t.atk}">${sgn(t.atk)}</button></span></div>`).join('')}
   ${slotRows?`<div class="spb-slots">${slotRows}</div>`:''}
-  ${psy?`<div class="row" style="margin-bottom:6px"><button class="btn sm danger" data-act="perils">Perils of the Warp check</button><span class="muted" style="font-size:13px">Wis save DC 10 when casting at Corruption 10+, at your highest slot, or on a natural 1.${((ch.state||{}).corruption||0)>=40?' At Corruption 40+ the save is rolled on a d10.':''}</span></div>${S.perils?`<div class="perils-out">${S.perils}</div>`:''}`:''}
+  ${psy?`<div class="row" style="margin-bottom:6px"><button class="btn sm danger" data-act="perils">Perils of the Warp check</button><span class="muted" style="font-size:13px">Wis save DC 10 when casting at Corruption 10+, at your highest slot, or on a natural 1.${corrPerilsD10(ch)?' The warp is watching you: the save is rolled on a d10.':''}</span></div>${S.perils?`<div class="perils-out">${S.perils}</div>`:''}`:''}
   <div class="pk-tabs spb-tabs">${tabs}</div>
   <div class="spb-list">${list||'<p class="muted">No powers known yet.</p>'}</div></section>`;}
 function spClick(a,b,ch){const st=ch.state=ch.state||{};
@@ -4407,44 +4412,44 @@ function sheetRow2(ch,d){const st=ch.state||{};const ex=!!ch.example;
    <div class="thr-row"><input id="thrAmt" class="mono" type="number" inputmode="numeric" min="0" placeholder="amount" aria-label="Amount"><button class="btn sm" data-act="thr" data-d="1">Earn</button><button class="btn sm" data-act="thr" data-d="-1">Spend</button></div>
    ${log.length?`<small class="muted thr-log">${log.map(x=>`<span style="color:${x.d<0?'#ff8487':'#9BD08A'}">${x.d>0?'+':''}${x.d.toLocaleString()}</span>`).join(' · ')}</small>`:''}</div>`}</div>`;}
 /* Corruption | Insanity: one thin full-width strip under the stat rows */
-/* ---- Corruption ladder (corruption.js): ten steps; 2, 3, 6 and 8 draw a random effect each time they are crossed ---- */
-function corrRoll(st,step){const C=window.RTM_CORR;const prev=(st.corrPrev||{})[step];const pick=a=>{const b=a.length>1&&prev!=null?a.filter(x=>(x.id||x)!==prev&&x!==prev):a;return b[Math.floor(Math.random()*b.length)];};
- if(C.POOLS[step])return {id:pick(C.POOLS[step]).id};
- if(step===5)return {id:'marked',god:pick(C.MARKS.map(m=>m.id))};
- if(step===9){const n=C.EDGE.length;let k=Math.floor(Math.random()*n);if(n>1&&prev!=null&&k===prev)k=(k+1+Math.floor(Math.random()*(n-1)))%n;return {id:'edge',boon:k};}
- return {id:C.FIXED[step].id};}
-/* Bring the character's effects in line with their Corruption: new steps get an effect (and a pulsing alert), steps healed away are dropped. */
-function corrSync(ch){if(!window.RTM_CORR||ch.example)return false;const st=ch.state=ch.state||{};const step=Math.min(10,Math.floor((st.corruption||0)/10));
- const fx=st.corrFx=st.corrFx||{};let changed=false;
- for(let k=1;k<=10;k++){
-  if(k<=step&&!fx[k]){fx[k]=corrRoll(st,k);st.corrNew=[...(st.corrNew||[]).filter(x=>x!==k),k];changed=true;}
-  else if(k>step&&fx[k]){st.corrPrev=st.corrPrev||{};st.corrPrev[k]=k===9?fx[k].boon:k===5?fx[k].god:fx[k].id;delete fx[k];st.corrNew=(st.corrNew||[]).filter(x=>x!==k);changed=true;}}
+/* ---- Corruption and Insanity ladders (corruption.js, insanity.js): ten steps of ten effects each; crossing a step draws one at random ---- */
+const LADS={corruption:{fx:'corrFx',nw:'corrNew',pv:'corrPrev',show:'corrBurn',cls:'cor'},insanity:{fx:'insFx',nw:'insNew',pv:'insPrev',show:'insShow',cls:'ins'}};
+function ladSteps(key){return ((window.RTM_LADDERS||{})[key]||{}).steps;}
+function ladRoll(st,key,k){const L=LADS[key];const pool=ladSteps(key)[k];const prev=(st[L.pv]||{})[k];const opts=pool.length>1?pool.filter(e=>e.id!==prev):pool;return {id:opts[Math.floor(Math.random()*opts.length)].id};}
+/* Bring a character's effects in line with their meter: new steps get a random effect (and a pulsing alert), steps healed away are dropped. */
+function ladSync(ch,key){const steps=ladSteps(key);if(!steps||ch.example)return false;const L=LADS[key];const st=ch.state=ch.state||{};
+ const step=Math.min(10,Math.floor((st[key]||0)/10));const fx=st[L.fx]=st[L.fx]||{};let changed=false;
+ for(let k=1;k<=10;k++){const have=fx[k]&&steps[k].some(e=>e.id===fx[k].id);
+  if(k<=step&&!have){fx[k]=ladRoll(st,key,k);st[L.nw]=[...(st[L.nw]||[]).filter(x=>x!==k),k];changed=true;}
+  else if(k>step&&fx[k]){if(have){st[L.pv]=st[L.pv]||{};st[L.pv][k]=fx[k].id;}delete fx[k];st[L.nw]=(st[L.nw]||[]).filter(x=>x!==k);changed=true;}}
  return changed;}
-function corrInfo(k,f){const C=window.RTM_CORR;
- if(C.POOLS[k]){const e=C.POOLS[k].find(x=>x.id===f.id)||C.POOLS[k][0];return {n:e.n,t:e.t};}
- const b=C.FIXED[k];
- if(k===5){const m=C.MARKS.find(x=>x.id===f.god)||C.MARKS[0];return {n:m.n,t:m.t+' '+b.t};}
- if(k===9){const e=C.EDGE[f.boon]||C.EDGE[0];return {n:b.n+': '+e[0],t:e[1]+' '+b.t};}
- return {n:b.n,t:b.t};}
-function huntedTable(){const C=window.RTM_CORR;return `<details class="mm-gm"><summary>Hunted table (the GM rolls)</summary><div><b>d20</b>${C.HUNTED.map(h=>`<div>${h[0]}–${h[1]}: ${esc(h[2])}</div>`).join('')}<b>d10: what comes through</b><ol>${C.DAEMONS.map(x=>`<li>${esc(x)}</li>`).join('')}</ol></div></details>`;}
-function corrList(ch){const st=ch.state||{};const fx=st.corrFx||{};const pend=st.corrNew||[];const burn=S.corrBurn||[];
+function ladInfo(key,k,f){return ladSteps(key)[k].find(e=>e.id===f.id)||{n:'?',t:''};}
+function corrPerilsD10(ch){const f=((ch.state||{}).corrFx||{})[4];return !!(f&&f.id==='attention'&&((ch.state||{}).corruption||0)>=40);}
+function huntedTable(){const C=window.RTM_LADDERS.corruption;return `<details class="mm-gm"><summary>Hunted table (the GM rolls)</summary><div><b>d20</b>${C.HUNTED.map(h=>`<div>${h[0]}–${h[1]}: ${esc(h[2])}</div>`).join('')}<b>d10: what comes through</b><ol>${C.DAEMONS.map(x=>`<li>${esc(x)}</li>`).join('')}</ol></div></details>`;}
+function ladList(ch,key){const L=LADS[key];const st=ch.state||{};const fx=st[L.fx]||{};const pend=st[L.nw]||[];const show=S[L.show]||[];const attr=key==='insanity'?'data-glitch':'data-burn';
  const ks=Object.keys(fx).map(Number).sort((a,b)=>b-a);if(!ks.length)return `<p class="mm-e">No effect yet.</p>`;
- return `<div class="mm-fx">${ks.map(k=>{const i=corrInfo(k,fx[k]);const hid=pend.includes(k);const b=burn.includes(k);
-  return `<div class="mm-f${hid?' hid':''}${b?' rev':''}"><span class="mm-st mono">${k*10}</span><div>${hid?`<b>Something stirs…</b><span class="mm-ft">Touch the sigil to see what the warp has given you.</span>`:`<b${b?` data-burn="${esc(i.n)}"`:''}>${b?'':esc(i.n)}</b><span class="mm-ft"${b?` data-burn="${esc(i.t)}"`:''}>${b?'':esc(i.t)}</span>${k===7&&!b?huntedTable():''}`}${k===5&&!hid&&gmNow()&&!ch.example?`<button class="lnk" data-act="corrgod">Change god (GM)</button>`:''}</div></div>`;}).join('')}</div>`;}
+ const hint=key==='insanity'?'Touch the eye to see what your mind has done.':'Touch the sigil to see what the warp has given you.';
+ return `<div class="mm-fx">${ks.map(k=>{const i=ladInfo(key,k,fx[k]);const hid=pend.includes(k);const b=show.includes(k);
+  return `<div class="mm-f${hid?' hid':''}${b?' rev':''}"><span class="mm-st mono">${k*10}</span><div>${hid?`<b>${key==='insanity'?'Something slips…':'Something stirs…'}</b><span class="mm-ft">${hint}</span>`:`<b${b?` ${attr}="${esc(i.n)}"`:''}>${b?'':esc(i.n)}</b><span class="mm-ft"${b?` ${attr}="${esc(i.t)}"`:''}>${b?'':esc(i.t)}</span>${key==='corruption'&&fx[k].id==='stain'&&!b?huntedTable():''}`}</div></div>`;}).join('')}</div>`;}
 function meterBar(ch){const st=ch.state||{};const ex=!!ch.example;
- if(corrSync(ch))setTimeout(()=>persist(ch),0);
- if((S.corrBurn||[]).length)setTimeout(burnIn,0);
- const thr=(v,arr)=>{const hit=arr.filter(t=>v>=t[0]).pop();return hit?hit[1]:'No effect yet.';};
+ if(ladSync(ch,'corruption')|ladSync(ch,'insanity'))setTimeout(()=>persist(ch),0);
+ if((S.corrBurn||[]).length||(S.insShow||[]).length)setTimeout(revealIn,0);
  const segs=v=>Array.from({length:10},(_,i)=>{const f=Math.max(0,Math.min(10,v-i*10))*10;return `<span class="mm-sg${f>=100?' full':''}"><span style="width:${f}%"></span></span>`;}).join('');
- const mm=(key,label,cls,below,alert)=>{const v=Math.min(100,st[key]||0);return `<div class="mm ${cls}"><span class="mm-n">${label}${alert}</span><span class="mm-c"><button class="step" data-act="meter" data-k="${key}" data-d="-1" aria-label="Lower ${label}"${ex?' disabled':''}>−</button><span class="mono mm-v">${v}<small>/100</small></span><button class="step" data-act="meter" data-k="${key}" data-d="1" aria-label="Raise ${label}"${ex?' disabled':''}>+</button></span><div class="mm-tr" role="meter" aria-label="${label}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${v}">${segs(v)}</div>${below}</div>`;};
- const pend=(st.corrNew||[]).length;
- const alert=pend?`<button class="mm-alert" data-act="corrreveal" title="The warp has touched you. Touch to see." aria-label="Reveal new Corruption effect">✶</button>`:'';
- const iv=st.insanity||0;const ie=thr(iv,INSANITY);
- return `<div class="mbar">${mm('corruption','Corruption','cor',corrList(ch),alert)}${mm('insanity','Insanity','ins',`<p class="mm-e${iv&&ie!=='No effect yet.'?' on':''}">${esc(ie)}</p>`,'')}</div>`;}
-/* Write the revealed effect in word by word, each word catching fire and cooling. */
-function burnIn(){document.querySelectorAll('[data-burn]').forEach((el,n)=>{if(el.dataset.lit)return;el.dataset.lit='1';const words=el.dataset.burn.split(/(\s+)/);el.textContent='';
- const caret=document.createElement('i');caret.className='burn-c';el.appendChild(caret);let k=0;const delay=n%2?380:0;
- setTimeout(()=>{const t=setInterval(()=>{if(k>=words.length||!el.isConnected){clearInterval(t);caret.remove();return;}const sp=document.createElement('span');sp.className='ember';sp.textContent=words[k++];el.insertBefore(sp,caret);},45);},delay+n*120);});}
+ const mm=(key,label)=>{const L=LADS[key];const v=Math.min(100,st[key]||0);const pend=(st[L.nw]||[]).length;
+  const alert=pend?(key==='insanity'?`<button class="mm-alert eye" data-act="ladreveal" data-k="insanity" title="Your mind has slipped. Touch to see." aria-label="Reveal new Insanity effect">◉</button>`:`<button class="mm-alert" data-act="ladreveal" data-k="corruption" title="The warp has touched you. Touch to see." aria-label="Reveal new Corruption effect">✶</button>`):'';
+  return `<div class="mm ${L.cls}"><span class="mm-n">${label}${alert}</span><span class="mm-c"><button class="step" data-act="meter" data-k="${key}" data-d="-1" aria-label="Lower ${label}"${ex?' disabled':''}>−</button><span class="mono mm-v">${v}<small>/100</small></span><button class="step" data-act="meter" data-k="${key}" data-d="1" aria-label="Raise ${label}"${ex?' disabled':''}>+</button></span><div class="mm-tr" role="meter" aria-label="${label}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${v}">${segs(v)}</div>${ladList(ch,key)}</div>`;};
+ return `<div class="mbar">${mm('corruption','Corruption')}${mm('insanity','Insanity')}</div>`;}
+/* Reveal animations: Corruption writes in word by word, each word catching fire; Insanity resolves out of glitching noise. */
+function revealIn(){
+ document.querySelectorAll('[data-burn]').forEach((el,n)=>{if(el.dataset.lit)return;el.dataset.lit='1';const words=el.dataset.burn.split(/(\s+)/);el.textContent='';
+  const caret=document.createElement('i');caret.className='burn-c';el.appendChild(caret);let k=0;
+  setTimeout(()=>{const t=setInterval(()=>{if(k>=words.length||!el.isConnected){clearInterval(t);caret.remove();return;}const sp=document.createElement('span');sp.className='ember';sp.textContent=words[k++];el.insertBefore(sp,caret);},45);},(n%2?380:0)+n*120);});
+ const G='#%&@$*!?/\\|<>~01ΔΣΞ';
+ document.querySelectorAll('[data-glitch]').forEach((el,n)=>{if(el.dataset.lit)return;el.dataset.lit='1';const txt=el.dataset.glitch;el.textContent='';el.classList.add('glitching');
+  let f=0;const frames=Math.max(18,Math.min(60,Math.round(txt.length/3)));
+  setTimeout(()=>{const t=setInterval(()=>{if(!el.isConnected){clearInterval(t);return;}f++;const done=Math.floor(txt.length*f/frames);
+   el.textContent=txt.slice(0,done)+txt.slice(done,done+12).replace(/\S/g,()=>G[Math.floor(Math.random()*G.length)]);
+   if(f>=frames){clearInterval(t);el.textContent=txt;el.classList.remove('glitching');}},40);},n*150);});}
 function passivesBox(ch,d){return `<div class="pas-box">${[['perception','Perception'],['investigation','Investigation'],['insight','Insight']].map(([k,l])=>{const sk=d.skills.find(x=>x.key===k);return `<div class="pas"><b class="mono">${10+skTot(ch,d,k)}</b><span>Passive ${esc(sk?sk.w40:l)}${sk&&sk.w40!==l?` <small>(${l})</small>`:''}</span></div>`;}).join('')}<div class="sb-lab">Senses</div></div>`;}
 function skillsList(ch,d){return `<div class="skl"><div class="skl-h"><span>Prof</span><span>Mod</span><span>Skill</span><span>Bonus</span></div>
  ${d.skills.map(k=>`<button class="skl-r" data-act="how" data-kind="skill" data-k="${k.key}"><span class="dot p${k.prof}" title="${['Untrained','Proficient','Expertise'][k.prof]}"></span><span class="skl-a mono">${k.ab.toUpperCase()}</span><span class="skl-n">${esc(k.w40)}${k.w40!==k.name?`<small>${esc(k.name)}</small>`:''}</span><span class="skl-b mono">${sgn(skTot(ch,d,k.key))}</span></button>`).join('')}</div>`;}
@@ -4665,9 +4670,8 @@ document.addEventListener('click',e=>{
  switch(a){
   case 'hp':st.hp=Math.max(0,Math.min(d.maxHp,hpOf(ch,d)+(+b.dataset.d)));persist(ch);render();break;
   case 'thr':{const i=$('#thrAmt');const n=Math.abs(Math.round(+((i&&i.value)||0)));if(!n){if(i)i.focus();break;}const d=n*(+b.dataset.d);st.thrones=(+st.thrones||0)+d;st.thrLog=[{d,t:Date.now()},...(st.thrLog||[])].slice(0,12);persist(ch);render();break;}
-  case 'meter':{const k=b.dataset.k;st[k]=Math.max(0,Math.min(100,(st[k]||0)+(+b.dataset.d)));if(k==='corruption')corrSync(ch);persist(ch);render();break;}
-  case 'corrreveal':{S.corrBurn=[...(st.corrNew||[])];st.corrNew=[];persist(ch);render();clearTimeout(S.corrBurnT);S.corrBurnT=setTimeout(()=>{S.corrBurn=[];},8000);break;}
-  case 'corrgod':{const f=(st.corrFx||{})[5];if(!f)break;const ids=window.RTM_CORR.MARKS.map(m=>m.id);f.god=ids[(ids.indexOf(f.god)+1)%ids.length];persist(ch);render();break;}
+  case 'meter':{const k=b.dataset.k;st[k]=Math.max(0,Math.min(100,(st[k]||0)+(+b.dataset.d)));if(LADS[k])ladSync(ch,k);persist(ch);render();break;}
+  case 'ladreveal':{const k=b.dataset.k;const L=LADS[k];if(!L)break;S[L.show]=[...(st[L.nw]||[])];st[L.nw]=[];persist(ch);render();clearTimeout(S[L.show+'T']);S[L.show+'T']=setTimeout(()=>{S[L.show]=[];},9000);break;}
   case 'slot':{const l=b.dataset.l,j=+b.dataset.j;st.slots=st.slots||{};const u=st.slots[l]||0;st.slots[l]=j<u?j:j+1;persist(ch);render();break;}
   case 'pact':{const j=+b.dataset.j;const u=st.pact||0;st.pact=j<u?j:j+1;persist(ch);render();break;}
   case 'shot':{const i=+b.dataset.i;const w=d.weapons[i];st.ammo=st.ammo||{};const left=st.ammo[i]==null?w.clip:st.ammo[i];st.ammo[i]=Math.max(0,left-1);if(left-1<=0)toastMsg(w.to+': clip empty, reload.');persist(ch);render();break;}
@@ -4691,7 +4695,7 @@ document.addEventListener('click',e=>{
   case 'condadd':case 'condput':case 'conddel':case 'defadd':case 'defsave':case 'defdel':condClick(a,b,ch);break;
   case 'voxref':S.vox=null;render();break;
   case 'restask':case 'restx':case 'restdo':case 'hdspend':case 'hpadj':case 'insp':restClick(a,b,ch,d);break;
-  case 'perils':{const wis=d.mods.wis+(d.saves.find(x=>x.a==='wis').prof?d.pb:0);const pd=(st.corruption||0)>=40?10:20;const r=die(pd);const tot=r+wis;
+  case 'perils':{const wis=d.mods.wis+(d.saves.find(x=>x.a==='wis').prof?d.pb:0);const pd=corrPerilsD10(ch)?10:20;const r=die(pd);const tot=r+wis;
    if(r!==1&&tot>=10){S.perils=`<b>Resisted.</b> Wis save ${r} ${sgn(wis)} = ${tot} against DC 10${pd===10?' (d10: the warp is watching)':''}.`;pushRoll({label:'Perils save: resisted',total:tot,detail:`d${pd}[${r}] ${sgn(wis)}`});}
    else{const p=die(20);const row=PERILS.find(x=>p>=x[0]&&p<=x[1]);S.perils=`<b style="color:var(--blood)">Failed</b> (Wis save ${tot}). Perils roll <span class="mono">${p}</span>: ${esc(row[2])}`;pushRoll({label:'Perils of the Warp',total:p,detail:row[2],fail:true});}
    render();break;}
