@@ -679,13 +679,13 @@ details.mc summary{cursor:pointer;font-family:var(--f-caps);font-weight:700;lett
 .sb-thr{display:flex;flex-direction:column;gap:4px}.sb-thr .thr-tot{font-size:20px;color:var(--gold-hi);width:100%;background:var(--sunk);border:1px solid var(--line);border-radius:var(--r);padding:2px 8px}
 .sb-thr .thr-row{display:flex;gap:4px;align-items:center}.sb-thr .thr-row input{flex:1;min-width:0;width:5em;background:var(--sunk);border:1px solid var(--line);border-radius:var(--r);padding:3px 6px}.sb-thr .thr-row .btn{padding:4px 7px}
 .mbar{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
-.mm{display:grid;grid-template-columns:auto 22px 30px 22px minmax(60px,1fr) minmax(0,1.6fr);align-items:center;gap:8px;padding:5px 10px;background:var(--plate);border:1px solid var(--line);border-radius:var(--r)}
+.mm{display:grid;grid-template-columns:1fr auto;align-items:center;gap:8px 12px;padding:10px 14px 12px;background:var(--plate);border:1px solid var(--line);border-radius:var(--r)}.mm-c{display:flex;align-items:center;gap:8px}
 .mm.cor{border-left:3px solid var(--blood)}.mm.ins{border-left:3px solid var(--warp)}
-.mm-n{font-family:var(--f-caps);font-weight:700;font-size:11.5px;letter-spacing:.12em;text-transform:uppercase}
-.mm.cor .mm-n{color:#ff8487}.mm.ins .mm-n{color:#c7a3f0}.mm .step{width:22px;height:22px;font-size:13px}.mm-v{text-align:center}
-.mm-tr{position:relative;height:6px;background:var(--sunk);border:1px solid var(--line)}.mm-tr span{display:block;height:100%}.mm-tr i{position:absolute;top:-2px;bottom:-2px;width:1px;background:var(--line)}
-.mm.cor .mm-tr span{background:var(--blood)}.mm.ins .mm-tr span{background:var(--warp)}
-.mm-e{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mm-n{font-family:var(--f-caps);font-weight:700;font-size:14px;letter-spacing:.12em;text-transform:uppercase}
+.mm.cor .mm-n{color:#ff8487}.mm.ins .mm-n{color:#c7a3f0}.mm .step{width:26px;height:26px;font-size:15px}.mm-v{text-align:center;font-size:17px;min-width:56px}.mm-v small{font-size:11px;color:var(--muted)}
+.mm-tr{grid-column:1/-1;position:relative;height:24px;background:var(--sunk);border:1px solid var(--line);box-shadow:inset 0 2px 6px rgba(0,0,0,.6);overflow:hidden}.mm-tr span{display:block;height:100%;transition:width .35s ease}.mm-tr i{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:var(--line)}.mm-tr i.hit{background:rgba(255,255,255,.55)}
+.mm.cor .mm-tr span{background:linear-gradient(90deg,#5a1013,var(--blood) 60%,#e0484c);box-shadow:0 0 12px rgba(179,38,42,.6)}.mm.ins .mm-tr span{background:linear-gradient(90deg,#2e1850,var(--warp) 60%,#b98af0);box-shadow:0 0 12px rgba(140,90,220,.6)}
+.mm-e{grid-column:1/-1;margin:0;font-size:14.5px;line-height:1.45;color:var(--muted)}.mm-e.on{color:var(--ink,#e8e0cc)}
 .pas-box{margin-top:10px;display:flex;flex-direction:column;gap:5px}
 .sb-dc{display:grid;grid-template-columns:1fr 1fr;gap:0;padding:0;position:relative}
 .dc-col{padding:8px 10px;min-width:0}.dc-col+.dc-col{border-left:1px solid var(--line)}
@@ -738,7 +738,7 @@ details.mc summary{cursor:pointer;font-family:var(--f-caps);font-weight:700;lett
  .sh-main,.sh-main.spd-on{grid-template-columns:minmax(0,1fr)}.sh-skills{display:none}
  .sh-r1{grid-template-columns:repeat(3,minmax(0,1fr))}.sh-r1 .sb-abs{grid-column:1/-1;grid-template-columns:repeat(3,minmax(0,1fr))}
  .sh-r2{grid-template-columns:repeat(2,minmax(0,1fr))}.sh-r2 .sb-saves,.sh-r2 .sb-dc,.sh-r2 .sb-thr{grid-column:1/-1}
- .mbar{grid-template-columns:1fr}.mm{grid-template-columns:auto 22px 30px 22px minmax(0,1fr)}.mm-e{grid-column:1/-1}
+ .mbar{grid-template-columns:1fr}.mm-e{grid-column:1/-1}
  .shh .purity.sm{display:none}.sh-tabs{position:static}
  .shh-act{margin-left:0;width:100%}.shh-act .btn{flex:1;justify-content:center}
  .sh-body{padding:12px 10px 2px}
@@ -4383,7 +4383,7 @@ function sheetRow2(ch,d){const st=ch.state||{};const ex=!!ch.example;
 /* Corruption | Insanity: one thin full-width strip under the stat rows */
 function meterBar(ch){const st=ch.state||{};const ex=!!ch.example;
  const thr=(v,arr)=>{const hit=arr.filter(t=>v>=t[0]).pop();return hit?hit[1]:'No effect yet.';};
- const mm=(key,label,arr,cls)=>{const v=st[key]||0;const e=thr(v,arr);return `<div class="mm ${cls}"><span class="mm-n">${label}</span><button class="step" data-act="meter" data-k="${key}" data-d="-1" aria-label="Lower ${label}"${ex?' disabled':''}>−</button><span class="mono mm-v">${v}</span><button class="step" data-act="meter" data-k="${key}" data-d="1" aria-label="Raise ${label}"${ex?' disabled':''}>+</button><div class="mm-tr"><span style="width:${v}%"></span><i style="left:25%"></i><i style="left:50%"></i><i style="left:75%"></i></div><span class="mm-e" title="${esc(e)}">${esc(e)}</span></div>`;};
+ const mm=(key,label,arr,cls)=>{const v=st[key]||0;const e=thr(v,arr);return `<div class="mm ${cls}"><span class="mm-n">${label}</span><span class="mm-c"><button class="step" data-act="meter" data-k="${key}" data-d="-1" aria-label="Lower ${label}"${ex?' disabled':''}>−</button><span class="mono mm-v">${v}<small>/100</small></span><button class="step" data-act="meter" data-k="${key}" data-d="1" aria-label="Raise ${label}"${ex?' disabled':''}>+</button></span><div class="mm-tr" role="meter" aria-label="${label}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${v}"><span style="width:${Math.min(100,v)}%"></span>${[25,50,75].map(t=>`<i style="left:${t}%"${v>=t?' class="hit"':''}></i>`).join('')}</div><p class="mm-e${v&&e!=='No effect yet.'?' on':''}">${esc(e)}</p></div>`;};
  return `<div class="mbar">${mm('corruption','Corruption',CORRUPTION,'cor')}${mm('insanity','Insanity',INSANITY,'ins')}</div>`;}
 function passivesBox(ch,d){return `<div class="pas-box">${[['perception','Perception'],['investigation','Investigation'],['insight','Insight']].map(([k,l])=>{const sk=d.skills.find(x=>x.key===k);return `<div class="pas"><b class="mono">${10+skTot(ch,d,k)}</b><span>Passive ${esc(sk?sk.w40:l)}${sk&&sk.w40!==l?` <small>(${l})</small>`:''}</span></div>`;}).join('')}<div class="sb-lab">Senses</div></div>`;}
 function skillsList(ch,d){return `<div class="skl"><div class="skl-h"><span>Prof</span><span>Mod</span><span>Skill</span><span>Bonus</span></div>
