@@ -126,6 +126,9 @@ details>summary{cursor:pointer;color:var(--muted);font-size:13px}
 .cx b{color:var(--ink)}.cx .st{font:13px var(--f-mono);color:var(--gold-hi)}.cx .ds{font-size:13px;color:var(--muted)}
 .cx .pp{display:flex;flex-wrap:wrap;gap:4px}.cx .pp span{font-size:11px;border:1px solid var(--line);padding:0 5px;color:var(--muted)}
 .cx .rr{font-size:11px;letter-spacing:.08em;text-transform:uppercase}
+.cx .cx-img{height:120px;position:relative;display:grid;place-items:center;margin:-8px -10px 4px;background:radial-gradient(circle at 50% 40%,rgba(200,162,74,.12),transparent 70%),#0e0c0a;border-bottom:1px solid var(--line);overflow:hidden}
+.cx .cx-img img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.cx .cx-img .ph{font-size:40px;opacity:.45;filter:grayscale(.3)}
 .cx-sec>summary{cursor:pointer;font:700 13px var(--f-display);letter-spacing:.1em;text-transform:uppercase;color:var(--gold);padding:6px 0}
 .cx-sec>summary .n{color:var(--muted);font-family:var(--f-mono);margin-left:6px}
 nav.tabs{display:flex;gap:4px;margin-left:10px;flex-wrap:wrap}
@@ -600,8 +603,13 @@ function costText(c){if(c.hb)return 'Homebrew · price: your call';if(c.cat==='c
 function statLine(c){if(c.use){const u=c.use;return [u.dmg&&`${esc(u.dmg)} ${esc(u.dt||'')}`.trim(),u.heal&&`heals ${esc(u.heal)}`,u.temp&&`${esc(u.temp)} temp HP`,u.r&&esc(u.r),u.area&&esc(u.area),u.save&&`${esc(u.save)} save${u.half?' (half)':''}`,u.dur&&esc(u.dur)].filter(Boolean).join(' · ')||'';}if(c.cat==='weapon'&&c.dice){const b=+c.bonus||0;return `${b?`+${b} · `:''}${esc(c.dice)}${b?'+'+b:''} ${esc(c.dtype||'')}${c.range?` · ${esc(c.range)} ft`:' · melee'}${c.clip?` · clip ${esc(c.clip)}`:''}`;}
  if(Array.isArray(c.armour)){const [a,cap]=c.armour;return `AC ${a}${cap>=99?' + Dex':cap>0?` + Dex (max ${cap})`:''}`;}
  if(c.d20||c.d13)return c.d20?`Enemy loot d20: ${c.d20}`:`Special curio d13: ${c.d13}`;return '';}
+/* Codex picture: exact name, then a homebrew weapon's base, then the longest picture name inside the item name ("Worn Autogun" -> autogun) */
+function cxImg(c){if(!IMGS)loadImgs();let f=null;if(IMGS){const k=iN(c.name);f=IMGS[k]||(c.base&&IMGS[iN(c.base)])||null;
+  if(!f){let best='';Object.keys(IMGS).forEach(x=>{if(x.length>=5&&x.length>best.length&&k.includes(x))best=x;});if(best)f=IMGS[best];}}
+ if(!f)return `<div class="cx-img"><span class="ph">${phFor(c)}</span></div>`;
+ return `<div class="cx-img"><img src="${SUPA_URL}/storage/v1/object/public/item-images/${encodeURIComponent(f)}" alt="" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'ph',textContent:'${phFor(c)}'}))"></div>`;}
 function cxCard(c){const pt=(G.catalog&&G.catalog.propText)||{};const r=c.rarity||'common';
- return `<div class="cx" style="--rc:${RARC[r]||RARC.common}"><div class="row" style="gap:6px"><b class="grow">${esc(c.name)}</b><span class="rr" style="color:${RARC[r]||RARC.common}">${esc(RLAB[r]||r)}</span>${c.hb?'<span class="tag">Homebrew</span>':''}</div>
+ return `<div class="cx" style="--rc:${RARC[r]||RARC.common}">${cxImg(c)}<div class="row" style="gap:6px"><b class="grow">${esc(c.name)}</b><span class="rr" style="color:${RARC[r]||RARC.common}">${esc(RLAB[r]||r)}</span>${c.hb?'<span class="tag">Homebrew</span>':''}</div>
   ${statLine(c)?`<div class="st">${statLine(c)}</div>`:''}
   ${(c.props||[]).length?`<div class="pp">${c.props.map(p=>`<span title="${esc(pt[p]||'')}">${esc(p)}</span>`).join('')}</div>`:''}
   ${c.cat==='weapon'&&!c.hb?(c.flavor?`<div class="ds">${esc(c.flavor)}</div>`:''):c.desc?`<div class="ds">${esc(c.desc)}</div>`:''}
