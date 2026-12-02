@@ -40,10 +40,40 @@ main{position:relative;display:grid;grid-template-columns:1fr 340px;min-height:0
 #stage{position:relative;min-height:0;overflow:hidden;touch-action:none;background:#08070a}
 #cv{display:block;width:100%;height:100%;cursor:grab}
 #cv.paint{cursor:crosshair}
-.hud{position:absolute;left:10px;top:10px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.hud{position:absolute;left:10px;bottom:10px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
 .hud button{width:36px;height:36px;padding:0;background:rgba(27,24,21,.92);font-size:18px;line-height:1}
 .chip{font:12px var(--f-mono);color:var(--muted);background:rgba(13,12,10,.85);border:1px solid var(--line);padding:4px 8px;border-radius:2px}
-#banner{position:absolute;left:50%;top:12px;transform:translateX(-50%);background:linear-gradient(180deg,var(--gold-hi),var(--gold));color:#140F06;font:700 14px var(--f-display);letter-spacing:.06em;padding:8px 16px;border:1px solid var(--gold-dk);box-shadow:0 4px 18px rgba(0,0,0,.6);pointer-events:none;white-space:nowrap}
+#banner{position:absolute;left:50%;top:104px;transform:translateX(-50%);background:linear-gradient(180deg,var(--gold-hi),var(--gold));color:#140F06;font:700 14px var(--f-display);letter-spacing:.06em;padding:8px 16px;border:1px solid var(--gold-dk);box-shadow:0 4px 18px rgba(0,0,0,.6);pointer-events:none;white-space:nowrap}
+/* turn order strip (BG3 style) across the top of the map, and the GM's quick card for the clicked combatant */
+#order{position:absolute;left:0;right:0;top:0;display:flex;justify-content:center;pointer-events:none;z-index:2}
+#order .bar{pointer-events:auto;display:flex;align-items:center;gap:8px;max-width:calc(100% - 16px);margin-top:6px;padding:4px 8px;background:rgba(13,12,10,.6);border:1px solid rgba(122,92,30,.75);border-radius:4px;backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);box-shadow:0 4px 18px rgba(0,0,0,.45)}
+#order .rail{position:relative;display:flex;gap:4px;align-items:flex-start;overflow-x:auto;min-width:0;padding:6px 4px 2px;scrollbar-width:thin}
+#order .rnd{flex:none;display:flex;flex-direction:column;align-items:center;font:700 10px var(--f-display);letter-spacing:.1em;color:var(--gold);line-height:1.1}
+#order .rnd b{font:700 20px var(--f-display);color:var(--gold-hi)}
+#order .ctl{flex:none;display:flex;flex-direction:column;gap:4px}
+#order .ctl .row{flex-wrap:nowrap;gap:4px}
+#order .ctl button{padding:4px 8px;font-size:13px;white-space:nowrap}
+#order .mini{pointer-events:auto;margin-top:6px;padding:4px 10px;font:700 12px var(--f-display);letter-spacing:.06em;background:rgba(13,12,10,.75);border-color:var(--gold-dk);color:var(--gold-hi)}
+.po{flex:none;width:62px;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;padding:2px 0;border-radius:3px}
+.po:hover{background:rgba(235,203,122,.08)}
+.po .face{position:relative;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font:700 14px var(--f-display);color:#fff;text-shadow:0 1px 2px #000,0 0 4px #000;border:2px solid rgba(232,222,198,.5);box-shadow:0 2px 6px rgba(0,0,0,.6);transition:width .15s,height .15s}
+.po.foe .face{border-radius:7px;border-color:rgba(179,38,42,.8)}
+.po.cur .face{width:54px;height:54px;border:3px solid var(--gold-hi);box-shadow:0 0 14px rgba(235,203,122,.75)}
+.po.sel .face{outline:2px dashed var(--ink);outline-offset:2px}
+.po.dead{opacity:.45;filter:grayscale(1)}
+.po .nm{font-size:12px;line-height:1.15;max-width:60px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-shadow:0 1px 2px #000}
+.po.cur .nm{color:var(--gold-hi);font-weight:700}
+.po .hb{width:40px;height:4px;background:rgba(0,0,0,.65);border:1px solid rgba(0,0,0,.4)}
+.po .hb i{display:block;height:100%}
+.po .hb.none{visibility:hidden}
+.po .ini{position:absolute;right:-8px;top:-6px;font:11px var(--f-mono);background:#140F06;color:var(--gold-hi);border:1px solid var(--gold-dk);padding:0 3px;border-radius:2px;text-shadow:none}
+.po .cd{position:absolute;left:-6px;bottom:-4px;font:700 10px var(--f-body);background:var(--blood);color:#fff;border-radius:8px;padding:0 4px;text-shadow:none}
+.po .hid{position:absolute;left:-7px;top:-7px;font-size:11px;text-shadow:none}
+.po input{width:46px;padding:2px 4px;text-align:center;font-size:13px}
+.po .iv{font:12px var(--f-mono);color:var(--muted)}
+#tcard{position:absolute;right:10px;top:104px;width:310px;max-width:calc(100% - 20px);max-height:calc(100% - 120px);overflow:auto;z-index:3;background:rgba(27,24,21,.94);border:1px solid var(--gold-dk);box-shadow:0 8px 28px rgba(0,0,0,.6);padding:10px;display:flex;flex-direction:column;gap:8px}
+#tcard .qn{font:700 15px var(--f-display);color:var(--gold-hi);flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#tcard .row button{padding:4px 8px}
 #toast{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);background:#2b1214;border:1px solid var(--blood);padding:8px 14px;max-width:90%;font-size:14px;pointer-events:none}
 aside{border-left:1px solid var(--gold-dk);background:var(--plate);display:flex;flex-direction:column;min-height:0}
 .tabs{display:flex;border-bottom:1px solid var(--line)}
@@ -87,7 +117,6 @@ body.embed .hud .chip{display:none}
  aside.min .body{display:none}
  .tabs .grip{display:block}
  h1 .long{display:none}
- #banner{top:56px}
  .code{display:none}
 }
 @media (min-width:540px){body.embed main{grid-template-columns:1fr 290px;grid-template-rows:minmax(0,1fr)}
@@ -114,6 +143,8 @@ body.embed .hud .chip{display:none}
     <button id="zIn" title="Zoom in">+</button><button id="zOut" title="Zoom out">−</button><button id="zFit" title="Fit map">⤢</button><button id="zMe" title="Find my token">◎</button>
     <span class="chip">1 square = 5 ft</span>
    </div>
+   <div id="order" hidden></div>
+   <div id="tcard" hidden></div>
    <div id="banner" hidden></div>
    <div id="toast" hidden></div>
   </div>
@@ -150,7 +181,7 @@ const normCode=c=>String(c||'').toUpperCase().replace(/[^A-Z0-9]/g,'').replace(/
 const uid=()=>Math.random().toString(36).slice(2,9);
 
 const S={code:'',client:null,mchan:null,gm:false,pin:'',role:'',hasPin:false,meta:null,tokens:{},chars:{},
- sel:null,mode:'move',brush:'#',tab:'turn',view:{x:0,y:0,s:1},fitted:false,pings:[],status:'connecting',min:false,ver:0,metaVer:0};
+ sel:null,mode:'move',brush:'#',tab:'token',cardOn:false,oMin:lsGet('rtm.map.omin')==='1',view:{x:0,y:0,s:1},fitted:false,pings:[],status:'connecting',min:false,ver:0,metaVer:0};
 
 /* ---------- connection ---------- */
 function loadScript(src){return new Promise((ok,no)=>{if(window.supabase)return ok();const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.appendChild(s);});}
@@ -185,7 +216,7 @@ async function loadChars(){
    out[r.id]={id:r.id,name:src.name||'Unnamed',maxHp:max,hp:st.hp==null?max:+st.hp,ac:src.ac,speed:+src.speed||30,test:!!d.gmTest};});
   S.chars=out;S.testIds=test;
   if(S.wantRole){const w=S.wantRole;S.wantRole=null;const c=out[w];
-   if(c&&w!==S.role&&(lsGet('rtm.key.'+S.code+'.'+w)||c.test&&S.pin)){S.role=w;lsSet('rtm.map.role.'+S.code,w);S.gm=false;if(S.tab==='gm')S.tab='turn';loadMap();}}renderRole();ensureMyToken();ensurePartyTokens();changed();
+   if(c&&w!==S.role&&(lsGet('rtm.key.'+S.code+'.'+w)||c.test&&S.pin)){S.role=w;lsSet('rtm.map.role.'+S.code,w);S.gm=false;if(S.tab==='gm')S.tab='token';loadMap();}}renderRole();ensureMyToken();ensurePartyTokens();changed();
  }catch(e){}
 }
 async function loadMap(){
@@ -255,8 +286,6 @@ function statCard(){const t=S.gm&&S.sel&&S.tokens[S.sel];if(!t||!(t.stat||t.shee
 function roomFoes(r){return Object.values(S.tokens).filter(t=>t.kind!=='pc'&&!t.hidden&&inRoom(r,t.x,t.y,0));}
 function rollRoomInit(id){const r=(S.meta.rooms||[]).find(x=>x.id===id);if(!r)return;const f=roomFoes(r);if(!f.length){toast('No visible enemies in '+r.name+'.');return;}
  f.forEach(t=>saveToken(Object.assign({},t,{init:1+Math.floor(Math.random()*20)+(+(t.sheet&&t.sheet.init)||0)})));toast('Rolled initiative for '+f.length+' in '+r.name+'.');}
-function roomInitRow(){const R=S.gm&&S.meta&&S.meta.rooms;if(!R)return'';const rs=R.filter(r=>roomFoes(r).length);if(!rs.length)return'';
- return`<div class="chips" style="margin-top:6px"><span class="muted" style="align-self:center">🎲 Roll enemies in:</span>${rs.map(r=>`<button data-act="rinit" data-id="${esc(r.id)}">${esc(r.name)} (${roomFoes(r).length})</button>`).join('')}</div>`;}
 function roomsPanel(){const m=S.meta;if(!S.gm||!m||!(m.rooms||[]).length&&!(m.overlays||[]).length)return'';
  return`<h3>Rooms</h3><div class="chips">${(m.rooms||[]).map(r=>`<button data-act="room" data-id="${esc(r.id)}" class="${r.on?'on':''}">${r.on?'👁 ':'🔒 '}${esc(r.name)}</button>`).join('')}</div>
  ${(m.overlays||[]).map(o=>`<button data-act="ovl" data-id="${esc(o.id)}" style="width:100%;margin-top:6px" class="${o.on?'':'pri'}">${o.on?'Close':'Open'} ${esc(o.name)}</button>`).join('')}
@@ -482,7 +511,7 @@ $('#zMe').onclick=()=>{const t=(S.role&&S.tokens['pc-'+S.role])||S.tokens[curTur
 window.addEventListener('resize',resize);
 if(window.ResizeObserver)new ResizeObserver(()=>resize()).observe($('#stage'));
 document.addEventListener('keydown',e=>{if(e.target.matches('input,select,textarea'))return;const t=S.sel&&S.tokens[S.sel];
- if(e.key==='Escape'){S.sel=null;changed();}
+ if(e.key==='Escape'){S.sel=null;S.cardOn=false;changed();}
  if(t&&canMove(t)&&S.meta){const k={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[e.key];if(k){e.preventDefault();const x=t.x+k[0],y=t.y+k[1];
   if(walkable(S.meta,x,y,t.size||1)&&!occupied(x,y,t.size||1,t.id))moveToken(t,x,y);}}
  if(e.key==='Delete'&&t&&S.gm&&confirm(`Remove ${stats(t).name} from the map?`))delToken(t.id);});
@@ -502,7 +531,7 @@ $('#role').onchange=async e=>{const v=e.target.value;
  if(v&&v!=='gm'&&!lsGet('rtm.key.'+S.code+'.'+v)&&!(S.chars[v]&&S.chars[v].test&&S.pin)&&!await claimChar(v)){e.target.value=S.role&&(S.role==='gm'||S.chars[S.role])?S.role:'';return;}
  S.role=v;lsSet('rtm.map.role.'+S.code,v);S.sel=null;if(window.RTMPolls)RTMPolls.check();
  if(v==='gm'){S.tab='gm';if(S.pin)loadMap();else{S.gm=false;changed();}}
- else{S.gm=false;if(S.tab==='gm')S.tab='turn';loadMap();}
+ else{S.gm=false;if(S.tab==='gm')S.tab='token';loadMap();}
  changed();};
 async function claimGM(pin){
  try{const ok=await rpc('map_claim_gm',{p_party:S.code,p_pin:pin});
@@ -513,58 +542,79 @@ async function claimGM(pin){
 /* ---------- panel ---------- */
 let panelPending=false;
 function renderPanel(force){
- const side=$('#side');const ae=document.activeElement;
- if(!force&&ae&&side.contains(ae)&&ae.matches('input,select')){panelPending=true;renderBanner();return;}
+ const side=$('#side');
+ if(!force&&typing()){panelPending=true;renderBanner();return;}
  panelPending=false;
- const tabs=[['turn','Turn'],['token','Token'],['gm','GM']];
+ if(S.tab==='turn')S.tab='token';
+ const tabs=[['token','Token'],['gm','GM']];
  $('#tabs').innerHTML=tabs.map(([k,n])=>`<button data-tab="${k}" class="${S.tab===k?'on':''}">${n}</button>`).join('')+`<button class="grip" data-act="min" title="Show or hide panel">${S.min?'▴':'▾'}</button>`;
  side.classList.toggle('min',S.min);
- $('#panel').innerHTML=S.tab==='turn'?statCard()+turnPanel():S.tab==='token'?tokenPanel()+statCard():gmPanel();
- if(S.sel!==S.lastCard){S.lastCard=S.sel;if(S.tab==='turn'&&statCard()){let e=$('#panel');while(e&&e!==document.body){e.scrollTop=0;e=e.parentElement;}}}
+ $('#panel').innerHTML=S.tab==='token'?tokenPanel()+statCard()+(S.meta?legend():''):gmPanel();
  cv.classList.toggle('paint',S.mode==='paint'&&S.gm);
- renderBanner();
+ renderOrder();renderCard();renderBanner();
 }
-document.addEventListener('focusout',()=>setTimeout(()=>{if(panelPending&&!($('#side').contains(document.activeElement)&&document.activeElement.matches('input,select')))renderPanel(true);},0));
+// True while someone is typing in the side panel, the turn strip or the quick card (re-rendering would eat their input).
+function typing(){const ae=document.activeElement;return!!(ae&&ae.matches&&ae.matches('input,select')&&ae.closest('#side,#order,#tcard'));}
+document.addEventListener('focusout',()=>setTimeout(()=>{if(panelPending&&!typing())renderPanel(true);},0));
+/* ---------- turn order strip (top of the map) ---------- */
+// Players see who's up, the order, portraits and PC health. The GM also sees enemy health, hidden tokens and the turn controls.
+function orderVis(t){return!!t&&(S.gm||t.kind==='pc'||cellVisible(t.x,t.y));}
+function portrait(t,cur,setup){const st=stats(t),pc=t.kind==='pc';const dead=isDead(t)||(pc&&+st.maxHp>0&&+st.hp<=0);
+ const showHp=+st.maxHp>0&&(pc||S.gm);const f=showHp?Math.max(0,Math.min(1,(+st.hp||0)/st.maxHp)):0;const conds=t.cond||[];
+ const ini=t.init==null?'':String(t.init);
+ const tip=[st.name,showHp?`HP ${st.hp}/${st.maxHp}`:'',S.gm&&st.ac!=null&&st.ac!==''?'AC '+st.ac:'',ini!==''?'Init '+ini:'',conds.join(', '),t.hidden?'hidden from players':''].filter(Boolean).join(' · ');
+ return`<div class="po${cur?' cur':''}${t.id===S.sel?' sel':''}${pc?'':' foe'}${dead?' dead':''}" data-pick="${esc(t.id)}" title="${esc(tip)}">
+ <div class="face" style="background:${esc(t.color)}">${esc(label(t))}${!setup&&ini!==''?`<span class="ini">${esc(ini)}</span>`:''}${conds.length?`<span class="cd">${conds.length}</span>`:''}${t.hidden?'<span class="hid">👁</span>':''}</div>
+ <div class="nm">${esc(st.name)}</div><div class="hb${showHp?'':' none'}"><i style="width:${f*100}%;background:${f>.5?'var(--ok)':f>.25?'var(--warn)':'var(--blood)'}"></i></div>
+ ${setup?(canEdit(t)?`<input type="number" inputmode="numeric" data-init="${esc(t.id)}" value="${esc(ini)}" placeholder="init" aria-label="Initiative for ${esc(st.name)}">`:`<span class="iv">${esc(ini===''?'–':ini)}</span>`):''}</div>`;}
+function renderOrder(){const el=$('#order');const I=(S.meta&&S.meta.init)||{on:false,order:[],turn:0,round:1};
+ const html=(()=>{if(!S.meta)return'';
+  if(I.on){const cur=curTurnId();const ids=(I.order||[]).filter(id=>orderVis(S.tokens[id]));
+   if(S.oMin)return`<button class="mini" data-act="omax" title="Show the turn order">⚔ Round ${I.round}${cur&&S.tokens[cur]&&orderVis(S.tokens[cur])?' · '+esc(stats(S.tokens[cur]).name):''} ▾</button>`;
+   const extra=S.gm?Object.values(S.tokens).filter(t=>!(I.order||[]).includes(t.id)&&!isDead(t)&&(t.kind==='pc'||cellOpen(t.x,t.y))).length:0;
+   return`<div class="bar"><div class="rnd">ROUND<b>${I.round}</b></div><div class="rail">${ids.map(id=>portrait(S.tokens[id],id===cur,false)).join('')}</div>
+   ${S.gm?`<div class="ctl"><div class="row"><button data-act="prev" title="Previous turn">◂</button><button class="pri" data-act="next">Next ▸</button><button data-act="omin" title="Shrink the turn order">▴</button></div>
+   <div class="row"><button data-act="sortinit" title="Re-sort by initiative and add anyone new">${extra?`Add ${extra} new`:'Re-sort'}</button><button class="bad" data-act="endcombat">End</button></div></div>`
+   :`<div class="ctl"><button data-act="omin" title="Shrink the turn order">▴</button></div>`}</div>`;}
+  const toks=Object.values(S.tokens).filter(t=>!isDead(t)&&orderVis(t)).sort((a,b)=>(+b.init||-99)-(+a.init||-99));
+  if(!toks.length)return'';
+  if(S.oMin)return`<button class="mini" data-act="omax" title="Show initiative">⚔ Initiative ▾</button>`;
+  return`<div class="bar"><div class="rnd">INIT<b>⚔</b></div><div class="rail">${toks.map(t=>portrait(t,false,true)).join('')}</div>
+  <div class="ctl">${S.gm?`<div class="row"><button data-act="rollfoes" title="Roll d20 initiative for every enemy the players can see that has none yet">🎲 Enemies</button><button data-act="omin" title="Shrink">▴</button></div><button class="pri" data-act="startcombat">${S.meta.live===false?'Start &amp; reveal':'Start combat'}</button>`
+   :`<button data-act="omin" title="Shrink">▴</button>`}</div></div>`;})();
+ if(el._h!==html){el._h=html;el.innerHTML=html;el.hidden=!html;const r=el.querySelector('.rail'),c=el.querySelector('.po.cur');if(r&&c&&(c.offsetLeft<r.scrollLeft||c.offsetLeft+c.offsetWidth>r.scrollLeft+r.clientWidth))r.scrollLeft=c.offsetLeft-r.clientWidth/2+c.offsetWidth/2;}}
+// GM quick card: click a portrait to manage that combatant without leaving the map.
+function renderCard(){const el=$('#tcard');const t=S.gm&&S.cardOn&&S.sel&&S.tokens[S.sel];
+ if(!t){el.hidden=true;if(el.innerHTML)el.innerHTML='',el._h='';return;}
+ const st=stats(t),pc=t.kind==='pc';el.hidden=false;
+ const html=`<div class="row" style="flex-wrap:nowrap"><span class="sw" style="background:${esc(t.color)};width:22px;height:22px"></span><b class="qn">${esc(st.name)}</b>
+  <label class="ck" style="font-size:13px;color:var(--muted)">Init<input type="number" inputmode="numeric" data-init="${esc(t.id)}" value="${esc(t.init==null?'':t.init)}" style="width:54px"></label>
+  <button data-act="center" title="Find on the map">◎</button><button data-act="cardx" aria-label="Close" title="Close">✕</button></div>
+ <div class="muted">HP <b style="color:var(--ink)">${esc(st.hp??'?')} / ${esc(st.maxHp||'?')}</b> · AC ${esc(st.ac==null||st.ac===''?'–':st.ac)} · Speed ${esc(st.speed)} ft${pc?'<br>HP comes from their sheet.':''}</div>
+ ${pc?'':`<div class="row"><input type="number" inputmode="numeric" data-dmg placeholder="amount" style="max-width:90px" value="${esc(S.dmgDraft||'')}"><button class="bad" data-act="dmg">Damage</button><button data-act="heal">Heal</button></div>`}
+ <div class="chips">${CONDS.map(c=>`<button data-cond="${c}" class="${(t.cond||[]).includes(c)?'on':''}">${c}</button>`).join('')}</div>
+ ${statCard()}
+ <div class="row"><label class="ck"><input type="checkbox" data-flag="hidden" ${t.hidden?'checked':''}> Hidden from players</label><span style="flex:1"></span><button data-act="tokentab" title="Name, size, colour and more in the Token tab">More…</button></div>`;
+ if(el._h!==html){el._h=html;el.innerHTML=html;}}
 function renderBanner(){const b=$('#banner');const id=curTurnId();const t=id&&S.tokens[id];const I=(S.meta||S.pmeta||{}).init;
+ const o=$('#order');const top=o.hidden?12:o.offsetHeight+10;b.style.top=top+'px';$('#tcard').style.top=top+'px';$('#tcard').style.maxHeight=`calc(100% - ${top+60}px)`;
  if(t&&S.role&&t.charId===S.role){b.hidden=false;b.textContent='Your turn · Round '+I.round;}
- else if(t&&S.gm){b.hidden=false;b.textContent=stats(t).name+'’s turn · Round '+I.round;}
  else b.hidden=true;}
 const legend=()=>`<h3>Terrain</h3><div class="legend">
  <span><i class="lg" style="background:#1f1b16"></i>Floor</span><span><i class="lg" style="background:#2a231c;border-color:#7A5C1E"></i>Wall</span>
  <span><i class="lg" style="background:#C8A24A"></i>Door</span><span><i class="lg" style="background:#4a3b28;border-color:#9c7a33"></i>Cover · ½ cover, 2×</span>
  <span><i class="lg" style="background:#3a3128"></i>Rubble · 2× move</span><span><i class="lg" style="background:#6b1f22"></i>Hazard</span></div>
  <p class="muted" style="margin:0">Each square is 5 ft. Diagonals count as 5 ft. Long-press or double-click a square to ping it for everyone.</p>`;
-function turnPanel(){
- const I=((S.meta||S.pmeta||{}).init)||{on:false,order:[],turn:0,round:1};
- const toks=Object.values(S.tokens);const cur=curTurnId();
- let h='';
- if(S.gm&&S.meta)h+=`<div class="row" style="justify-content:space-between;background:var(--sunk);border:1px solid ${S.meta.live===false?'var(--blood-dk)':'var(--line)'};padding:8px"><span>${S.meta.live===false?'🔒 Map hidden from players':'👁 Players can see the map'}</span><button data-act="${S.meta.live===false?'reveal':'veil'}">${S.meta.live===false?'Reveal':'Hide'}</button></div>`+roomsPanel();
- if(S.veiled)h+=`<p class="muted" style="margin:0">The GM hasn't revealed the map yet.</p>`;
- if(!S.meta&&!S.veiled)return`<p class="muted">${S.gm?'Make a map on the GM tab first.':'Waiting for the GM to set up a map.'}</p>${S.role?'':'<p class="muted">Pick your character at the top so you can move your token.</p>'}`;
- if(I.on){
-  const order=I.order.filter(id=>S.tokens[id]&&(S.gm||S.tokens[id].kind==='pc'||cellVisible(S.tokens[id].x,S.tokens[id].y)));
-  h+=`<h3>Round ${I.round}</h3><div class="list">${order.map(id=>{const t=S.tokens[id],st=stats(t);
-   return`<div class="it ${id===cur?'cur':''} ${id===S.sel?'sel':''}" data-pick="${esc(id)}"><span class="sw" style="background:${esc(t.color)}"></span><span class="nm">${esc(st.name)}${t.hidden?' 👁':''}</span><span class="hp">${t.init!=null&&t.init!==''?esc(t.init):'–'}</span>${st.maxHp&&(t.kind==='pc'||S.gm)?`<span class="hp">${st.hp}/${st.maxHp}</span>`:''}</div>`;}).join('')}</div>`;
-  if(S.gm)h+=`<div class="row"><button data-act="prev">◂ Back</button><button class="pri" data-act="next" style="flex:1">Next turn ▸</button></div><div class="row"><button data-act="sortinit">Re-sort</button><button class="bad" data-act="endcombat">End combat</button></div>`;
-  else if(cur&&S.tokens[cur]&&S.tokens[cur].charId===S.role)h+=`<p class="muted" style="margin:0">It's your turn. Drag your token; gold squares are within your speed.</p>`;
- }else{
-  h+=`<h3>Initiative</h3><p class="muted" style="margin:0">${S.gm?'Enter everyone\'s initiative, then start combat.':'Enter your initiative roll. The GM starts combat.'}</p>`;
-  h+=roomInitRow();
-  const sorted=toks.filter(t=>!isDead(t)&&(S.gm||t.kind==='pc'||cellVisible(t.x,t.y))).sort((a,b)=>(+b.init||-99)-(+a.init||-99));
-  h+=`<div class="list">${sorted.map(t=>{const st=stats(t);return`<div class="it ${t.id===S.sel?'sel':''}" data-pick="${esc(t.id)}"><span class="sw" style="background:${esc(t.color)}"></span><span class="nm">${esc(st.name)}${t.hidden?' 👁':''}</span>${canEdit(t)?`<input type="number" inputmode="numeric" data-init="${esc(t.id)}" value="${esc(t.init==null?'':t.init)}" placeholder="init">`:`<span class="hp">${esc(t.init==null||t.init===''?'–':t.init)}</span>`}</div>`;}).join('')||'<p class="muted">No tokens on the map yet.</p>'}</div>`;
-  if(S.gm)h+=`<button class="pri" data-act="startcombat" ${toks.length?'':'disabled'}>${S.meta.live===false?'Start combat &amp; reveal map':'Start combat'}</button>`;
- }
- return h+(S.veiled?'':legend());
-}
 function tokenPanel(){
  const t=S.sel&&S.tokens[S.sel];
- if(!t){const toks=Object.values(S.tokens);return`<p class="muted" style="margin:0">Tap a token to see it here.</p><div class="list">${toks.map(t=>`<div class="it" data-pick="${esc(t.id)}"><span class="sw" style="background:${esc(t.color)}"></span><span class="nm">${esc(stats(t).name)}${t.hidden?' 👁':''}</span></div>`).join('')}</div>`;}
+ if(!S.meta)return`<p class="muted" style="margin:0">${S.veiled?'The GM hasn\'t revealed the map yet.':S.gm?'Make a map on the GM tab first.':'Waiting for the GM to set up a map.'}</p>${S.role?'':'<p class="muted" style="margin:0">Pick your character at the top so you can move your token.</p>'}`;
+ if(!t){const toks=Object.values(S.tokens);return`<p class="muted" style="margin:0">Tap a token to see it here. The turn order runs across the top of the map.</p><div class="list">${toks.map(t=>`<div class="it" data-pick="${esc(t.id)}"><span class="sw" style="background:${esc(t.color)}"></span><span class="nm">${esc(stats(t).name)}${t.hidden?' 👁':''}</span></div>`).join('')}</div>`;}
  const st=stats(t),ed=canEdit(t),gm=S.gm,pc=t.kind==='pc';
  let h=`<div class="row"><span class="sw" style="background:${esc(t.color)};width:26px;height:26px"></span><b style="font:700 16px var(--f-display);flex:1">${esc(st.name)}</b><button data-act="center">Find</button></div>`;
  if(st.maxHp&&(pc||gm))h+=`<div class="muted">HP <b style="color:var(--ink)">${st.hp} / ${st.maxHp}</b> · AC ${esc(st.ac==null?'–':st.ac)} · Speed ${st.speed} ft${pc?' · from the character sheet':''}</div>`;
  else h+=`<div class="muted">Speed ${st.speed} ft</div>`;
  if(!pc&&gm){
-  h+=`<div class="row"><input type="number" inputmode="numeric" id="dmg" placeholder="amount" style="max-width:100px"><button class="bad" data-act="dmg">Damage</button><button data-act="heal">Heal</button></div>
+  h+=`<div class="row"><input type="number" inputmode="numeric" data-dmg placeholder="amount" style="max-width:100px"><button class="bad" data-act="dmg">Damage</button><button data-act="heal">Heal</button></div>
   <div class="grid2"><label>Name<input data-f="name" value="${esc(t.name||'')}"></label><label>Label<input data-f="label" value="${esc(t.label||'')}" maxlength="3" placeholder="auto"></label>
   <label>HP<input type="number" data-f="hp" value="${esc(t.hp==null?'':t.hp)}"></label><label>Max HP<input type="number" data-f="maxHp" value="${esc(t.maxHp==null?'':t.maxHp)}"></label>
   <label>AC<input type="number" data-f="ac" value="${esc(t.ac==null?'':t.ac)}"></label><label>Speed (ft)<input type="number" step="5" data-f="speed" value="${esc(t.speed||30)}"></label></div>`;
@@ -583,7 +633,8 @@ function gmPanel(){
  if(!S.gm){return`<h3>${S.hasPin?'GM PIN':'Set a GM PIN'}</h3><p class="muted" style="margin:0">${S.hasPin?'Enter the GM PIN for this party.':'You\'re the first GM here. Pick a PIN (4+ characters). Players never need it; it stops them editing the map or enemies.'}</p>
   <div class="row"><input id="pin" type="password" autocomplete="off" placeholder="PIN"><button class="pri" data-act="pin">${S.hasPin?'Unlock':'Set PIN'}</button></div>`;}
  const m=S.meta||{};const g=S.gen||(S.gen={theme:m.theme||'ship',size:'m',seed:m.seed||String(1000+Math.floor(Math.random()*9000))});
- return`${typeof FOOTFALL_MAPS!=='undefined'?`<h3>Footfall locations</h3>
+ return`${S.meta?`<div class="row" style="justify-content:space-between;background:var(--sunk);border:1px solid ${S.meta.live===false?'var(--blood-dk)':'var(--line)'};padding:8px"><span>${S.meta.live===false?'🔒 Map hidden from players':'👁 Players can see the map'}</span><button data-act="${S.meta.live===false?'reveal':'veil'}">${S.meta.live===false?'Reveal':'Hide'}</button></div>`+roomsPanel():''}
+ ${typeof FOOTFALL_MAPS!=='undefined'?`<h3>Footfall locations</h3>
  <label>Find a location<input id="ffQ" placeholder="Start typing: grox, pit, guns, docks, Sabine…" autocomplete="off"></label>
  <div id="ffRes" style="max-height:260px;overflow:auto">${ffResults('','ffload')}</div>
  <p class="muted" style="margin:0">Click a result to load it (Enter loads the top one). 🕘 = loaded recently. Back rooms stay hidden from players until you tap them.</p>`:''}
@@ -593,7 +644,7 @@ function gmPanel(){
  <label>Size<select id="gSize">${Object.entries(SIZES).map(([k,v])=>`<option value="${k}" ${g.size===k?'selected':''}>${v[2]}</option>`).join('')}</select></label></div>
  <div class="row"><label style="flex:1">Seed (same seed = same map)<input id="gSeed" value="${esc(g.seed)}"></label><button data-act="reroll" title="New seed" style="align-self:flex-end">🎲</button></div>
  <button class="pri" data-act="gen">${S.meta?'Replace map':'Generate map'}</button>
- <p class="muted" style="margin:0">New maps start hidden from players. Starting combat reveals it, or use Reveal on the Turn tab.</p>
+ <p class="muted" style="margin:0">New maps start hidden from players. Starting combat reveals it, or use Reveal at the top of this tab.</p>
  ${S.meta?`<h3>Edit terrain</h3><div class="row"><button data-act="mode-move" class="${S.mode==='move'?'on':''}">Move tokens</button><button data-act="mode-paint" class="${S.mode==='paint'?'on':''}">Paint</button></div>
  ${S.mode==='paint'?`<div class="chips">${[['.','Floor'],['#','Wall'],['+','Door'],['c','Cover'],['d','Rubble'],['h','Hazard'],[' ','Erase']].map(([k,n])=>`<button data-brush="${k}" class="${S.brush===k?'on':''}">${n}</button>`).join('')}</div><p class="muted" style="margin:0">Drag across the map to paint. Two fingers still pan and zoom.</p>`:''}
  <h3>Add enemies</h3>
@@ -611,11 +662,13 @@ function gmPanel(){
 function clearFoesLocal(){for(const t of Object.values(S.tokens))if(t.kind!=='pc')delToken(t.id);}
 function readNpcForm(){S.npc={name:$('#nName').value.trim()||'Enemy',count:Math.max(1,Math.min(20,+$('#nCount').value||1)),hp:+$('#nHp').value||1,ac:+$('#nAc').value||10,speed:+$('#nSp').value||30,size:+$('#nSize').value||1,hidden:$('#nHid').checked};return S.npc;}
 function viewCenterCell(){const r=$('#stage').getBoundingClientRect();return cellAt(r.width/2,r.height/2);}
-$('#side').addEventListener('click',e=>{
+function onPanelClick(e){
  if(e.target.matches('input,select,label'))return;
  const b=e.target.closest('button,[data-pick]');if(!b)return;
  if(b.dataset.tab){S.tab=b.dataset.tab;S.min=false;renderPanel(true);return;}
- if(b.dataset.pick){S.sel=b.dataset.pick;const t=S.tokens[S.sel];if(t)centerOn(t);changed();return;}
+ if(b.dataset.pick){const id=b.dataset.pick,fromStrip=e.currentTarget.id==='order';
+  if(fromStrip&&S.gm)S.cardOn=!(S.sel===id&&S.cardOn);else if(fromStrip)S.tab='token';
+  if(S.sel!==id)S.dmgDraft='';S.sel=id;const t=S.tokens[id];if(t)centerOn(t);changed();return;}
  const t=S.sel&&S.tokens[S.sel];
  if(b.dataset.cond&&t){const c=new Set(t.cond||[]);c.has(b.dataset.cond)?c.delete(b.dataset.cond):c.add(b.dataset.cond);saveToken(Object.assign({},t,{cond:[...c]}));return;}
  if(b.dataset.color&&t){saveToken(Object.assign({},t,{color:b.dataset.color}));return;}
@@ -624,6 +677,12 @@ $('#side').addEventListener('click',e=>{
  const I=S.meta&&(S.meta.init=S.meta.init||{on:false,order:[],turn:0,round:1});
  switch(b.dataset.act){
   case'min':S.min=!S.min;renderPanel(true);setTimeout(resize,0);break;
+  case'omin':case'omax':S.oMin=b.dataset.act==='omin';lsSet('rtm.map.omin',S.oMin?'1':null);renderPanel(true);break;
+  case'cardx':S.cardOn=false;renderPanel(true);break;
+  case'tokentab':S.tab='token';S.min=false;S.cardOn=false;renderPanel(true);break;
+  case'rollfoes':{const f=Object.values(S.tokens).filter(x=>x.kind!=='pc'&&!x.hidden&&!isDead(x)&&cellOpen(x.x,x.y));const todo=f.filter(x=>x.init==null||x.init==='');const go=todo.length?todo:f;
+   if(!go.length){toast('No enemies the players can see.');return;}
+   go.forEach(x=>saveToken(Object.assign({},x,{init:1+Math.floor(Math.random()*20)+(+(x.sheet&&x.sheet.init)||0)})));toast(`Rolled initiative for ${go.length} enem${go.length>1?'ies':'y'}.`);break;}
   case'center':if(t)centerOn(t);break;
   case'pin':{const v=$('#pin').value;if(v.length<4){toast('PIN needs 4 or more characters.');return;}claimGM(v);break;}
   case'reroll':S.gen={theme:$('#gTheme').value,size:$('#gSize').value,seed:String(1000+Math.floor(Math.random()*9000))};renderPanel(true);break;
@@ -662,29 +721,35 @@ $('#side').addEventListener('click',e=>{
   case'placeparty':{let k=0;Object.values(S.chars).forEach(c=>{if(!S.tokens['pc-'+c.id]){const tk=pcToken(c);S.tokens[tk.id]=tk;saveToken(tk);k++;}});toast(k?`Placed ${k} character${k>1?'s':''}.`:'Everyone is already on the map.');break;}
   case'clearnpc':if(confirm('Remove every enemy token?'))Object.values(S.tokens).filter(x=>x.kind!=='pc').forEach(x=>delToken(x.id));break;
   case'clearall':if(confirm('Remove every token, including the party?'))delToken('*');break;
-  case'dmg':case'heal':{if(!t)return;const v=+$('#dmg').value||0;if(!v)return;const max=+t.maxHp||0;let hp=(+t.hp||0)+(b.dataset.act==='dmg'?-v:v);if(max)hp=Math.min(max,hp);saveToken(Object.assign({},t,{hp:Math.max(0,hp)}));break;}
+  case'dmg':case'heal':{if(!t)return;const di=b.closest('#side,#tcard').querySelector('[data-dmg]');const v=+(di&&di.value)||0;S.dmgDraft='';if(di)di.value='';if(!v)return;const max=+t.maxHp||0;let hp=(+t.hp||0)+(b.dataset.act==='dmg'?-v:v);if(max)hp=Math.min(max,hp);saveToken(Object.assign({},t,{hp:Math.max(0,hp)}));break;}
   case'dup':{if(!t)return;const p=freeSpot(t.x,t.y,t.size||1);if(!p)return;const base=(t.name||'Enemy').replace(/\s*\d+$/,'');const n=Object.values(S.tokens).filter(x=>(x.name||'').replace(/\s*\d+$/,'')===base).length+1;
    const tk=Object.assign({},t,{id:'n-'+uid(),x:p.x,y:p.y,hp:t.maxHp,name:`${base} ${n}`,label:'',cond:[]});S.tokens[tk.id]=tk;S.sel=tk.id;saveToken(tk);break;}
   case'del':if(t&&confirm(`Remove ${stats(t).name} from the map?`))delToken(t.id);break;
   case'startcombat':{const order=Object.values(S.tokens).filter(x=>!isDead(x)&&(x.kind==='pc'||cellOpen(x.x,x.y))).sort((a,b)=>(+b.init||-99)-(+a.init||-99)||(a.kind==='pc'?-1:1)).map(x=>x.id);
    S.meta.init={on:true,order,turn:0,round:1};const wasHidden=S.meta.live===false;S.meta.live=true;saveMeta(true);if(wasHidden)send('reload',{});changed();const f=S.tokens[order[0]];if(f)centerOn(f);break;}
-  case'sortinit':{I.order=Object.values(S.tokens).filter(x=>!isDead(x)).sort((a,b)=>(+b.init||-99)-(+a.init||-99)).map(x=>x.id);I.turn=0;saveMeta(true);changed();break;}
+  case'sortinit':{const was=curTurnId();I.order=Object.values(S.tokens).filter(x=>!isDead(x)&&(x.kind==='pc'||cellOpen(x.x,x.y)||I.order.includes(x.id))).sort((a,b)=>(+b.init||-99)-(+a.init||-99)||(a.kind==='pc'?-1:1)).map(x=>x.id);I.turn=Math.max(0,I.order.indexOf(was));saveMeta(true);changed();break;}
   case'next':case'prev':{const order=I.order.filter(id=>S.tokens[id]&&(!isDead(S.tokens[id])||id===curTurnId()));if(!order.length)return;const curId=curTurnId();let i=Math.max(0,order.indexOf(curId));
    i+=b.dataset.act==='next'?1:-1;if(i>=order.length){i=0;I.round++;}if(i<0){i=order.length-1;I.round=Math.max(1,I.round-1);}
-   I.order=order;I.turn=i;saveMeta(true);changed();const nt=S.tokens[order[i]];if(nt){S.sel=nt.id;centerOn(nt);}break;}
-  case'endcombat':S.meta.init={on:false,order:[],turn:0,round:1};saveMeta(true);changed();break;
+   I.order=order;I.turn=i;saveMeta(true);changed();const nt=S.tokens[order[i]];if(nt){S.sel=nt.id;S.dmgDraft='';centerOn(nt);changed();}break;}
+  case'endcombat':if(!confirm('End combat for everyone?'))return;S.meta.init={on:false,order:[],turn:0,round:1};saveMeta(true);changed();break;
  }
-});
+}
+['#side','#order','#tcard'].forEach(s=>$(s).addEventListener('click',onPanelClick));
 $('#side').addEventListener('input',e=>{if(e.target.id==='ffQ'&&$('#ffRes'))$('#ffRes').innerHTML=ffResults(e.target.value,'ffload');});
 $('#side').addEventListener('keydown',e=>{if(e.target.id==='ffQ'&&e.key==='Enter'){const f=$('#ffRes .ffres');if(f)f.click();}});
-$('#side').addEventListener('change',e=>{
+function onPanelChange(e){
  const el=e.target,t=S.sel&&S.tokens[S.sel];
  if(el.dataset.init){const tk=S.tokens[el.dataset.init];if(tk&&canEdit(tk))saveToken(Object.assign({},tk,{init:el.value===''?null:+el.value}));return;}
  if(el.dataset.f&&t){const f=el.dataset.f;let v=el.value;if(['hp','maxHp','ac','speed','size'].includes(f))v=v===''?null:+v;
   const nt=Object.assign({},t,{[f]:v});if(f==='size'&&!walkable(S.meta,t.x,t.y,v)){const p=freeSpot(t.x,t.y,v,t.id);if(p){nt.x=p.x;nt.y=p.y;}}saveToken(nt);return;}
  if(el.dataset.flag&&t){saveToken(Object.assign({},t,{[el.dataset.flag]:el.checked}));return;}
  if(el.id==='gTheme'||el.id==='gSize'||el.id==='gSeed'){S.gen={theme:$('#gTheme').value,size:$('#gSize').value,seed:$('#gSeed').value};}
-});
+}
+['#side','#order','#tcard'].forEach(s=>$(s).addEventListener('change',onPanelChange));
+// Enter in an initiative box saves it; Enter in the quick card's amount box deals damage.
+$('#tcard').addEventListener('input',e=>{if(e.target.dataset.dmg!=null)S.dmgDraft=e.target.value;});
+['#order','#tcard'].forEach(s=>$(s).addEventListener('keydown',e=>{if(e.key!=='Enter')return;const el=e.target;
+ if(el.dataset.init!=null){el.blur();return;}if(el.dataset.dmg!=null){const b=$('#tcard [data-act=dmg]');if(b)b.click();el.blur();}}));
 $('#side').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='pin')$('[data-act=pin]').click();});
 
 let toastT=0;function toast(m){const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,3200);}
