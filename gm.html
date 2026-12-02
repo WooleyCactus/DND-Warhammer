@@ -93,6 +93,14 @@ label.ck input{width:18px;height:18px;flex:none}
 .ans{display:flex;gap:8px;align-items:baseline;font-size:14px}
 .ans .who{min-width:90px;color:var(--muted)}
 details>summary{cursor:pointer;color:var(--muted);font-size:13px}
+.li.here{border-color:var(--gold-dk)}
+.lore{display:flex;flex-direction:column;gap:8px;border-top:1px solid var(--line);padding-top:10px}
+.lore-h{display:flex;align-items:center;gap:8px;margin:0;font:700 14px var(--f-display);color:var(--gold-hi)}
+.lore-h .sp{flex:1}
+.lore-s{font-size:14px;line-height:1.45}
+.lore-l{display:block;font:11px var(--f-mono);text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-bottom:2px}
+.lore-s.stat{background:var(--sunk);border:1px solid var(--line);padding:8px 10px;font-size:13px}
+.lore-s .lb{padding-left:10px;text-indent:-10px}
 #drawer{position:fixed;inset:0;z-index:20;background:rgba(5,4,3,.55);display:flex;justify-content:flex-end}
 #drawer .dp{width:min(560px,100%);height:100%;background:var(--plate);border-left:1px solid var(--gold-dk);display:flex;flex-direction:column;box-shadow:-10px 0 40px rgba(0,0,0,.6)}
 #drawer.wide .dp{width:min(1180px,100%)}
@@ -197,7 +205,7 @@ table.st s{color:var(--muted)}
    <iframe id="mapf" title="Battle map" loading="eager"></iframe></section>
   <section class="box" id="pSession"></section>
  </div>
- <div class="colR"><section class="box" id="pGoals"></section><section class="box" id="pStory"></section><section class="box" id="pPolls"></section><section class="box" id="pNpcs"></section><section class="box" id="pClocks"></section></div>
+ <div class="colR"><section class="box" id="pNpcs"></section><section class="box" id="pGoals"></section><section class="box" id="pStory"></section><section class="box" id="pPolls"></section><section class="box" id="pClocks"></section></div>
 </div>
 <div class="tabview" id="tabView" hidden></div>
 <div id="drawer" hidden><div class="dp"><div class="dh"><b id="dTitle"></b><button class="ghost" data-act="dclose" aria-label="Close">✕</button></div><div class="db" id="dBody"></div></div></div>
@@ -212,6 +220,7 @@ table.st s{color:var(--muted)}
 <div id="toast" hidden></div>
 <script src="mapgen.js"></script>
 <script src="footfall-maps.js"></script>
+<script src="footfall-npcs.js"></script>
 <script src="corruption.js"></script>
 <script src="insanity.js"></script>
 <script>
@@ -261,7 +270,7 @@ function subscribe(){
 }
 function setStatus(st){G.status=st==='SUBSCRIBED'?'live':st==='CHANNEL_ERROR'||st==='TIMED_OUT'?'off':'connecting';$('#dot').className='dot '+(G.status==='live'?'live':G.status==='off'?'off':'');}
 async function loadAll(){await Promise.all([loadData(),loadChars(),loadMap(),loadPolls(),loadVox()]);render();}
-async function loadData(){try{const r=await rpc('gm_get',{p_party:G.code,p_pin:G.pin});G.data=norm(r.data);}catch(e){toast(e.message);if(/PIN/.test(e.message||''))relock();}}
+async function loadData(){try{const r=await rpc('gm_get',{p_party:G.code,p_pin:G.pin});G.data=norm(r.data);if(seedLore(G.data))dirty();}catch(e){toast(e.message);if(/PIN/.test(e.message||''))relock();}}
 function filterChars(){G.chars=G.allChars.filter(r=>G.showTest||!(r.data&&r.data.gmTest));const b=$('#testBtn');if(b){b.textContent='Test character: '+(G.showTest?'shown':'hidden');b.classList.toggle('on',G.showTest);}}
 async function loadChars(){try{G.allChars=(await rpc('party_list',{p_party:G.code}))||[];applyPending();filterChars();try{G.claims=(await rpc('char_claims',{p_party:G.code}))||[];}catch(e){}render();}catch(e){}}
 async function loadMap(){try{G.map=await rpc('map_get',{p_party:G.code,p_pin:G.pin});render();}catch(e){}}
@@ -365,10 +374,30 @@ function groupCard(g){return`<div class="pc" style="cursor:default"><div class="
   ${g.rows.map(p=>`<div class="ans"><span class="who">${esc(charName(p.char_id))}</span>${p.answer?`<span>${esc(ansText(p.answer))}</span>`:'<span class="empty">waiting…</span>'}</div>`).join('')}</div>`;}
 function vPolls(){const gs=pollGroups();
  return`<h2>Polls<span class="sp"></span><button class="sm pri" data-act="dpoll">New poll</button></h2>${gs.length?`<div class="lst">${gs.slice(0,3).map(groupCard).join('')}</div>${gs.length>3?`<button class="sm ghost" data-act="dpoll">All polls (${gs.length})</button>`:''}`:'<p class="empty">Send private questions to individual players.</p>'}`;}
+/* NPC roleplay sheets (footfall-npcs.js): fill empty fields of matching NPCs, add the ones the GM list doesn't have yet (once each). */
+const LORE_K=['tagline','look','personality','background','wants','lever','howto','attacked','stats','loot'];
+function loreRe(e){return new RegExp('\\b('+e.match+')\\b','i');}
+function seedLore(D){if(typeof FOOTFALL_NPCS==='undefined')return false;let ch=false;D.loreSeeded=D.loreSeeded||[];
+ FOOTFALL_NPCS.forEach(e=>{let n=D.npcs.find(x=>x.loreKey===e.name)||D.npcs.find(x=>!x.loreKey&&loreRe(e).test(x.name||''));
+  if(!n){if(D.loreSeeded.includes(e.name))return;n={id:uid(),name:e.name,faction:e.faction||'',role:e.role||'',attitude:e.faction==='Hollow Choir'?-1:0,status:'alive',where:'',notes:'',secret:''};D.npcs.push(n);ch=true;}
+  if(!D.loreSeeded.includes(e.name)){D.loreSeeded.push(e.name);ch=true;}
+  if(!n.loreKey){n.loreKey=e.name;ch=true;}
+  LORE_K.forEach(k=>{if(n[k]==null&&e[k]){n[k]=e[k];ch=true;}});
+  if(n.maps==null){n.maps=(e.maps||[]).slice();ch=true;}
+  if(!n.faction&&e.faction){n.faction=e.faction;ch=true;}
+  [['ac','ac'],['maxHp','hp'],['hp','hp'],['speed','speed']].forEach(([k,f])=>{if(n[k]==null&&e[f]!=null){n[k]=e[f];ch=true;}});});
+ return ch;}
+// The Footfall location the battle map shows now (shown to players or not), or null.
+function mapLoc(){const t=G.map&&G.map.meta&&G.map.meta.cells&&G.map.meta.title;if(!t||typeof FOOTFALL_MAPS==='undefined')return null;return FOOTFALL_MAPS.find(f=>f.name===t)||null;}
+function npcRow(n,here){const att=ATT.find(a=>+a[0]===+n.attitude)||ATT[2];return`<div class="li${here?' here':''}" data-act="dnpc" data-id="${n.id}"><span class="t">${esc(n.name||'Unnamed')}<span class="sub">${esc([n.role,n.faction,n.where&&('seen: '+n.where)].filter(Boolean).join(' · '))}</span></span><span class="tag ${+n.attitude<0?'bad':+n.attitude>0?'ok':''}">${att[1]}</span>${n.status&&n.status!=='alive'?`<span class="tag bad">${esc(NPCSTAT[n.status]||n.status)}</span>`:''}</div>`;}
 function vNpcs(){const q=G.npcq.toLowerCase();const list=G.data.npcs.filter(n=>!q||[n.name,n.faction,n.where,n.role].join(' ').toLowerCase().includes(q));
+ const loc=mapLoc();const isHere=n=>loc&&(n.maps||[]).includes(loc.key);
+ // Generic stat blocks go last within the location group.
+ const here=loc?list.filter(isHere).sort((a,b)=>(a.loreKey==='Footfall nobodies (generic stat blocks)')-(b.loreKey==='Footfall nobodies (generic stat blocks)')):[];const rest=list.filter(n=>!isHere(n));
  return`<h2>NPCs<span class="sp"></span><span class="n">${G.data.npcs.length}</span><button class="sm ghost" data-act="dfactions">Factions (${G.data.factions.length})</button></h2>
   ${G.data.npcs.length>5?`<input id="npcq" value="${esc(G.npcq)}" placeholder="Search NPCs">`:''}
-  ${list.length?`<div class="lst">${list.slice(0,12).map(n=>{const att=ATT.find(a=>+a[0]===+n.attitude)||ATT[2];return`<div class="li" data-act="dnpc" data-id="${n.id}"><span class="t">${esc(n.name||'Unnamed')}<span class="sub">${esc([n.role,n.faction,n.where&&('seen: '+n.where)].filter(Boolean).join(' · '))}</span></span><span class="tag ${+n.attitude<0?'bad':+n.attitude>0?'ok':''}">${att[1]}</span>${n.status&&n.status!=='alive'?`<span class="tag bad">${esc(NPCSTAT[n.status]||n.status)}</span>`:''}</div>`;}).join('')}</div>${list.length>12?`<p class="muted" style="margin:0">${list.length-12} more — search to find them.</p>`:''}`:`<p class="empty">${q?'No matches.':'No NPCs yet.'}</p>`}
+  ${here.length?`<p class="muted here-h" style="margin:0">📍 At ${esc(loc.name)}</p><div class="lst">${here.map(n=>npcRow(n,true)).join('')}</div>${rest.length?'<p class="muted" style="margin:0">Everyone else</p>':''}`:''}
+  ${rest.length?`<div class="lst">${rest.slice(0,12).map(n=>npcRow(n)).join('')}</div>${rest.length>12?`<p class="muted" style="margin:0">${rest.length-12} more — search to find them.</p>`:''}`:here.length?'':`<p class="empty">${q?'No matches.':'No NPCs yet.'}</p>`}
   <div class="row"><input class="grow" id="newNpc" placeholder="New NPC name"><button class="sm" data-act="addnpc">Add</button></div>`;}
 function vClocks(){const cs=G.data.story.clocks;
  return`<h2>Pressure clocks</h2>${cs.length?`<div class="lst">${cs.map((c,i)=>`<div class="row"><input class="grow" data-k="story.clocks.${i}.name" value="${esc(c.name)}"><div class="pips">${Array.from({length:c.size},(_,k)=>`<button class="${k<c.filled?'f':''}" data-act="pip" data-i="${i}" data-k="${k}" aria-label="Segment ${k+1}"></button>`).join('')}</div><button class="sm ghost" data-act="rm" data-p="story.clocks" data-i="${i}" aria-label="Remove">✕</button></div>`).join('')}</div>`:'<p class="empty">Clocks tick toward trouble when players ignore something.</p>'}
@@ -381,6 +410,14 @@ function drawerTitle(){const d=G.drawer;if(!d)return'';
  if(d.type==='pc')return charName(d.id);
  if(d.type==='tok'){const t=mapToks()[d.id];return t?t.name||'Token':'Token';}
  return{codex:'Codex · every weapon, armour and item',items:'Give items',vox:'Vox transmissions',poll:'Polls',factions:'Factions',import:'Import / export story',sessions:'All sessions',newmap:'New battle map'}[d.type]||'';}
+const LORE_L=[['tagline','In one line'],['look','Look'],['personality','Personality & voice'],['background','Background'],['wants','Wants'],['lever','Secret / lever'],['howto','How to run them'],['attacked','If attacked'],['stats','Stat block (5e 2024)'],['loot','Loot']];
+function loreFmt(t){return esc(t).split('\n').map(l=>{l=l.replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\*(.+?)\*/g,'<i>$1</i>');return /^- /.test(l)?`<div class="lb">• ${l.slice(2)}</div>`:`<div>${l}</div>`;}).join('');}
+function vNpcLore(n,i){const ed=!!G.loreEdit;const has=LORE_L.some(([k])=>n[k]);
+ const mapsRow=typeof FOOTFALL_MAPS==='undefined'?'':`<div><span class="muted">Belongs at (ranks them first when that map is loaded):</span><div class="row" style="flex-wrap:wrap;gap:4px;margin-top:4px">${FOOTFALL_MAPS.map(f=>{const on=(n.maps||[]).includes(f.key);return`<button class="sm ${on?'pri':'ghost'}" data-act="npcmap" data-i="${i}" data-key="${f.key}" title="${esc(f.name)}">${esc(f.name.replace(/^Footfall: /,'').replace(/ \(.*\)$/,''))}</button>`;}).join('')}</div></div>`;
+ return`<div class="lore"><h3 class="lore-h">Roleplay &amp; stats<span class="sp"></span><button class="sm ghost" data-act="loreedit">${ed?'Done editing':'Edit'}</button></h3>
+  ${ed?LORE_L.map(([k,l])=>`<label>${l}<textarea data-k="npcs.${i}.${k}" style="min-height:${k==='stats'?180:60}px">${esc(n[k]||'')}</textarea></label>`).join(''):
+   has?LORE_L.filter(([k])=>n[k]).map(([k,l])=>`<div class="lore-s${k==='stats'?' stat':''}"><span class="lore-l">${l}</span>${loreFmt(n[k])}</div>`).join(''):'<p class="empty">No roleplay notes yet. Click Edit to write them.</p>'}
+  ${mapsRow}</div>`;}
 function vDrawer(){const d=G.drawer;
  if(d.type==='arc'){const i=G.data.story.arcs.findIndex(x=>x.id===d.id);if(i<0){G.drawer=null;return'';}const a=G.data.story.arcs[i];
   return`<div class="grid"><label>Name<input data-k="story.arcs.${i}.title" value="${esc(a.title)}"></label><label>Type<select data-ch="story.arcs.${i}.kind">${Object.entries(KINDS).map(([k,v])=>`<option value="${k}" ${a.kind===k?'selected':''}>${v}</option>`).join('')}</select></label>
@@ -404,6 +441,7 @@ function vDrawer(){const d=G.drawer;
      return G.map&&G.map.meta&&G.map.meta.cells?`<div class="row"><button data-act="npc2map" data-i="${i}">Put on the battle map</button><label class="ck"><input type="checkbox" id="n2mHid"> hidden</label></div>`:'';})()}
    <label>What the players know<textarea data-k="npcs.${i}.notes">${esc(n.notes||'')}</textarea></label>
    <label>Secret (GM only)<textarea data-k="npcs.${i}.secret">${esc(n.secret||'')}</textarea></label>
+   ${vNpcLore(n,i)}
    <datalist id="facList">${G.data.factions.map(f=>`<option value="${esc(f.name)}">`).join('')}</datalist>
    <div class="row"><span style="flex:1"></span><button class="sm bad" data-act="rmconfirm" data-p="npcs" data-i="${i}" data-name="${esc(n.name)}">Delete NPC</button></div>`;}
  if(d.type==='pc')return vPc(d.id);
@@ -901,6 +939,8 @@ root.addEventListener('click',async e=>{
   case'npc2map':{const n=D.npcs[+b.dataset.i];if(!n)return;await npcToMap(n,($('#n2mHid')||{}).checked);break;}
   case'darc':openDrawer('arc',b.dataset.id);break;
   case'dnpc':openDrawer('npc',b.dataset.id);break;
+  case'loreedit':G.loreEdit=!G.loreEdit;render();break;
+  case'npcmap':{const n=D.npcs[+b.dataset.i];if(!n)return;const m=n.maps=(n.maps||[]).slice();const k=b.dataset.key;const j=m.indexOf(k);if(j<0)m.push(k);else m.splice(j,1);dirty();render();break;}
   case'dpoll':openDrawer('poll');break;
   case'dvox':setTab('vox');break;
   case'tab':setTab(b.dataset.v);break;
