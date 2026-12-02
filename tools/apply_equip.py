@@ -47,6 +47,15 @@ CSS = """/* EQUIP-CSS */
 .spb-up .spb-row{border-bottom-color:rgba(142,91,196,.25)}
 .spb-lv{font-family:var(--f-mono,monospace);font-size:10.5px;font-weight:400;color:var(--warp,#8e5bc4);border:1px solid currentColor;border-radius:3px;padding:0 4px;margin-left:4px}
 .spb-hi{font-size:12.5px;color:#c7a8ee}
+.spb-eff{display:none}
+@media (min-width:860px){
+.spb-row{display:grid;grid-template-columns:minmax(190px,250px) minmax(0,1fr) auto;gap:6px 18px;align-items:start}
+.spb-row .sp-d summary{cursor:default;pointer-events:none}.spb-row .sp-d summary::after{display:none}.spb-row .sp-body{display:none}
+.spb-row .spb-hi{display:none}.spb-row .spb-cast,.spb-row .spb-will{align-self:start;margin-top:2px}
+.spb-eff{display:block;font-size:13.5px;line-height:1.4;color:var(--ink,#e8dec6);max-height:8.6em;overflow:hidden;cursor:pointer;position:relative;-webkit-mask-image:linear-gradient(#000 70%,transparent);mask-image:linear-gradient(#000 70%,transparent)}
+.spb-eff.open{max-height:none;-webkit-mask-image:none;mask-image:none}
+.spb-eff p{margin:0 0 6px}.spb-effhi{color:#c7a8ee}
+}
 .eq-pick{border:1px solid var(--line,#3a3328);border-radius:8px;padding:10px;margin:0 0 10px;background:rgba(0,0,0,.2)}
 .eq-list{display:flex;flex-direction:column;gap:6px;margin:8px 0}.eq-opt{text-align:left;padding:8px;border:1px solid var(--line,#3a3328);border-left:3px solid var(--rc);border-radius:6px;background:none;color:inherit;font:inherit;cursor:pointer}
 .eq-opt small{display:block;color:var(--muted);font-size:12px;margin-top:2px}
