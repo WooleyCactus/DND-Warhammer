@@ -592,6 +592,36 @@ details.mc summary{cursor:pointer;font-family:var(--f-caps);font-weight:700;lett
 #printout section,#printout .pr-t tr{break-inside:avoid-page}
 #printout .pr-foot{margin-top:10px;font-size:7.5pt;color:#777;border-top:1px solid #ccc;padding-top:3px}
 /* /EXPORT-CSS */
+/* REST-HP-CSS: wounds block (Heal / Damage / Temp), heroic inspiration, rest dialog */
+.hpb{display:grid;grid-template-columns:auto auto auto auto auto;grid-template-areas:"adj cur sl max tmp" "adj lab lab lab lab";align-items:center;gap:2px 10px}
+.hpb .k{display:block;font-family:var(--f-mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);text-align:center}
+.hpb-adj{grid-area:adj;display:grid;gap:3px;width:84px}
+.hpb-adj input{width:100%;text-align:center;background:var(--sunk);border:1px solid var(--line);border-radius:var(--r);padding:3px 4px;font-size:15px}
+.hpb-b{border:1px solid;border-radius:var(--r);background:none;font-family:var(--f-mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;padding:3px 4px;cursor:pointer}
+.hpb-b.heal{color:#9BD08A;border-color:#4d6b40}.hpb-b.heal:hover{background:rgba(127,163,106,.15)}
+.hpb-b.dmg{color:#ff8487;border-color:#7a2a2c}.hpb-b.dmg:hover{background:rgba(179,38,42,.18)}
+.hpb-c{display:flex;flex-direction:column;align-items:center;min-width:0}
+.hpb-c:nth-of-type(1){grid-area:cur}.hpb-sl{grid-area:sl;font-size:26px;color:var(--muted);align-self:end;padding-bottom:2px}
+.hpb>div.hpb-c{grid-area:max}.hpb-t{grid-area:tmp}
+.hpb-c input,.hpb-c b{width:2.6em;font-size:30px;line-height:1.1;text-align:center;color:var(--gold-hi);background:none;border:1px solid transparent;border-radius:var(--r);padding:0;font-weight:400}
+.hpb-c input:hover,.hpb-c input:focus{border-color:var(--line);background:var(--sunk)}
+.hpb-t input{color:#8fc7e0;border:1px dashed var(--line);background:var(--sunk);width:2.2em}
+.hpb.low .hpb-c:nth-of-type(1) input{color:var(--warn)}.hpb.down .hpb-c:nth-of-type(1) input{color:#ff8487}
+.hpb-lab{grid-area:lab;text-align:center;font-family:var(--f-caps);font-weight:700;font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold)}
+.hpb input::-webkit-outer-spin-button,.hpb input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}.hpb input{-moz-appearance:textfield;appearance:textfield}
+.insp{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:100%;height:100%;min-height:84px;background:none;border:1px solid transparent;border-radius:var(--r);cursor:pointer;color:var(--muted);padding:4px}
+.insp:hover{border-color:var(--line)}
+.insp-i{font-size:26px;line-height:1;width:40px;height:40px;display:grid;place-items:center;border-radius:50%;border:1.5px solid var(--line);color:var(--line);transition:all .15s}
+.insp.on .insp-i{color:#fff3d0;border-color:var(--gold);background:radial-gradient(circle at 40% 35%,#e2c06a,#8c6a24);box-shadow:0 0 14px rgba(235,203,122,.55)}
+.insp-l{font-family:var(--f-caps);font-weight:700;font-size:10px;letter-spacing:.1em;text-transform:uppercase;text-align:center;line-height:1.15;color:var(--gold)}
+.insp-v{font-family:var(--f-mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase}.insp.on .insp-v{color:var(--gold-hi)}
+.ov{position:fixed;inset:0;z-index:30}
+.rest-card{bottom:auto;top:50%;transform:translate(-50%,-50%)}
+.rest-hp{display:flex;align-items:baseline;gap:8px;margin:12px 0 6px}.rest-hp .k{font-family:var(--f-mono);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}.rest-hp b{font-size:26px;color:var(--gold-hi);font-weight:400}
+.rest-pool{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:8px 0;border-bottom:1px solid var(--line)}.rest-pool .btn{margin-left:auto}
+.rest-d{font-size:18px;color:var(--gold-hi);width:40px}
+.rest-log{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--parch);margin-top:8px}
+/* REST-HP-CSS-END */
 /* EQUIP-CSS */
 .eq-doll{display:grid;grid-template-columns:minmax(0,1fr) 8px repeat(3,minmax(0,1fr)) 8px minmax(0,1fr);grid-template-areas:"lh . pau helm brc . rh" "lh . glv chest cu1 . rh" "lh . r1 chest cu2 . rh" "gl . r2 belt cu3 . gr" "gl . r3 pants bd . gr" "gl . ac boots bd . gr";gap:6px 4px;max-width:640px;margin:0 auto 10px}
 .eq-s.wp .eq-pic{max-width:none;width:100%}
@@ -3915,6 +3945,49 @@ function turnPanel(ch,d){
   <div class="tk-grid">${list('Action',T.A)}${list('Bonus action',T.B)}${list('Reaction',T.R)}${list('Once per turn',T.O)}${list('Also',T.F)}</div>
   ${res.length?`<h3 class="sub-h">Limited uses</h3><div class="res-grid">${res.map(resRow).join('')}</div>`:''}</section>`;
 }
+/* ---- rests, hit dice, heroic inspiration, wounds (HP) block ---- */
+function hdPools(ch,d){const st=ch.state||{};const used=st.hdUsed||{};const by={};d.careers.forEach(c=>{by[c.hd]=(by[c.hd]||0)+(+c.level||0);});
+ return Object.keys(by).map(Number).sort((a,b)=>b-a).map(hd=>({hd,max:by[hd],left:Math.max(0,by[hd]-(used[hd]||0))}));}
+function hpBlock(ch,d){const st=ch.state||{};const hp=hpOf(ch,d);const ex=!!ch.example;const low=hp<=d.maxHp/4;
+ return `<div class="hpb${hp===0?' down':low?' low':''}">
+  <div class="hpb-adj"><button class="hpb-b heal" data-act="hpadj" data-d="1"${ex?' disabled':''}>Heal</button><input id="hpamt" class="mono" type="number" inputmode="numeric" min="0" placeholder="0" aria-label="Amount to heal or damage"${ex?' disabled':''}><button class="hpb-b dmg" data-act="hpadj" data-d="-1"${ex?' disabled':''}>Damage</button></div>
+  <label class="hpb-c"><span class="k">Current</span><input id="hpin" class="mono" type="number" inputmode="numeric" value="${hp}" data-st="hp" data-live aria-label="Current HP"${ex?' disabled':''}></label>
+  <span class="hpb-sl">/</span>
+  <div class="hpb-c"><span class="k">Max</span><b class="mono">${d.maxHp}</b></div>
+  <label class="hpb-c hpb-t"><span class="k">Temp</span><input class="mono" type="number" inputmode="numeric" min="0" value="${st.temp?st.temp:''}" placeholder="--" data-st="temp" data-live aria-label="Temporary HP"${ex?' disabled':''}></label>
+  <div class="hpb-lab">Wounds (hit points)</div></div>`;}
+function inspBox(ch){const on=!!(ch.state||{}).insp;const ex=!!ch.example;
+ return `<button class="insp${on?' on':''}" data-act="insp" aria-pressed="${on}" title="${on?'You have Heroic Inspiration: spend it to reroll any die. Tap to clear.':'No Heroic Inspiration. Tap when the GM grants it.'}"${ex?' disabled':''}><span class="insp-i" aria-hidden="true">✠</span><span class="insp-l">Heroic<br>inspiration</span><span class="insp-v">${on?'Yes':'No'}</span></button>`;}
+function restDialog(ch,d){const k=S.rest;if(!k)return '';const st=ch.state||{};const hp=hpOf(ch,d);const con=d.mods.con;
+ const res=resources(ch,d);
+ if(k==='short'){const pools=hdPools(ch,d);const back=res.filter(r=>r.reset==='short'||r.partial).map(r=>r.partial?r.label+' (one use)':r.label);if(d.cast.pact)back.unshift('Pact slots');
+  return `<div class="ov"><div class="how-scrim" data-act="restx"></div><div class="how-card rest-card" role="dialog" aria-label="Short rest">
+   <div class="how-h"><div><div class="eyebrow">Short rest · 1 hour</div><h3>Spend hit dice</h3><div class="muted" style="font-size:13px">Each die heals its roll ${sgn(con)} (Con), at least 1.</div></div><button class="step" data-act="restx" aria-label="Close">×</button></div>
+   <div class="rest-hp"><span class="k">Wounds</span><b class="mono">${hp}</b><span class="mono muted">/ ${d.maxHp}</span>${st.temp?`<span class="muted">+${st.temp} temp</span>`:''}</div>
+   ${pools.map(p=>`<div class="rest-pool"><span class="rest-d mono">d${p.hd}</span><span class="pips" style="justify-content:flex-start;max-width:none">${Array.from({length:p.max},(_,j)=>`<span class="pip${j>=p.left?' used':''}"></span>`).join('')}</span><span class="mono muted" style="font-size:13px">${p.left}/${p.max} left</span><button class="btn sm${p.left&&hp<d.maxHp?' primary':''}" data-act="hdspend" data-hd="${p.hd}"${p.left?'':' disabled'}>Spend 1d${p.hd} ${sgn(con)}</button></div>`).join('')}
+   ${(S.restLog||[]).length?`<div class="rest-log">${S.restLog.map(x=>`<span>d${x.hd}: <b class="mono">${x.r}</b> ${sgn(con)} = <b class="mono">+${x.t}</b></span>`).join('')}</div>`:''}
+   <p class="note">${back.length?`Finishing the rest also restores: ${esc(back.join(', '))}.`:'Spent hit dice come back on a long rest.'}</p>
+   <div class="row" style="justify-content:flex-end;gap:8px;margin-top:6px"><button class="btn" data-act="restx">Cancel</button><button class="btn primary" data-act="restdo" data-v="short">Finish short rest</button></div></div></div>`;}
+ return `<div class="ov"><div class="how-scrim" data-act="restx"></div><div class="how-card rest-card" role="dialog" aria-label="Long rest">
+  <div class="how-h"><div><div class="eyebrow">Long rest · 8 hours</div><h3>Take a long rest?</h3></div><button class="step" data-act="restx" aria-label="Close">×</button></div>
+  <ul class="how-notes"><li>Wounds back to full (${d.maxHp} HP). Temporary HP ends.</li><li>All spent hit dice come back.</li>${slotLevels(d).length?'<li>All power slots restored.</li>':''}${res.length?`<li>Limited uses restored: ${esc(res.map(r=>r.label).join(', '))}.</li>`:''}${d.weapons.some(w=>w.clip)?'<li>Clips refilled.</li>':''}<li>Heroic Inspiration is kept.</li></ul>
+  <div class="row" style="justify-content:flex-end;gap:8px;margin-top:14px"><button class="btn" data-act="restx">Cancel</button><button class="btn primary" data-act="restdo" data-v="long">Take long rest</button></div></div></div>`;}
+function restClick(a,b,ch,d){const st=ch.state=ch.state||{};
+ if(a==='restask'){S.rest=b.dataset.v;S.restLog=[];render();return true;}
+ if(a==='restx'){S.rest=null;S.restLog=[];render();return true;}
+ if(a==='insp'){st.insp=!st.insp;persist(ch);render();toastMsg(st.insp?'Heroic Inspiration gained.':'Heroic Inspiration spent.');return true;}
+ if(a==='hpadj'){const i=$('#hpamt');const n=Math.abs(Math.round(+((i&&i.value)||0)));if(!n){if(i)i.focus();return true;}const hp=hpOf(ch,d);
+  if(+b.dataset.d>0){st.hp=Math.min(d.maxHp,hp+n);toastMsg(`Healed ${st.hp-hp}. Wounds ${st.hp}/${d.maxHp}.`);}
+  else{const t=+st.temp||0;const soak=Math.min(t,n);st.temp=t-soak;st.hp=Math.max(0,hp-(n-soak));toastMsg(`Took ${n} damage${soak?` (${soak} from temp HP)`:''}. Wounds ${st.hp}/${d.maxHp}.${st.hp===0?' Down: make death saves.':''}`);}
+  persist(ch);render();return true;}
+ if(a==='hdspend'){const hd=+b.dataset.hd;const p=hdPools(ch,d).find(x=>x.hd===hd);if(!p||!p.left)return true;const r=die(hd);const t=Math.max(1,r+d.mods.con);const hp=hpOf(ch,d);
+  st.hdUsed=st.hdUsed||{};st.hdUsed[hd]=(st.hdUsed[hd]||0)+1;st.hp=Math.min(d.maxHp,hp+t);(S.restLog=S.restLog||[]).push({hd,r,t});
+  pushRoll({label:`Hit die (d${hd})`,total:t,detail:`d${hd}[${r}] ${sgn(d.mods.con)}`});persist(ch);render();return true;}
+ if(a==='restdo'){if(b.dataset.v==='short'){st.pact=0;st.res=st.res||{};resources(ch,d).forEach(r=>{if(r.reset==='short'||r.partial){st.res[r.k]=r.partial?Math.max(0,(st.res[r.k]||0)-1):0;}});st.raging=false;
+   const n=(S.restLog||[]).length;toastMsg(`Short rest done${n?`: spent ${n} hit ${n===1?'die':'dice'}`:''}. Wounds ${hpOf(ch,d)}/${d.maxHp}.`);}
+  else{st.hp=d.maxHp;st.temp=0;st.slots={};st.pact=0;st.ammo={};st.res={};st.hdUsed={};st.raging=false;toastMsg('Long rest: wounds, hit dice, slots, limited uses and clips restored.');}
+  S.rest=null;S.restLog=[];persist(ch);render();return true;}
+ return false;}
 function vSheet(ch){
  const d=derive(ch);const s=ch.src;const st=ch.state||{};const hp=hpOf(ch,d);const ex=!!ch.example;
  const thr=(v,arr)=>{const hit=arr.filter(t=>v>=t[0]).pop();return hit?hit[1]:'No effect yet.';};
@@ -3942,14 +4015,14 @@ function vSheet(ch){
 
  <div class="vitals">
   <div class="vital"><span class="k">Armour class</span><span class="v">${d.ac}</span></div>
-  <div class="vital hp"><span class="k">Wounds (HP)</span><div class="hp-ctl"><button class="step" data-act="hp" data-d="-1" aria-label="Lose 1 HP">−</button><input id="hpin" class="mono" type="number" value="${hp}" data-st="hp" data-live aria-label="Current HP"><span class="mono">/ ${d.maxHp}</span><button class="step" data-act="hp" data-d="1" aria-label="Heal 1 HP">+</button><span class="muted" style="font-size:13px">temp</span><input class="mono" type="number" value="${st.temp||0}" data-st="temp" data-live style="width:52px" aria-label="Temporary HP"></div></div>
+  <div class="vital hp">${hpBlock(ch,d)}</div>
   <div class="vital"><span class="k">Initiative</span><button class="roll" data-act="how" data-kind="init" style="align-self:flex-start;font-size:20px">${sgn(totalOf(initParts(ch,d)))}</button></div>
   <div class="vital"><span class="k">Speed</span><span class="v">${s.speed||30}<small class="muted" style="font-size:13px"> ft</small></span></div>
   <div class="vital"><span class="k">Proficiency</span><span class="v">${sgn(d.pb)}</span></div>
-  <div class="vital"><span class="k">Hit dice</span><span class="v" style="font-size:18px">${hd}</span></div>
-  <div class="vital"><span class="k">Rest</span><div class="row"><button class="btn sm" data-act="short">Short</button><button class="btn sm" data-act="long">Long</button></div></div>
+  <div class="vital">${inspBox(ch)}</div>
+  <div class="vital"><span class="k">Rest</span><div class="row"><button class="btn sm" data-act="restask" data-v="short">Short</button><button class="btn sm" data-act="restask" data-v="long">Long</button></div></div>
  ${ex?'':thronesVital(st)}
- </div>
+ </div>${ex?'':restDialog(ch,d)}
  ${vLoadout(ch,d)}${vKit(ch)}${vEquip(ch,d)}
  <div class="meters">${meter('corruption','Corruption',CORRUPTION,'cor')}${meter('insanity','Insanity',INSANITY,'ins')}</div>
  ${turnPanel(ch,d)}
@@ -4167,8 +4240,7 @@ document.addEventListener('click',e=>{
   case 'rage':st.raging=!st.raging;persist(ch);render();break;
   case 'res':{const k=b.dataset.k,j=+b.dataset.j;st.res=st.res||{};const u2=st.res[k]||0;st.res[k]=j<u2?j:j+1;persist(ch);render();break;}
   case 'respool':{const k=b.dataset.k;const r=resources(ch,d).find(x=>x.k===k);st.res=st.res||{};st.res[k]=Math.max(0,Math.min(r.max,(st.res[k]||0)+(+b.dataset.d)));persist(ch);render();break;}
-  case 'short':st.pact=0;st.res=st.res||{};resources(ch,d).forEach(r=>{if(r.reset==='short'||r.partial){st.res[r.k]=r.partial?Math.max(0,(st.res[r.k]||0)-1):0;}});st.raging=false;persist(ch);toastMsg('Short rest: pact slots restored. Spend hit dice by adjusting HP.');render();break;
-  case 'long':st.hp=d.maxHp;st.temp=0;st.slots={};st.pact=0;st.ammo={};st.res={};st.raging=false;persist(ch);toastMsg('Long rest: wounds, slots and clips restored.');render();break;
+  case 'restask':case 'restx':case 'restdo':case 'hdspend':case 'hpadj':case 'insp':restClick(a,b,ch,d);break;
   case 'perils':{const wis=d.mods.wis+(d.saves.find(x=>x.a==='wis').prof?d.pb:0);const r=die(20);const tot=r+wis;
    if(r!==1&&tot>=10){S.perils=`<b>Resisted.</b> Wis save ${r} ${sgn(wis)} = ${tot} against DC 10.`;pushRoll({label:'Perils save: resisted',total:tot,detail:`d20[${r}] ${sgn(wis)}`});}
    else{const p=die(20);const row=PERILS.find(x=>p>=x[0]&&p<=x[1]);S.perils=`<b style="color:var(--blood)">Failed</b> (Wis save ${tot}). Perils roll <span class="mono">${p}</span>: ${esc(row[2])}`;pushRoll({label:'Perils of the Warp',total:p,detail:row[2],fail:true});}
