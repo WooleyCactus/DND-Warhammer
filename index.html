@@ -592,6 +592,16 @@ details.mc summary{cursor:pointer;font-family:var(--f-caps);font-weight:700;lett
 #printout section,#printout .pr-t tr{break-inside:avoid-page}
 #printout .pr-foot{margin-top:10px;font-size:7.5pt;color:#777;border-top:1px solid #ccc;padding-top:3px}
 /* /EXPORT-CSS */
+/* roll panel: docked on the right on wide screens, a sheet at the bottom on phones; the page stays usable */
+#how{position:fixed;inset:auto;z-index:45}
+#how .how-card.hw{position:fixed;left:auto;right:16px;top:calc(68px + env(safe-area-inset-top,0px));bottom:auto;transform:none;width:min(410px,calc(100vw - 24px));max-height:calc(100vh - 84px);box-shadow:0 14px 40px rgba(0,0,0,.75),0 0 0 1px rgba(0,0,0,.6)}
+.hw-terms{display:flex;flex-wrap:wrap;gap:6px 14px;margin:2px 0 4px}
+.hw-t{display:flex;flex-direction:column;min-width:0;max-width:170px}
+.hw-t b{font-size:17px;font-weight:400;color:var(--gold-hi);white-space:nowrap}.hw-t.neg b{color:#ff8487}
+.hw-t small{font-size:11px;line-height:1.2;color:var(--muted)}
+.how-add label.dim{opacity:.5}
+.hw-why{font-style:normal;font-size:11px;font-family:var(--f-mono);letter-spacing:.06em;color:var(--gold);border:1px solid var(--gold-dk);border-radius:3px;padding:0 4px;margin-left:4px;white-space:nowrap}
+@media (max-width:700px){#how .how-card.hw{left:8px;right:8px;top:auto;bottom:calc(8px + env(safe-area-inset-bottom,0px));width:auto;max-height:70vh}}
 /* REST-HP-CSS: wounds block (Heal / Damage / Temp), heroic inspiration, rest dialog */
 .hpb{display:grid;grid-template-columns:auto auto auto auto auto;grid-template-areas:"adj cur sl max tmp" "adj lab lab lab lab";align-items:center;gap:2px 10px}
 .hpb .k{display:block;font-family:var(--f-mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);text-align:center}
@@ -642,7 +652,7 @@ details.mc summary{cursor:pointer;font-family:var(--f-caps);font-weight:700;lett
 .sb-lab.top{text-align:left;margin:0 0 6px;display:flex;align-items:baseline;gap:8px}.sb-lab small{font-family:var(--f-mono);font-weight:400;font-size:10px;color:var(--muted);letter-spacing:.1em}
 .sh-r1,.sh-r2{display:grid;gap:8px;margin-bottom:8px;align-items:stretch}
 .sh-r1{grid-template-columns:minmax(0,6fr) 96px 96px 104px auto}
-.sh-r2{grid-template-columns:minmax(220px,1.3fr) minmax(200px,1.2fr) 96px 96px minmax(190px,1fr) minmax(220px,1.3fr);margin-bottom:14px}
+.sh-r2{grid-template-columns:minmax(230px,1.1fr) 96px 96px minmax(300px,2.2fr) minmax(190px,.9fr);margin-bottom:8px}
 .sb-abs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
 .sb-ab{display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:2px;padding:7px 4px 6px;cursor:pointer;color:inherit;font:inherit;background:var(--rivets),var(--plate-bg);border:1px solid var(--line);border-top:2px solid var(--gold-dk);border-radius:var(--r);box-shadow:inset 0 1px 0 rgba(255,230,180,.06),0 2px 0 #000;min-width:0}
 .sb-ab:hover{border-color:var(--gold)}
@@ -668,12 +678,30 @@ details.mc summary{cursor:pointer;font-family:var(--f-caps);font-weight:700;lett
 .ac-sh b{font-size:28px;line-height:1;font-weight:400;color:var(--gold-hi)}.ac-sh .k{font-size:8.5px}
 .sb-thr{display:flex;flex-direction:column;gap:4px}.sb-thr .thr-tot{font-size:20px;color:var(--gold-hi);width:100%;background:var(--sunk);border:1px solid var(--line);border-radius:var(--r);padding:2px 8px}
 .sb-thr .thr-row{display:flex;gap:4px;align-items:center}.sb-thr .thr-row input{flex:1;min-width:0;width:5em;background:var(--sunk);border:1px solid var(--line);border-radius:var(--r);padding:3px 6px}.sb-thr .thr-row .btn{padding:4px 7px}
-.sb-mm{display:flex;flex-direction:column;justify-content:center;gap:6px}
-.mm-top{display:flex;align-items:center;gap:6px}.mm-n{font-family:var(--f-caps);font-weight:700;font-size:11.5px;letter-spacing:.12em;text-transform:uppercase;margin-right:auto}
-.mm.cor .mm-n{color:#ff8487}.mm.ins .mm-n{color:#c7a3f0}.mm .step{width:22px;height:22px;font-size:13px}.mm-v{min-width:24px;text-align:center}
-.mm-tr{height:4px;background:var(--sunk);border:1px solid var(--line);margin-top:3px}.mm-tr span{display:block;height:100%}
+.mbar{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
+.mm{display:grid;grid-template-columns:auto 22px 30px 22px minmax(60px,1fr) minmax(0,1.6fr);align-items:center;gap:8px;padding:5px 10px;background:var(--plate);border:1px solid var(--line);border-radius:var(--r)}
+.mm.cor{border-left:3px solid var(--blood)}.mm.ins{border-left:3px solid var(--warp)}
+.mm-n{font-family:var(--f-caps);font-weight:700;font-size:11.5px;letter-spacing:.12em;text-transform:uppercase}
+.mm.cor .mm-n{color:#ff8487}.mm.ins .mm-n{color:#c7a3f0}.mm .step{width:22px;height:22px;font-size:13px}.mm-v{text-align:center}
+.mm-tr{position:relative;height:6px;background:var(--sunk);border:1px solid var(--line)}.mm-tr span{display:block;height:100%}.mm-tr i{position:absolute;top:-2px;bottom:-2px;width:1px;background:var(--line)}
 .mm.cor .mm-tr span{background:var(--blood)}.mm.ins .mm-tr span{background:var(--warp)}
-.mm-e{font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mm-e{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pas-box{margin-top:10px;display:flex;flex-direction:column;gap:5px}
+.sb-dc{display:grid;grid-template-columns:1fr 1fr;gap:0;padding:0;position:relative}
+.dc-col{padding:8px 10px;min-width:0}.dc-col+.dc-col{border-left:1px solid var(--line)}
+.dc-h{font-family:var(--f-caps);font-weight:700;font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);margin-bottom:5px}
+.dc-list{display:flex;flex-wrap:wrap;gap:4px 5px;align-items:center}
+.dc-def,.dc-cond{display:inline-flex;align-items:center;gap:3px;font-size:12.5px;padding:1px 8px;border-radius:999px;border:1px solid var(--line);background:rgba(0,0,0,.25)}
+.dc-def{color:#9fd3a4;border-color:#3c5a3f}.dc-cond{color:#ffb0b2;border-color:#7a2a2c;background:rgba(179,38,42,.12)}
+.dc-x{background:none;border:0;color:inherit;opacity:.7;cursor:pointer;padding:0 0 0 2px;font-size:14px;line-height:1}.dc-x:hover{opacity:1}
+.dc-none{font-size:12.5px}.dc-add{font-size:12.5px}
+.dc-pick{display:flex;flex-wrap:wrap;gap:4px;position:absolute;z-index:6;left:50%;right:-1px;top:calc(100% + 4px);padding:10px;background:linear-gradient(180deg,#221d18,#16130f);border:1px solid var(--gold-dk);border-radius:var(--r);box-shadow:0 10px 26px rgba(0,0,0,.7)}
+@media (max-width:900px){.dc-pick{left:-1px}}.dc-pick .tab{font-size:12px;padding:2px 7px}
+.dc-addrow{display:inline-flex;gap:4px;align-items:center}.dc-addrow .inp{padding:3px 7px;font-size:13px;width:150px}
+.vx-list{display:flex;flex-direction:column;gap:8px}
+.vx{border:1px solid #2d5a33;border-left:3px solid #3f8f4a;background:#07110a;padding:8px 12px;border-radius:var(--r)}
+.vx-h{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;font-family:var(--f-mono);font-size:12px;color:#5fae6b}.vx-h b{color:#C8FFD0;font-weight:400;letter-spacing:.06em}.vx.new{border-left-color:#5fd06e;box-shadow:0 0 0 1px #3f8f4a}.vx-new{font-style:normal;background:#B3262A;color:#fff;border-radius:9px;padding:0 6px;margin-right:4px}
+.vx p{margin:4px 0 0;color:#9BF0A6;font-family:var(--f-mono);font-size:13.5px;white-space:pre-wrap}
 .sh-main{display:grid;grid-template-columns:300px minmax(0,1fr);gap:12px;align-items:start}
 .sh-skills{position:sticky;top:calc(64px + env(safe-area-inset-top,0px));max-height:calc(100vh - 76px);overflow:auto;padding:10px 10px 6px;background:var(--rivets),var(--plate-bg);border:1px solid var(--line);border-top:2px solid var(--gold-dk);border-radius:var(--r)}
 .skl-h,.skl-r{display:grid;grid-template-columns:22px 34px minmax(0,1fr) 44px;gap:6px;align-items:center}
@@ -705,11 +733,12 @@ details.mc summary{cursor:pointer;font-family:var(--f-caps);font-weight:700;lett
 .spd-act{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:12px 0;padding:10px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}.spd-act .btn small{font-family:var(--f-body);font-weight:400;letter-spacing:0;text-transform:none;opacity:.8}
 .spd-b{margin-top:0;max-width:none;border-left:0;background:none;padding:0}
 @media (max-width:1180px){.sh-r1{grid-template-columns:minmax(0,1fr) 96px 96px 104px}.sh-r1 .sb-hp{grid-column:1/-1}
- .sh-r2{grid-template-columns:repeat(4,minmax(0,1fr))}.sh-r2 .sb-saves,.sh-r2 .sb-pas{grid-column:span 2}}
+ .sh-r2{grid-template-columns:repeat(4,minmax(0,1fr))}.sh-r2 .sb-saves,.sh-r2 .sb-dc,.sh-r2 .sb-thr{grid-column:span 2}}
 @media (max-width:900px){
  .sh-main,.sh-main.spd-on{grid-template-columns:minmax(0,1fr)}.sh-skills{display:none}
  .sh-r1{grid-template-columns:repeat(3,minmax(0,1fr))}.sh-r1 .sb-abs{grid-column:1/-1;grid-template-columns:repeat(3,minmax(0,1fr))}
- .sh-r2{grid-template-columns:repeat(2,minmax(0,1fr))}.sh-r2 .sb-saves,.sh-r2 .sb-pas,.sh-r2 .sb-thr,.sh-r2 .sb-mm{grid-column:1/-1}
+ .sh-r2{grid-template-columns:repeat(2,minmax(0,1fr))}.sh-r2 .sb-saves,.sh-r2 .sb-dc,.sh-r2 .sb-thr{grid-column:1/-1}
+ .mbar{grid-template-columns:1fr}.mm{grid-template-columns:auto 22px 30px 22px minmax(0,1fr)}.mm-e{grid-column:1/-1}
  .shh .purity.sm{display:none}.sh-tabs{position:static}
  .shh-act{margin-left:0;width:100%}.shh-act .btn{flex:1;justify-content:center}
  .sh-body{padding:12px 10px 2px}
@@ -766,7 +795,7 @@ details.mc summary{cursor:pointer;font-family:var(--f-caps);font-weight:700;lett
 .eq-sum{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;margin-bottom:6px}.eq-sum .bad,.eq-fx .bad{color:#e07a5f}.eq-sum .good{color:#8fc7a0}
 .eq-fx{padding:6px 0;border-top:1px solid var(--line,#3a3328)}.eq-fx small{display:block;color:var(--muted)}.eq-fx.dead{opacity:.6}
 .bd-bar{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 10px;font-size:12.5px}.bd-k{font-weight:600;margin-right:4px}
-.bd-pip{padding:2px 8px;border:1px dashed var(--line,#3a3328);border-radius:999px;color:var(--muted)}.bd-pip.on{border-style:solid;color:inherit;background:rgba(216,178,90,.12)}
+.bd-pip{padding:2px 9px;border:1px dashed var(--line,#3a3328);border-radius:999px;color:var(--muted);white-space:nowrap;max-width:190px;overflow:hidden;text-overflow:ellipsis}.bd-pip small{margin-left:5px;font-size:10.5px;color:var(--gold)}.bd-pip.two{border-color:var(--gold-dk)}.bd-pip.on{border-style:solid;color:inherit;background:rgba(216,178,90,.12)}
 .bd-bar.over .bd-k,.bd-warn{color:#e07a5f}
 .bd-ask{border:1px solid #e07a5f;border-radius:8px;padding:10px;margin:0 0 10px;font-size:13.5px}
 .bd-stow{margin-top:10px}.bd-offs{display:flex;flex-direction:column;gap:6px;margin-top:8px}
@@ -2560,7 +2589,7 @@ function powerAttacks(ch,d){
   const tier=info.lvl===0?(lvl>=17?4:lvl>=11?3:lvl>=5?2:1):1;let n=+m[1],beams=1;
   if(info.lvl===0){if(/beam/i.test(info.desc))beams=tier;else n=n*tier;}
   const flat=sp.src==='Eldritch Blast'&&c.agon?d.mods.cha:0;
-  out.push({name:sp.name40k,src:sp.src,lvl:info.lvl,atk:atk?t.atk:null,save:sv||null,dc:t.dc,dice:`${n}d${m[2]}`,flat,beams,type:m[3],note:info.lvl>0?'More damage from a higher slot (see the power).':''});}
+  out.push({name:sp.name40k,src:sp.src,lvl:info.lvl,atk:atk?t.atk:null,save:sv||null,dc:t.dc+(typeof dcBonus==='function'?dcBonus(ch,d):0),dice:`${n}d${m[2]}`,flat,beams,type:m[3],note:info.lvl>0?'More damage from a higher slot (see the power).':''});}
  return out;
 }
 /* ---- limited resources ---- */
@@ -2625,66 +2654,205 @@ function turnKit(ch,d){
 }
 
 /* ---- How-to-roll card ---- */
+/* ===== Roll panel: every roll on the sheet goes through here.
+   A roll is base dice + flat parts (always on) + addons (toggles the player picks, some pre-ticked by conditions,
+   gear or features). Each piece carries where it comes from, shown under the formula so mistakes are easy to spot. ===== */
+const DIE_UP={4:6,6:8,8:10,10:12,12:12};
+function condRollFx(ch,kind,abil){/* conditions that force advantage or disadvantage on this roll */
+ const has=n=>hasCond(ch,n);const adv=[],dis=[];
+ if(kind==='atk'||kind==='patk'){['Blinded','Frightened','Poisoned','Prone','Restrained'].forEach(n=>{if(has(n))dis.push(n);});if(has('Invisible'))adv.push('Invisible');}
+ if(kind==='check'||kind==='skill'){['Frightened','Poisoned'].forEach(n=>{if(has(n))dis.push(n);});}
+ if(kind==='save'&&abil==='dex'&&has('Restrained'))dis.push('Restrained');
+ if(kind==='init'&&has('Invisible'))adv.push('Invisible');
+ return {adv,dis};}
+function autoFail(ch,kind,abil){if(kind!=='save'||!['str','dex'].includes(abil))return '';const n=['Paralyzed','Petrified','Stunned','Unconscious'].find(x=>hasCond(ch,x));return n||'';}
+function upcastOf(src){const i=SPELL_INFO[N(src)];if(!i||!i.lvl)return null;const t=String(i.higher||'')+' '+String(i.desc||'');
+ const m=t.match(/increases by (\d+)d(\d+) for each (?:spell |prayer |power )?slot level above (\d+)/i);return m?{n:+m[1],f:+m[2],base:+m[3]}:null;}
 function openHow(ch,kind,key){
- const d=derive(ch);const c=rollCtx(ch,d);const st=ch.state||{};const raging=!!st.raging;
- let h={kind,title:'',dice:'1d20',parts:[],notes:[],addons:[],d20:true,crit:c.crit};
- const adv=[{k:'adv',label:'Advantage: roll 2d20, keep the higher',d20:'adv'},{k:'dis',label:'Disadvantage: roll 2d20, keep the lower',d20:'dis'}];
- const bless={k:'bless',label:'Blessed (Bless / Emperor\'s Blessing): add 1d4',expr:'1d4'};
- if(kind==='skill'){const sk=d.skills.find(x=>x.key===key);const r=skillParts(ch,d,key);h.title=`${sk.w40} check`;h.sub=`${sk.name} · ${ABIL_FULL[sk.ab]}`;h.parts=r.parts;h.notes=r.notes;h.addons=[...adv,{k:'ins',label:'Inspired by an ally: add their die (e.g. 1d6)',expr:'1d6'}];if(sk.ab==='str'&&raging)h.addons[0].on=true;if(c.reliable&&r.prof)h.reliable=true;}
- else if(kind==='check'){h.title=`${ABIL_FULL[key]} check`;h.parts=[[ABIL_FULL[key],d.mods[key]]];if(c.jack)h.parts.push(['Jack of All Trades',c.jack]);h.addons=[...adv];if(key==='str'&&raging)h.addons[0].on=true;}
- else if(kind==='save'){const sv=d.saves.find(x=>x.a===key);h.title=`${ABIL_FULL[key]} save`;h.parts=[[ABIL_FULL[key],d.mods[key]]];if(sv.prof)h.parts.push(['Proficiency',c.pb]);h.addons=[...adv,bless];if(key==='str'&&raging)h.addons[0].on=true;
-  if(clsLevel(ch.src,'paladin')>=6)h.parts.push(['Aura of Faith',Math.max(1,d.mods.cha)]);}
- else if(kind==='init'){h.title='Initiative';h.parts=initParts(ch,d);h.addons=[...adv];if(clsLevel(ch.src,'barbarian')>=7)h.addons[0].on=true,h.notes.push('Feral Instinct: advantage on initiative.');}
- else if(kind==='atk'){const wc=weaponCalc(ch,d)[key];h.title=`${wc.w.to} attack`;h.sub=wc.w.from;h.parts=wc.atkParts||[['Bonus',num(wc.w.atk)||0]];h.wi=key;
-  h.addons=[...adv,bless];if(clsLevel(ch.src,'barbarian')>=2&&wc.strMelee)h.addons.push({k:'reck',label:'Reckless Assault: advantage (foes get advantage on you)',d20:'adv'});
-  if((c.o.maneuvers||[]).includes('precision'))h.addons.push({k:'prec',label:`Aimed Shot: add a superiority die (1d${c.sup})`,expr:`1d${c.sup}`,res:'sup'});
+ const d=derive(ch);const c=rollCtx(ch,d);const st=ch.state||{};const raging=!!st.raging;const s=ch.src;const L=c.L;const ok=d.origin.key;
+ const fx=itemEffects(ch);const exh=exhLevel(ch);const sub=(cls,rx)=>s.classes.some(x=>x.cls===cls&&rx.test(x.sub||''));
+ let h={kind,title:'',sub:'',d20:true,dice:'',diceSrc:'',parts:[],addons:[],notes:[],crit:c.crit};
+ const A=(o)=>h.addons.push(o);
+ const advDis=()=>{A({k:'adv',label:'Advantage',d20:'adv',src:'Advantage'});A({k:'dis',label:'Disadvantage',d20:'dis',src:'Disadvantage'});};
+ const lucky=()=>{if(c.lucky){const used=(st.res||{}).luck||0;A({k:'luck',label:`Spend a Luck point: advantage (${Math.max(0,c.pb-used)} left)`,d20:'adv',res:'luck',src:'The Emperor\'s Favour (Lucky)',off:used>=c.pb});}};
+ const bless=()=>A({k:'bless',label:'Blessed (Bless / Emperor\'s Blessing): +1d4',expr:'1d4',src:'Bless'});
+ const d20Common=(abil)=>{
+  const cf=condRollFx(ch,kind,abil);
+  cf.dis.forEach(n=>{const a=h.addons.find(x=>x.k==='dis');if(a){a.on=true;a.why=(a.why?a.why+', ':'')+n;}});
+  cf.adv.forEach(n=>{const a=h.addons.find(x=>x.k==='adv');if(a){a.on=true;a.why=(a.why?a.why+', ':'')+n;}});
+  if(exh)h.parts.push([`Exhaustion ${exh}`,-2*exh]);
+  if(st.insp)h.notes.push('You have Heroic Inspiration: you can spend it to reroll this die (tap the toggle on the sheet when you do).');
+  if(ok==='ratling')h.notes.push('Luck (Ratling): reroll a natural 1 and use the new roll. Roll does this for you.'),h.halfling=true;
+ };
+ if(kind==='skill'||kind==='check'){
+  const sk=kind==='skill'?d.skills.find(x=>x.key===key):null;const ab=sk?sk.ab:key;
+  if(sk){const r=skillParts(ch,d,key);h.title=`${sk.w40} check`;h.sub=`${sk.name} · ${ABIL_FULL[ab]}`;h.parts=r.parts;h.notes=r.notes;if(c.reliable&&r.prof)h.reliable=true;}
+  else{h.title=`${ABIL_FULL[key]} check`;h.parts=[[ABIL_FULL[key],d.mods[key]]];if(c.jack)h.parts.push(['Jack of All Trades',c.jack]);}
+  advDis();lucky();
+  A({k:'guid',label:'Guidance: +1d4',expr:'1d4',src:'Guidance'});
+  A({k:'ins',label:'An ally\'s inspiration die (Rousing Oratory): +1d6',expr:'1d6',src:'Ally\'s inspiration'});
+  if(ab==='str'&&raging){const a=h.addons[0];a.on=true;a.why='Raging';}
+  if(key==='stealth'&&h.notes.some(n=>/armour gives disadvantage/.test(n))){const a=h.addons[1];a.on=true;a.why='Armour';h.notes=h.notes.filter(n=>!/armour gives disadvantage/.test(n));}
+  if(sk&&key==='athletics'&&L('fighter')>=3&&sub('fighter',/champion/i)){const a=h.addons[0];a.on=true;a.why=(a.why?a.why+', ':'')+'Remarkable Athlete';}
+  fx.filter(e=>e.k==='chk'&&(e.key===key||e.key===ab||/^all$/i.test(e.what)||(/every other/i.test(e.what)&&ABIL_FULL[ab]&&e.what.toLowerCase().endsWith(ABIL_FULL[ab].toLowerCase())&&!(fx.some(f=>f.src===e.src&&f.key===key))))).forEach(e=>
+   A({k:'it'+N(e.src),label:`${e.adv?'Advantage':'Disadvantage'}: ${e.src}${e.cond?' ('+e.cond+')':''}`,d20:e.adv?'adv':'dis',src:e.src,on:e.always,why:e.always?'gear':''}));
+  if(ok==='squat'&&key==='history')h.notes.push('Voidcunning: double proficiency on History checks about ships, hulls and void stations.');
+  if(hasFeat(s,'actor')&&(key==='deception'||key==='performance'))A({k:'actor',label:'Hive Impersonator: advantage when passing as someone else',d20:'adv',src:'Actor'});
+  if(hasFeat(s,'skulker')&&key==='stealth')A({k:'skulk',label:'Infiltrator: advantage in dim light',d20:'adv',src:'Skulker'});
+  d20Common(ab);}
+ else if(kind==='save'){h.abil=key;const sv=d.saves.find(x=>x.a===key);h.title=`${ABIL_FULL[key]} save`;h.parts=[[ABIL_FULL[key],d.mods[key]]];if(sv.prof)h.parts.push(['Proficiency',c.pb]);
+  if(L('paladin')>=6)h.parts.push(['Aura of Faith',Math.max(1,d.mods.cha)]);
+  fx.filter(e=>e.k==='saveb').forEach(e=>h.parts.push([e.src,e.n]));
+  advDis();lucky();bless();
+  if(key==='str'&&raging){const a=h.addons[0];a.on=true;a.why='Raging';}
+  if(key==='dex'&&L('barbarian')>=2&&!hasCond(ch,'Incapacitated')){const a=h.addons[0];a.on=true;a.why=(a.why?a.why+', ':'')+'Danger Sense';}
+  if(key==='con')A({k:'conc',label:`Keeping concentration${hasFeat(s,'warcaster')?' (Battle Psyker: advantage)':''}`,d20:hasFeat(s,'warcaster')?'adv':undefined,src:'War Caster',hide:!hasFeat(s,'warcaster')});
+  if(ok==='techinitiate'&&['int','wis','cha'].includes(key))A({k:'gnome',label:'Against a psychic power: advantage (Gnomish Cunning)',d20:'adv',src:'Gnomish Cunning'});
+  if(['aeldari','halfblood','drukhari'].includes(ok))A({k:'fey',label:'Against being charmed: advantage (Warp-Sensitive)',d20:'adv',src:'Fey Ancestry'});
+  if(ok==='squat'&&key==='con')A({k:'dwarf',label:'Against poison: advantage (Dwarven Resilience)',d20:'adv',src:'Dwarven Resilience'});
+  if(ok==='ratling')A({k:'brave',label:'Against being frightened: advantage (Brave)',d20:'adv',src:'Brave'});
+  if(hasFeat(s,'mageslayer')&&['int','wis','cha'].includes(key))h.notes.push('Witch Hunter: once per rest, turn a failed Int, Wis or Cha save into a success.');
+  if(L('fighter')>=9)h.notes.push('Iron Will (Indomitable): reroll a failed save with +'+L('fighter')+'.');
+  fx.filter(e=>e.k==='save').forEach(e=>A({k:'sv'+N(e.src),label:`${e.adv?'Advantage':'Disadvantage'} against ${e.cond} (${e.src})`,d20:e.adv?'adv':'dis',src:e.src}));
+  const af=autoFail(ch,kind,key);if(af)h.notes.unshift(`${af}: you automatically fail Strength and Dexterity saves.`);
+  d20Common(key);}
+ else if(kind==='init'){h.title='Initiative';h.parts=initParts(ch,d);fx.filter(e=>e.k==='init').forEach(e=>h.parts.push([e.src,e.n]));advDis();lucky();
+  if(L('barbarian')>=7){const a=h.addons[0];a.on=true;a.why='Feral Instinct';}
+  if(L('fighter')>=3&&sub('fighter',/champion/i)){const a=h.addons[0];a.on=true;a.why=(a.why?a.why+', ':'')+'Remarkable Athlete';}
+  d20Common('dex');}
+ else if(kind==='atk'){const wc=weaponCalc(ch,d)[key];h.title=`${titleCase(wc.w.to)} attack`;h.sub=wc.w.from;h.parts=(wc.atkParts||[['Bonus',num(wc.w.atk)||0]]).slice();h.wi=key;
+  if(ok==='ratling'&&wc.ranged&&/two/.test(wc.props))h.parts.push(['Sharpshooter\'s Eye (Ratling)',1]);
+  fx.filter(e=>e.k==='atk').forEach(e=>h.parts.push([e.src,e.n]));
+  advDis();lucky();bless();
+  if(L('barbarian')>=2&&wc.strMelee)A({k:'reck',label:'Reckless Assault: advantage (foes get advantage on you)',d20:'adv',src:'Reckless Attack'});
+  if(L('rogue')>=3)A({k:'aim',label:'Steady Aim: advantage (you haven\'t moved)',d20:'adv',src:'Steady Aim'});
+  if(L('paladin')>=3&&sub('paladin',/devotion/i))A({k:'sacred',label:`Sacred Weapon (Channel Divinity): +${Math.max(1,d.mods.cha)}`,flat:Math.max(1,d.mods.cha),src:'Sacred Weapon'});
+  if(L('paladin')>=3&&sub('paladin',/vengeance/i))A({k:'vow',label:'Vow of Enmity: advantage against the sworn foe',d20:'adv',src:'Vow of Enmity'});
+  if((c.o.maneuvers||[]).includes('precision'))A({k:'prec',label:`Aimed Shot: add a superiority die (1d${c.sup})`,expr:`1d${c.sup}`,res:'sup',src:'Precision Attack'});
+  if(hasFeat(s,'mountedcombatant'))A({k:'mount',label:'Rough Rider: advantage against an unmounted foe',d20:'adv',src:'Mounted Combatant'});
+  if(hasFeat(s,'grappler')&&wc.strMelee)A({k:'grap',label:'Grappler: advantage against a creature you are grappling',d20:'adv',src:'Grappler'});
   h.notes.push(c.crit<20?`Critical hit on a natural ${c.crit}–20: roll double damage dice.`:'Critical hit on a natural 20: roll double damage dice.');
   const mk=wc.k&&(c.o.masteries||[]).includes(wc.k)&&MASTERY_KINDS.find(x=>x.key===wc.k);if(mk)h.notes.push(`Mastery ${mk.prop}: ${reskinText(MASTERY_PROPS[mk.prop])}`);
-  if(c.extraAtk>1)h.notes.push(`You get ${c.extraAtk} attacks with the Attack action.`);}
- else if(kind==='dmg'){const wc=weaponCalc(ch,d)[key];h.title=`${wc.w.to} damage`;h.sub=wc.dmgType;h.d20=false;h.dice=wc.dmgDice||'0';h.parts=wc.dmgFlat;
-  h.addons=[{k:'crit',label:'Critical hit: double the damage dice',crit:true}];
-  if(c.rageDmg&&wc.strMelee)h.addons.push({k:'rage',label:`Raging: +${c.rageDmg}`,flat:c.rageDmg,on:raging});
-  if(c.sneak&&(wc.ranged||/finesse/.test(wc.props)))h.addons.push({k:'sneak',label:`Killing Strike (once per turn): +${c.sneak}d6`,expr:`${c.sneak}d6`});
-  if(c.mark)h.addons.push({k:'mark',label:'Target is marked (Markerlight / Hex): +1d6',expr:'1d6'});
-  if(c.sup)h.addons.push({k:'sup',label:`Manoeuvre: add a superiority die (1d${c.sup})`,expr:`1d${c.sup}`,res:'sup'});
-  if(/two/.test(wc.props)&&ch.src.style==='greatweapon')h.notes.push('Heavy Weapons Doctrine: treat any 1 or 2 on a damage die as a 3.');
-  if(hasFeat(ch.src,'savageattacker'))h.notes.push('Savage Attacker (once per turn): roll the weapon dice twice and keep either total.');
-  const wp=(d.weapons[key]||{}).props||[];if(wp.includes('Chain (crit +1d6)'))h.notes.push('Chain weapon: on a critical hit, add another 1d6.');if(wp.includes('Explosive'))h.notes.push('Explosive: on a critical hit, roll the damage dice three times instead of twice.');
-  if(/versatile/.test(wc.props))h.notes.push('Versatile: used two-handed, the weapon\'s die is one size larger.');}
- else if(kind==='patk'){const pa=powerAttacks(ch,d)[key];h.title=`${pa.name} attack`;h.sub=pa.src;h.parts=[['Power attack',pa.atk]];h.addons=[...adv,bless];h.notes.push(pa.beams>1?`${pa.beams} separate beams: roll each attack separately.`:'Critical hit on a natural 20: double the damage dice.');}
- else if(kind==='pdmg'){const pa=powerAttacks(ch,d)[key];h.title=`${pa.name} damage`;h.sub=`${pa.type}${pa.save?` · ${pa.save} save DC ${pa.dc}, half on a success`:''}`;h.d20=false;h.dice=pa.dice;h.parts=pa.flat?[['Agonising Warp Blast',pa.flat]]:[];h.addons=[{k:'crit',label:'Critical hit: double the damage dice',crit:true}];if(pa.beams>1)h.notes.push(`Per beam (${pa.beams} beams).`);if(pa.note)h.notes.push(pa.note);}
+  if(c.extraAtk>1)h.notes.push(`You get ${c.extraAtk} attacks with the Attack action.`);
+  if(hasCond(ch,'Grappled'))h.notes.push('Grappled: disadvantage if you attack anyone other than the grappler.');
+  d20Common(wc.abil);}
+ else if(kind==='dmg'){const wc=weaponCalc(ch,d)[key];const W=d.weapons[key]||{};const wp=W.props||[];const melee=!wc.ranged;
+  h.title=`${titleCase(wc.w.to)} damage`;h.sub=wc.dmgType;h.d20=false;h.dice=wc.dmgDice||'0';h.diceSrc=titleCase(wc.w.to)+(wc.w.from&&wc.w.from!==wc.w.to?` (${wc.w.from})`:'');h.parts=(wc.dmgFlat||[]).slice();h.wi=key;
+  fx.filter(e=>e.k==='dmg').forEach(e=>h.parts.push([e.src,e.n]));
+  const duel=h.parts.find(p=>p[0]==='Duellist Doctrine');
+  A({k:'crit',label:'Critical hit: double the damage dice',crit:true,src:'Critical hit'});
+  if(/versatile/.test(wc.props))A({k:'two',label:`Two-handed grip: ${h.dice} becomes ${String(h.dice).replace(/d(\d+)/,(m,f)=>'d'+DIE_UP[f])}${duel?' (no Duellist bonus)':''}`,upsize:true,flat:duel?-duel[1]:0,src:'Versatile, two hands'});
+  if(/thrown/.test(wc.props)){A({k:'thrown',label:`Thrown${ch.src.style==='thrown'?' (Grenadier Doctrine +2)':''}${duel&&melee?' (no Duellist bonus)':''}`,flat:(ch.src.style==='thrown'?2:0)-(duel&&melee?duel[1]:0),src:ch.src.style==='thrown'?'Grenadier Doctrine':'Thrown'});}
+  if(hasFeat(s,'savageattacker'))A({k:'savage',label:'Savage Attacker (once per turn): roll the weapon dice twice, keep the higher',savage:true,src:'Savage Attacker'});
+  if(ch.src.style==='greatweapon'&&melee&&(/two/.test(wc.props)||/versatile/.test(wc.props)))A({k:'gwf',label:'Heavy Weapons Doctrine: 1s and 2s on damage dice count as 3 (two hands)',gwf:true,on:/two/.test(wc.props),src:'Great Weapon Fighting'});
+  if(c.rageDmg&&wc.strMelee)A({k:'rage',label:`Raging: +${c.rageDmg}`,flat:c.rageDmg,on:raging,why:raging?'Raging':'',src:'Blood Frenzy (Rage)'});
+  if(L('barbarian')>=9&&wc.strMelee)A({k:'brutal',label:`Brutal Strike (gave up advantage): +${L('barbarian')>=17?'2d10':'1d10'}`,expr:L('barbarian')>=17?'2d10':'1d10',src:'Brutal Strike'});
+  if(c.sneak&&(wc.ranged||/finesse/.test(wc.props)))A({k:'sneak',label:`Killing Strike (once per turn): +${c.sneak}d6`,expr:`${c.sneak}d6`,src:'Sneak Attack'});
+  if(L('paladin')>=2&&melee){slotLevels(d).forEach(l=>{const left=slotsLeft(ch,d,l).total;const n=1+l;A({k:'smite'+l,label:`Divine Smite with a ${ORD[l]}-level slot: +${n}d8 radiant (${left} left)`,expr:`${n}d8`,slot:l,group:'smite',src:`Divine Smite (${ORD[l]} slot)`,off:!left});});
+   if(slotLevels(d).length)A({k:'smiteu',label:'Smite against a fiend or undead: +1d8 more',expr:'1d8',needGroup:'smite',src:'Divine Smite vs fiend/undead'});}
+  if(L('paladin')>=11&&melee)h.extra=[...(h.extra||[]),{expr:'1d8',src:'Radiant Strikes (radiant)'}];
+  if((s.spells||[]).some(n=>/^Divine Favor$/i.test(n)))A({k:'dfav',label:'Emperor\'s Favour (Divine Favor) is up: +1d4 radiant',expr:'1d4',src:'Divine Favor'});
+  if(c.mark)A({k:'mark',label:'Target is marked (Markerlight / Hex): +1d6',expr:'1d6',src:'Hunter\'s Mark / Hex'});
+  if(L('ranger')>=3&&sub('ranger',/hunter/i))A({k:'colos',label:'Colossus Slayer (target already hurt, once per turn): +1d8',expr:'1d8',src:'Colossus Slayer'});
+  if(L('ranger')>=3&&sub('ranger',/gloom/i))A({k:'dread',label:'Dreadful Strike (once per turn): +2d6 psychic',expr:L('ranger')>=11?'2d8':'2d6',src:'Dread Ambusher'});
+  if(L('cleric')>=7)A({k:'dstrike',label:'Divine Strike (Blessed Strikes, once per turn): +1d8',expr:L('cleric')>=14?'2d8':'1d8',src:'Blessed Strikes'});
+  if(c.sup)A({k:'sup',label:`Manoeuvre: add a superiority die (1d${c.sup})`,expr:`1d${c.sup}`,res:'sup',src:'Superiority die'});
+  if(hasFeat(s,'charger')&&melee)A({k:'charge',label:'Shock Charge (moved 10 ft straight, once per turn): +1d8',expr:'1d8',src:'Charger'});
+  if(ok==='drukhari'&&melee)A({k:'agon',label:'Agonizer (once per long rest): +1d6 psychic',expr:'1d6',src:'Agonizer (Drukhari)'});
+  if(ok==='sainted'&&d.lvl>=3)A({k:'celes',label:`Celestial Revelation (transformed, once per turn): +${c.pb}`,flat:c.pb,src:'Celestial Revelation'});
+  if(ok==='ogryn'){A({k:'gfire',label:'Fire\'s Burn (Giant Ancestry): +1d10 fire',expr:'1d10',src:'Giant Ancestry: Fire'});A({k:'gfrost',label:'Frost\'s Chill (Giant Ancestry): +1d6 cold',expr:'1d6',src:'Giant Ancestry: Frost'});
+   A({k:'savatk',label:'Savage Attacks (on a crit): one extra weapon die',critDie:true,needCrit:true,src:'Savage Attacks'});}
+  if(hasFeat(s,'piercer')&&/piercing/i.test(wc.dmgType))A({k:'pierce',label:'Impaler (on a crit): one extra weapon die',critDie:true,needCrit:true,on:true,src:'Piercer'});
+  if(wp.includes('Chain (crit +1d6)'))h.critExtra=[{expr:'1d6',src:'Chain teeth (crit)'}];
+  if(wp.includes('Explosive'))h.critMult=3;
+  if(hasFeat(s,'crusher')&&/bludgeoning/i.test(wc.dmgType))h.notes.push('Bonebreaker: on a crit, attacks against the target have advantage until your next turn.');
+  if(hasFeat(s,'slasher')&&/slashing/i.test(wc.dmgType))h.notes.push('Flensing Strikes: on a crit, the target has disadvantage on attacks until your next turn.');
+  if(c.gwm&&/heavy/.test(wc.props)&&!wc.ranged)h.notes.push('Executioner\'s Stroke: a crit or a kill lets you make one attack as a bonus action.');
+  if(ch.src.style==='twoweapon')h.notes.push('Off-hand attack: Twin-weapon Doctrine lets you add your ability modifier to its damage.');
+  else if(/light/.test(wc.props))h.notes.push('Off-hand attack (Light weapon): don\'t add your ability modifier unless it\'s negative.');}
+ else if(kind==='patk'){const pa=powerAttacks(ch,d)[key];h.title=`${pa.name} attack`;h.sub=pa.src;h.parts=[['Power attack (prof + '+(d.cast.trads[0]?d.cast.trads[0].abil.toUpperCase():'')+')',pa.atk]];advDis();lucky();bless();
+  h.notes.push(pa.beams>1?`${pa.beams} separate beams: roll each attack separately.`:'Critical hit on a natural 20: double the damage dice.');d20Common(d.cast.trads[0]?d.cast.trads[0].abil:'int');}
+ else if(kind==='pdmg'){const pa=powerAttacks(ch,d)[key];h.title=`${pa.name} damage`;h.sub=`${pa.type}${pa.save?` · ${pa.save} save DC ${pa.dc}, half on a success`:''}`;h.d20=false;h.dice=pa.dice;h.diceSrc=pa.name+(pa.lvl===0?' (cantrip dice grow with level)':'');h.parts=pa.flat?[['Agonising Warp Blast',pa.flat]]:[];
+  if(pa.atk!=null)A({k:'crit',label:'Critical hit: double the damage dice',crit:true,src:'Critical hit'});
+  const up=upcastOf(pa.src);if(up&&pa.lvl>0){slotLevels(d).filter(l=>l>pa.lvl).forEach(l=>A({k:'up'+l,label:`Cast with a ${ORD[l]}-level slot: +${up.n*(l-up.base)}d${up.f}`,expr:`${up.n*(l-up.base)}d${up.f}`,group:'up',src:`Upcast (${ORD[l]} slot)`}));}
+  else if(pa.note)h.notes.push(pa.note);
+  if(pa.lvl===0&&L('cleric')>=7)A({k:'potent',label:`Potent Spellcasting (Blessed Strikes): +${d.mods.wis}`,flat:d.mods.wis,src:'Potent Spellcasting'});
+  if(L('wizard')>=10&&sub('wizard',/evocation|evoker/i))A({k:'evok',label:`Empowered Evocation: +${d.mods.int}`,flat:d.mods.int,on:true,src:'Empowered Evocation'});
+  if(L('sorcerer')>=6&&sub('sorcerer',/draconic/i))A({k:'drac',label:`Elemental Affinity (your ancestry's type): +${d.mods.cha}`,flat:d.mods.cha,src:'Elemental Affinity'});
+  if(hasFeat(s,'elementaladept'))A({k:'eladept',label:'Elemental Mastery (your chosen type): 1s count as 2s',min:2,src:'Elemental Adept'});
+  if(pa.beams>1)h.notes.push(`Per beam (${pa.beams} beams).`);}
+ h.addons.forEach(a=>{if(a.off)a.on=false;});h.addons=h.addons.filter(a=>!a.hide);
  S.how={id:ch.id,...h};drawHow();
 }
-function howFormula(h){
- const on=h.addons.filter(a=>a.on);const advOn=on.some(a=>a.d20==='adv'),disOn=on.some(a=>a.d20==='dis');
- let dice=h.d20?(advOn&&!disOn?'2d20, keep the higher':disOn&&!advOn?'2d20, keep the lower':'1d20'):h.dice;
- if(!h.d20&&on.some(a=>a.crit))dice=String(h.dice).replace(/(\d+)d(\d+)/,(m,n,f)=>`${2*n}d${f}`);
- const extras=on.filter(a=>a.expr).map(a=>a.crit===undefined&&!h.d20&&on.some(x=>x.crit)?a.expr.replace(/(\d+)d(\d+)/,(m,n,f)=>`${2*n}d${f}`):a.expr);
- const flat=totalOf(h.parts)+on.filter(a=>a.flat).reduce((s,a)=>s+a.flat,0);
- return {dice,extras,flat,text:`Roll ${dice}${extras.length?' + '+extras.join(' + '):''}${flat?` ${flat>0?'+':'−'} ${Math.abs(flat)}`:''}`};
-}
+function speedOf(ch,d){const s=ch.src;const base=+s.speed||30;let v=base;const why=[`Base ${base} ft`];
+ itemEffects(ch).filter(e=>e.k==='speed').forEach(e=>{v+=e.n;why.push(`${e.src} +${e.n}`);});
+ if(s.built&&hasFeat(s,'speedy')){v+=10;why.push('Fleet +10');}
+ const ex=exhLevel(ch);if(ex){v-=5*ex;why.push(`Exhaustion −${5*ex}`);}
+ if(['Grappled','Restrained','Paralyzed','Petrified','Stunned','Unconscious'].some(n=>hasCond(ch,n))){v=0;why.push('Speed 0 from a condition');}
+ return {v:Math.max(0,v),base,why};}
+function dcBonus(ch,d){return itemEffects(ch).filter(e=>e.k==='dc'&&(!e.psy||(d.cast.primaryTrad||'psyker')==='psyker')).reduce((a,e)=>a+e.n,0);}
+/* Turn the current state into terms: [{dice:'2d8'|null, n (flat), src, crit}] */
+function howTerms(h){
+ const on=h.addons.filter(a=>a.on&&(!a.needGroup||h.addons.some(x=>x.on&&x.group===a.needGroup))&&(!a.needCrit||h.addons.some(x=>x.on&&x.crit)));
+ const crit=on.some(a=>a.crit);const mult=crit?(h.critMult||2):1;const T=[];
+ const scale=(e,m)=>String(e).replace(/(\d+)d(\d+)/,(x,n,f)=>`${n*m}d${f}`);
+ if(h.d20){const adv=on.some(a=>a.d20==='adv'),dis=on.some(a=>a.d20==='dis');const mode=adv&&!dis?'adv':dis&&!adv?'dis':'';
+  T.push({dice:mode?'2d20':'1d20',d20:mode,src:mode==='adv'?'Advantage: keep the higher':mode==='dis'?'Disadvantage: keep the lower':adv&&dis?'Advantage and disadvantage cancel':'d20'});}
+ else if(h.dice&&h.dice!=='0'){let base=h.dice;if(on.some(a=>a.upsize))base=base.replace(/d(\d+)/,(m,f)=>'d'+DIE_UP[f]);
+  const extraDie=on.filter(a=>a.critDie).length;const m=base.match(/(\d+)d(\d+)/);
+  let dice=crit?scale(base,mult):base;if(crit&&extraDie&&m)dice=`${(+m[1])*mult+extraDie}d${m[2]}`;
+  T.push({dice,src:h.diceSrc||'Weapon',weapon:true,savage:on.some(a=>a.savage),note:crit?(mult===3?'crit: ×3 (Explosive)':'crit: doubled')+(extraDie?` +${extraDie} extra`:''):''});}
+ (h.extra||[]).forEach(e=>T.push({dice:crit?scale(e.expr,2):e.expr,src:e.src}));
+ if(crit)(h.critExtra||[]).forEach(e=>T.push({dice:e.expr,src:e.src}));
+ on.filter(a=>a.expr).forEach(a=>T.push({dice:!h.d20&&crit?scale(a.expr,2):a.expr,src:a.src||a.label}));
+ h.parts.forEach(p=>{if(p[1])T.push({n:p[1],src:p[0]});});
+ on.filter(a=>a.flat).forEach(a=>T.push({n:a.flat,src:a.src||a.label}));
+ return {T,on,crit,gwf:on.some(a=>a.gwf),min:Math.max(0,...on.filter(a=>a.min).map(a=>a.min))};}
+function howText(h,R){const dice=R.T.filter(t=>t.dice);const flat=R.T.filter(t=>t.n).reduce((a,t)=>a+t.n,0);
+ const ds=dice.map((t,i)=>t.d20==='adv'?'2d20 (keep higher)':t.d20==='dis'?'2d20 (keep lower)':t.savage?`${t.dice} twice (keep higher)`:t.dice);
+ return `Roll ${ds.join(' + ')}${flat?` ${flat>0?'+':'−'} ${Math.abs(flat)}`:''}`;}
 function drawHow(){
  let el=document.getElementById('how');if(!el){el=document.createElement('div');el.id='how';document.body.appendChild(el);}
- const h=S.how;if(!h){el.innerHTML='';el.hidden=true;return;}el.hidden=false;const f=howFormula(h);
- el.innerHTML=`<div class="how-scrim" data-act="howclose"></div><div class="how-card" role="dialog" aria-label="${esc(h.title)}">
-  <div class="how-h"><div><div class="eyebrow">How to roll</div><h3>${esc(h.title)}</h3>${h.sub?`<div class="muted" style="font-size:13px">${esc(h.sub)}</div>`:''}</div><button class="step" data-act="howclose" aria-label="Close">×</button></div>
-  <div class="how-f mono">${esc(f.text)}</div>
-  ${h.parts.length?`<div class="how-parts">${h.parts.map(p=>`<span>${esc(p[0])} <b class="mono">${sgn(p[1])}</b></span>`).join('')}</div>`:''}
-  ${h.addons.length?`<div class="how-add">${h.addons.map((a,i)=>`<label><input type="checkbox" data-how="${i}"${a.on?' checked':''}> ${esc(a.label)}</label>`).join('')}</div>`:''}
+ const h=S.how;if(!h){el.innerHTML='';el.hidden=true;return;}el.hidden=false;const R=howTerms(h);
+ const term=(t,i)=>`<span class="hw-t${t.n<0?' neg':''}"><b class="mono">${i?(t.n<0?'− ':'+ '):''}${t.dice?esc(t.dice):Math.abs(t.n)}</b><small>${esc(t.src)}${t.note?` · ${esc(t.note)}`:''}${t.savage?' · twice, keep higher':''}</small></span>`;
+ const groups={};
+ el.innerHTML=`<div class="how-card hw" role="dialog" aria-label="${esc(h.title)}">
+  <div class="how-h"><div><div class="eyebrow">${h.d20?'Roll':'Damage'}</div><h3>${esc(h.title)}</h3>${h.sub?`<div class="muted" style="font-size:13px">${esc(h.sub)}</div>`:''}</div><button class="step" data-act="howclose" aria-label="Close">×</button></div>
+  <div class="how-f mono">${esc(howText(h,R))}</div>
+  <div class="hw-terms">${R.T.map(term).join('')}</div>
+  ${R.gwf||R.min?`<div class="muted" style="font-size:12.5px;margin-top:4px">${R.gwf?'Any 1 or 2 on a damage die counts as 3.':'Any 1 on a damage die counts as 2.'}</div>`:''}
+  ${h.addons.length?`<div class="how-add">${h.addons.map((a,i)=>{const dim=(a.needGroup&&!h.addons.some(x=>x.on&&x.group===a.needGroup))||(a.needCrit&&!h.addons.some(x=>x.on&&x.crit));return `<label class="${dim?'dim':''}${a.off?' dim':''}"><input type="checkbox" data-how="${i}"${a.on?' checked':''}${a.off?' disabled':''}> <span>${esc(a.label)}${a.why?` <em class="hw-why">${esc(a.why)}</em>`:''}${a.slot?' <em class="hw-why">Roll spends the slot</em>':''}</span></label>`;}).join('')}</div>`:''}
   ${h.notes.length||h.reliable?`<ul class="how-notes">${h.notes.map(n=>`<li>${esc(n)}</li>`).join('')}${h.reliable&&!h.notes.some(n=>/Reliable/.test(n))?'<li>Reliable Talent: treat a d20 of 9 or lower as 10.</li>':''}</ul>`:''}
-  <div class="row" style="justify-content:space-between;margin-top:12px"><span class="muted" style="font-size:13px">Rolling your own dice? Use the line above.</span><button class="btn primary" data-act="howroll">Roll for me</button></div></div>`;
+  <div class="row" style="justify-content:space-between;margin-top:12px"><span class="muted" style="font-size:12.5px">Rolling your own dice? Use the line above.</span><button class="btn primary" data-act="howroll">Roll</button></div></div>`;
 }
+function howToggle(i,on){const h=S.how;const ad=h.addons[i];if(!ad)return;ad.on=on;
+ if(on){if(ad.d20)h.addons.forEach(x=>{if(x!==ad&&x.d20&&x.d20!==ad.d20&&!x.why)x.on=false;});if(ad.group)h.addons.forEach(x=>{if(x!==ad&&x.group===ad.group)x.on=false;});}
+ drawHow();}
+function rollDie(f,o){let v=die(f);if(o&&o.gwf&&v<3)v=3;else if(o&&o.min&&v<o.min)v=o.min;return v;}
+function rollTerm(expr,o){const m=String(expr).match(/(\d+)d(\d+)/);if(!m)return {total:0,detail:''};const n=+m[1],f=+m[2];
+ const once=()=>{const v=[];for(let i=0;i<n;i++)v.push(rollDie(f,o));return v;};
+ let a=once();let detail=`${n}d${f}[${a.join(',')}]`;
+ if(o&&o.savage){const b=once();const sa=a.reduce((x,y)=>x+y,0),sb=b.reduce((x,y)=>x+y,0);detail=`${n}d${f}[${a.join(',')}|${b.join(',')}→${sa>=sb?'1st':'2nd'}]`;if(sb>sa)a=b;}
+ return {total:a.reduce((x,y)=>x+y,0),detail};}
 function howRoll(){
- const h=S.how;if(!h)return;const ch=S.party.find(c=>c.id===h.id)||exampleChar();const f=howFormula(h);const on=h.addons.filter(a=>a.on);
+ const h=S.how;if(!h)return;const ch=S.party.find(c=>c.id===h.id)||exampleChar();const R=howTerms(h);
  let total=0,detail=[],crit=false,fail=false;
- if(h.d20){const adv=on.some(x=>x.d20==='adv'),dis=on.some(x=>x.d20==='dis');const ia=TAPE.length;const a=die(20),b=adv!==dis?die(20):1+Math.floor(Math.random()*20);let r=adv&&!dis?Math.max(a,b):dis&&!adv?Math.min(a,b):a;if(adv!==dis&&TAPE[ia+1])TAPE[r===a?ia+1:ia][2]=1;
-  detail.push(adv!==dis?`d20[${a},${b}]`:`d20[${a}]`);if(h.reliable&&r<10){detail.push('reliable→10');r=10;}crit=h.kind==='atk'?r>=h.crit:r===20;fail=r===1;total+=r;}
- else{const r=rollExpr(f.dice);total+=r.total;detail.push(r.detail);}
- for(const x of f.extras){const r=rollExpr(x);total+=r.total;detail.push(r.detail);}
- total+=f.flat;if(f.flat)detail.push(sgn(f.flat));
- const usesSup=on.some(a=>a.res==='sup');if(usesSup&&ch&&ch.state){ch.state.res=ch.state.res||{};ch.state.res.sup=(ch.state.res.sup||0)+1;persist(ch);}
- pushRoll({label:h.title+(crit?' · CRITICAL':''),total,detail:detail.join(' '),crit,fail});
- S.how=null;drawHow();if(usesSup)render();
+ for(const t of R.T){
+  if(t.d20!==undefined&&h.d20&&t.dice&&/d20/.test(t.dice)&&t===R.T[0]){const ia=TAPE.length;let a=die(20);let b=t.d20?die(20):0;
+   if(h.halfling){if(a===1){a=die(20);detail.push('luck: rerolled 1');}if(t.d20&&b===1){b=die(20);}}
+   let r=t.d20==='adv'?Math.max(a,b):t.d20==='dis'?Math.min(a,b):a;if(t.d20&&TAPE[ia+1])TAPE[r===a?ia+1:ia][2]=1;
+   detail.push(t.d20?`d20[${a},${b}]`:`d20[${a}]`);if(h.reliable&&r<10){detail.push('reliable→10');r=10;}
+   crit=h.kind==='atk'?r>=h.crit:r===20;fail=r===1;total+=r;continue;}
+  if(t.dice){const r=rollTerm(t.dice,{gwf:R.gwf,min:R.min,savage:t.savage});total+=r.total;detail.push(r.detail);continue;}
+  if(t.n){total+=t.n;detail.push(sgn(t.n));}}
+ let changed=false;
+ if(ch&&ch.state&&!ch.example){const st=ch.state;
+  R.on.forEach(a=>{if(a.res){st.res=st.res||{};st.res[a.res]=(st.res[a.res]||0)+1;changed=true;}
+   if(a.slot){const d=derive(ch);const sl=slotsLeft(ch,d,a.slot);if(sl.left){st.slots=st.slots||{};st.slots[a.slot]=(st.slots[a.slot]||0)+1;}else if(sl.pact)st.pact=(st.pact||0)+1;changed=true;}});
+  if(changed)persist(ch);}
+ const af=h.kind==='save'&&autoFail(ch,'save',h.abil);
+ pushRoll({label:h.title+(crit?' · CRITICAL':'')+(af?` · auto-fail (${af})`:''),total,detail:detail.join(' '),crit,fail});
+ S.how=null;drawHow();if(changed)render();
 }
 
 /* ===== Gear: icons, quantities, spare clips ===== */
@@ -2984,8 +3152,8 @@ function recalcAC(ch){const s=ch.src;const inv=(ch.state&&ch.state.inv)||[];cons
  const pcs=typeof pieceAC==='function'?pieceAC(ch).used:0;
  if(!body&&!sh&&!pcs){if(s.acBase!=null){s.ac=s.acBase;delete s.acBase;}return;}
  if(s.acBase==null)s.acBase=s.ac||10+dex;
- if(body){const [b,cap]=armourSpec(body);const def=/\"defense\"|Bulwark Doctrine/.test(JSON.stringify(s.opts||{})+(s.features||''))?1:0;
-  s.ac=Math.min(ARMOUR_CEIL,b+Math.min(dex,cap)+chestQPen(body)+pcs)+((sh||s.shield)?2:0)+def;}
+ if(body){const [b,cap]=armourSpec(body);const def=s.style==='defense'||/Bulwark Doctrine/.test(s.features||'')?1:0;const mam=(s.feats||[]).some(f=>f.key==='mediumarmormaster')&&cap===2?3:cap;
+  s.ac=Math.min(ARMOUR_CEIL,b+Math.min(dex,mam)+chestQPen(body)+pcs)+((sh||s.shield)?2:0)+def;}
  else s.ac=s.acBase+(sh&&!s.shield?2:0)+pcs;}
 /* WEAR-END */
 /* EQUIP-START: quality, equipment slots, bonded weapons (claude/item-ladder.md) */
@@ -3014,10 +3182,11 @@ function bondState(ch,d){const wx=(ch.state||{}).wx||{};let used=shieldBond(ch);
  d.weapons.forEach((w,i)=>{const b=(wx[i]||{}).bond;if(b==null&&used+bondCost(w)<=BOND_MAX){on[i]=true;used+=bondCost(w);}});
  return {on,used};}
 function bondFix(ch,d){const st=ch.state=ch.state||{};st.wx=st.wx||{};const {on}=bondState(ch,d);on.forEach((v,i)=>{(st.wx[i]=st.wx[i]||{}).bond=v;});}
+function titleCase(t){return String(t||'').replace(/(^|[\s(\/-])([a-z])/g,(m,a,b)=>a+b.toUpperCase());}
 function bondBar(ch,d,bs){const over=bs.used>BOND_MAX;const pips=[];let n=0;
- d.weapons.forEach((w,i)=>{if(bs.on[i])for(let c=0;c<bondCost(w);c++)pips.push(`<span class="bd-pip on" title="${esc(w.to)}">${c?'':esc((w.to||'').split(' ').slice(-1)[0].slice(0,9))}</span>`);});
- if(shieldBond(ch))pips.push('<span class="bd-pip on sh" title="Worn shield">Shield</span>');
- while(pips.length<BOND_MAX)pips.push('<span class="bd-pip">empty</span>');
+ let used=0;d.weapons.forEach((w,i)=>{if(!bs.on[i])return;const n=bondCost(w);used+=n;pips.push(`<span class="bd-pip on${n>1?' two':''}" title="${esc(titleCase(w.to))}${n>1?' (two-handed: 2 slots)':''}">${esc(titleCase(w.to))}${n>1?'<small>×2</small>':''}</span>`);});
+ if(shieldBond(ch)){used++;pips.push('<span class="bd-pip on sh" title="Worn shield">Shield</span>');}
+ for(;used<BOND_MAX;used++)pips.push('<span class="bd-pip">Empty</span>');
  return `<div class="bd-bar${over?' over':''}"><span class="bd-k">Bonded ${bs.used}/${BOND_MAX}</span>${pips.join('')}${over?'<span class="bd-warn">Over the limit: unbond something</span>':''}</div>`;}
 function bondAskPanel(ch,d,bs,where){const a=S.bondAsk;if(a==null||!d.weapons[a]||(S.bondAskFrom||'lo')!==(where||'lo'))return '';const w=d.weapons[a];const need=bondCost(w)-(BOND_MAX-bs.used);
  const opts=d.weapons.map((x,i)=>bs.on[i]?`<button class="btn sm" data-act="bdswap" data-i="${a}" data-v="${i}">Unbond ${esc(x.to)}${bondCost(x)>1?' (2 slots)':''}</button>`:'').join('');
@@ -3091,7 +3260,7 @@ function vEquip(ch,d){const inv=invOf(ch);const ex=!!ch.example;const gm=gmNow()
   return `<button class="eq-s${it?' full':''}${f?' pic':''}${on?' sel':''}${it&&it.pa?' pa':''}${id==='chest'?' big':''}" data-act="eqopen" data-s="${id}" style="grid-area:${EQ_AREA[id]};--rc:${it?rarColor(it.rarity):'transparent'}"${ex?' disabled':''}><span class="eq-l">${esc(l)}</span>${f?picOr(f,`<span class="eq-i">${EQ_ICON[t]}</span>`,'eq-pic'):`<span class="eq-i">${EQ_ICON[t]}</span>`}${it?`<span class="eq-n">${esc(qPrefix(it)+it.name)}</span>`:''}</button>`;};
  const wcell=id=>{const p=WP[id];const on=S.eqOpen===id;const area=id.slice(2);
   if(p&&p.sh){const it=p.sh;const f=itImg(it);return `<button class="eq-s wp full${f?' pic':''}${on?' sel':''}" data-act="eqopen" data-s="${id}" style="grid-area:${area};--rc:${rarColor(it.rarity)}"${ex?' disabled':''}><span class="eq-l">Shield</span>${picOr(f,`<span class="eq-i">${EQ_ICON.shield}</span>`,'eq-pic')}<span class="eq-n">${esc(qPrefix(it)+it.name)}</span></button>`;}
-  if(p){const w=d.weapons[p.i];const f=wImg(w);return `<button class="eq-s wp full${f?' pic':''}${on?' sel':''}${p.two?' two':''}" data-act="eqopen" data-s="${id}" style="grid-area:${area};--rc:${RARITY[w.rarity][1]}"${ex?' disabled':''}><span class="eq-l">${p.two?'Two-handed':esc(WSLOT[id])}</span>${picOr(f,bigIcon(w).replace('class="lo-ic"','class="eq-wic"'),'eq-pic')}<span class="eq-n">${esc(w.to)}</span></button>`;}
+  if(p){const w=d.weapons[p.i];const f=wImg(w);return `<button class="eq-s wp full${f?' pic':''}${on?' sel':''}${p.two?' two':''}" data-act="eqopen" data-s="${id}" style="grid-area:${area};--rc:${RARITY[w.rarity][1]}"${ex?' disabled':''}><span class="eq-l">${p.two?'Two-handed':esc(WSLOT[id])}</span>${picOr(f,bigIcon(w).replace('class="lo-ic"','class="eq-wic"'),'eq-pic')}<span class="eq-n">${esc(titleCase(w.to))}</span></button>`;}
   return `<button class="eq-s wp${on?' sel':''}" data-act="eqopen" data-s="${id}" style="grid-area:${area};--rc:transparent"${ex?' disabled':''}><span class="eq-l">${esc(WSLOT[id])}</span><span class="eq-i">${id==='w_rh'?'⛉':id.startsWith('w_g')?'⌐':'†'}</span><span class="eq-n muted">empty</span></button>`;};
  const wpicker=id=>{const p=WP[id];const shields=id==='w_rh'?inv.filter(x=>itemSlot(x)==='shield'&&!(p&&p.sh===x)):[];
   const curW=p&&!p.sh?d.weapons[p.i]:null;const ranged=id.startsWith('w_g');
@@ -3163,7 +3332,7 @@ function vSpellbook(ch,d){const st=ch.state||{};const used=st.slots||{};const tr
   return `<div class="spb-slot${+tab===l?' on':''}"><span class="spb-sl">${ORD[l]}</span>${Array.from({length:n},(_,j)=>`<button class="pip${j<u?' used':''}" data-act="slot" data-l="${l}" data-j="${j}" aria-label="${ORD[l]}-level slot ${j+1}${j<u?' (spent: tap to restore)':''}"></button>`).join('')}${pk?`<span class="spb-pact">pact</span>${Array.from({length:d.cast.pact[0]},(_,j)=>`<button class="pip${j<(st.pact||0)?' used':''}" data-act="pact" data-j="${j}" aria-label="Pact slot ${j+1}"></button>`).join('')}`:''}<span class="spb-left mono">${slotsLeft(ch,d,l).total} left</span></div>`;}).join('');
  const tabs=['all',...lv].map(k=>`<button class="tab${String(tab)===String(k)?' on':''}" data-act="sptab" data-v="${k}">${k==='all'?'All':k===0?'Cantrips':ORD[k]}</button>`).join('');
  return `<section class="sec loadout spb"><h2 class="sec-h">${esc(TRAD[trad].power)}<small>tap a power for the full text · tap a spent slot to restore it</small></h2>
-  ${d.cast.trads.map(t=>`<div class="trad"><b>${esc(TRAD[t.trad].name)}</b><span>Save DC <span class="mono">${t.dc}</span></span><span>Attack <button class="roll" data-act="d20" data-l="${esc(TRAD[t.trad].name)} attack" data-m="${t.atk}">${sgn(t.atk)}</button></span></div>`).join('')}
+  ${d.cast.trads.map(t=>`<div class="trad"><b>${esc(TRAD[t.trad].name)}</b><span>Save DC <span class="mono">${t.dc+dcBonus(ch,d)}</span>${dcBonus(ch,d)?` <small class="muted">(gear +${dcBonus(ch,d)})</small>`:''}</span><span>Attack <button class="roll" data-act="d20" data-l="${esc(TRAD[t.trad].name)} attack" data-m="${t.atk}">${sgn(t.atk)}</button></span></div>`).join('')}
   ${slotRows?`<div class="spb-slots">${slotRows}</div>`:''}
   ${psy?`<div class="row" style="margin-bottom:6px"><button class="btn sm danger" data-act="perils">Perils of the Warp check</button><span class="muted" style="font-size:13px">Wis save DC 10 when casting at Corruption 10+, at your highest slot, or on a natural 1.</span></div>${S.perils?`<div class="perils-out">${S.perils}</div>`:''}`:''}
   <div class="pk-tabs spb-tabs">${tabs}</div>
@@ -4069,6 +4238,103 @@ function restClick(a,b,ch,d){const st=ch.state=ch.state||{};
   else{st.hp=d.maxHp;st.temp=0;st.slots={};st.pact=0;st.ammo={};st.res={};st.hdUsed={};st.raging=false;toastMsg('Long rest: wounds, hit dice, slots, limited uses and clips restored.');}
   S.rest=null;S.restLog=[];persist(ch);render();return true;}
  return false;}
+/* ---- what equipped gear does to rolls: read from each item's rules text, so common to rare items need no hand entry.
+   Slot items (helm, rings, curios…) count only when worn; other gear counts while carried. ---- */
+const SKILL_WORDS=(()=>{const m={};SKILLS.forEach(k=>{m[k.name.toLowerCase()]=k.key;m[k.w40.toLowerCase()]=k.key;});m['tech-use']='tech';return m;})();
+function itemEffects(ch){const inv=((ch.state||{}).inv)||[];const out=[];
+ inv.forEach(it=>{if(!it||(+it.qty===0))return;const slot=typeof itemSlot==='function'?itemSlot(it):null;
+  if(slot&&!it.worn)return;if(!slot&&['armour','weapon','attachment','ammo','grenade','consumable'].includes(it.cat))return;
+  if(slot&&typeof qOf==='function'&&qOf(it)==='broken')return;
+  const src=it.name;const txt=String(it.desc||'');
+  txt.split(/[.;]\s+/).forEach(sen=>{
+   const S2=sen.trim();let m;
+   const re=/\b([Aa]dvantage|[Dd]isadvantage) on ([A-Z][\w'-]*(?: [A-Z][\w'-]*)?|all|every other [A-Z]\w+)(?: checks?| rolls?)?\b([^.;]*)/g;
+   while((m=re.exec(S2))){const what=m[2].toLowerCase();const key=SKILL_WORDS[what]||(ABIL_FULL&&Object.keys(ABIL_FULL).find(a=>ABIL_FULL[a].toLowerCase()===what))||null;
+    const cond=(m[3]||'').split(/,\s*and\b/)[0].trim().replace(/^[,:]\s*/,'');if(/\b(once|one|next|a cup gives)\b[^,:]*$/i.test(S2.slice(Math.max(0,m.index-30),m.index))||/^(one|your next)\b/i.test(m[3]||''))continue;out.push({k:'chk',key,what:m[2],adv:m[1].toLowerCase()==='advantage',src,cond,always:!cond,text:S2});}
+   if((m=S2.match(/\b(advantage|disadvantage) on saves? against ([^.;]+)/i)))out.push({k:'save',adv:m[1].toLowerCase()==='advantage',src,cond:m[2],text:S2});
+   if((m=S2.match(/resistance to ([A-Za-z ,]+?) damage/i)))out.push({k:'def',t:titleCase(m[1].replace(/\band\b/g,',').replace(/\s*,\s*/g,', ').replace(/,\s*,/g,',').trim())+' (resist)',src});
+   if((m=S2.match(/\bimmune to ([A-Za-z ,]+?)(?: and |[.;,]|$)/i))&&!/this|it\b|its|effect|spell/i.test(m[1]))out.push({k:'def',t:titleCase(m[1].trim())+' (immune)',src});
+   if((m=S2.match(/speed \+(\d+) ?ft/i))||(m=S2.match(/\+(\d+) ?ft (?:of )?speed/i)))out.push({k:'speed',n:+m[1],src});
+   if((m=S2.match(/\+(\d) to (psychic power|power|spell) save DCs?/i)))out.push({k:'dc',n:+m[1],psy:/psychic/i.test(m[2]),src});
+   if((m=S2.match(/\+(\d) to (?:weapon )?(attack|hit) rolls?/i))&&!/ally|allies/i.test(S2))out.push({k:'atk',n:+m[1],src});
+   if((m=S2.match(/\+(\d) (?:to )?(?:weapon )?damage rolls?/i))&&!/ally|allies/i.test(S2))out.push({k:'dmg',n:+m[1],src});
+   if((m=S2.match(/\+(\d) to (?:all )?saving throws/i)))out.push({k:'saveb',n:+m[1],src});
+   if((m=S2.match(/\+(\d) to initiative/i)))out.push({k:'init',n:+m[1],src});
+  });});
+ return out;}
+/* ---- conditions (GM can add or clear them on any player; players can clear their own) and defenses ---- */
+const CONDS5E={
+ Blinded:'Fail checks that need sight. Your attacks have disadvantage; attacks against you have advantage.',
+ Charmed:'You can\'t attack the charmer, who has advantage on social checks against you.',
+ Deafened:'Fail checks that need hearing.',
+ Exhaustion:'−2 to every d20 test and −5 ft speed per level. Level 6 kills. A long rest removes one level.',
+ Frightened:'Disadvantage on checks and attacks while the source is in sight; you can\'t move closer to it.',
+ Grappled:'Speed 0. Disadvantage on attacks against anyone other than the grappler.',
+ Incapacitated:'No actions, bonus actions or reactions. Concentration ends.',
+ Invisible:'Advantage on your attacks and initiative; attacks against you have disadvantage.',
+ Paralyzed:'Incapacitated, speed 0, fail Str and Dex saves. Attacks against you have advantage; hits from within 5 ft are critical.',
+ Petrified:'Incapacitated, speed 0, fail Str and Dex saves, resistance to all damage.',
+ Poisoned:'Disadvantage on attack rolls and ability checks.',
+ Prone:'Your attacks have disadvantage. Melee attacks against you have advantage, ranged ones disadvantage. Standing costs half your speed.',
+ Restrained:'Speed 0. Disadvantage on your attacks and Dex saves; attacks against you have advantage.',
+ Stunned:'Incapacitated, fail Str and Dex saves; attacks against you have advantage.',
+ Unconscious:'Incapacitated and prone, fail Str and Dex saves. Attacks against you have advantage; hits from within 5 ft are critical.',
+ Concentrating:'Holding a power. Taking damage: Con save DC 10 or half the damage (max 30), or lose it.'
+};
+function condsOf(ch){const c=(ch.state||{}).cond;return Array.isArray(c)?c.filter(x=>typeof x==='string'&&x.trim()):[];}
+function exhLevel(ch){const e=condsOf(ch).find(x=>/^Exhaustion/.test(x));return e?Math.min(6,+((e.match(/\d+/)||[])[0]||1)):0;}
+function condText(n){return CONDS5E[n.replace(/\s+\d+$/,'')]||'Set by the GM.';}
+function hasCond(ch,n){return condsOf(ch).some(x=>x===n||x.startsWith(n+' '));}
+/* resistances and immunities from species, feats, rage and worn or carried gear */
+function defensesOf(ch,d){const s=ch.src;const st=ch.state||{};const out=[];const add=(t,src)=>{if(!out.some(x=>x.t.toLowerCase()===t.toLowerCase()))out.push({t,src});};
+ const ok=d.origin.key;
+ if(ok==='squat')add('Poison (resist)','Dwarven Resilience');
+ if(ok==='sainted')add('Psychic, Radiant (resist)','Celestial Resistance');
+ if(ok==='mutant')add('Fire (resist)','Fiendish Legacy (check your legacy)');
+ if(ok==='tau')add('One type of your choice (resist)','Damage Resistance');
+ if(ok==='servitor')add('Poison (resist), Poisoned (immune)','Constructed Resilience');
+ if(st.raging)add('Bludgeoning, Piercing, Slashing (resist)','Blood Frenzy (raging)');
+ if(hasFeat(s,'heavyarmormaster')&&(d.armor&&/heavy/i.test(JSON.stringify(d.armor))||/Chain mail|Splint|Plate/i.test(s.armor||'')))add(`Bludgeoning, Piercing, Slashing −${d.pb}`,'Ceramite Bulwark (Heavy Armor Master)');
+ itemEffects(ch).forEach(e=>{if(e.k==='def')add(e.t,e.src);});
+ (st.defs||[]).forEach(t=>add(t,'added by hand'));
+ return out;}
+function defCondBox(ch,d){const ex=!!ch.example;const gm=gmNow();const cs=condsOf(ch);const defs=defensesOf(ch,d);const st=ch.state||{};
+ const pick=S.condAdd&&!ex;const known=Object.keys(CONDS5E);
+ return `<div class="sb sb-dc">
+  <div class="dc-col"><div class="dc-h">Defenses</div><div class="dc-list">${defs.map(x=>`<span class="dc-def" title="${esc(x.src)}">${esc(x.t)}${x.src==='added by hand'&&!ex?`<button class="dc-x" data-act="defdel" data-v="${esc(x.t)}" aria-label="Remove ${esc(x.t)}">×</button>`:''}</span>`).join('')||'<span class="muted dc-none">None</span>'}
+   ${ex?'':S.defAdd?`<span class="dc-addrow"><input id="defin" class="inp" placeholder="e.g. Fire (resist)" autocomplete="off"><button class="btn sm" data-act="defsave">Add</button><button class="btn sm ghost" data-act="defadd">Cancel</button></span>`:`<button class="lnk dc-add" data-act="defadd">+ Add</button>`}</div></div>
+  <div class="dc-col"><div class="dc-h">Conditions</div><div class="dc-list">${cs.map(c=>`<span class="dc-cond" title="${esc(condText(c))}">${esc(c)}${ex?'':`<button class="dc-x" data-act="conddel" data-v="${esc(c)}" aria-label="Remove ${esc(c)}">×</button>`}</span>`).join('')||'<span class="muted dc-none">None</span>'}
+   ${ex?'':`<button class="lnk dc-add" data-act="condadd">${pick?'Close':'+ Add'}</button>`}</div>
+   ${pick?`<div class="dc-pick">${known.map(k=>{const on=cs.some(x=>x===k||x.startsWith(k+' '));return `<button class="tab${on&&k!=='Exhaustion'?' on':''}" data-act="condput" data-v="${k}" title="${esc(CONDS5E[k])}">${k}${k==='Exhaustion'&&on?' +1':''}</button>`;}).join('')}<span class="dc-addrow"><input id="condin" class="inp" placeholder="Other condition" autocomplete="off"><button class="btn sm" data-act="condput" data-v="">Add</button></span>${gm?'':'<p class="note" style="margin:4px 0 0">The GM can also set these from the GM screen.</p>'}</div>`:''}</div>
+ </div>`;}
+function condClick(a,b,ch){const st=ch.state=ch.state||{};
+ if(a==='condadd'){S.condAdd=!S.condAdd;render();return true;}
+ if(a==='defadd'){S.defAdd=!S.defAdd;render();if(S.defAdd){const i=$('#defin');if(i)i.focus();}return true;}
+ if(a==='defsave'){const i=$('#defin');const v=i&&i.value.trim().slice(0,60);if(!v){if(i)i.focus();return true;}st.defs=[...(st.defs||[]).filter(x=>x!==v),v];S.defAdd=false;persist(ch,true);render();return true;}
+ if(a==='defdel'){st.defs=(st.defs||[]).filter(x=>x!==b.dataset.v);persist(ch,true);render();return true;}
+ if(a==='condput'){let v=b.dataset.v;if(!v){const i=$('#condin');v=i&&i.value.trim().slice(0,40);if(!v){if(i)i.focus();return true;}}
+  let cs=condsOf(ch);if(v==='Exhaustion'){const L=exhLevel(ch);cs=cs.filter(x=>!/^Exhaustion/.test(x));cs.push('Exhaustion '+Math.min(6,L+1));}
+  else if(cs.includes(v))cs=cs.filter(x=>x!==v);else cs.push(v);
+  st.cond=cs;persist(ch,true);render();return true;}
+ if(a==='conddel'){const v=b.dataset.v;let cs=condsOf(ch).filter(x=>x!==v);const m=v.match(/^Exhaustion (\d)/);if(m&&+m[1]>1)cs.push('Exhaustion '+(+m[1]-1));st.cond=cs;persist(ch,true);render();toastMsg(m&&+m[1]>1?`Exhaustion now ${+m[1]-1}.`:`${v} removed.`);return true;}
+ return false;}
+/* ---- Vox tab: the GM's transmissions to this character and the whole party ---- */
+function tabVox(ch){
+ if(S.store!=='party'||!DB||!DB.client)return '<p class="muted" style="margin-top:6px">Vox messages come from the GM to a party. Join a party to see them here.</p>';
+ const V=S.vox;if(!V||V.id!==ch.id){loadVox(ch);return '<p class="muted" style="margin-top:6px">Tuning the vox…</p>';}
+ if(V.err)return `<p class="msg">Couldn't read the vox: ${esc(V.err)}</p><button class="btn sm" data-act="voxref">Try again</button>`;
+ const L=V.list||[];const STY={clear:'Clear channel',static:'Heavy interference',cipher:'Encrypted'};
+ const when=t=>{try{return new Date(t).toLocaleString([],{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});}catch(e){return '';}};
+ return `<section class="sec"><h2 class="sec-h">Vox log<small>${L.length} transmission${L.length===1?'':'s'} · newest first</small><button class="btn sm ghost" data-act="voxref" style="margin-left:auto">Refresh</button></h2>
+  ${L.length?`<div class="vx-list">${L.map(x=>{const d=x.data||{};return `<article class="vx${x.fresh?' new':''}"><div class="vx-h"><b>${esc(d.from||'Unknown source')}</b><span>${x.fresh?'<i class="vx-new">New</i> ':''}${esc(when(x.created_at))}${x.private?' · only to you':''}${d.style&&d.style!=='clear'?' · '+esc(STY[d.style]||d.style):''}</span></div><p>${esc(d.text||'')}</p></article>`;}).join('')}</div>`:'<p class="muted">No transmissions yet.</p>'}</section>`;}
+async function loadVox(ch){if(S.voxBusy)return;S.voxBusy=true;const id=ch.id;
+ try{let list;const code=DB.code;const gmPin=(()=>{try{return localStorage.getItem('rtm.map.pin.'+code);}catch(e){return null;}})();
+  if(gmPin){const {data,error}=await DB.client.rpc('vox_list',{p_party:code,p_pin:gmPin});if(error)throw error;list=(data||[]).filter(v=>!v.chars||!v.chars.length||v.chars.includes(id)).map(v=>({...v,private:!!(v.chars&&v.chars.length)}));}
+  else{const {data,error}=await DB.client.rpc('vox_mine',{p_party:code,p_char:id,p_pin:authFor(code,id)});if(error)throw error;list=(data||[]).slice().reverse();}
+  /* unread = not yet opened on this device; the floating Vox log (vox.js) shares the same read list, so its badge clears too */
+  if(!gmPin){const k='rtm.vox.seen.'+code+'.'+id;try{const seen=new Set(JSON.parse(localStorage.getItem(k)||'[]'));list=list.map(v=>({...v,fresh:!seen.has(v.id)}));list.forEach(v=>seen.add(v.id));localStorage.setItem(k,JSON.stringify([...seen].slice(-400)));}catch(e){}}
+  S.vox={id,list};}catch(e){S.vox={id,err:e.message||String(e)};}
+ S.voxBusy=false;if(S.view==='sheet'&&S.cur===id)render();}
 /* ---- sheet layout: header, two stat rows, a Skills column beside a tabbed panel, a spell detail drawer (laid out after D&D Beyond's desktop sheet) ---- */
 function narrowSheet(){try{return matchMedia('(max-width:900px)').matches;}catch(e){return false;}}
 function saveTot(ch,d,a){const sv=d.saves.find(x=>x.a===a);return sv.total+(clsLevel(ch.src,'paladin')>=6?Math.max(1,d.mods.cha):0);}
@@ -4077,7 +4343,7 @@ function resRowHtml(r,used){const u=used[r.k]||0;
  if(r.pool)return `<div class="res"><div><b>${esc(r.label)}</b><div class="muted" style="font-size:13px">${esc(r.note)}</div></div><div class="row"><button class="step" data-act="respool" data-k="${r.k}" data-d="1" aria-label="Spend 1">−</button><span class="mono">${r.max-u}/${r.max}</span><button class="step" data-act="respool" data-k="${r.k}" data-d="-1" aria-label="Restore 1">+</button></div></div>`;
  return `<div class="res"><div><b>${esc(r.label)}</b> <small class="muted">${r.reset==='short'?'short rest':'long rest'}</small><div class="muted" style="font-size:13px">${esc(r.note)}</div></div><div class="pips">${Array.from({length:r.max},(_,j)=>`<button class="pip${j<u?' used':''}" data-act="res" data-k="${r.k}" data-j="${j}" aria-label="${esc(r.label)} use ${j+1}${j<u?' (used)':''}"></button>`).join('')}</div></div>`;}
 function shTabs(ch,d){const T=[['loadout','Loadout']];if(canSpell(d))T.push(['spells','Spells']);
- T.push(['powers','Powers'],['stims','Stims'],['features','Features'],['gear','Gear'],['notes','Notes']);if(narrowSheet())T.unshift(['skills','Skills']);return T;}
+ T.push(['powers','Powers'],['stims','Stims'],['features','Features'],['gear','Gear'],['vox','Vox'],['notes','Notes']);if(narrowSheet())T.unshift(['skills','Skills']);return T;}
 function shTabNow(ch,d){const T=shTabs(ch,d).map(x=>x[0]);let t=S.shTab;if(!t||!T.includes(t))t=!d.weapons.length&&canSpell(d)?'spells':'loadout';return t;}
 function sheetHead(ch,d){const s=ch.src;const ex=!!ch.example;const gm=gmNow();const cs=s.classes.find(x=>spellListFor(x.cls,x.sub));
  const L=(act,label,extra)=>`<button class="lnk" data-act="${act}"${extra||''}>${label}</button>`;
@@ -4100,24 +4366,26 @@ function sheetRow1(ch,d){const s=ch.src;
  return `<div class="sh-r1">
   <div class="sb-abs">${ab}</div>
   <div class="sb sb-num"><span class="k">Proficiency</span><span class="v mono">${sgn(d.pb)}</span><span class="k">bonus</span></div>
-  <div class="sb sb-num"><span class="k">Walking</span><span class="v mono">${s.speed||30}<small>ft</small></span><span class="k">speed</span></div>
+  ${(()=>{const sp=speedOf(ch,d);return `<div class="sb sb-num" title="${esc(sp.why.join(' · '))}"><span class="k">Walking</span><span class="v mono"${sp.v!==sp.base?' style="color:'+(sp.v<sp.base?'#ff8487':'#9BD08A')+'"':''}>${sp.v}<small>ft</small></span><span class="k">speed</span></div>`;})()}
   <div class="sb sb-insp">${inspBox(ch)}</div>
   <div class="sb sb-hp">${hpBlock(ch,d)}</div></div>`;}
 function sheetRow2(ch,d){const st=ch.state||{};const ex=!!ch.example;
- const thr=(v,arr)=>{const hit=arr.filter(t=>v>=t[0]).pop();return hit?hit[1]:'No effect yet.';};
- const mm=(key,label,arr,cls)=>{const v=st[key]||0;const e=thr(v,arr);return `<div class="mm ${cls}"><div class="mm-top"><span class="mm-n">${label}</span><button class="step" data-act="meter" data-k="${key}" data-d="-1" aria-label="Lower ${label}"${ex?' disabled':''}>−</button><span class="mono mm-v">${v}</span><button class="step" data-act="meter" data-k="${key}" data-d="1" aria-label="Raise ${label}"${ex?' disabled':''}>+</button></div><div class="mm-tr"><span style="width:${v}%"></span></div><div class="mm-e" title="${esc(e)}">${esc(e)}</div></div>`;};
  const saves=ABIL.map(a=>{const sv=d.saves.find(x=>x.a===a);return `<button class="sv2${sv.prof?' p':''}" data-act="how" data-kind="save" data-k="${a}" title="${esc(ABIL_FULL[a])} save${sv.prof?' (proficient)':''}"><i></i><span>${a.toUpperCase()}</span><b class="mono">${sgn(saveTot(ch,d,a))}</b></button>`;}).join('');
- const pas=[['perception','Perception'],['investigation','Investigation'],['insight','Insight']].map(([k,l])=>{const sk=d.skills.find(x=>x.key===k);return `<div class="pas"><b class="mono">${10+skTot(ch,d,k)}</b><span>Passive ${esc(sk?sk.w40:l)}${sk&&sk.w40!==l?` <small>(${l})</small>`:''}</span></div>`;}).join('');
  const v=+st.thrones||0;const log=(st.thrLog||[]).slice(0,3);
  return `<div class="sh-r2">
   <div class="sb sb-saves"><div class="sv-grid">${saves}</div><div class="sb-lab">Saving throws</div></div>
-  <div class="sb sb-pas">${pas}</div>
   <div class="sb sb-num"><span class="k">Initiative</span><button class="v mono roll-big" data-act="how" data-kind="init">${sgn(totalOf(initParts(ch,d)))}</button><span class="k">tap to roll</span></div>
   <div class="sb sb-ac"><div class="ac-sh"><span class="k">Armour</span><b class="mono">${d.ac}</b><span class="k">class</span></div></div>
+  ${defCondBox(ch,d)}
   ${ex?'':`<div class="sb sb-thr"><span class="k">Thrones ₮</span><input class="mono thr-tot" type="number" value="${v}" data-st="thrones" aria-label="Thrones on hand" style="${v<0?'color:#ff8487':''}">
    <div class="thr-row"><input id="thrAmt" class="mono" type="number" inputmode="numeric" min="0" placeholder="amount" aria-label="Amount"><button class="btn sm" data-act="thr" data-d="1">Earn</button><button class="btn sm" data-act="thr" data-d="-1">Spend</button></div>
-   ${log.length?`<small class="muted thr-log">${log.map(x=>`<span style="color:${x.d<0?'#ff8487':'#9BD08A'}">${x.d>0?'+':''}${x.d.toLocaleString()}</span>`).join(' · ')}</small>`:''}</div>`}
-  <div class="sb sb-mm">${mm('corruption','Corruption',CORRUPTION,'cor')}${mm('insanity','Insanity',INSANITY,'ins')}</div></div>`;}
+   ${log.length?`<small class="muted thr-log">${log.map(x=>`<span style="color:${x.d<0?'#ff8487':'#9BD08A'}">${x.d>0?'+':''}${x.d.toLocaleString()}</span>`).join(' · ')}</small>`:''}</div>`}</div>`;}
+/* Corruption | Insanity: one thin full-width strip under the stat rows */
+function meterBar(ch){const st=ch.state||{};const ex=!!ch.example;
+ const thr=(v,arr)=>{const hit=arr.filter(t=>v>=t[0]).pop();return hit?hit[1]:'No effect yet.';};
+ const mm=(key,label,arr,cls)=>{const v=st[key]||0;const e=thr(v,arr);return `<div class="mm ${cls}"><span class="mm-n">${label}</span><button class="step" data-act="meter" data-k="${key}" data-d="-1" aria-label="Lower ${label}"${ex?' disabled':''}>−</button><span class="mono mm-v">${v}</span><button class="step" data-act="meter" data-k="${key}" data-d="1" aria-label="Raise ${label}"${ex?' disabled':''}>+</button><div class="mm-tr"><span style="width:${v}%"></span><i style="left:25%"></i><i style="left:50%"></i><i style="left:75%"></i></div><span class="mm-e" title="${esc(e)}">${esc(e)}</span></div>`;};
+ return `<div class="mbar">${mm('corruption','Corruption',CORRUPTION,'cor')}${mm('insanity','Insanity',INSANITY,'ins')}</div>`;}
+function passivesBox(ch,d){return `<div class="pas-box">${[['perception','Perception'],['investigation','Investigation'],['insight','Insight']].map(([k,l])=>{const sk=d.skills.find(x=>x.key===k);return `<div class="pas"><b class="mono">${10+skTot(ch,d,k)}</b><span>Passive ${esc(sk?sk.w40:l)}${sk&&sk.w40!==l?` <small>(${l})</small>`:''}</span></div>`;}).join('')}<div class="sb-lab">Senses</div></div>`;}
 function skillsList(ch,d){return `<div class="skl"><div class="skl-h"><span>Prof</span><span>Mod</span><span>Skill</span><span>Bonus</span></div>
  ${d.skills.map(k=>`<button class="skl-r" data-act="how" data-kind="skill" data-k="${k.key}"><span class="dot p${k.prof}" title="${['Untrained','Proficient','Expertise'][k.prof]}"></span><span class="skl-a mono">${k.ab.toUpperCase()}</span><span class="skl-n">${esc(k.w40)}${k.w40!==k.name?`<small>${esc(k.name)}</small>`:''}</span><span class="skl-b mono">${sgn(skTot(ch,d,k.key))}</span></button>`).join('')}</div>`;}
 function tabPowers(ch,d){const st=ch.state||{};const res=resources(ch,d);const T=turnKit(ch,d);const ex=!!ch.example;
@@ -4145,7 +4413,8 @@ function tabNotes(ch,d){const st=ch.state||{};const ex=!!ch.example;
  return `<section class="sec"><h2 class="sec-h">Notes</h2><textarea data-st="notes" data-live placeholder="Vows, debts, grudges, what the Navigator saw…"${ex?' disabled':''}>${esc(st.notes||'')}</textarea></section>
   <section class="sec"><h2 class="sec-h">Conversion record</h2><dl class="log">${d.log.map(l=>`<dt>${esc(l[0])}</dt><dd>${esc(l[1])}</dd>`).join('')}</dl></section>`;}
 function tabBody(ch,d,t){
- if(t==='skills')return skillsList(ch,d);
+ if(t==='skills')return skillsList(ch,d)+passivesBox(ch,d);
+ if(t==='vox')return tabVox(ch);
  if(t==='spells')return vSpellbook(ch,d);
  if(t==='powers')return tabPowers(ch,d);
  if(t==='stims')return vKit(ch,'stim')||`<p class="muted" style="margin-top:6px">No stims or medicae kits carried. Pick them up in the Gear tab or from the GM.</p>`;
@@ -4166,9 +4435,9 @@ function spDrawer(ch,d){const o=S.spOpen;if(!o)return '';const x=d.spells.find(z
 function vSheet(ch){
  const d=derive(ch);const tab=shTabNow(ch,d);
  return `<button class="back" data-act="go" data-v="party">← The crew</button>
- ${sheetHead(ch,d)}${sheetRow1(ch,d)}${sheetRow2(ch,d)}
+ ${sheetHead(ch,d)}${sheetRow1(ch,d)}${sheetRow2(ch,d)}${meterBar(ch)}
  <div class="sh-main${S.spOpen&&tab==='spells'?' spd-on':''}">
-  <aside class="sh-skills"><div class="sb-lab top">Skills <small>tap to roll</small></div>${skillsList(ch,d)}</aside>
+  <aside class="sh-skills"><div class="sb-lab top">Skills <small>tap to roll</small></div>${skillsList(ch,d)}${passivesBox(ch,d)}</aside>
   <div class="sh-panel"><div class="sh-tabs" role="tablist">${shTabs(ch,d).map(([k,l])=>`<button class="sh-tab${k===tab?' on':''}" role="tab" aria-selected="${k===tab}" data-act="shtab" data-v="${k}">${l}</button>`).join('')}</div>
    <div class="sh-body">${tabBody(ch,d,tab)}</div></div>
   ${tab==='spells'?spDrawer(ch,d):''}
@@ -4290,7 +4559,7 @@ document.addEventListener('click',e=>{
  if(S.view==='chart'&&chartClick(a,b.dataset.v,b))return;
  if(a==='how'){const c=S.cur==='example'?exampleChar():cur();if(c)openHow(c,b.dataset.kind,b.dataset.kind==='atk'||b.dataset.kind==='dmg'||b.dataset.kind==='patk'||b.dataset.kind==='pdmg'?+b.dataset.k:b.dataset.k);return;}
  if(a==='howclose'){S.how=null;drawHow();return;}
- if(a==='shtab'){S.shTab=b.dataset.v;S.spOpen=null;render();return;}
+ if(a==='shtab'){S.shTab=b.dataset.v;S.spOpen=null;if(S.shTab==='vox')S.vox=null;render();return;}
  if(a==='spopen'){S.spOpen=S.spOpen===b.dataset.sp?null:b.dataset.sp;render();return;}
  if(a==='spclose'){S.spOpen=null;render();return;}
  if(a==='howroll'){howRoll();return;}
@@ -4357,6 +4626,8 @@ document.addEventListener('click',e=>{
   case 'rage':st.raging=!st.raging;persist(ch);render();break;
   case 'res':{const k=b.dataset.k,j=+b.dataset.j;st.res=st.res||{};const u2=st.res[k]||0;st.res[k]=j<u2?j:j+1;persist(ch);render();break;}
   case 'respool':{const k=b.dataset.k;const r=resources(ch,d).find(x=>x.k===k);st.res=st.res||{};st.res[k]=Math.max(0,Math.min(r.max,(st.res[k]||0)+(+b.dataset.d)));persist(ch);render();break;}
+  case 'condadd':case 'condput':case 'conddel':case 'defadd':case 'defsave':case 'defdel':condClick(a,b,ch);break;
+  case 'voxref':S.vox=null;render();break;
   case 'restask':case 'restx':case 'restdo':case 'hdspend':case 'hpadj':case 'insp':restClick(a,b,ch,d);break;
   case 'perils':{const wis=d.mods.wis+(d.saves.find(x=>x.a==='wis').prof?d.pb:0);const r=die(20);const tot=r+wis;
    if(r!==1&&tot>=10){S.perils=`<b>Resisted.</b> Wis save ${r} ${sgn(wis)} = ${tot} against DC 10.`;pushRoll({label:'Perils save: resisted',total:tot,detail:`d20[${r}] ${sgn(wis)}`});}
@@ -4385,7 +4656,7 @@ document.addEventListener('change',e=>{
  if(S.view==='sheet'&&loInput(t))return;
  if(S.view==='sheet'&&eqInput(t))return;
  if(S.view==='chart'&&chartInput(t,true))return;
- if(t.dataset.how!=null&&S.how){const ad=S.how.addons[+t.dataset.how];ad.on=t.checked;if(ad.d20&&t.checked)S.how.addons.forEach(x=>{if(x!==ad&&x.d20&&x.d20!==ad.d20)x.on=false;});drawHow();return;}
+ if(t.dataset.how!=null&&S.how){howToggle(+t.dataset.how,t.checked);return;}
  if(S.view==='build'&&(t.dataset.b||t.dataset.fp)){buildInput(t,true);return;}
  if(S.view==='levelup'&&t.dataset.fp){luInput(t,true);return;}
  if(t.dataset.c){
