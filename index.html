@@ -2817,7 +2817,7 @@ STD_ITEMS.forEach(i=>{const u=ITEM_USE[N(i.name)];if(u)i.use=u;});
 const STD_WEAPONS=Object.keys(W5E).filter(k=>WEAPONS[k]).map(k=>I(WEAPONS[k].to,'weapon',WEAPONS[k].rarity||'common',`${WEAPONS[k].dice?WEAPONS[k].dice+' '+WEAPONS[k].type:W5E[k][0]+' '+W5E[k][1]}${WEAPONS[k].range?', '+WEAPONS[k].range+' ft':''}.${WEAPONS[k].lbl?'':' 5e: '+niceKey(k)+'.'}${WEAPONS[k].desc?' '+WEAPONS[k].desc:''}`,{base:k,gmOnly:true,cost:WEAPONS[k].cost,cls:WEAPONS[k].cls,flavor:WEAPONS[k].desc}));
 function hbItems(){return (S.chart&&S.chart.catalog)||[];}
 function catalog(gm){return [...STD_ITEMS,...(gm?STD_WEAPONS:[]),...(gm&&typeof CURIO_ITEMS!=='undefined'?CURIO_ITEMS:[]),...(gm?hbItems():[])];}
-function gmNow(){return typeof isGM==='function'&&isGM();}
+function gmNow(){if(S.view==='sheet'){const c=S.party.find(x=>x.id===S.cur);if(c&&c.gmTest)return false;}return typeof isGM==='function'&&isGM();}
 function attDef(k,wx){return ATTACH[k]||(wx&&wx.hb&&wx.hb[k])||null;}
 const RAR_CAP={common:1,uncommon:1,rare:2,veryrare:3,legendary:4};
 function rarColor(r){return (RARITY[r]||RARITY.common)[1];}
@@ -3637,6 +3637,24 @@ const normCode=c=>String(c||'').toUpperCase().replace(/[^A-Z0-9]/g,'').replace(/
 function newCode(){const a='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let s='';const r=new Uint32Array(8);crypto.getRandomValues(r);r.forEach(x=>s+=a[x%a.length]);return s.slice(0,4)+'-'+s.slice(4);}
 /* This device has the GM PIN for the current party (set on the map, GM screen, or GM unlock here). */
 function gmDevice(){try{const c=getCode();return !!(c&&localStorage.getItem('rtm.map.pin.'+c));}catch(e){return false;}}
+/* GM test character: a level 5 paladin (powers + melee) that only GM devices see. Its sheet and map view behave exactly like a player's. */
+function gmView(){return gmDevice()||(S.store==='party'&&typeof isGM==='function'&&isGM());}
+const seenChar=c=>!c.gmTest||gmView();
+function testCharSrc(){const F=ORIGIN_FEATS.savageattacker;
+ return {v:2,built:true,name:'Test Character',player:'GM',race:'Human',background:'Soldier',alignment:'',
+  classes:[{cls:'paladin',level:5,sub:'Oath of Devotion'}],abilities:{str:17,dex:10,con:14,int:8,wis:12,cha:16},maxHp:44,ac:18,speed:30,
+  skills:{athletics:1,intimidation:1,insight:1,persuasion:1},saves:{wis:true,cha:true},
+  weapons:[{name:'Longsword',atk:'+6',dmg:'1d8+3 Slashing'},{name:'Javelin',atk:'+6',dmg:'1d6+3 Piercing'}],armor:'Chain mail',shield:true,style:'dueling',
+  opts:{order:'',maneuvers:[],masteries:['longsword','javelin'],metamagic:[],invocations:[]},
+  feats:[{level:1,key:'savageattacker',name:F[0],w40:F[1],text:F[2],origin:true}],
+  spells:['Bless','Command','Cure Wounds','Divine Favor','Shield of Faith','Protection from Evil and Good','Sanctuary','Aid','Find Steed','Lesser Restoration','Zone of Truth'],
+  features:'GM test character: only devices with the GM PIN see it. Use it to check what players see on the sheet and the battle map.',
+  equipment:'Chain mail, Shield, Longsword, 4 Javelins, Holy symbol, Explorer\'s pack, Vox-bead',languages:'Low Gothic, High Gothic',warnings:[]};}
+function ensureTestChar(){
+ if(S.store!=='party'||!DB||!DB.code||S.loading||ensureTestChar.done||!gmView())return;ensureTestChar.done=true;
+ if(S.party.some(c=>c.gmTest))return;
+ const c={id:'gmtest-'+DB.code.replace('-','').toLowerCase(),src:testCharSrc(),choices:{homeworld:'void',crewRole:'militant'},state:{},gmTest:true,createdAt:Date.now()};
+ S.party.push(c);persist(c,true);}
 /* Player PIN for this character on this device, else the GM PIN; the server decides if it may save. */
 function authFor(code,id){try{return localStorage.getItem('rtm.key.'+code+'.'+id)||localStorage.getItem('rtm.map.pin.'+code)||null;}catch(e){return null;}}
 /* Supabase party store, shaped like the claude db API the rest of the app uses */
@@ -3674,6 +3692,7 @@ async function joinParty(code){
 async function initStore(){
  S.party=lsLoad();
  const h=location.hash.match(/^#join-([A-Za-z0-9]{4}-?[A-Za-z0-9]{4})$/);if(h){setCode(normCode(h[1]));try{history.replaceState(null,'',location.pathname);}catch(e){}}
+ const hs=location.hash.match(/^#sheet-([\w-]{1,64})$/);if(hs){S.view='sheet';S.cur=hs[1];try{history.replaceState(null,'',location.pathname);}catch(e){}}
  render();
  if(window.claude&&window.claude.use){let db=null;try{db=await window.claude.use('db');}catch(e){}if(db){attach(db,'shared');return;}}
  S.supaAvail=true;const code=getCode();if(code)joinParty(code);else{render();chartInit();}
@@ -3740,7 +3759,8 @@ function rollCard(r){if(r.total===''||r.total==null)return `<div class="die msg"
 
 /* ---------- views ---------- */
 function render(){
- $('#nav').innerHTML=[['party','Party'],['chart','Star Chart'],['build','Create'],['import','Import']].map(([v,l])=>`<button data-act="go" data-v="${v}" ${S.view===v||(v==='import'&&S.view==='review')||(v==='party'&&S.view==='sheet')?'aria-current="page"':''}>${l}</button>`).join('')+'<a href="map.html">Map</a>'+(gmNow()||gmDevice()?'<a href="gm.html">GM</a>':'')+'<a href="guide.html">Guide</a>';
+ ensureTestChar();
+ $('#nav').innerHTML=[['party','Party'],['chart','Star Chart'],['build','Create'],['import','Import']].map(([v,l])=>`<button data-act="go" data-v="${v}" ${S.view===v||(v==='import'&&S.view==='review')||(v==='party'&&S.view==='sheet')?'aria-current="page"':''}>${l}</button>`).join('')+`<a href="map.html${S.view==='sheet'&&cur()?'?as='+encodeURIComponent(S.cur):''}">Map</a>`+(gmNow()||gmDevice()?'<a href="gm.html">GM</a>':'')+'<a href="guide.html">Guide</a>';
  const app=$('#app');
  if(S.view==='party')app.innerHTML=vParty();
  else if(S.view==='import')app.innerHTML=vImport();
@@ -3777,7 +3797,7 @@ function gmTable(list){
 }
 
 function vParty(){
- const list=S.party.slice().sort((a,b)=>(a.src.name||'').localeCompare(b.src.name||''));
+ const list=S.party.filter(seenChar).sort((a,b)=>(a.src.name||'').localeCompare(b.src.name||''));
  const cards=list.map(ch=>card(ch)).join('');
  const migrate=(S.store==='shared'||S.store==='party')&&S.localOnly.length&&!S.loading?`<div class="empty"><p>${S.localOnly.length} character${S.localOnly.length>1?'s are':' is'} saved only in this browser.</p><button class="btn" data-act="migrate">Add ${S.localOnly.length>1?'them':'it'} to the party</button></div>`:'';
  const empty=!list.length&&!S.loading?`<div class="empty"><p>No one has been converted yet. Create one step by step, or import a D&amp;D Beyond PDF or spreadsheet. The example below shows what a converted sheet looks like.</p><div class="row"><button class="btn primary" data-act="newbuild">Create a character</button><button class="btn" data-act="go" data-v="import">Import a character</button></div></div>`:'';

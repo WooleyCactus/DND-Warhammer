@@ -105,7 +105,7 @@ body.embed .hud .chip{display:none}
   <span class="sp"></span>
   <select id="role" aria-label="Who are you?"></select>
   <a href="gm.html" id="gmLink" title="GM screen" hidden>GM screen</a>
-  <a href="./" title="Character sheets">Sheets</a>
+  <a href="./" id="sheetLink" title="Character sheets">Sheets</a>
  </header>
  <main>
   <div id="stage">
@@ -178,13 +178,17 @@ async function connect(code){
 async function loadAll(){await Promise.all([loadChars(),loadMap()]);}
 async function loadChars(){
  try{const rows=await rpc('party_list',{p_party:S.code});const out={};
+  const test=new Set();
   (rows||[]).forEach(r=>{const d=r.data||{},src=d.src||{},st=d.state||{};const max=+src.maxHp||0;
-   out[r.id]={id:r.id,name:src.name||'Unnamed',maxHp:max,hp:st.hp==null?max:+st.hp,ac:src.ac,speed:+src.speed||30};});
-  S.chars=out;renderRole();ensureMyToken();ensurePartyTokens();changed();
+   if(d.gmTest){test.add(r.id);if(!S.pin)return;}
+   out[r.id]={id:r.id,name:src.name||'Unnamed',maxHp:max,hp:st.hp==null?max:+st.hp,ac:src.ac,speed:+src.speed||30,test:!!d.gmTest};});
+  S.chars=out;S.testIds=test;
+  if(S.wantRole){const w=S.wantRole;S.wantRole=null;const c=out[w];
+   if(c&&w!==S.role&&(lsGet('rtm.key.'+S.code+'.'+w)||c.test&&S.pin)){S.role=w;lsSet('rtm.map.role.'+S.code,w);S.gm=false;if(S.tab==='gm')S.tab='turn';loadMap();}}renderRole();ensureMyToken();ensurePartyTokens();changed();
  }catch(e){}
 }
 async function loadMap(){
- try{const r=await rpc('map_get',{p_party:S.code,p_pin:S.pin||null});
+ try{const r=await rpc('map_get',{p_party:S.code,p_pin:S.role==='gm'&&S.pin||null});
   S.hasPin=!!r.has_pin;
   if(S.role==='gm'&&S.pin&&!r.gm){S.pin='';lsSet('rtm.map.pin.'+S.code,null);toast('That GM PIN no longer works. Enter it again on the GM tab.');}
   S.gm=S.role==='gm'&&!!r.gm;
@@ -292,10 +296,10 @@ function occupied(x,y,s,skip){for(const t of Object.values(S.tokens)){if(t.id===
  if(x<t.x+ts&&x+(s||1)>t.x&&y<t.y+ts&&y+(s||1)>t.y)return true;}return false;}
 function freeSpot(x,y,s,skip){return S.meta?nearestWalk(S.meta,x,y,s,(xx,yy,ss)=>occupied(xx,yy,ss,skip)):null;}
 function pcToken(c){const p=freeSpot(S.meta.start.x,S.meta.start.y,1);const ids=Object.keys(S.chars).sort();
- return{id:'pc-'+c.id,kind:'pc',charId:c.id,name:c.name,color:PC_COLORS[Math.max(0,ids.indexOf(c.id))%PC_COLORS.length],x:p?p.x:0,y:p?p.y:0,size:1,cond:[]};}
+ return{id:'pc-'+c.id,kind:'pc',charId:c.id,name:c.name,...(c.test?{test:true}:{}),color:PC_COLORS[Math.max(0,ids.indexOf(c.id))%PC_COLORS.length],x:p?p.x:0,y:p?p.y:0,size:1,cond:[]};}
 function ensurePartyTokens(){
  if(!S.gm||!S.meta)return;if(ensurePartyTokens.busy)return;
- const miss=Object.values(S.chars).filter(c=>!S.tokens['pc-'+c.id]);if(!miss.length)return;
+ const miss=Object.values(S.chars).filter(c=>!c.test&&!S.tokens['pc-'+c.id]);if(!miss.length)return;
  ensurePartyTokens.busy=true;setTimeout(()=>ensurePartyTokens.busy=false,3000);
  miss.forEach(c=>{const tk=pcToken(c);S.tokens[tk.id]=tk;saveToken(tk);});}
 function setLive(on){S.meta.live=on;saveMeta(true);send('reload',{});changed();toast(on?'Map revealed to players.':'Map hidden from players.');}
@@ -364,7 +368,9 @@ const label=t=>{if(t.label)return t.label;const n=(stats(t).name||'?').trim();co
 const isDead=t=>!!t&&t.kind!=='pc'&&+t.maxHp>0&&t.hp!=null&&t.hp!==''&&+t.hp<=0;
 function curTurnId(){const I=(S.meta||S.pmeta||{}).init;if(!I||!I.on)return null;return I.order[I.turn]||null;}
 let raf=0;
-function changed(soft){S.ver++;if(!soft)renderPanel();draw();}
+function isTestTok(t){return !!t&&(t.test||(S.testIds&&S.testIds.has(t.charId)));}
+function pruneTest(){if(S.gm)return;for(const id in S.tokens){const t=S.tokens[id];if(isTestTok(t)&&t.charId!==S.role)delete S.tokens[id];}if(S.sel&&!S.tokens[S.sel])S.sel=null;}
+function changed(soft){pruneTest();S.ver++;if(!soft)renderPanel();draw();}
 function draw(){if(raf)return;raf=requestAnimationFrame(()=>{raf=0;paint();});}
 function paint(){
  const W=cv.width,H=cv.height;ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#08070a';ctx.fillRect(0,0,W,H);
@@ -481,7 +487,8 @@ document.addEventListener('keydown',e=>{if(e.target.matches('input,select,textar
  if(e.key==='Delete'&&t&&S.gm&&confirm(`Remove ${stats(t).name} from the map?`))delToken(t.id);});
 
 /* ---------- role ---------- */
-function renderRole(){$('#gmLink').hidden=!S.gm;const sel=$('#role');const chars=Object.values(S.chars).sort((a,b)=>a.name.localeCompare(b.name));
+function renderRole(){$('#gmLink').hidden=!S.gm;
+ const me=S.role&&S.role!=='gm'&&S.chars[S.role];const sl=$('#sheetLink');sl.href=me?'./#sheet-'+encodeURIComponent(me.id):'./';sl.textContent=me?'← Sheet':'Sheets';sl.title=me?'Back to '+me.name+'\u2019s sheet':'Character sheets';const sel=$('#role');const chars=Object.values(S.chars).sort((a,b)=>a.name.localeCompare(b.name));
  const html=`<option value="">Watching</option>${chars.map(c=>`<option value="${esc(c.id)}">Playing ${esc(c.name)}</option>`).join('')}<option value="gm">GM${S.gm?'':' (PIN)'}</option>`;
  if(sel.innerHTML!==html)sel.innerHTML=html;sel.value=S.role&&(S.role==='gm'||S.chars[S.role])?S.role:'';}
 async function claimChar(id){const c=S.chars[id];const name=c?c.name:'this character';let claimed=false;
@@ -491,7 +498,7 @@ async function claimChar(id){const c=S.chars[id];const name=c?c.name:'this chara
  try{if(!await rpc('char_claim',{p_party:S.code,p_char:id,p_pin:pin})){toast('That PIN doesn\u2019t match.');return false;}}catch(e){toast(e.message||'Couldn\u2019t check the PIN.');return false;}
  lsSet('rtm.key.'+S.code+'.'+id,pin);return true;}
 $('#role').onchange=async e=>{const v=e.target.value;
- if(v&&v!=='gm'&&!lsGet('rtm.key.'+S.code+'.'+v)&&!await claimChar(v)){e.target.value=S.role&&(S.role==='gm'||S.chars[S.role])?S.role:'';return;}
+ if(v&&v!=='gm'&&!lsGet('rtm.key.'+S.code+'.'+v)&&!(S.chars[v]&&S.chars[v].test&&S.pin)&&!await claimChar(v)){e.target.value=S.role&&(S.role==='gm'||S.chars[S.role])?S.role:'';return;}
  S.role=v;lsSet('rtm.map.role.'+S.code,v);S.sel=null;if(window.RTMPolls)RTMPolls.check();
  if(v==='gm'){S.tab='gm';if(S.pin)loadMap();else{S.gm=false;changed();}}
  else{S.gm=false;if(S.tab==='gm')S.tab='turn';loadMap();}
@@ -670,6 +677,8 @@ let toastT=0;function toast(m){const t=$('#toast');t.textContent=m;t.hidden=fals
 (function init(){
  if(new URLSearchParams(location.search).get('embed'))document.body.classList.add('embed');
  resize();renderPanel(true);renderRole();
+ S.wantRole=new URLSearchParams(location.search).get('as')||null;
+ if(S.wantRole){try{history.replaceState(null,'',location.pathname+location.search.replace(/([?&])as=[^&]*&?/,'$1').replace(/[?&]$/,''));}catch(e){}}
  const hm=location.hash.match(/join-([A-Za-z0-9]{4}-?[A-Za-z0-9]{4})/);const q=new URLSearchParams(location.search).get('party');
  let code=normCode(hm?hm[1]:q||lsGet('rtm.party.code')||'');
  if(hm||q){try{history.replaceState(null,'',location.pathname);}catch(e){}}
