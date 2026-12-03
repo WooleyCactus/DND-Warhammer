@@ -46,31 +46,35 @@ main{position:relative;display:grid;grid-template-columns:1fr 340px;min-height:0
 #banner{position:absolute;left:50%;top:104px;transform:translateX(-50%);background:linear-gradient(180deg,var(--gold-hi),var(--gold));color:#140F06;font:700 14px var(--f-display);letter-spacing:.06em;padding:8px 16px;border:1px solid var(--gold-dk);box-shadow:0 4px 18px rgba(0,0,0,.6);pointer-events:none;white-space:nowrap}
 /* turn order strip (BG3 style) across the top of the map, and the GM's quick card for the clicked combatant */
 #order{position:absolute;left:0;right:0;top:0;display:flex;justify-content:center;pointer-events:none;z-index:2}
-#order .bar{pointer-events:auto;display:flex;align-items:center;gap:8px;max-width:calc(100% - 16px);margin-top:6px;padding:4px 8px;background:rgba(13,12,10,.6);border:1px solid rgba(122,92,30,.75);border-radius:4px;backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);box-shadow:0 4px 18px rgba(0,0,0,.45)}
-#order .rail{position:relative;display:flex;gap:4px;align-items:flex-start;overflow-x:auto;min-width:0;padding:6px 4px 2px;scrollbar-width:thin}
-#order .rnd{flex:none;display:flex;flex-direction:column;align-items:center;font:700 10px var(--f-display);letter-spacing:.1em;color:var(--gold);line-height:1.1}
-#order .rnd b{font:700 20px var(--f-display);color:var(--gold-hi)}
-#order .ctl{flex:none;display:flex;flex-direction:column;gap:4px}
-#order .ctl .row{flex-wrap:nowrap;gap:4px}
-#order .ctl button{padding:4px 8px;font-size:13px;white-space:nowrap}
+#order .bar{pointer-events:auto;display:flex;align-items:flex-start;max-width:calc(100% - 16px);filter:drop-shadow(0 4px 10px rgba(0,0,0,.7))}
+#order .cap{flex:none;width:30px;height:46px;margin-top:2px;color:var(--gold)}
+#order .cap.r{transform:scaleX(-1)}
+#order .rail{position:relative;display:flex;gap:2px;align-items:flex-start;overflow-x:auto;min-width:0;padding:4px 2px 14px;scrollbar-width:thin}
+#order .ctl{flex:none;display:flex;flex-direction:column;align-items:stretch;gap:3px;margin:4px 0 0 4px;position:relative}
+#order .ctl button{padding:3px 8px;font-size:12px;white-space:nowrap;background:rgba(27,24,21,.92)}
+#order .ctl button.pri{background:linear-gradient(180deg,var(--gold-hi),var(--gold))}
+#order .rd{font:700 10px var(--f-display);letter-spacing:.1em;color:var(--gold-hi);text-align:center;text-shadow:0 1px 3px #000}
+#order .menu{position:absolute;top:100%;right:0;margin-top:4px;display:flex;flex-direction:column;gap:3px;background:rgba(27,24,21,.97);border:1px solid var(--gold-dk);padding:6px;z-index:4;min-width:150px}
+#order .menu button{text-align:left}
 #order .mini{pointer-events:auto;margin-top:6px;padding:4px 10px;font:700 12px var(--f-display);letter-spacing:.06em;background:rgba(13,12,10,.75);border-color:var(--gold-dk);color:var(--gold-hi)}
-.po{flex:none;width:62px;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;padding:2px 0;border-radius:3px}
-.po:hover{background:rgba(235,203,122,.08)}
-.po .face{position:relative;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font:700 14px var(--f-display);color:#fff;text-shadow:0 1px 2px #000,0 0 4px #000;border:2px solid rgba(232,222,198,.5);box-shadow:0 2px 6px rgba(0,0,0,.6);transition:width .15s,height .15s}
-.po.foe .face{border-radius:7px;border-color:rgba(179,38,42,.8)}
-.po.cur .face{width:54px;height:54px;border:3px solid var(--gold-hi);box-shadow:0 0 14px rgba(235,203,122,.75)}
-.po.sel .face{outline:2px dashed var(--ink);outline-offset:2px}
-.po.dead{opacity:.45;filter:grayscale(1)}
-.po .nm{font-size:12px;line-height:1.15;max-width:60px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-shadow:0 1px 2px #000}
-.po.cur .nm{color:var(--gold-hi);font-weight:700}
-.po .hb{width:40px;height:4px;background:rgba(0,0,0,.65);border:1px solid rgba(0,0,0,.4)}
+.po{flex:none;position:relative;display:flex;flex-direction:column;align-items:center;cursor:pointer}
+.po .face{position:relative;width:44px;height:56px;display:grid;place-items:center;font:700 15px var(--f-display);color:#fff;text-shadow:0 1px 2px #000,0 0 5px #000;border:2px solid #3FA9D8;box-shadow:inset 0 0 0 1px rgba(0,0,0,.6),inset 0 -18px 18px rgba(0,0,0,.45);overflow:hidden;transition:transform .12s}
+.po.foe .face{border-color:#C0303A}
+.po:hover .face{transform:translateY(1px);filter:brightness(1.15)}
+.po.cur .face{border-color:#fff;box-shadow:0 0 0 1px var(--gold-hi),0 0 14px rgba(235,203,122,.8),inset 0 -18px 18px rgba(0,0,0,.45);transform:translateY(3px)}
+.po.sel:not(.cur) .face{border-style:dashed}
+.po.dead .face{filter:grayscale(1) brightness(.55);border-color:#666}
+.po .car{position:absolute;bottom:-12px;font-size:9px;line-height:1;color:rgba(232,222,198,.85);text-shadow:0 1px 2px #000}
+.po.cur .car{color:#fff;font-size:11px;bottom:-14px}
+.po .hb{position:absolute;left:0;right:0;bottom:0;height:4px;background:rgba(0,0,0,.7)}
 .po .hb i{display:block;height:100%}
-.po .hb.none{visibility:hidden}
-.po .ini{position:absolute;right:-8px;top:-6px;font:11px var(--f-mono);background:#140F06;color:var(--gold-hi);border:1px solid var(--gold-dk);padding:0 3px;border-radius:2px;text-shadow:none}
-.po .cd{position:absolute;left:-6px;bottom:-4px;font:700 10px var(--f-body);background:var(--blood);color:#fff;border-radius:8px;padding:0 4px;text-shadow:none}
-.po .hid{position:absolute;left:-7px;top:-7px;font-size:11px;text-shadow:none}
-.po input{width:46px;padding:2px 4px;text-align:center;font-size:13px}
-.po .iv{font:12px var(--f-mono);color:var(--muted)}
+.po .cd{position:absolute;right:2px;top:2px;width:7px;height:7px;border-radius:50%;background:#ff5252;box-shadow:0 0 3px #000}
+.po .hid{position:absolute;left:1px;top:0;font-size:10px;text-shadow:none}
+.po.drop-l .face{box-shadow:-4px 0 0 var(--gold-hi)}
+.po.drop-r .face{box-shadow:4px 0 0 var(--gold-hi)}
+.po.dragging{opacity:.4}
+.po input{width:44px;margin-top:3px;padding:1px 2px;text-align:center;font-size:12px;background:rgba(10,9,8,.9)}
+.po .iv{font:11px var(--f-mono);color:var(--muted);margin-top:3px;text-shadow:0 1px 2px #000}
 #tcard{position:absolute;right:10px;top:104px;width:310px;max-width:calc(100% - 20px);max-height:calc(100% - 120px);overflow:auto;z-index:3;background:rgba(27,24,21,.94);border:1px solid var(--gold-dk);box-shadow:0 8px 28px rgba(0,0,0,.6);padding:10px;display:flex;flex-direction:column;gap:8px}
 #tcard .qn{font:700 15px var(--f-display);color:var(--gold-hi);flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #tcard .row button{padding:4px 8px}
@@ -559,30 +563,41 @@ document.addEventListener('focusout',()=>setTimeout(()=>{if(panelPending&&!typin
 /* ---------- turn order strip (top of the map) ---------- */
 // Players see who's up, the order, portraits and PC health. The GM also sees enemy health, hidden tokens and the turn controls.
 function orderVis(t){return!!t&&(S.gm||t.kind==='pc'||cellVisible(t.x,t.y));}
+const CAP=`<svg class="cap" viewBox="0 0 30 46" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M29 4 H18 C9 4 4 10 4 17 C4 23 9 26 13 23 C16 20 14 15 10 16"/><path d="M29 42 H20 C14 42 11 38 12 34"/><path d="M29 4 V42"/><path d="M22 10 C17 12 15 18 18 24 C20 29 26 30 29 28"/></g><circle cx="10" cy="16.5" r="1.6" fill="currentColor"/></svg>`;
 function portrait(t,cur,setup){const st=stats(t),pc=t.kind==='pc';const dead=isDead(t)||(pc&&+st.maxHp>0&&+st.hp<=0);
  const showHp=+st.maxHp>0&&(pc||S.gm);const f=showHp?Math.max(0,Math.min(1,(+st.hp||0)/st.maxHp)):0;const conds=t.cond||[];
- const ini=t.init==null?'':String(t.init);
- const tip=[st.name,showHp?`HP ${st.hp}/${st.maxHp}`:'',S.gm&&st.ac!=null&&st.ac!==''?'AC '+st.ac:'',ini!==''?'Init '+ini:'',conds.join(', '),t.hidden?'hidden from players':''].filter(Boolean).join(' · ');
- return`<div class="po${cur?' cur':''}${t.id===S.sel?' sel':''}${pc?'':' foe'}${dead?' dead':''}" data-pick="${esc(t.id)}" title="${esc(tip)}">
- <div class="face" style="background:${esc(t.color)}">${esc(label(t))}${!setup&&ini!==''?`<span class="ini">${esc(ini)}</span>`:''}${conds.length?`<span class="cd">${conds.length}</span>`:''}${t.hidden?'<span class="hid">👁</span>':''}</div>
- <div class="nm">${esc(st.name)}</div><div class="hb${showHp?'':' none'}"><i style="width:${f*100}%;background:${f>.5?'var(--ok)':f>.25?'var(--warn)':'var(--blood)'}"></i></div>
- ${setup?(canEdit(t)?`<input type="number" inputmode="numeric" data-init="${esc(t.id)}" value="${esc(ini)}" placeholder="init" aria-label="Initiative for ${esc(st.name)}">`:`<span class="iv">${esc(ini===''?'–':ini)}</span>`):''}</div>`;}
+ const ini=t.init==null?'':String(t.init);const drag=S.gm&&!setup;
+ const col=String(t.color||'#555');
+ const tip=[st.name,showHp?`HP ${st.hp}/${st.maxHp}`:'',conds.join(', '),t.hidden?'hidden from players':'',drag?'drag to change the order':''].filter(Boolean).join(' · ');
+ return`<div class="po${cur?' cur':''}${t.id===S.sel?' sel':''}${pc?'':' foe'}${dead?' dead':''}" data-pick="${esc(t.id)}" title="${esc(tip)}"${drag?' draggable="true"':''}>
+ <div class="face" style="background:linear-gradient(160deg,${esc(col)} 0%,${esc(col)} 45%,#0d0c0a 130%)">${esc(label(t))}${conds.length?'<span class="cd"></span>':''}${t.hidden?'<span class="hid">👁</span>':''}${showHp?`<span class="hb"><i style="width:${f*100}%;background:${f>.5?'var(--ok)':f>.25?'var(--warn)':'var(--blood)'}"></i></span>`:''}</div>
+ ${setup?(canEdit(t)?`<input type="number" inputmode="numeric" data-init="${esc(t.id)}" value="${esc(ini)}" placeholder="init" aria-label="Initiative for ${esc(st.name)}">`:`<span class="iv">${esc(ini===''?'–':ini)}</span>`):(pc||cur?`<span class="car">${cur?'▲':'△'}</span>`:'')}</div>`;}
 function renderOrder(){const el=$('#order');const I=(S.meta&&S.meta.init)||{on:false,order:[],turn:0,round:1};
  const html=(()=>{if(!S.meta)return'';
   if(I.on){const cur=curTurnId();const ids=(I.order||[]).filter(id=>orderVis(S.tokens[id]));
    if(S.oMin)return`<button class="mini" data-act="omax" title="Show the turn order">⚔ Round ${I.round}${cur&&S.tokens[cur]&&orderVis(S.tokens[cur])?' · '+esc(stats(S.tokens[cur]).name):''} ▾</button>`;
    const extra=S.gm?Object.values(S.tokens).filter(t=>!(I.order||[]).includes(t.id)&&!isDead(t)&&(t.kind==='pc'||cellOpen(t.x,t.y))).length:0;
-   return`<div class="bar"><div class="rnd">ROUND<b>${I.round}</b></div><div class="rail">${ids.map(id=>portrait(S.tokens[id],id===cur,false)).join('')}</div>
-   ${S.gm?`<div class="ctl"><div class="row"><button data-act="prev" title="Previous turn">◂</button><button class="pri" data-act="next">Next ▸</button><button data-act="omin" title="Shrink the turn order">▴</button></div>
-   <div class="row"><button data-act="sortinit" title="Re-sort by initiative and add anyone new">${extra?`Add ${extra} new`:'Re-sort'}</button><button class="bad" data-act="endcombat">End</button></div></div>`
-   :`<div class="ctl"><button data-act="omin" title="Shrink the turn order">▴</button></div>`}</div>`;}
+   return`<div class="bar">${CAP}<div class="rail">${ids.map(id=>portrait(S.tokens[id],id===cur,false)).join('')}</div>${CAP.replace('class="cap"','class="cap r"')}
+   <div class="ctl"><div class="rd">ROUND ${I.round}</div>${S.gm?`<button class="pri" data-act="next">Next ▸</button><button data-act="omenu" title="More turn controls">⋯${extra?' •':''}</button>
+   ${S.oMenu?`<div class="menu"><button data-act="prev">◂ Previous turn</button><button data-act="sortinit">${extra?`Add ${extra} new to the order`:'Re-sort by initiative'}</button><button data-act="omin">▴ Shrink this bar</button><button class="bad" data-act="endcombat">End combat</button></div>`:''}`
+   :`<button data-act="omin" title="Shrink">▴</button>`}</div></div>`;}
   const toks=Object.values(S.tokens).filter(t=>!isDead(t)&&orderVis(t)).sort((a,b)=>(+b.init||-99)-(+a.init||-99));
   if(!toks.length)return'';
   if(S.oMin)return`<button class="mini" data-act="omax" title="Show initiative">⚔ Initiative ▾</button>`;
-  return`<div class="bar"><div class="rnd">INIT<b>⚔</b></div><div class="rail">${toks.map(t=>portrait(t,false,true)).join('')}</div>
-  <div class="ctl">${S.gm?`<div class="row"><button data-act="rollfoes" title="Roll d20 initiative for every enemy the players can see that has none yet">🎲 Enemies</button><button data-act="omin" title="Shrink">▴</button></div><button class="pri" data-act="startcombat">${S.meta.live===false?'Start &amp; reveal':'Start combat'}</button>`
+  return`<div class="bar">${CAP}<div class="rail">${toks.map(t=>portrait(t,false,true)).join('')}</div>${CAP.replace('class="cap"','class="cap r"')}
+  <div class="ctl"><div class="rd">INITIATIVE</div>${S.gm?`<button class="pri" data-act="startcombat">${S.meta.live===false?'Start &amp; reveal':'Start combat'}</button><button data-act="rollfoes" title="Roll d20 initiative for every enemy the players can see that has none yet">🎲 Enemies</button><button data-act="omin" title="Shrink">▴</button>`
    :`<button data-act="omin" title="Shrink">▴</button>`}</div></div>`;})();
  if(el._h!==html){el._h=html;el.innerHTML=html;el.hidden=!html;const r=el.querySelector('.rail'),c=el.querySelector('.po.cur');if(r&&c&&(c.offsetLeft<r.scrollLeft||c.offsetLeft+c.offsetWidth>r.scrollLeft+r.clientWidth))r.scrollLeft=c.offsetLeft-r.clientWidth/2+c.offsetWidth/2;}}
+// GM drags a portrait to change the turn order (e.g. for story reasons). The current turn stays with whoever has it.
+(function(){const o=$('#order');let dragId=null;const clr=()=>o.querySelectorAll('.drop-l,.drop-r').forEach(x=>x.classList.remove('drop-l','drop-r'));
+ o.addEventListener('dragstart',e=>{const p=e.target.closest&&e.target.closest('.po[draggable]');if(!p)return;dragId=p.dataset.pick;p.classList.add('dragging');try{e.dataTransfer.setData('text/plain',dragId);e.dataTransfer.effectAllowed='move';}catch(err){}});
+ o.addEventListener('dragover',e=>{const p=dragId&&e.target.closest('.po');if(!p)return;e.preventDefault();clr();const r=p.getBoundingClientRect();if(p.dataset.pick!==dragId)p.classList.add(e.clientX<r.left+r.width/2?'drop-l':'drop-r');});
+ o.addEventListener('dragleave',e=>{if(!o.contains(e.relatedTarget))clr();});
+ o.addEventListener('dragend',()=>{dragId=null;clr();o.querySelectorAll('.dragging').forEach(x=>x.classList.remove('dragging'));});
+ o.addEventListener('drop',e=>{const p=dragId&&e.target.closest('.po');const id=dragId;dragId=null;clr();if(!p||!S.gm||!S.meta||!S.meta.init||!S.meta.init.on)return;e.preventDefault();
+  const tgt=p.dataset.pick;if(tgt===id)return;const r=p.getBoundingClientRect();const after=e.clientX>=r.left+r.width/2;
+  const I=S.meta.init;const cur=curTurnId();const ord=I.order.filter(x=>x!==id);let k=ord.indexOf(tgt);if(k<0)return;ord.splice(after?k+1:k,0,id);
+  I.order=ord;I.turn=Math.max(0,ord.indexOf(cur));saveMeta(true);changed();toast('Turn order changed.');});})();
 // GM quick card: click a portrait to manage that combatant without leaving the map.
 function renderCard(){const el=$('#tcard');const t=S.gm&&S.cardOn&&S.sel&&S.tokens[S.sel];
  if(!t){el.hidden=true;if(el.innerHTML)el.innerHTML='',el._h='';return;}
@@ -675,9 +690,11 @@ function onPanelClick(e){
  if(b.dataset.brush!=null){S.brush=b.dataset.brush;renderPanel(true);return;}
  if(b.dataset.preset){const p=PRESETS.find(p=>p[0]===b.dataset.preset);const cnt=$('#nCount')?+$('#nCount').value||1:1;S.npc={name:p[0],hp:p[1],ac:p[2],speed:p[3],size:p[4],count:cnt,hidden:$('#nHid')&&$('#nHid').checked};renderPanel(true);return;}
  const I=S.meta&&(S.meta.init=S.meta.init||{on:false,order:[],turn:0,round:1});
+ if(['prev','sortinit','endcombat'].includes(b.dataset.act))S.oMenu=false;
  switch(b.dataset.act){
   case'min':S.min=!S.min;renderPanel(true);setTimeout(resize,0);break;
-  case'omin':case'omax':S.oMin=b.dataset.act==='omin';lsSet('rtm.map.omin',S.oMin?'1':null);renderPanel(true);break;
+  case'omenu':S.oMenu=!S.oMenu;renderPanel(true);break;
+  case'omin':case'omax':S.oMenu=false;S.oMin=b.dataset.act==='omin';lsSet('rtm.map.omin',S.oMin?'1':null);renderPanel(true);break;
   case'cardx':S.cardOn=false;renderPanel(true);break;
   case'tokentab':S.tab='token';S.min=false;S.cardOn=false;renderPanel(true);break;
   case'rollfoes':{const f=Object.values(S.tokens).filter(x=>x.kind!=='pc'&&!x.hidden&&!isDead(x)&&cellOpen(x.x,x.y));const todo=f.filter(x=>x.init==null||x.init==='');const go=todo.length?todo:f;
