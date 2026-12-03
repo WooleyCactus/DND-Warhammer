@@ -95,13 +95,11 @@ button.typ{all:unset;cursor:pointer;color:var(--gold);text-decoration:underline 
 .po.t-boss{margin:0 5px}
 .po.t-boss .face{width:52px;height:66px;border:2px solid var(--gold-hi);box-shadow:0 0 0 2px #5E0F12,0 0 0 4px #B3262A,0 0 12px rgba(179,38,42,.7),inset 0 -20px 20px rgba(0,0,0,.5)}
 .po .crest{position:absolute;top:-16px;left:50%;transform:translateX(-50%);width:60px;height:22px;z-index:2;pointer-events:none;filter:drop-shadow(0 1px 2px #000)}
-.po.t-boss.cur .face{border-color:#fff;box-shadow:0 0 0 2px #5E0F12,0 0 0 4px #ff3a3a,0 0 22px rgba(255,60,60,.95),inset 0 -20px 20px rgba(0,0,0,.5);animation:bossBeat 1.1s ease-in-out infinite}
-.po.t-boss.nxt .face{animation:bossNext 1.6s ease-in-out infinite}
-.po.t-boss.nxt .crest{animation:crestNext 1.6s ease-in-out infinite}
-.po .nx{position:absolute;bottom:-14px;font:700 9px var(--f-display);letter-spacing:.12em;color:#ff6a6a;text-shadow:0 0 4px #000,0 0 6px rgba(255,40,40,.8)}
-@keyframes bossNext{0%,100%{box-shadow:0 0 0 2px #5E0F12,0 0 0 4px #B3262A,0 0 8px rgba(179,38,42,.5),inset 0 -20px 20px rgba(0,0,0,.5)}50%{box-shadow:0 0 0 2px #5E0F12,0 0 0 4px #ff3a3a,0 0 26px 5px rgba(255,40,40,.9),inset 0 -20px 20px rgba(0,0,0,.5)}}
-@keyframes crestNext{0%,100%{transform:translateX(-50%) scale(1)}50%{transform:translateX(-50%) scale(1.14)}}
-@keyframes bossBeat{0%,100%{transform:translateY(3px) scale(1)}50%{transform:translateY(3px) scale(1.05)}}
+.po.t-boss.cur .face{border-color:#fff}
+.po.t-boss:not(.dead) .face{animation:bossPulse 2.2s ease-in-out infinite}
+.po.t-boss:not(.dead) .crest{animation:crestPulse 2.2s ease-in-out infinite}
+@keyframes bossPulse{0%,100%{box-shadow:0 0 0 2px #5E0F12,0 0 0 4px #B3262A,0 0 8px rgba(179,38,42,.5),inset 0 -20px 20px rgba(0,0,0,.5)}50%{box-shadow:0 0 0 2px #5E0F12,0 0 0 4px #ff3a3a,0 0 24px 4px rgba(255,40,40,.85),inset 0 -20px 20px rgba(0,0,0,.5)}}
+@keyframes crestPulse{0%,100%{transform:translateX(-50%) scale(1)}50%{transform:translateX(-50%) scale(1.1)}}
 @media (prefers-reduced-motion:reduce){.po.t-boss .face,.po.t-boss .crest{animation:none!important}}
 #tcard{position:absolute;right:10px;top:104px;width:310px;max-width:calc(100% - 20px);max-height:calc(100% - 120px);overflow:auto;z-index:3;background:rgba(27,24,21,.94);border:1px solid var(--gold-dk);box-shadow:0 8px 28px rgba(0,0,0,.6);padding:10px;display:flex;flex-direction:column;gap:8px}
 #tcard .qn{font:700 15px var(--f-display);color:var(--gold-hi);flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -650,23 +648,22 @@ function threat(t){if(!t||t.kind==='pc')return'';if(['fod','std','eli','boss'].i
  if(b.legendary)return'boss';const cr=crNum(b.cr),L=partyLvl();if(isNaN(cr))return'std';return cr>=L+3?'boss':cr>=L-1?'eli':cr<Math.max(1,L/4)?'fod':'std';}
 const TIER_NAME={fod:'Fodder',std:'',eli:'Elite',boss:'Boss'};
 const CREST=`<svg class="crest" viewBox="0 0 60 22" aria-hidden="true"><path d="M4 21 L9 6 L14 15 L20 2 L25 13 L30 0 L35 13 L40 2 L46 15 L51 6 L56 21 Z" fill="#7a1015" stroke="#EBCB7A" stroke-width="1.3" stroke-linejoin="round"/><circle cx="30" cy="14" r="5.2" fill="#E8DEC6" stroke="#1a0a0a" stroke-width=".8"/><rect x="27.4" y="17.2" width="5.2" height="3" rx=".8" fill="#E8DEC6" stroke="#1a0a0a" stroke-width=".6"/><circle cx="28.1" cy="13.8" r="1.3" fill="#1a0a0a"/><circle cx="31.9" cy="13.8" r="1.3" fill="#1a0a0a"/></svg>`;
-function portrait(t,cur,setup,nxt){const st=stats(t),pc=t.kind==='pc';const dead=isDead(t)||(pc&&+st.maxHp>0&&+st.hp<=0);
+function portrait(t,cur,setup){const st=stats(t),pc=t.kind==='pc';const dead=isDead(t)||(pc&&+st.maxHp>0&&+st.hp<=0);
  const showHp=+st.maxHp>0&&(pc||S.gm);const f=showHp?Math.max(0,Math.min(1,(+st.hp||0)/st.maxHp)):0;const conds=t.cond||[];
  const ini=t.init==null?'':String(t.init);const drag=S.gm&&!setup;
  const col=String(t.color||'#555');
  const tier=threat(t),b=beastOf(t),fc=b&&FAC_COL[b.faction];
  const tip=[fullName(st),TIER_NAME[tier]&&(t.tier?TIER_NAME[tier]:TIER_NAME[tier]+(b?` (CR ${b.cr})`:'')),b&&RTM_BESTIARY.faction(b.faction)&&RTM_BESTIARY.faction(b.faction).name,showHp?`HP ${st.hp}/${st.maxHp}`:'',conds.join(', '),t.hidden?'hidden from players':'',drag?'drag to change the order':''].filter(Boolean).join(' · ');
- return`<div class="po${cur?' cur':''}${t.id===S.sel?' sel':''}${pc?'':' foe t-'+tier}${dead?' dead':''}${nxt&&!dead?' nxt':''}" data-pick="${esc(t.id)}" title="${esc(tip)}"${drag?' draggable="true"':''}>
+ return`<div class="po${cur?' cur':''}${t.id===S.sel?' sel':''}${pc?'':' foe t-'+tier}${dead?' dead':''}" data-pick="${esc(t.id)}" title="${esc(tip)}"${drag?' draggable="true"':''}>
  <div class="face${!pc&&RTM_BESTIARY.img(t.typeId)?' img':''}" style="background:${!pc&&RTM_BESTIARY.img(t.typeId)?`url('${esc(RTM_BESTIARY.img(t.typeId))}') 50% 30%/130% auto no-repeat,`:''}linear-gradient(160deg,${esc(col)} 0%,${esc(col)} 45%,#0d0c0a 130%)">${label(t).length>3?`<span class="ln">${esc(label(t))}</span>`:esc(label(t))}${fc?`<span class="fac" style="background:${fc}"></span><span class="fx">${RTM_BESTIARY.glyph(b.faction)}</span>`:''}${conds.length?'<span class="cd"></span>':''}${t.hidden?'<span class="hid" title="Hidden from players">🕶</span>':''}${showHp?`<span class="hb"><i style="width:${f*100}%;background:${f>.5?'var(--ok)':f>.25?'var(--warn)':'var(--blood)'}"></i></span>`:''}</div>
- ${setup?(canEdit(t)?`<input type="number" inputmode="numeric" data-init="${esc(t.id)}" value="${esc(ini)}" placeholder="init" aria-label="Initiative for ${esc(st.name)}">`:`<span class="iv">${esc(ini===''?'–':ini)}</span>`):(pc||cur?`<span class="car">${cur?'▲':'△'}</span>`:tier==='boss'&&nxt&&!dead?'<span class="nx">NEXT</span>':'')}${tier==='boss'&&!dead?CREST:''}</div>`;}
+ ${setup?(canEdit(t)?`<input type="number" inputmode="numeric" data-init="${esc(t.id)}" value="${esc(ini)}" placeholder="init" aria-label="Initiative for ${esc(st.name)}">`:`<span class="iv">${esc(ini===''?'–':ini)}</span>`):(pc||cur?`<span class="car">${cur?'▲':'△'}</span>`:'')}${tier==='boss'&&!dead?CREST:''}</div>`;}
 function renderOrder(){const el=$('#order');const I=(S.meta&&S.meta.init)||{on:false,order:[],turn:0,round:1};
  const html=(()=>{if(!S.meta)return'';
   if(I.on){const cur=curTurnId();const ids=(I.order||[]).filter(id=>orderVis(S.tokens[id]));
    if(S.oMin)return`<button class="mini" data-act="omax" title="Show the turn order">⚔ Round ${I.round}${cur&&S.tokens[cur]&&orderVis(S.tokens[cur])?' · '+esc(stats(S.tokens[cur]).name):''} ▾</button>`;
    const extra=S.gm?Object.values(S.tokens).filter(t=>!(I.order||[]).includes(t.id)&&!isDead(t)&&(t.kind==='pc'||cellOpen(t.x,t.y))).length:0;
-   const live=ids.filter(id=>!isDead(S.tokens[id])||id===cur);const nx=live.length>1?live[(live.indexOf(cur)+1)%live.length]:null;
    const hasBoss=ids.some(id=>threat(S.tokens[id])==='boss'&&!isDead(S.tokens[id]));
-   return`<div class="bar">${CAP}<div class="rail${hasBoss?' boss':''}">${ids.map(id=>portrait(S.tokens[id],id===cur,false,id===nx)).join('')}</div>${CAP.replace('class="cap"','class="cap r"')}
+   return`<div class="bar">${CAP}<div class="rail${hasBoss?' boss':''}">${ids.map(id=>portrait(S.tokens[id],id===cur,false)).join('')}</div>${CAP.replace('class="cap"','class="cap r"')}
    <div class="ctl"><div class="rd">ROUND ${I.round}</div>${S.gm?`<button class="pri" data-act="next">Next ▸</button><button data-act="omenu" title="More turn controls">⋯${extra?' •':''}</button>
    ${S.oMenu?`<div class="menu"><button data-act="prev">◂ Previous turn</button><button data-act="sortinit">${extra?`Add ${extra} new to the order`:'Re-sort by initiative'}</button><button data-act="omin">▴ Shrink this bar</button><button class="bad" data-act="endcombat">End combat</button></div>`:''}`
    :`<button data-act="omin" title="Shrink">▴</button>`}</div></div>`;}
