@@ -132,7 +132,7 @@ details>summary{cursor:pointer;color:var(--muted);font-size:13px}
 .voxw .box{display:flex;flex-direction:column;gap:10px}
 .cx-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px}
 .cx{background:var(--sunk);border:1px solid var(--line);border-left:3px solid var(--rc,#A0957D);padding:8px 10px;display:flex;flex-direction:column;gap:3px}
-.cx b{color:var(--ink)}.cx .st{font:13px var(--f-mono);color:var(--gold-hi)}.cx .ds{font-size:13px;color:var(--muted)}
+.cx b{color:var(--ink)}.cx .st{font:600 14px var(--f-mono);color:var(--gold-hi)}.cx .ds{font-size:13px;color:var(--muted)}
 .cx .pp{display:flex;flex-wrap:wrap;gap:4px}.cx .pp span{font-size:11px;border:1px solid var(--line);padding:0 5px;color:var(--muted)}
 .cx .rr{font-size:11px;letter-spacing:.08em;text-transform:uppercase}
 .cx .cx-img{height:120px;position:relative;display:grid;place-items:center;margin:-8px -10px 4px;background:radial-gradient(circle at 50% 40%,rgba(200,162,74,.12),transparent 70%),#0e0c0a;border-bottom:1px solid var(--line);overflow:hidden}
@@ -657,9 +657,21 @@ function codexItems(){const C=G.cx;const q=iN(C.q);
  return [...((G.catalog&&G.catalog.items)||[]),...G.hb.map(c=>c.cat==='weapon'&&c.base?hbWeapon(c):c)].filter(c=>c.cat!=='money')
   .filter(c=>(!C.rar||(c.rarity||'common')===C.rar)&&(!C.src||(C.src==='hb'?c.hb:C.src==='std'?!c.hb&&c.cat!=='curio':c.cat==='curio'))&&(!q||iN(c.name).includes(q)||iN(c.desc).includes(q)||iN(c.base5e).includes(q)||iN(c.cls).includes(q)||(c.props||[]).some(p=>iN(p).includes(q))));}
 function costText(c){if(c.hb)return 'Homebrew · price: your call';if(c.cat==='curio')return '';return c.cost==null?(c.rarity==='legendary'||c.rarity==='veryrare'?'Not for sale':''):'₮ '+Number(c.cost).toLocaleString();}
-function statLine(c){if(c.use){const u=c.use;return [u.dmg&&`${esc(u.dmg)} ${esc(u.dt||'')}`.trim(),u.heal&&`heals ${esc(u.heal)}`,u.temp&&`${esc(u.temp)} temp HP`,u.r&&esc(u.r),u.area&&esc(u.area),u.save&&`${esc(u.save)} save${u.half?' (half)':''}`,u.dur&&esc(u.dur)].filter(Boolean).join(' · ')||'';}if(c.cat==='weapon'&&c.dice){const b=+c.bonus||0;return `${b?`+${b} · `:''}${esc(c.dice)}${b?'+'+b:''} ${esc(c.dtype||'')}${c.range?` · ${esc(c.range)} ft`:' · melee'}${c.clip?` · clip ${esc(c.clip)}`:''}`;}
+function statLine(c){if(c.use){const u=c.use;return [u.dmg&&`${esc(u.dmg)} ${esc(u.dt||(/^\+/.test(u.dmg)?'damage':''))}`.trim(),u.heal&&`heals ${esc(u.heal)}`,u.temp&&`${esc(u.temp)} temp HP`,u.r&&esc(u.r),u.area&&esc(u.area),u.save&&`${esc(u.save)} save${u.half?' (half)':''}`,u.dur&&esc(u.dur)].filter(Boolean).join(' · ')||'';}if(c.cat==='weapon'&&c.dice){const b=+c.bonus||0;return `${b?`+${b} · `:''}${esc(c.dice)}${b?'+'+b:''} ${esc(c.dtype||'')}${c.range?` · ${esc(c.range)} ft`:' · melee'}${c.clip?` · clip ${esc(c.clip)}`:''}`;}
  if(Array.isArray(c.armour)){const [a,cap]=c.armour;return `AC ${a}${cap>=99?' + Dex':cap>0?` + Dex (max ${cap})`:''}`;}
- if(c.d20||c.d13)return c.d20?`Enemy loot d20: ${c.d20}`:`Special curio d13: ${c.d13}`;return '';}
+ if(c.d20||c.d13)return c.d20?`Enemy loot d20: ${c.d20}`:`Special curio d13: ${c.d13}`;return descStat(c);}
+/* headline for items with no structured stats: read the main number out of the rules text (shields, armour pieces, attachments, relics) */
+const SLOT_LABEL={helm:'Helm',pauldrons:'Pauldrons',bracers:'Bracers',gloves:'Gloves',belt:'Belt',ring:'Ring',legs:'Greaves',pants:'Greaves',greaves:'Greaves',boots:'Boots',chest:'Chest',curio:'Curio',shield:'Shield'};
+function descStat(c){const d=String(c.desc||'');const out=[];let x;
+ if(c.slot&&SLOT_LABEL[c.slot])out.push(SLOT_LABEL[c.slot]);else if(c.cat==='armour'&&/shield/i.test(c.name))out.push('Shield');
+ if((x=d.match(/(?:^|, |\. )\+(\d+) AC\b/)))out.push(`+${x[1]} AC`);
+ if((x=d.match(/\+(\d+) to (?:attack rolls|hit)\b/)))out.push(`+${x[1]} to hit`);
+ if((x=d.match(/\+(\d+) to psychic power/)))out.push(`+${x[1]} psychic power`);
+ if((x=d.match(/\bResistance to (\w+) damage/i)))out.push(`Resist ${x[1].toLowerCase()}`);
+ if((x=d.match(/\bSpeed \+(\d+) ft/i)))out.push(`+${x[1]} ft speed`);
+ if((x=d.match(/\bdarkvision (\d+) ft/i)))out.push(`Darkvision ${x[1]} ft`);
+ if((x=d.match(/\bcast ([A-Z][\w ]+?) \(/)))out.push(esc(x[1]));
+ return out.join(' · ');}
 /* Codex picture: exact name, then a homebrew weapon's base, then the longest picture name inside the item name ("Worn Autogun" -> autogun) */
 function cxImg(c){if(!IMGS)loadImgs();let f=null;if(IMGS){const k=iN(c.name);f=IMGS[k]||(c.base&&IMGS[iN(c.base)])||null;
   if(!f){let best='';Object.keys(IMGS).forEach(x=>{if(x.length>=5&&x.length>best.length&&k.includes(x))best=x;});if(best)f=IMGS[best];}}

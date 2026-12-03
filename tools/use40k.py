@@ -47,6 +47,17 @@ U = {
  'Hellfire shells':     {'dmg':'+1d6', 'dt':'acid', 'eff':'Per hit; the weapon gains Toxic. One reload'},
  'Frag missile':        {'r':'Launcher', 'area':'Blast', 'dmg':'4d6', 'dt':'fire'},
  'Krak missile':        {'r':'Launcher', 'area':'One target', 'dmg':'6d10', 'dt':'force', 'eff':'Double vs vehicles and structures'},
+ # other items that deal damage (gear, armour pieces, attachments): shown on Codex and shop cards
+ 'Gun-bracer':          {'a':'Attack (pistol)', 'r':'30/90 ft', 'atk':1, 'dmg':'1d6', 'dt':'piercing', 'eff':'2 shots, then an action to reload. No free hand needed'},
+ 'Shock gauntlets':     {'a':'Unarmed strike', 'r':'Melee', 'atk':1, 'dmg':'1d6', 'dt':'lightning'},
+ 'Bionic arm':          {'a':'Unarmed strike', 'r':'Melee', 'atk':1, 'dmg':'1d6', 'dt':'bludgeoning'},
+ 'Servo-skull (combat)':{'a':'Bonus action', 'r':'30 ft', 'atk':1, 'dmg':'1d4', 'dt':'piercing', 'eff':'+4 to hit, Toxic. The skull has AC 13, 10 HP'},
+ 'Lascutter':           {'a':'Attack (improvised)', 'r':'Melee', 'atk':1, 'dmg':'2d6', 'dt':'fire', 'eff':'Disadvantage to hit'},
+ 'Bayonet':             {'a':'Attack', 'r':'Melee', 'atk':1, 'dmg':'1d4', 'dt':'piercing', 'eff':'Add Str to damage'},
+ 'Ring of the Burning Saint': {'a':'Action, 1/day', 'r':'150 ft', 'area':'20-ft radius', 'dmg':'8d6', 'dt':'fire', 'save':'DEX 15', 'half':1, 'eff':'Fireball (level 3)'},
+ 'Gauntlet of the Machine-Saint': {'a':'Action, 1/day', 'r':'Self', 'area':'100-ft line', 'dmg':'8d6', 'dt':'lightning', 'save':'DEX 15', 'half':1, 'eff':'Lightning Bolt (level 3)'},
+ 'Hot-shot cells':      {'dmg':'+2', 'eff':'Clip size halved'},
+ 'Monomolecular edge':  {'dmg':'+1'},
 }
 N = lambda s: re.sub(r'[^a-z0-9]', '', s.lower())
 BLOCK = ('/* USE40K-START */\nconst ITEM_USE=' + json.dumps({N(k): v for k, v in U.items()}, ensure_ascii=False, separators=(',', ':')) +
