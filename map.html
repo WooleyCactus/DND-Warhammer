@@ -49,7 +49,7 @@ main{position:relative;display:grid;grid-template-columns:1fr 340px;min-height:0
 #order .bar{pointer-events:auto;display:flex;align-items:flex-start;max-width:calc(100% - 16px);filter:drop-shadow(0 4px 10px rgba(0,0,0,.7))}
 #order .cap{flex:none;width:30px;height:46px;margin-top:2px;color:var(--gold)}
 #order .cap.r{transform:scaleX(-1)}
-#order .rail{position:relative;display:flex;gap:2px;align-items:flex-start;overflow-x:auto;min-width:0;padding:4px 2px 14px;scrollbar-width:thin}
+#order .rail{position:relative;display:flex;gap:2px;align-items:flex-start;overflow-x:auto;min-width:0;padding:4px 2px 16px;scrollbar-width:thin}
 #order .ctl{flex:none;display:flex;flex-direction:column;align-items:stretch;gap:3px;margin:4px 0 0 4px;position:relative}
 #order .ctl button{padding:3px 8px;font-size:12px;white-space:nowrap;background:rgba(27,24,21,.92)}
 #order .ctl button.pri{background:linear-gradient(180deg,var(--gold-hi),var(--gold))}
@@ -82,6 +82,26 @@ button.typ{all:unset;cursor:pointer;color:var(--gold);text-decoration:underline 
 .po.dragging{opacity:.4}
 .po input{width:44px;margin-top:3px;padding:1px 2px;text-align:center;font-size:12px;background:rgba(10,9,8,.9)}
 .po .iv{font:11px var(--f-mono);color:var(--muted);margin-top:3px;text-shadow:0 1px 2px #000}
+/* Threat tiers on enemy cards (Bestiary CR vs party level, or the GM's pick): fodder plain and small, elite ornate, boss a crimson-and-gold banner */
+.po .fx{position:absolute;left:2px;bottom:5px;font-size:10px;line-height:1;text-shadow:0 0 2px #000,0 0 3px #000;pointer-events:none}
+.po .fac{position:absolute;left:0;right:0;top:0;height:3px;pointer-events:none}
+.po.t-fod .face{width:38px;height:48px;margin-top:6px;border-width:1px;border-color:#7a3a36;filter:saturate(.7) brightness(.85)}
+.po.t-fod.cur .face{border:2px solid #fff;filter:none}
+#order .rail.boss{padding-top:18px}
+.po.t-eli .face{border:2px solid #C0303A;box-shadow:0 0 0 2px #1a1208,0 0 0 3px #b08a3c,inset 0 -18px 18px rgba(0,0,0,.45)}
+.po.t-eli::before,.po.t-eli::after{content:'';position:absolute;top:-3px;width:7px;height:7px;background:#d8b25a;transform:rotate(45deg);box-shadow:0 0 0 1px #1a1208;z-index:1}
+.po.t-eli::before{left:-3px}.po.t-eli::after{right:-3px}
+.po.t-boss{margin:0 5px}
+.po.t-boss .face{width:52px;height:66px;border:2px solid var(--gold-hi);box-shadow:0 0 0 2px #5E0F12,0 0 0 4px #B3262A,0 0 12px rgba(179,38,42,.7),inset 0 -20px 20px rgba(0,0,0,.5)}
+.po .crest{position:absolute;top:-16px;left:50%;transform:translateX(-50%);width:60px;height:22px;z-index:2;pointer-events:none;filter:drop-shadow(0 1px 2px #000)}
+.po.t-boss.cur .face{border-color:#fff;box-shadow:0 0 0 2px #5E0F12,0 0 0 4px #ff3a3a,0 0 22px rgba(255,60,60,.95),inset 0 -20px 20px rgba(0,0,0,.5);animation:bossBeat 1.1s ease-in-out infinite}
+.po.t-boss.nxt .face{animation:bossNext 1.6s ease-in-out infinite}
+.po.t-boss.nxt .crest{animation:crestNext 1.6s ease-in-out infinite}
+.po .nx{position:absolute;bottom:-14px;font:700 9px var(--f-display);letter-spacing:.12em;color:#ff6a6a;text-shadow:0 0 4px #000,0 0 6px rgba(255,40,40,.8)}
+@keyframes bossNext{0%,100%{box-shadow:0 0 0 2px #5E0F12,0 0 0 4px #B3262A,0 0 8px rgba(179,38,42,.5),inset 0 -20px 20px rgba(0,0,0,.5)}50%{box-shadow:0 0 0 2px #5E0F12,0 0 0 4px #ff3a3a,0 0 26px 5px rgba(255,40,40,.9),inset 0 -20px 20px rgba(0,0,0,.5)}}
+@keyframes crestNext{0%,100%{transform:translateX(-50%) scale(1)}50%{transform:translateX(-50%) scale(1.14)}}
+@keyframes bossBeat{0%,100%{transform:translateY(3px) scale(1)}50%{transform:translateY(3px) scale(1.05)}}
+@media (prefers-reduced-motion:reduce){.po.t-boss .face,.po.t-boss .crest{animation:none!important}}
 #tcard{position:absolute;right:10px;top:104px;width:310px;max-width:calc(100% - 20px);max-height:calc(100% - 120px);overflow:auto;z-index:3;background:rgba(27,24,21,.94);border:1px solid var(--gold-dk);box-shadow:0 8px 28px rgba(0,0,0,.6);padding:10px;display:flex;flex-direction:column;gap:8px}
 #tcard .qn{font:700 15px var(--f-display);color:var(--gold-hi);flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #tcard .row button{padding:4px 8px}
@@ -231,7 +251,7 @@ async function loadChars(){
   const test=new Set();
   (rows||[]).forEach(r=>{const d=r.data||{},src=d.src||{},st=d.state||{};const max=+src.maxHp||0;
    if(d.gmTest){test.add(r.id);if(!S.pin)return;}
-   out[r.id]={id:r.id,name:src.name||'Unnamed',maxHp:max,hp:st.hp==null?max:+st.hp,ac:src.ac,speed:+src.speed||30,test:!!d.gmTest,away:!!d.away};});
+   out[r.id]={id:r.id,name:src.name||'Unnamed',maxHp:max,hp:st.hp==null?max:+st.hp,ac:src.ac,speed:+src.speed||30,test:!!d.gmTest,away:!!d.away,lvl:(src.classes||[]).reduce((a,c)=>a+(+c.level||1),0)};});
   S.chars=out;S.testIds=test;
   if(S.wantRole){const w=S.wantRole;S.wantRole=null;const c=out[w];
    if(c&&w!==S.role&&(lsGet('rtm.key.'+S.code+'.'+w)||c.test&&S.pin)){S.role=w;lsSet('rtm.map.role.'+S.code,w);S.gm=false;if(S.tab==='gm')S.tab='token';loadMap();}}renderRole();ensureMyToken();ensurePartyTokens();changed();
@@ -600,27 +620,38 @@ document.addEventListener('focusout',()=>setTimeout(()=>{if(panelPending&&!typin
 // Players see who's up, the order, portraits and PC health. The GM also sees enemy health, hidden tokens and the turn controls.
 function orderVis(t){return!!t&&(S.gm||t.kind==='pc'||cellVisible(t.x,t.y));}
 const CAP=`<svg class="cap" viewBox="0 0 30 46" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M29 4 H18 C9 4 4 10 4 17 C4 23 9 26 13 23 C16 20 14 15 10 16"/><path d="M29 42 H20 C14 42 11 38 12 34"/><path d="M29 4 V42"/><path d="M22 10 C17 12 15 18 18 24 C20 29 26 30 29 28"/></g><circle cx="10" cy="16.5" r="1.6" fill="currentColor"/></svg>`;
-function portrait(t,cur,setup){const st=stats(t),pc=t.kind==='pc';const dead=isDead(t)||(pc&&+st.maxHp>0&&+st.hp<=0);
+// Threat tier for an enemy card: the GM's pick (token.tier) or the Bestiary CR against the party's average level.
+const FAC_COL={ork:'#5EA33A',eldar:'#3FC3B8',drukhari:'#8A4FD0',chaos:'#E0562A',daemon:'#FF8A2A',mutant:'#A8C23A',imperium:'#E6C04A',mechanicus:'#D8502E',civilian:'#9A9A9A',rakgol:'#A88A5A',yuvath:'#8C6CE0',stryxis:'#C89A4A',kroot:'#C8A05A',necron:'#3FE08A',tyranid:'#B05AE0',beast:'#A8885A',void:'#4A8AE0'};
+const crNum=c=>{const m=String(c==null?'':c).match(/^(\d+)\/(\d+)$/);return m?+m[1]/+m[2]:+c;};
+function partyLvl(){const L=Object.values(S.chars).filter(c=>!c.test&&!c.away&&c.lvl).map(c=>c.lvl);return L.length?L.reduce((a,b)=>a+b,0)/L.length:5;}
+function threat(t){if(!t||t.kind==='pc')return'';if(['fod','std','eli','boss'].includes(t.tier))return t.tier;const b=beastOf(t);if(!b)return'std';
+ if(b.legendary)return'boss';const cr=crNum(b.cr),L=partyLvl();if(isNaN(cr))return'std';return cr>=L+3?'boss':cr>=L-1?'eli':cr<Math.max(1,L/4)?'fod':'std';}
+const TIER_NAME={fod:'Fodder',std:'',eli:'Elite',boss:'Boss'};
+const CREST=`<svg class="crest" viewBox="0 0 60 22" aria-hidden="true"><path d="M4 21 L9 6 L14 15 L20 2 L25 13 L30 0 L35 13 L40 2 L46 15 L51 6 L56 21 Z" fill="#7a1015" stroke="#EBCB7A" stroke-width="1.3" stroke-linejoin="round"/><circle cx="30" cy="14" r="5.2" fill="#E8DEC6" stroke="#1a0a0a" stroke-width=".8"/><rect x="27.4" y="17.2" width="5.2" height="3" rx=".8" fill="#E8DEC6" stroke="#1a0a0a" stroke-width=".6"/><circle cx="28.1" cy="13.8" r="1.3" fill="#1a0a0a"/><circle cx="31.9" cy="13.8" r="1.3" fill="#1a0a0a"/></svg>`;
+function portrait(t,cur,setup,nxt){const st=stats(t),pc=t.kind==='pc';const dead=isDead(t)||(pc&&+st.maxHp>0&&+st.hp<=0);
  const showHp=+st.maxHp>0&&(pc||S.gm);const f=showHp?Math.max(0,Math.min(1,(+st.hp||0)/st.maxHp)):0;const conds=t.cond||[];
  const ini=t.init==null?'':String(t.init);const drag=S.gm&&!setup;
  const col=String(t.color||'#555');
- const tip=[fullName(st),showHp?`HP ${st.hp}/${st.maxHp}`:'',conds.join(', '),t.hidden?'hidden from players':'',drag?'drag to change the order':''].filter(Boolean).join(' · ');
- return`<div class="po${cur?' cur':''}${t.id===S.sel?' sel':''}${pc?'':' foe'}${dead?' dead':''}" data-pick="${esc(t.id)}" title="${esc(tip)}"${drag?' draggable="true"':''}>
- <div class="face${!pc&&RTM_BESTIARY.img(t.typeId)?' img':''}" style="background:${!pc&&RTM_BESTIARY.img(t.typeId)?`url('${esc(RTM_BESTIARY.img(t.typeId))}') 50% 30%/130% auto no-repeat,`:''}linear-gradient(160deg,${esc(col)} 0%,${esc(col)} 45%,#0d0c0a 130%)">${esc(label(t))}${conds.length?'<span class="cd"></span>':''}${t.hidden?'<span class="hid">👁</span>':''}${showHp?`<span class="hb"><i style="width:${f*100}%;background:${f>.5?'var(--ok)':f>.25?'var(--warn)':'var(--blood)'}"></i></span>`:''}</div>
- ${setup?(canEdit(t)?`<input type="number" inputmode="numeric" data-init="${esc(t.id)}" value="${esc(ini)}" placeholder="init" aria-label="Initiative for ${esc(st.name)}">`:`<span class="iv">${esc(ini===''?'–':ini)}</span>`):(pc||cur?`<span class="car">${cur?'▲':'△'}</span>`:'')}</div>`;}
+ const tier=threat(t),b=beastOf(t),fc=b&&FAC_COL[b.faction];
+ const tip=[fullName(st),TIER_NAME[tier]&&(t.tier?TIER_NAME[tier]:TIER_NAME[tier]+(b?` (CR ${b.cr})`:'')),b&&RTM_BESTIARY.faction(b.faction)&&RTM_BESTIARY.faction(b.faction).name,showHp?`HP ${st.hp}/${st.maxHp}`:'',conds.join(', '),t.hidden?'hidden from players':'',drag?'drag to change the order':''].filter(Boolean).join(' · ');
+ return`<div class="po${cur?' cur':''}${t.id===S.sel?' sel':''}${pc?'':' foe t-'+tier}${dead?' dead':''}${nxt&&!dead?' nxt':''}" data-pick="${esc(t.id)}" title="${esc(tip)}"${drag?' draggable="true"':''}>
+ <div class="face${!pc&&RTM_BESTIARY.img(t.typeId)?' img':''}" style="background:${!pc&&RTM_BESTIARY.img(t.typeId)?`url('${esc(RTM_BESTIARY.img(t.typeId))}') 50% 30%/130% auto no-repeat,`:''}linear-gradient(160deg,${esc(col)} 0%,${esc(col)} 45%,#0d0c0a 130%)">${esc(label(t))}${fc?`<span class="fac" style="background:${fc}"></span><span class="fx">${RTM_BESTIARY.glyph(b.faction)}</span>`:''}${conds.length?'<span class="cd"></span>':''}${t.hidden?'<span class="hid" title="Hidden from players">🕶</span>':''}${showHp?`<span class="hb"><i style="width:${f*100}%;background:${f>.5?'var(--ok)':f>.25?'var(--warn)':'var(--blood)'}"></i></span>`:''}</div>
+ ${setup?(canEdit(t)?`<input type="number" inputmode="numeric" data-init="${esc(t.id)}" value="${esc(ini)}" placeholder="init" aria-label="Initiative for ${esc(st.name)}">`:`<span class="iv">${esc(ini===''?'–':ini)}</span>`):(pc||cur?`<span class="car">${cur?'▲':'△'}</span>`:tier==='boss'&&nxt&&!dead?'<span class="nx">NEXT</span>':'')}${tier==='boss'&&!dead?CREST:''}</div>`;}
 function renderOrder(){const el=$('#order');const I=(S.meta&&S.meta.init)||{on:false,order:[],turn:0,round:1};
  const html=(()=>{if(!S.meta)return'';
   if(I.on){const cur=curTurnId();const ids=(I.order||[]).filter(id=>orderVis(S.tokens[id]));
    if(S.oMin)return`<button class="mini" data-act="omax" title="Show the turn order">⚔ Round ${I.round}${cur&&S.tokens[cur]&&orderVis(S.tokens[cur])?' · '+esc(stats(S.tokens[cur]).name):''} ▾</button>`;
    const extra=S.gm?Object.values(S.tokens).filter(t=>!(I.order||[]).includes(t.id)&&!isDead(t)&&(t.kind==='pc'||cellOpen(t.x,t.y))).length:0;
-   return`<div class="bar">${CAP}<div class="rail">${ids.map(id=>portrait(S.tokens[id],id===cur,false)).join('')}</div>${CAP.replace('class="cap"','class="cap r"')}
+   const live=ids.filter(id=>!isDead(S.tokens[id])||id===cur);const nx=live.length>1?live[(live.indexOf(cur)+1)%live.length]:null;
+   const hasBoss=ids.some(id=>threat(S.tokens[id])==='boss'&&!isDead(S.tokens[id]));
+   return`<div class="bar">${CAP}<div class="rail${hasBoss?' boss':''}">${ids.map(id=>portrait(S.tokens[id],id===cur,false,id===nx)).join('')}</div>${CAP.replace('class="cap"','class="cap r"')}
    <div class="ctl"><div class="rd">ROUND ${I.round}</div>${S.gm?`<button class="pri" data-act="next">Next ▸</button><button data-act="omenu" title="More turn controls">⋯${extra?' •':''}</button>
    ${S.oMenu?`<div class="menu"><button data-act="prev">◂ Previous turn</button><button data-act="sortinit">${extra?`Add ${extra} new to the order`:'Re-sort by initiative'}</button><button data-act="omin">▴ Shrink this bar</button><button class="bad" data-act="endcombat">End combat</button></div>`:''}`
    :`<button data-act="omin" title="Shrink">▴</button>`}</div></div>`;}
   const toks=Object.values(S.tokens).filter(t=>!isDead(t)&&orderVis(t)).sort((a,b)=>(+b.init||-99)-(+a.init||-99));
   if(!toks.length)return'';
   if(S.oMin)return`<button class="mini" data-act="omax" title="Show initiative">⚔ Initiative ▾</button>`;
-  return`<div class="bar">${CAP}<div class="rail">${toks.map(t=>portrait(t,false,true)).join('')}</div>${CAP.replace('class="cap"','class="cap r"')}
+  return`<div class="bar">${CAP}<div class="rail${toks.some(t=>threat(t)==='boss')?' boss':''}">${toks.map(t=>portrait(t,false,true)).join('')}</div>${CAP.replace('class="cap"','class="cap r"')}
   <div class="ctl"><div class="rd">INITIATIVE</div>${S.gm?`<button class="pri" data-act="startcombat">${S.meta.live===false?'Start &amp; reveal':'Start combat'}</button><button data-act="rollfoes" title="Roll d20 initiative for every enemy the players can see that has none yet">🎲 Enemies</button><button data-act="omin" title="Shrink">▴</button>`
    :`<button data-act="omin" title="Shrink">▴</button>`}</div></div>`;})();
  if(el._h!==html){el._h=html;el.innerHTML=html;el.hidden=!html;const r=el.querySelector('.rail'),c=el.querySelector('.po.cur');if(r&&c&&(c.offsetLeft<r.scrollLeft||c.offsetLeft+c.offsetWidth>r.scrollLeft+r.clientWidth))r.scrollLeft=c.offsetLeft-r.clientWidth/2+c.offsetWidth/2;}}
@@ -645,6 +676,7 @@ function renderCard(){const el=$('#tcard');const t=S.gm&&S.cardOn&&S.sel&&S.toke
  ${pc?'':`<div class="row"><input type="number" inputmode="numeric" data-dmg placeholder="amount" style="max-width:90px" value="${esc(S.dmgDraft||'')}"><button class="bad" data-act="dmg">Damage</button><button data-act="heal">Heal</button></div>`}
  <div class="chips">${CONDS.map(c=>`<button data-cond="${c}" class="${(t.cond||[]).includes(c)?'on':''}">${c}</button>`).join('')}</div>
  ${statCard()}
+ ${pc?'':`<label class="ck" style="font-size:13px;color:var(--muted)">Threat in the turn bar<select data-f="tier" style="flex:1">${[['','Auto'+(beastOf(t)?' (from CR '+esc(beastOf(t).cr)+')':'')],['fod','Fodder'],['std','Standard'],['eli','Elite'],['boss','Boss']].map(([v,n])=>`<option value="${v}" ${(t.tier||'')===v?'selected':''}>${n}</option>`).join('')}</select></label>`}
  <div class="row"><label class="ck"><input type="checkbox" data-flag="hidden" ${t.hidden?'checked':''}> Hidden from players</label><span style="flex:1"></span><button data-act="tokentab" title="Name, size, colour and more in the Token tab">More…</button></div>`;
  if(el._h!==html){el._h=html;el.innerHTML=html;}}
 function renderBanner(){const b=$('#banner');const id=curTurnId();const t=id&&S.tokens[id];const I=(S.meta||S.pmeta||{}).init;
