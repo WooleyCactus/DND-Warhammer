@@ -712,6 +712,9 @@ function vPc(id){const r=G.chars.find(x=>x.id===id);if(!r){G.drawer=null;return'
   <h2>Resources<span class="sp"></span></h2>${vRes(r,c)}
   <h2>Corruption &amp; Insanity<span class="sp"></span><label class="ck" style="font:13px var(--f-body);letter-spacing:0;text-transform:none" title="New effects land on their sheet without the pulsing alert, so they find out when they notice"><input type="checkbox" id="pcSneaky" ${G.sneaky?'checked':''}> Sneaky (no alert)</label></h2>
   ${vMeter(r,'corruption')}${vMeter(r,'insanity')}
+  <h2>Titles<span class="sp"></span><span class="n">earned deeds · decorate their turn-bar frame</span></h2>
+  ${(()=>{const T=Array.isArray(st.titles)?st.titles.filter(x=>typeof x==='string'&&x):[];return `${T.length?`<div class="row" style="flex-wrap:wrap">${T.map(x=>`<button class="sm" data-act="pctitlex" data-id="${esc(id)}" data-c="${esc(x)}" title="Remove this title">“${esc(x)}” ✕</button>`).join('')}</div>`:'<p class="muted" style="margin:0">No titles yet. 1 title adds laurels, 3 add a wax seal, 5 add a ribbon with the newest title.</p>'}`;})()}
+  <div class="row"><input id="pcTitleIn" placeholder="e.g. Hero of Footfall, Grox Wrangler" maxlength="40" style="flex:1"><button class="sm" data-act="pctitle" data-id="${esc(id)}">Grant title</button></div>
   <h2>Conditions<span class="sp"></span><span class="n">shows on their sheet</span></h2>
   <div class="row" style="flex-wrap:wrap">${PC_CONDS.map(k=>{const on=cs.some(x=>x===k||x.startsWith(k+' '));const ex=k==='Exhaustion'?cs.find(x=>/^Exhaustion/.test(x)):null;return `<button class="sm ${on?'on':''}" data-act="pccond" data-id="${esc(id)}" data-c="${k}">${ex?esc(ex)+' +1':k}</button>`;}).join('')}</div>
   ${cs.length?`<div class="row" style="flex-wrap:wrap">${cs.map(x=>`<button class="sm bad" data-act="pccondx" data-id="${esc(id)}" data-c="${esc(x)}" title="Remove">${esc(x)} ✕</button>`).join('')}</div>`:''}
@@ -1123,7 +1126,7 @@ root.addEventListener('change',e=>{const el=e.target;if(el.closest('#lock'))retu
  if((el.id==='gTheme'||el.id==='gSize')&&G.gen){G.gen.theme=$('#gTheme').value;G.gen.size=$('#gSize').value;}
 });
 root.addEventListener('keydown',e=>{
- if(e.key!=='Enter'||e.target.tagName!=='INPUT')return;const map={newGoal:'addgoal',newArc:'addarc',newClock:'addclock',newFac:'addfac',newNpc:'addnpc',pcCondIn:'pccond',newMs:'addms',lPin:null};
+ if(e.key!=='Enter'||e.target.tagName!=='INPUT')return;const map={newGoal:'addgoal',newArc:'addarc',newClock:'addclock',newFac:'addfac',newNpc:'addnpc',pcCondIn:'pccond',pcTitleIn:'pctitle',newMs:'addms',lPin:null};
  const a=map[e.target.id];if(a){e.preventDefault();const b=e.target.parentElement.querySelector(`[data-act=${a}]`);if(b)b.click();}});
 $('#drawer').addEventListener('click',e=>{if(e.target.id==='drawer')closeDrawer();});
 $('#drawer').addEventListener('focusout',e=>{if(e.target.id==='tkName')setTimeout(()=>{if(G.tkRen&&document.activeElement!==$('#tkName')){G.tkRen=null;render();}},0);});
@@ -1175,6 +1178,9 @@ root.addEventListener('click',async e=>{
    if(inp)inp.value='';break;}
   case'pccond':{let c=b.dataset.c;if(!c){const i=document.getElementById('pcCondIn');c=i&&i.value.trim().slice(0,40);if(!c)return;i.value='';}pcCond(b.dataset.id,c,false);break;}
   case'pccondx':pcCond(b.dataset.id,b.dataset.c,true);break;
+  case'pctitle':{const i=document.getElementById('pcTitleIn');const v=i&&i.value.trim().slice(0,40);if(!v)return;i.value='';
+   pcWrite(b.dataset.id,d=>{const T=Array.isArray(d.state.titles)?d.state.titles.filter(x=>typeof x==='string'&&x):[];if(!T.includes(v))T.push(v);d.state.titles=T;},d=>`${((d.src&&d.src.name)||'?').split(',')[0]} earned “${v}”.`);break;}
+  case'pctitlex':{const v=b.dataset.c;pcWrite(b.dataset.id,d=>{d.state.titles=(Array.isArray(d.state.titles)?d.state.titles:[]).filter(x=>x!==v);},d=>`Removed “${v}”.`);break;}
   case'pcinsp':{const r=G.allChars.find(x=>x.id===b.dataset.id);if(!r)break;const on=!((r.data||{}).state||{}).insp;pcWrite(b.dataset.id,d=>{d.state.insp=on;},d=>`${((d.src&&d.src.name)||'?').split(',')[0]}: Heroic Inspiration ${on?'given':'taken away'}.`);break;}
   case'pcmeter':{const k=b.dataset.k,n=+b.dataset.d,q=G.sneaky;pcWrite(b.dataset.id,d=>{d.state[k]=Math.max(0,Math.min(100,(+d.state[k]||0)+n));ladSync(d.state,k,q);});break;}
   case'showtest':G.showTest=!G.showTest;lsSet('rtm.gm.showtest',G.showTest?'1':null);filterChars();if(G.drawer&&G.drawer.type==='pc'&&!G.chars.some(r=>r.id===G.drawer.id))G.drawer=null;render();break;
