@@ -147,6 +147,10 @@ details>summary{cursor:pointer;color:var(--muted);font-size:13px}
 .bx-pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 20%}.bx-pic .ph{font-size:64px;opacity:.5}
 .bx-desc{font:italic 16px var(--f-body);color:var(--gold-hi);margin:4px 0 8px}.bx-p{font-size:15px;line-height:1.5;margin:0 0 6px}
 .bx-sb{background:var(--sunk);border:1px solid var(--line);border-top:3px solid #8a2b22;border-bottom:3px solid #8a2b22;padding:10px 14px;margin-top:10px}
+.ts{display:flex;flex-direction:column;gap:2px}.ts-row{display:flex;gap:8px;align-items:flex-start;padding:4px 0;border-bottom:1px solid var(--line);font-size:14px;line-height:1.35}
+.ts-row>div:first-child{flex:1}.ts-row .muted{font-size:12.5px}.ts-b{display:flex;gap:4px;flex:none}
+.ts-leg{align-items:center;gap:6px;background:var(--sunk);border:1px solid var(--gold-dk);padding:4px 8px}.pip{width:12px;height:12px;border-radius:50%;border:1px solid var(--gold);display:inline-block}.pip.on{background:var(--gold)}
+.fq{gap:4px;flex-wrap:wrap}.fq button{font-size:12px;padding:1px 7px}
 .bx-roll{position:sticky;bottom:0;margin-top:8px;padding:8px 10px;background:#2b1214;border:1px solid var(--blood);font:600 14px var(--f-mono)}
 nav.tabs{display:flex;gap:4px;margin-left:10px;flex-wrap:wrap}
 nav.tabs button{font:700 12px var(--f-display);letter-spacing:.08em;text-transform:uppercase;padding:6px 10px;background:transparent;border:1px solid var(--line);color:var(--muted);cursor:pointer}
@@ -354,6 +358,42 @@ async function setNpcAway(n,away){if(away)n.away=true;else delete n.away;dirty()
 function npcToken(n){return Object.values(mapToks()).find(t=>t.npcRef===n.id)||null;}
 // One card for anything with HP that the GM runs: quick damage/heal, conditions, initiative.
 const tokType=t=>t&&t.type&&t.type!==(t.name||'').replace(/\s*\d+$/,'')?t.type:'';
+/* Monster stat card in the Command Center: rollable attacks, use counters, legendary pool. token.sheet comes from the Bestiary
+   (same data the map's GM stat card uses, so counts stay in sync). Tokens placed before the Bestiary update fall back to their type. */
+const tokSheet=t=>t&&t.kind!=='pc'?(t.sheet||(RTM_BESTIARY.byId[t.typeId]||{}).sheet||null):null;
+const legIdx=sh=>sh?sh.abilities.findIndex(a=>a.n==='Legendary actions'):-1;
+const legCost=a=>{const m=String(a.n).match(/\(Costs (\d+)/);return m?+m[1]:1;};
+function sheetPut(t,fn){const sh=JSON.parse(JSON.stringify(tokSheet(t)));fn(sh.abilities);tokPut(Object.assign({},t,{sheet:sh}));}
+function tokRollTxt(a){const R=RTM_BESTIARY;let out=a.n.replace(/^(Bonus|Reaction|Legendary|Lair \(init 20\)): /,'').replace(/\s*\(.*\)$/,'')+': ';
+ if(a.t==='atk'||a.hit!=null){const d=1+Math.floor(Math.random()*20),tot=d+(+a.hit||0),c=d===20;out+=`to hit ${tot} (d20 ${d}${a.hit>=0?'+':''}${a.hit})${c?' CRIT!':d===1?' natural 1':''}`;
+  if(a.dmg){const x=R.roll(c?String(a.dmg).replace(/(\d*)d(\d+)/g,(m,n,dd)=>(2*(+(n||1)))+'d'+dd):a.dmg);out+=` · damage ${x.tot} ${x.txt}`;}return out;}
+ if(a.dmg){const x=R.roll(a.dmg);return out+`${x.tot} ${x.txt}`;}return out+'used';}
+// Roll (or use) ability i of token id: spends a recharge / per-day use, or legendary actions from the pool.
+function tokAbility(id,i,roll){const t=mapToks()[id];const sh=tokSheet(t);if(!sh)return;const a=sh.abilities[i];if(!a)return;
+ const isLeg=/^Legendary: /.test(a.n);const li=legIdx(sh);
+ if(isLeg&&li>=0){const pool=sh.abilities[li];const left=(+pool.uses||0)-(+pool.used||0);if(left<legCost(a)){toast(`Not enough legendary actions left (${left}).`);return;}}
+ if(a.t==='use'&&(+a.used||0)>=(+a.uses||1)){toast(`${a.n} is spent.`);return;}
+ G.tokRoll={id,txt:roll?tokRollTxt(a):a.n.replace(/^Legendary: /,'')+': used'};
+ if(isLeg&&li>=0)sheetPut(t,A=>{A[li].used=(+A[li].used||0)+legCost(a);});
+ else if(a.t==='use')sheetPut(t,A=>{A[i].used=(+A[i].used||0)+1;});
+ else render();}
+function vTokSheet(t){const sh=tokSheet(t);if(!sh)return'';const A=sh.abilities;const li=legIdx(sh);const b=RTM_BESTIARY.byId[t.typeId];
+ const rows=A.map((a,i)=>{if(i===li)return'';const used=+a.used||0,max=+a.uses||1,spent=a.t==='use'&&used>=max;const leg=/^Legendary: /.test(a.n);
+  const spec=a.hit!=null?` <span style="color:var(--gold-hi)">${a.hit>=0?'+':''}${esc(a.hit)}</span>${a.dmg?' · '+esc(a.dmg):''}`:a.dmg?` · ${esc(a.dmg)}`:'';
+  const canRoll=a.t==='atk'||a.hit!=null||!!a.dmg;
+  const btns=(a.t==='use'?`<button class="sm ${spent?'':'ghost'}" data-act="tuse" data-id="${esc(t.id)}" data-i="${i}" title="Click to mark one use; right side shows used / max">${spent?'Spent':used+'/'+max}</button>`:'')
+   +(canRoll?`<button class="sm" data-act="troll" data-id="${esc(t.id)}" data-i="${i}" ${spent?'disabled':''}>🎲 Roll</button>`:leg||a.t==='use'?`<button class="sm ghost" data-act="tspend" data-id="${esc(t.id)}" data-i="${i}" ${spent?'disabled':''}>Use</button>`:'');
+  return`<div class="ts-row" style="${spent?'opacity:.5':''}"><div><b>${esc(a.n)}</b>${spec}${a.text?`<div class="muted">${esc(a.text)}</div>`:''}</div><div class="ts-b">${btns}</div></div>`;}).join('');
+ const pool=li>=0?A[li]:null;const left=pool?(+pool.uses||0)-(+pool.used||0):0;
+ const lr=G.tokRoll&&G.tokRoll.id===t.id?`<div class="bx-roll">🎲 ${esc(G.tokRoll.txt)}</div>`:'';
+ return`<h2>Stat card<span class="sp"></span>${b?`<button class="sm ghost" data-act="dbeast" data-id="${esc(b.id)}">Full entry</button>`:''}<button class="sm ghost" data-act="treset" data-id="${esc(t.id)}" title="Clear every used counter (new encounter)">Reset uses</button></h2>
+  ${pool?`<div class="row ts-leg"><b>Legendary actions</b>${Array.from({length:+pool.uses||0},(_,k)=>`<span class="pip ${k<left?'on':''}"></span>`).join('')}<span class="muted">${left}/${pool.uses} left</span><span class="sp" style="flex:1"></span><button class="sm" data-act="tlegfill" data-id="${esc(t.id)}" title="Its turn started: regain all legendary actions">↺ Its turn: refill</button></div>`:''}
+  ${lr}<div class="ts">${rows}</div>${sh.tactics?`<p class="muted" style="margin:6px 0 0;font-size:13px"><b>Tactics.</b> ${esc(sh.tactics)}</p>`:''}`;}
+function foeQuick(t){const sh=tokSheet(t);if(!sh)return'';const A=sh.abilities;const li=legIdx(sh);
+ const atk=A.map((a,i)=>[a,i]).filter(([a])=>(a.t==='atk'||a.hit!=null)&&!/^(Legendary|Reaction|Lair)/.test(a.n)).slice(0,3);
+ const pool=li>=0?A[li]:null;const left=pool?(+pool.uses||0)-(+pool.used||0):0;
+ return`<div class="row fq">${atk.map(([a,i])=>`<button class="sm" data-act="troll" data-id="${esc(t.id)}" data-i="${i}" title="${esc(a.text||'')}">🎲 ${esc(a.n.replace(/\s*\(.*\)$/,''))}</button>`).join('')}${pool?`<span class="tag ${left?'main':''}" title="Legendary actions left">★ ${left}/${pool.uses}</span>`:''}</div>
+  ${G.tokRoll&&G.tokRoll.id===t.id?`<div class="bx-roll" style="position:static;font-size:13px;padding:4px 6px;margin-top:0">🎲 ${esc(G.tokRoll.txt)}</div>`:''}`;}
 function combatCard(t,o){const cur=curTurn()===t.id;const dead=t.maxHp&&t.hp<=0;
  return`<div class="pc" data-act="${o.act}" data-id="${esc(o.id)}" style="${cur?'border-color:var(--gold);background:#2a2216;':''}${dead||o.away?'opacity:.6;':''}">
   <div class="top">${o.pic?`<img src="${esc(o.pic)}" alt="" style="width:28px;height:28px;border-radius:50%;object-fit:cover;flex:none;border:1px solid var(--line)">`:''}<b>${esc(o.name)}</b>${o.away?'<span class="tag" title="Out of the party for combat">On ship</span>':''}${t.hidden?'<span title="Hidden from players">👁</span>':''}${cur?'<span class="tag main">Turn</span>':''}${dead?'<span class="tag bad">Down</span>':''}</div>
@@ -361,6 +401,7 @@ function combatCard(t,o){const cur=curTurn()===t.id;const dead=t.maxHp&&t.hp<=0;
   ${t.maxHp?hpBar(+t.hp||0,+t.maxHp):''}
   <div class="stats">${t.maxHp?`<span>HP <b>${t.hp??'?'}/${t.maxHp}</b></span>`:''}${t.ac!=null&&t.ac!==''?`<span>AC <b>${esc(t.ac)}</b></span>`:''}${t.init!=null&&t.init!==''?`<span>Init <b>${esc(t.init)}</b></span>`:''}${o.onMap===false?'<span>not on map</span>':''}</div>
   ${t.cond&&t.cond.length?`<div class="row">${t.cond.map(x=>`<span class="tag bad">${esc(x)}</span>`).join('')}</div>`:''}
+  ${o.kind==='t'?foeQuick(t):''}
   ${t.maxHp?`<div class="row"><input type="number" inputmode="numeric" class="qd" placeholder="amt" style="width:64px" aria-label="Amount"><button class="sm bad" data-act="${o.kind}dmg" data-id="${esc(o.id)}">− Damage</button><button class="sm" data-act="${o.kind}heal" data-id="${esc(o.id)}">+ Heal</button></div>`:''}</div>`;}
 function vParty(){
  const pcs=[...G.chars].sort((a,b)=>isAway(a)-isAway(b)).map(r=>{const c=charInfo(r);const t=tokenFor(c.id);const cur=t&&curTurn()===t.id;const away=isAway(r);
@@ -505,6 +546,7 @@ function vTok(id){const t=mapToks()[id];if(!t){G.drawer=null;return'';}const ref
    <label>AC<input type="number" data-t="ac" value="${esc(t.ac??'')}"></label><label>Speed (ft)<input type="number" step="5" data-t="speed" value="${esc(t.speed??30)}"></label><label>Initiative<input type="number" data-t="init" value="${esc(t.init??'')}"></label>
    <label>Size<select data-t="size">${[[1,'1 square'],[2,'2×2'],[3,'3×3'],[4,'4×4']].map(([v,l])=>`<option value="${v}" ${(t.size||1)==v?'selected':''}>${l}</option>`).join('')}</select></label></div>
   <div class="row"><input type="number" inputmode="numeric" class="qd" placeholder="amount" style="width:90px" aria-label="Amount"><button class="bad" data-act="tdmg" data-id="${esc(id)}">− Damage</button><button data-act="theal" data-id="${esc(id)}">+ Heal</button></div>
+  ${vTokSheet(t)}
   <h2>Conditions</h2><div class="row">${CONDS.map(c=>`<button class="sm ${(t.cond||[]).includes(c)?'on':''}" data-act="tcond" data-id="${esc(id)}" data-c="${c}">${c}</button>`).join('')}</div>
   <label class="ck"><input type="checkbox" data-tf="hidden" ${t.hidden?'checked':''}> Hidden from players</label>
   <label class="ck"><input type="checkbox" data-tf="free" ${t.free?'checked':''}> Players can move it</label>
@@ -1034,6 +1076,11 @@ root.addEventListener('click',async e=>{
   case'ditems':setTab('items');break;
   case'dcodex':setTab('codex');break;
   case'cxrar':G.cx.rar=b.dataset.v;render();break;
+  case'troll':tokAbility(b.dataset.id,+b.dataset.i,true);break;
+  case'tspend':tokAbility(b.dataset.id,+b.dataset.i,false);break;
+  case'tuse':{const t=mapToks()[b.dataset.id];const sh=tokSheet(t);if(!sh)break;const i=+b.dataset.i;sheetPut(t,A=>{const a=A[i];a.used=(+a.used||0)>=(+a.uses||1)?0:(+a.used||0)+1;});break;}
+  case'treset':{const t=mapToks()[b.dataset.id];if(!tokSheet(t))break;sheetPut(t,A=>A.forEach(a=>{a.used=0;}));G.tokRoll=null;break;}
+  case'tlegfill':{const t=mapToks()[b.dataset.id];const sh=tokSheet(t);const li=legIdx(sh);if(li<0)break;sheetPut(t,A=>{A[li].used=0;});toast('Legendary actions refilled.',true);break;}
   case'cxview':G.cx.view=b.dataset.v;try{localStorage.setItem('rtm.gm.cxview',b.dataset.v);}catch(err){}render();break;
   case'bxfac':G.bx.fac=b.dataset.v;render();break;
   case'bxcr':G.bx.cr=b.dataset.v;render();break;
