@@ -60,6 +60,13 @@ main{position:relative;display:grid;grid-template-columns:1fr 340px;min-height:0
 .po{flex:none;position:relative;display:flex;flex-direction:column;align-items:center;cursor:pointer}
 .po .face{position:relative;width:44px;height:56px;display:grid;place-items:center;font:700 15px var(--f-display);color:#fff;text-shadow:0 1px 2px #000,0 0 5px #000;border:2px solid #3FA9D8;box-shadow:inset 0 0 0 1px rgba(0,0,0,.6),inset 0 -18px 18px rgba(0,0,0,.45);overflow:hidden;transition:transform .12s}
 .po.foe .face{border-color:#C0303A}
+.po .face.img{place-items:end center;padding-bottom:1px;font-size:12px}
+.beast-pic{width:44px;height:44px;flex:none;border-radius:50%;object-fit:cover;border:2px solid var(--gold-dk);background:var(--sunk)}
+.beast-ph{width:44px;height:44px;flex:none;border-radius:50%;display:grid;place-items:center;font-size:20px;border:2px solid var(--gold-dk)}
+button.typ{all:unset;cursor:pointer;color:var(--gold);text-decoration:underline dotted;text-underline-offset:3px}
+#beastDlg{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.6);display:grid;place-items:center;padding:16px}
+#beastDlg>div{background:var(--panel,#1b1814);border:1px solid var(--gold-dk);max-width:460px;width:100%;max-height:86vh;overflow:auto;padding:14px 16px}
+#beastDlg img{width:100%;max-height:320px;object-fit:cover;display:block;margin-bottom:10px}
 .po:hover .face{transform:translateY(1px);filter:brightness(1.15)}
 .po.cur .face{border-color:#fff;box-shadow:0 0 0 1px var(--gold-hi),0 0 14px rgba(235,203,122,.8),inset 0 -18px 18px rgba(0,0,0,.45);transform:translateY(3px)}
 .po.sel:not(.cur) .face{border-style:dashed}
@@ -169,6 +176,7 @@ body.embed .hud .chip{display:none}
 <script src="mapgen.js"></script>
 <script src="footfall-maps.js"></script>
 <script src="ai.js"></script>
+<script src="bestiary.js"></script>
 <script>
 const SUPA_URL='https://xpljuyatduvrbhiwfbwn.supabase.co';
 const SUPA_KEY='sb_publishable_zU8au39xaYFxmL3cZH09gQ_w95iJkD5';
@@ -177,7 +185,7 @@ const CELL=32,TP=48;
 const PC_COLORS=['#C8A24A','#4F8FD6','#7FA36A','#8E5BC4','#D08A2E','#3FB3A8','#D06A9C','#C9C9C9'];
 const NPC_COLORS=['#B3262A','#7E2B2B','#5E7A2E','#6B4A9E','#555048','#2E5E7A'];
 const CONDS=['Prone','Grappled','Restrained','Stunned','Frightened','Poisoned','Blinded','Unconscious','Concentrating','Dodging'];
-const PRESETS=[['Cultist',9,12,30,1],['Mutant',22,12,30,1],['Ork boy',32,12,30,1],['Gretchin',10,15,30,1],['Servitor',33,18,25,1],['Daemon',21,13,20,1],['Nob',68,11,40,2],['Space Marine',112,18,30,1]];
+const PRESETS=RTM_BESTIARY.list.map(b=>[b.name,b.hp,b.ac,b.speed,b.size]);
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const lsGet=k=>{try{return localStorage.getItem(k);}catch(e){return null;}};
@@ -197,6 +205,7 @@ async function connect(code){
  S.pin=lsGet('rtm.map.pin.'+code)||'';S.role=lsGet('rtm.map.role.'+code)||'';
  try{await loadScript(SUPA_LIB);}catch(e){setStatus('off');toast('Couldn\'t reach the map server. Check your connection.');return;}
  S.client=window.supabase.createClient(SUPA_URL,SUPA_KEY,{auth:{persistSession:false}});
+ RTM_BESTIARY.onReady=()=>changed();RTM_BESTIARY.loadImages(S.client,SUPA_URL).then(()=>changed());
  const room=code.replace('-','');
  S.mchan=S.client.channel('map-'+room,{config:{broadcast:{self:false}}});
  S.mchan.on('broadcast',{event:'tok'},({payload})=>{const t=payload&&payload.t;if(!t)return;S.tokens[t.id]=t;changed();})
@@ -245,8 +254,24 @@ function setStatus(s){S.status=s;const d=$('#dot');d.className='dot '+(s==='live
 /* ---------- writes ---------- */
 function fail(e){toast((e&&e.message)||'Couldn\'t save that.');loadMap();}
 function stats(t){if(t.kind==='pc'&&t.charId&&S.chars[t.charId]){const c=S.chars[t.charId];return{name:c.name,hp:c.hp,maxHp:c.maxHp,ac:c.ac,speed:c.speed};}
- return{name:t.name||'?',type:t.type&&t.type!==(t.name||'').replace(/\s*\d+$/,'')?t.type:'',hp:t.hp,maxHp:t.maxHp,ac:t.ac,speed:+t.speed||30};}
+ return{name:t.name||'?',typeId:t.typeId||'',type:t.type&&t.type!==(t.name||'').replace(/\s*\d+$/,'')?t.type:'',hp:t.hp,maxHp:t.maxHp,ac:t.ac,speed:+t.speed||30};}
 const fullName=st=>st.type?st.name+' \u00b7 '+st.type:st.name;
+// Monster-type portrait (bestiary.js + bucket monster-images); falls back to the token colour and a faction glyph.
+const beastOf=t=>t&&t.kind!=='pc'&&t.typeId?RTM_BESTIARY.byId[t.typeId]||null:null;
+function beastPic(t){const u=t&&RTM_BESTIARY.img(t.typeId);const b=beastOf(t);
+ return u?`<img class="beast-pic" src="${esc(u)}" alt="">`:t&&t.typeId?`<span class="beast-ph" style="background:${esc(t.color||'#555')}">${b?RTM_BESTIARY.glyph(b.faction):'\u2620'}</span>`:'';}
+// Type name; for the GM it opens the type's Bestiary card.
+const typeLink=(t,st)=>st.type?(S.gm&&t.typeId?`<button class="typ" data-act="beast" data-type="${esc(t.typeId)}" title="Open the ${esc(st.type)} stat block">${esc(st.type)}</button>`:esc(st.type)):'';
+function openBeast(id,t){const b=RTM_BESTIARY.byId[id];const u=RTM_BESTIARY.img(id);let d=$('#beastDlg');if(d)d.remove();
+ d=document.createElement('div');d.id='beastDlg';const name=b?b.name:(t&&t.type)||id;
+ const line=(k,v)=>v==null||v===''?'':`<span><b>${k}</b> ${esc(v)}</span>`;
+ const sheet=b&&b.sheet?(b.sheet.abilities||[]).map(a=>`<p style="margin:5px 0 0;font-size:14px"><b>${esc(a.n)}.</b>${a.hit!=null?` ${a.hit>=0?'+':''}${esc(a.hit)} to hit`:''}${a.dmg?` · ${esc(a.dmg)}`:''}${a.uses?` · ${esc(a.uses)}/encounter`:''}${a.text?` ${esc(a.text)}`:''}</p>`).join('')+(b.sheet.tactics?`<p class="muted" style="margin:8px 0 0;font-size:13px"><b>Tactics.</b> ${esc(b.sheet.tactics)}</p>`:''):'';
+ const stat=b&&b.stat?String(b.stat).split('\n').map(l=>{const m=l.match(/^([^:]{1,40}):(.*)$/);return`<p style="margin:5px 0 0;font-size:14px">${m?`<b>${esc(m[1])}.</b>${esc(m[2])}`:esc(l)}</p>`;}).join(''):'';
+ d.innerHTML=`<div>${u?`<img src="${esc(u)}" alt="">`:''}<div class="row"><b style="font:700 18px var(--f-display);color:var(--gold);flex:1">${esc(name)}</b><button data-x>Close</button></div>
+  ${b?`<div class="muted" style="display:flex;gap:12px;flex-wrap:wrap;font-size:14px;margin-top:4px">${line('AC',b.ac)}${line('HP',b.hp)}${line('Speed',b.speed!=null?b.speed+' ft':'')}${line('CR',b.cr)}${line('Faction',b.faction)}</div>
+  ${b.swap?`<p class="muted" style="margin:6px 0 0;font-size:13px">Uses the SRD 5.2 <b>${esc(b.swap)}</b> stat block.</p>`:''}${b.desc?`<p style="margin:8px 0 0">${esc(b.desc)}</p>`:''}${stat}${sheet}`
+  :`<p class="muted">No Bestiary entry for this type yet.</p>`}${u?'':`<p class="muted" style="margin:8px 0 0;font-size:13px">No portrait yet. Upload <b>${esc(id)}.webp</b> to the monster-images bucket.</p>`}</div>`;
+ d.addEventListener('click',e=>{if(e.target===d||e.target.closest('[data-x]'))d.remove();});document.body.appendChild(d);}
 const canMove=t=>S.gm||!!t.free||(t.kind==='pc'&&!!S.role&&t.charId===S.role);
 const canEdit=t=>S.gm||(t.kind==='pc'&&!!S.role&&t.charId===S.role);
 // Would players see this token right now? (hidden tokens, and enemies while the map is veiled, stay private)
@@ -276,7 +301,7 @@ function sheetUse(t,i){const ab=t.sheet.abilities.map(x=>Object.assign({},x));co
  saveToken(Object.assign({},t,{sheet:Object.assign({},t.sheet,{abilities:ab})}));}
 function sheetReset(t){const ab=t.sheet.abilities.map(x=>Object.assign({},x,{used:0}));saveToken(Object.assign({},t,{sheet:Object.assign({},t.sheet,{abilities:ab})}));}
 function statCard(){const t=S.gm&&S.sel&&S.tokens[S.sel];if(!t||!(t.stat||t.sheet))return'';const st=stats(t);
- const head=`<b style="font:700 15px var(--f-display);color:var(--gold)">${esc(st.name)}</b>${st.type?`<span class="muted"> \u00b7 ${esc(st.type)}</span>`:''}
+ const head=`<b style="font:700 15px var(--f-display);color:var(--gold)">${esc(st.name)}</b>${st.type?`<span class="muted"> \u00b7 ${typeLink(t,st)}</span>`:''}
  <div class="muted" style="font-size:13px">AC ${esc(st.ac)} · HP ${esc(st.hp)}/${esc(st.maxHp)} · Speed ${esc(st.speed)} ft</div>`;
  const box=c=>`<div style="background:var(--sunk);border:1px solid var(--gold-dk);padding:8px 10px;margin-bottom:10px">${head}${c}</div>`;
  if(!t.sheet)return box(String(t.stat).split('\n').map(l=>{const m=l.match(/^([^:]{1,40}):(.*)$/);return`<p style="margin:5px 0 0;font-size:14px;line-height:1.35">${m?`<b>${esc(m[1])}.</b>${esc(m[2])}`:esc(l)}</p>`;}).join(''));
@@ -435,10 +460,13 @@ function paint(){
   if(t.id===cur){const p=(Math.sin(now/260)+1)/2;ctx.strokeStyle=`rgba(235,203,122,${.5+p*.5})`;ctx.lineWidth=(3+p*3)*dpr;ctx.beginPath();ctx.arc(cx,cy,r+6*dpr+p*3*dpr,0,7);ctx.stroke();}
   ctx.fillStyle='rgba(0,0,0,.5)';ctx.beginPath();ctx.arc(cx+2*dpr,cy+3*dpr,r,0,7);ctx.fill();
   ctx.fillStyle=t.color||(t.kind==='pc'?'#C8A24A':'#B3262A');ctx.beginPath();ctx.arc(cx,cy,r,0,7);ctx.fill();
-  ctx.lineWidth=Math.max(2,sz*.06);ctx.strokeStyle=t.kind==='pc'?'#EBCB7A':'#1a0a0a';if(t.hidden)ctx.setLineDash([4*dpr,4*dpr]);ctx.stroke();ctx.setLineDash([]);
+  const pic=t.kind!=='pc'&&t.typeId&&RTM_BESTIARY.image(t.typeId);
+  if(pic){ctx.save();ctx.beginPath();ctx.arc(cx,cy,r,0,7);ctx.clip();const k=Math.max(2*r/pic.width,2*r/pic.height);ctx.drawImage(pic,cx-pic.width*k/2,cy-pic.height*k/2,pic.width*k,pic.height*k);ctx.restore();
+   ctx.beginPath();ctx.arc(cx,cy,r,0,7);ctx.lineWidth=Math.max(3,sz*.09);ctx.strokeStyle=t.color||'#B3262A';if(t.hidden)ctx.setLineDash([4*dpr,4*dpr]);ctx.stroke();ctx.setLineDash([]);}
+  else{ctx.lineWidth=Math.max(2,sz*.06);ctx.strokeStyle=t.kind==='pc'?'#EBCB7A':'#1a0a0a';if(t.hidden)ctx.setLineDash([4*dpr,4*dpr]);ctx.stroke();ctx.setLineDash([]);}
   if(st.maxHp&&st.hp>0&&st.hp<=st.maxHp/2&&t.kind!=='pc'&&!S.gm){ctx.strokeStyle='#ff4040';ctx.lineWidth=2*dpr;ctx.beginPath();ctx.arc(cx,cy,r+3*dpr,0,7);ctx.stroke();}
-  ctx.fillStyle='#fff';ctx.font=`700 ${Math.max(8,r*.8)}px 'Alegreya Sans',sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.shadowColor='rgba(0,0,0,.8)';ctx.shadowBlur=3*dpr;
-  ctx.fillText(label(t),cx,cy+1);ctx.shadowBlur=0;
+  ctx.fillStyle='#fff';ctx.font=`700 ${Math.max(8,pic?r*.5:r*.8)}px 'Alegreya Sans',sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.shadowColor='rgba(0,0,0,.95)';ctx.shadowBlur=(pic?5:3)*dpr;
+  ctx.fillText(label(t),cx,pic?cy+r*.62:cy+1);ctx.shadowBlur=0;
   if(dead){ctx.strokeStyle='#E8DEC6';ctx.lineWidth=3*dpr;ctx.beginPath();ctx.moveTo(cx-r*.6,cy-r*.6);ctx.lineTo(cx+r*.6,cy+r*.6);ctx.moveTo(cx+r*.6,cy-r*.6);ctx.lineTo(cx-r*.6,cy+r*.6);ctx.stroke();}
   if(st.maxHp&&(t.kind==='pc'||S.gm)){const bw=sz*.78,bh=Math.max(3,cs*.09),bx=cx-bw/2,by=y0+sz-bh-1;ctx.fillStyle='rgba(0,0,0,.75)';ctx.fillRect(bx-1,by-1,bw+2,bh+2);
    const f=Math.max(0,Math.min(1,st.hp/st.maxHp));ctx.fillStyle=f>.5?'#7FA36A':f>.25?'#D08A2E':'#B3262A';ctx.fillRect(bx,by,bw*f,bh);}
@@ -572,7 +600,7 @@ function portrait(t,cur,setup){const st=stats(t),pc=t.kind==='pc';const dead=isD
  const col=String(t.color||'#555');
  const tip=[fullName(st),showHp?`HP ${st.hp}/${st.maxHp}`:'',conds.join(', '),t.hidden?'hidden from players':'',drag?'drag to change the order':''].filter(Boolean).join(' · ');
  return`<div class="po${cur?' cur':''}${t.id===S.sel?' sel':''}${pc?'':' foe'}${dead?' dead':''}" data-pick="${esc(t.id)}" title="${esc(tip)}"${drag?' draggable="true"':''}>
- <div class="face" style="background:linear-gradient(160deg,${esc(col)} 0%,${esc(col)} 45%,#0d0c0a 130%)">${esc(label(t))}${conds.length?'<span class="cd"></span>':''}${t.hidden?'<span class="hid">👁</span>':''}${showHp?`<span class="hb"><i style="width:${f*100}%;background:${f>.5?'var(--ok)':f>.25?'var(--warn)':'var(--blood)'}"></i></span>`:''}</div>
+ <div class="face${!pc&&RTM_BESTIARY.img(t.typeId)?' img':''}" style="background:${!pc&&RTM_BESTIARY.img(t.typeId)?`url('${esc(RTM_BESTIARY.img(t.typeId))}') center/cover,`:''}linear-gradient(160deg,${esc(col)} 0%,${esc(col)} 45%,#0d0c0a 130%)">${esc(label(t))}${conds.length?'<span class="cd"></span>':''}${t.hidden?'<span class="hid">👁</span>':''}${showHp?`<span class="hb"><i style="width:${f*100}%;background:${f>.5?'var(--ok)':f>.25?'var(--warn)':'var(--blood)'}"></i></span>`:''}</div>
  ${setup?(canEdit(t)?`<input type="number" inputmode="numeric" data-init="${esc(t.id)}" value="${esc(ini)}" placeholder="init" aria-label="Initiative for ${esc(st.name)}">`:`<span class="iv">${esc(ini===''?'–':ini)}</span>`):(pc||cur?`<span class="car">${cur?'▲':'△'}</span>`:'')}</div>`;}
 function renderOrder(){const el=$('#order');const I=(S.meta&&S.meta.init)||{on:false,order:[],turn:0,round:1};
  const html=(()=>{if(!S.meta)return'';
@@ -604,7 +632,7 @@ function renderOrder(){const el=$('#order');const I=(S.meta&&S.meta.init)||{on:f
 function renderCard(){const el=$('#tcard');const t=S.gm&&S.cardOn&&S.sel&&S.tokens[S.sel];
  if(!t){el.hidden=true;if(el.innerHTML)el.innerHTML='',el._h='';return;}
  const st=stats(t),pc=t.kind==='pc';el.hidden=false;
- const html=`<div class="row" style="flex-wrap:nowrap"><span class="sw" style="background:${esc(t.color)};width:22px;height:22px"></span><b class="qn">${esc(st.name)}${st.type?`<span class="muted" style="font-weight:400"> \u00b7 ${esc(st.type)}</span>`:''}</b>
+ const html=`<div class="row" style="flex-wrap:nowrap"><span class="sw" style="background:${esc(t.color)};width:22px;height:22px"></span>${beastPic(t)}<b class="qn">${esc(st.name)}${st.type?`<span class="muted" style="font-weight:400"> \u00b7 ${typeLink(t,st)}</span>`:''}</b>
   <label class="ck" style="font-size:13px;color:var(--muted)">Init<input type="number" inputmode="numeric" data-init="${esc(t.id)}" value="${esc(t.init==null?'':t.init)}" style="width:54px"></label>
   <button data-act="center" title="Find on the map">◎</button><button data-act="cardx" aria-label="Close" title="Close">✕</button></div>
  <div class="muted">HP <b style="color:var(--ink)">${esc(st.hp??'?')} / ${esc(st.maxHp||'?')}</b> · AC ${esc(st.ac==null||st.ac===''?'–':st.ac)} · Speed ${esc(st.speed)} ft${pc?'<br>HP comes from their sheet.':''}</div>
@@ -627,7 +655,7 @@ function tokenPanel(){
  if(!S.meta)return`<p class="muted" style="margin:0">${S.veiled?'The GM hasn\'t revealed the map yet.':S.gm?'Make a map on the GM tab first.':'Waiting for the GM to set up a map.'}</p>${S.role?'':'<p class="muted" style="margin:0">Pick your character at the top so you can move your token.</p>'}`;
  if(!t){const toks=Object.values(S.tokens);return`<p class="muted" style="margin:0">Tap a token to see it here. The turn order runs across the top of the map.</p><div class="list">${toks.map(t=>`<div class="it" data-pick="${esc(t.id)}"><span class="sw" style="background:${esc(t.color)}"></span><span class="nm">${esc(fullName(stats(t)))}${t.hidden?' 👁':''}</span></div>`).join('')}</div>`;}
  const st=stats(t),ed=canEdit(t),gm=S.gm,pc=t.kind==='pc';
- let h=`<div class="row"><span class="sw" style="background:${esc(t.color)};width:26px;height:26px"></span><b style="font:700 16px var(--f-display);flex:1">${esc(st.name)}${st.type?`<span class="muted" style="font:600 13px var(--f-body,inherit)"> \u00b7 ${esc(st.type)}</span>`:''}</b><button data-act="center">Find</button></div>`;
+ let h=`<div class="row">${beastPic(t)||`<span class="sw" style="background:${esc(t.color)};width:26px;height:26px"></span>`}<b style="font:700 16px var(--f-display);flex:1">${esc(st.name)}${st.type?`<span class="muted" style="font:600 13px var(--f-body,inherit)"> \u00b7 ${typeLink(t,st)}</span>`:''}</b><button data-act="center">Find</button></div>`;
  if(st.maxHp&&(pc||gm))h+=`<div class="muted">HP <b style="color:var(--ink)">${st.hp} / ${st.maxHp}</b> · AC ${esc(st.ac==null?'–':st.ac)} · Speed ${st.speed} ft${pc?' · from the character sheet':''}</div>`;
  else h+=`<div class="muted">Speed ${st.speed} ft</div>`;
  if(!pc&&gm){
@@ -678,7 +706,7 @@ function gmPanel(){
  <p class="muted" style="margin:0">Party ${esc(S.code)} · Forgot the PIN? Ask Claude to reset it in the database.</p>`;
 }
 function clearFoesLocal(){for(const t of Object.values(S.tokens))if(t.kind!=='pc')delToken(t.id);}
-function readNpcForm(){S.npc={name:$('#nName').value.trim()||'Enemy',count:Math.max(1,Math.min(20,+$('#nCount').value||1)),hp:+$('#nHp').value||1,ac:+$('#nAc').value||10,speed:+$('#nSp').value||30,size:+$('#nSize').value||1,hidden:$('#nHid').checked};
+function readNpcForm(){const nm=$('#nName').value.trim()||'Enemy';S.npc={name:nm,typeId:RTM_BESTIARY.idFor(nm),count:Math.max(1,Math.min(20,+$('#nCount').value||1)),hp:+$('#nHp').value||1,ac:+$('#nAc').value||10,speed:+$('#nSp').value||30,size:+$('#nSize').value||1,hidden:$('#nHid').checked};
  if($('#nAi'))lsSet('rtm.map.ainames',$('#nAi').checked?'1':'0');return S.npc;}
 const aiNamesOn=()=>lsGet('rtm.map.ainames')!=='0';
 const baseName=t=>t.type||(t.name||'').replace(/\s*\d+$/,'');
@@ -704,7 +732,7 @@ function onPanelClick(e){
  if(b.dataset.cond&&t){const c=new Set(t.cond||[]);c.has(b.dataset.cond)?c.delete(b.dataset.cond):c.add(b.dataset.cond);saveToken(Object.assign({},t,{cond:[...c]}));return;}
  if(b.dataset.color&&t){saveToken(Object.assign({},t,{color:b.dataset.color}));return;}
  if(b.dataset.brush!=null){S.brush=b.dataset.brush;renderPanel(true);return;}
- if(b.dataset.preset){const p=PRESETS.find(p=>p[0]===b.dataset.preset);const cnt=$('#nCount')?+$('#nCount').value||1:1;S.npc={name:p[0],hp:p[1],ac:p[2],speed:p[3],size:p[4],count:cnt,hidden:$('#nHid')&&$('#nHid').checked};renderPanel(true);return;}
+ if(b.dataset.preset){const p=PRESETS.find(p=>p[0]===b.dataset.preset);const cnt=$('#nCount')?+$('#nCount').value||1:1;S.npc={name:p[0],typeId:RTM_BESTIARY.idFor(p[0]),hp:p[1],ac:p[2],speed:p[3],size:p[4],count:cnt,hidden:$('#nHid')&&$('#nHid').checked};renderPanel(true);return;}
  const I=S.meta&&(S.meta.init=S.meta.init||{on:false,order:[],turn:0,round:1});
  if(['prev','sortinit','endcombat'].includes(b.dataset.act))S.oMenu=false;
  switch(b.dataset.act){
@@ -748,7 +776,8 @@ function onPanelClick(e){
   case'addnpc':{const n=readNpcForm();const c=viewCenterCell();const existing=Object.values(S.tokens).filter(x=>x.kind!=='pc'&&baseName(x)===n.name).length;
    const col=NPC_COLORS[hashStr(n.name)%NPC_COLORS.length];let k=0;const ai=aiNamesOn()&&S.gm&&!!S.pin,ids=[];
    for(let i=0;i<n.count;i++){const p=freeSpot(c.x,c.y,n.size);if(!p){toast('No room left on the map.');break;}
-    const num=existing+i+1;const tk={id:'n-'+uid(),kind:'npc',name:(n.count>1||existing)?`${n.name} ${num}`:n.name,color:col,x:p.x,y:p.y,size:n.size,hp:n.hp,maxHp:n.hp,ac:n.ac,speed:n.speed,hidden:n.hidden,cond:[],type:n.name};
+    const num=existing+i+1;const tk={id:'n-'+uid(),kind:'npc',name:(n.count>1||existing)?`${n.name} ${num}`:n.name,color:col,x:p.x,y:p.y,size:n.size,hp:n.hp,maxHp:n.hp,ac:n.ac,speed:n.speed,hidden:n.hidden,cond:[],type:n.name,typeId:n.typeId};
+    {const b=RTM_BESTIARY.byId[n.typeId];if(b){tk.type=b.name;if(b.sheet)tk.sheet=JSON.parse(JSON.stringify(b.sheet));if(b.stat)tk.stat=b.stat;}}
     if(ai){tk.name=`${n.name} ${num}`;tk.label=(n.name.trim()[0]||'?').toUpperCase()+num;}
     S.tokens[tk.id]=tk;saveToken(tk);ids.push(tk.id);k++;}
    if(k)toast(`Added ${k} ${n.name}${k>1?'s':''}${n.hidden?' (hidden)':''}.${ai?' Naming them\u2026':''}`);
@@ -761,6 +790,7 @@ function onPanelClick(e){
    const tk=Object.assign({},t,{id:'n-'+uid(),x:p.x,y:p.y,hp:t.maxHp,name:`${base} ${n}`,label:'',cond:[]});
    if(t.type){const m=Object.values(S.tokens).filter(x=>x.kind!=='pc'&&baseName(x)===t.type).length+1;tk.name=`${t.type} ${m}`;tk.label=(t.type.trim()[0]||'?').toUpperCase()+m;}
    S.tokens[tk.id]=tk;S.sel=tk.id;saveToken(tk);if(t.type&&aiNamesOn())aiRename([tk.id],t.type);break;}
+  case'beast':openBeast(b.dataset.type,t);break;
   case'del':if(t&&confirm(`Remove ${stats(t).name} from the map?`))delToken(t.id);break;
   case'startcombat':{const order=Object.values(S.tokens).filter(x=>!isDead(x)&&(x.kind==='pc'||cellOpen(x.x,x.y))).sort((a,b)=>(+b.init||-99)-(+a.init||-99)||(a.kind==='pc'?-1:1)).map(x=>x.id);
    S.meta.init={on:true,order,turn:0,round:1};const wasHidden=S.meta.live===false;S.meta.live=true;saveMeta(true);if(wasHidden)send('reload',{});changed();const f=S.tokens[order[0]];if(f)centerOn(f);break;}
