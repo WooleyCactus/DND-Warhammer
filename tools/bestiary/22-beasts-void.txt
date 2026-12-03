@@ -1,0 +1,478 @@
+@razorwing
+name: Razorwing
+faction: beast
+group: Predators
+type: Small beast
+cr: 1/4
+ac: 13 (toughened feathers)
+hp: 10 (3d6)
+speed: 10 ft., fly 60 ft.
+abil: 8 16 10 2 12 4
+skills: Perception +3
+senses: passive Perception 13
+lang: -
+src: Koronus Bestiary p22
+desc: A flock-hunting bird whose wing edges are sharp enough to slice skin.
+lore: Razorwings hunt in flocks over many worlds of the Expanse, their long wings edged with feathers as sharp as blades. They wheel and dive at prey, slicing as they pass and coming back again and again until it falls. Hunters who go out alone on razorwing worlds come back in pieces, or not at all.
+tactics: Razorwings make flyby slashes in flocks of five to ten, all on the same target.
+look: A sleek, predatory bird with metallic grey-blue razor-edged wing feathers, a hooked beak, sharp talons and a long tail, diving with wings swept back.
+trait Flyby | The razorwing doesn't provoke Opportunity Attacks when it flies out of an enemy's reach.
+trait Flock | The razorwing has Advantage on attack rolls against a creature if two or more other razorwings attacked it this round.
+atk Razor Wings | M +5 | 5 ft | 1d6+3 slashing |
+
+@ur-ghul
+name: Ur-Ghul
+faction: beast
+group: Predators
+type: Medium monstrosity
+cr: 2
+ac: 14 (toughened skin)
+hp: 39 (6d8+12)
+speed: 40 ft., climb 30 ft.
+abil: 14 18 14 3 14 5
+skills: Acrobatics +6, Perception +6, Stealth +6, Survival +6
+cimm: Blinded
+senses: blindsight 60 ft. (blind beyond), passive Perception 16
+lang: -
+src: Koronus Bestiary p36
+desc: A blind, grey, cave-dwelling hunter that smells and tastes its prey through the air.
+lore: Ur-Ghuls are eyeless, lithe hunters with grey skin and long claws, native to underground caverns and the depths of hives where they were brought as trophies and escaped. They track by smell and taste, flicking their tongues through the air, and can follow a single trail through miles of tunnels. Dark Eldar keep them as hunting beasts.
+tactics: Ur-Ghuls hunt in packs, circling and leaping at whoever is bleeding.
+look: An eyeless, gaunt grey-skinned humanoid predator on all fours with a long tongue tasting the air, a fanged gaping maw, long razor claws and a lean muscular body, ready to pounce.
+trait Blood Scent | The ur-ghul has Advantage on attack rolls against a creature that doesn't have all its Hit Points.
+act Multiattack | The ur-ghul makes one Bite and two Claw attacks.
+atk Claws | M +6 | 5 ft | 1d6+4 slashing |
+atk Bite | M +6 | 5 ft | 1d8+4 piercing |
+
+@species-x10198
+name: Species x-10198.rk
+faction: beast
+group: Predators
+type: Medium humanoid (primitive xenos)
+cr: 1
+ac: 13 (furred hide)
+hp: 33 (6d8+6)
+speed: 40 ft., climb 30 ft.
+abil: 16 16 13 6 14 5
+skills: Athletics +5, Perception +4, Stealth +5
+senses: darkvision 60 ft., passive Perception 14
+lang: shrieks and grunts
+src: Koronus Bestiary p28
+desc: A feral, frenzied xenos that hates everything and swings xenos-bone clubs.
+lore: The creatures catalogued as Species x-10198.rk are primitive, furred xenos that fly into a hateful frenzy at the sight of strangers. They live in small tribes on remote worlds, carrying clubs of bone and stone, and attack anything that enters their territory, regardless of its size or weapons.
+tactics: They charge in a frenzy and fight to the death, never retreating.
+look: A feral furred primitive xenos humanoid with shaggy dark fur, a wide fanged mouth, wild eyes, long arms ending in claws, swinging a heavy club of bone and stone, trinkets on a cord.
+trait Frenzy | The creature has Advantage on melee attack rolls, but attack rolls against it also have Advantage.
+act Multiattack | The creature makes one Xenos Club attack and one Claws attack.
+atk Xenos Club | M +5 | 5 ft | 1d10+3 bludgeoning |
+atk Claws and Teeth | M +5 | 5 ft | 1d6+3 slashing |
+
+@sand-tiger
+name: Sand Tiger
+faction: beast
+group: Predators
+type: Large beast
+cr: 4
+ac: 13 (tough hide)
+hp: 85 (10d10+30)
+speed: 40 ft., burrow 30 ft.
+abil: 19 12 17 3 14 5
+skills: Perception +4, Stealth +5
+res: Fire
+senses: tremorsense 60 ft., passive Perception 14
+lang: -
+src: Koronus Bestiary p24
+desc: A burrowing desert ambusher that drags prey into a pit of sliding sand.
+lore: Sand Tigers lie buried beneath the dunes of desert worlds, waiting for vibrations above. When prey comes close they collapse the sand beneath it into a sliding pit and rise from the centre with claws and a maw full of teeth. Nomads on Naduesh avoid smooth, rippling sand for good reason.
+tactics: The Sand Tiger ambushes with Sand Trap and fights in the pit, retreating underground if hurt.
+look: A Large muscular burrowing desert predator with sandy tan armoured hide and dark stripes, two huge digging claws, a wide tooth-filled maw, erupting from a pit of sliding sand.
+trait From Below! | While burrowed and undetected, the Sand Tiger can use Sand Trap.
+save Sand Trap (Recharge 6) | DC 14 Dex | - | - | The sand collapses into a 15-foot radius pit around the Tiger. On a failure, creatures slide to the centre and have the Restrained condition until they use an action to make a DC 14 Strength (Athletics) check to climb out.
+act Multiattack | The Sand Tiger makes one Maw and two Burrowing Claw attacks.
+atk Burrowing Claws | M +6 | 5 ft | 1d8+4 slashing |
+atk Tooth-filled Maw | M +6 | 5 ft | 2d8+4 piercing | Restrained targets take an extra {1d8 piercing} damage.
+
+@terrorax
+name: Terrorax
+faction: beast
+group: Predators
+type: Large monstrosity
+cr: 5
+ac: 16 (chitin)
+hp: 95 (10d10+40)
+speed: 50 ft., climb 50 ft.
+abil: 20 15 18 3 13 5
+skills: Acrobatics +5, Perception +4, Stealth +5
+senses: darkvision 60 ft., passive Perception 14
+lang: -
+src: Koronus Bestiary p30
+desc: A six-limbed jungle hunter that leaps from the canopy onto its prey.
+lore: The Terrorax is a chitin-plated jungle predator with six limbs and an armoured head, an expert climber that moves through dense canopy as easily as on open ground. It drops from above onto prey, pinning it with its forelimbs while its jaws do the rest. Its chitin is prized for armour, and a successful hunt makes a Rogue Trader's reputation.
+tactics: The Terrorax drops from the canopy onto a lone target, pins it and drags it up into the trees.
+look: A Large six-limbed armoured jungle predator with glossy dark green-black chitinous plates, a long armoured head with mandible jaws, powerful clawed limbs, leaping from a tree canopy.
+trait Arboreal | The Terrorax ignores Difficult Terrain from foliage and can move through tree canopy at full Speed.
+trait Pounce | If the Terrorax drops or leaps at least 20 feet onto a creature and hits it with Claws on the same turn, the target makes a DC 15 Strength save or is knocked Prone and Grappled (escape DC 15).
+act Multiattack | The Terrorax makes one Bite and two Claw attacks.
+atk Claws | M +8 | 5 ft | 2d6+5 slashing |
+atk Bite | M +8 | 5 ft | 2d8+5 piercing |
+
+@clawed-fiend
+name: Clawed Fiend
+faction: beast
+group: Predators
+type: Large monstrosity
+cr: 6
+ac: 15 (toughened skin)
+hp: 126 (12d10+60)
+speed: 40 ft., climb 20 ft.
+abil: 23 14 20 3 15 4
+saves: Con +8
+skills: Athletics +9, Perception +5
+senses: darkvision 60 ft., passive Perception 15
+lang: -
+src: Koronus Bestiary p8-10
+desc: An apex predator with multiple eyes, a barbed tail, and a fury that grows when it bleeds.
+lore: The Clawed Fiend becomes the apex predator on any world it reaches. It is a heavy-shouldered beast with a flat, hairless face, many eyes that see across several spectra and claws that can take a man's head off with a single swipe. Wounding it is a mistake: its own blood sends it into a frenzy. Beast-houses pay fortunes for live specimens, and pit-fighters wager on how long their champions survive.
+tactics: The Fiend charges the biggest target. Once wounded, it goes berserk and attacks whatever is closest.
+look: A Large hulking clawed fiend predator with heavy shoulders, long shaggy fur, a flat hairless leathery face with many glowing eyes, huge razor claws and a long barbed spiked tail, roaring.
+trait Bestial Fury | Once the Fiend has taken damage, it makes one extra Claw attack with each Multiattack and has Advantage on melee attack rolls.
+act Multiattack | The Fiend makes two Claw attacks and one Tail Spike attack.
+atk Claws | M +9 | 5 ft | 2d8+6 slashing |
+atk Tail Spike | M +9 | 10 ft | 1d10+6 piercing | The target makes a DC 17 Strength save or is knocked Prone.
+
+@creeping-stalker
+name: Creeping Stalker
+faction: beast
+group: Strange Life
+type: Huge monstrosity
+cr: 4
+ac: 13 (tough hide)
+hp: 92 (8d12+40)
+speed: 10 ft., climb 10 ft.
+abil: 18 6 20 1 12 1
+skills: Stealth +4
+res: Cold
+vuln: Fire
+cimm: Blinded
+senses: tremorsense 60 ft., passive Perception 11
+lang: -
+src: Koronus Bestiary p11-12
+desc: A translucent, near-motionless ice-ambusher that bursts into speed when prey is close.
+lore: On the ice moon of Lucin's Breath, life moves at millimetres a day to save energy, and the Creeping Stalker is the master of patience. A translucent, many-armed mass that looks like a glassy boulder, it waits for weeks, then releases stored energy in a burst of terrifying speed, engulfing prey and digesting it over months. Locals wager on which parts dissolve first.
+tactics: The Stalker sits motionless among ice or rocks until prey is close, then uses Burst of Speed and grabs with all its tentacles.
+look: A Huge translucent icy-blue glassy creature resembling a crystalline boulder with irregular hide and many thick pale tentacle arms, half-digested shapes visible inside, lurking among ice.
+trait False Appearance | While motionless among ice or rocks, the Stalker is indistinguishable from a boulder.
+trait Burst of Speed (Recharge 5-6) | At the start of its turn, the Stalker's Speed becomes 40 feet until the end of its turn and it can make one extra Tentacle attack.
+act Multiattack | The Stalker makes two Tentacle attacks.
+atk Tentacles | M +6 | 10 ft | 2d8+4 bludgeoning + 1d6 acid | The target has the Grappled condition (escape DC 14). The Stalker can grapple up to four creatures.
+
+@thornmaw
+name: Thornmaw
+faction: beast
+group: Strange Life
+type: Medium aberration
+cr: 3
+ac: 14 (tough hide and chitin)
+hp: 52 (7d8+21)
+speed: 5 ft., fly 30 ft. (hover)
+abil: 16 15 16 3 14 3
+skills: Perception +4, Stealth +4
+senses: darkvision 60 ft., passive Perception 14
+lang: -
+src: Koronus Bestiary p32
+desc: A hovering horror of bone talons and grinding teeth that drifts in from beyond.
+lore: Thornmaws are things from elsewhere: hovering, bloated bodies with ring-mouths of grinding teeth and long, whip-like bone talons. They drift through the dark of ruins and voidships and lash out at anything warm, reeling it in toward their mouths. Forced to the ground, they can barely crawl.
+tactics: The Thornmaw hangs near the ceiling, snaring targets with its talons and reeling them in.
+look: A floating hovering alien horror, a bloated fleshy body with a circular ring-mouth of grinding teeth, several long whip-like barbed bone talons, glowing eyes, drifting in darkness.
+trait Only Hovers | If the Thornmaw is knocked Prone or its fly speed drops to 0, it can only crawl 5 feet.
+act Multiattack | The Thornmaw makes two Bone Talon attacks and one Grinding Teeth attack.
+atk Bone Talons | M +5 | 15 ft | 1d8+3 slashing | The target is pulled 10 feet toward the Thornmaw.
+atk Grinding Teeth | M +5 | 5 ft | 2d6+3 piercing |
+
+@medusae
+name: Medusae
+faction: beast
+group: Strange Life
+type: Tiny aberration
+cr: 2
+ac: 13
+hp: 27 (6d4+12)
+speed: 0 ft., fly 30 ft. (hover)
+abil: 4 16 14 6 14 10
+res: Psychic
+senses: blindsight 60 ft., passive Perception 12
+lang: -
+src: Koronus Bestiary p17-18
+desc: A floating leech of tendrils and neurons that feeds on emotion and burns minds through the eyes.
+lore: The Medusae is a fleshy bag no larger than a human head, trailing tendrils, packed with neurons. It drifts silently toward sleeping sentients and latches on, feeding on their emotions. A hosted Medusae can stare through its victim's eyes and burn the mind of anyone who meets their gaze. They have been seen latched onto Aeldari slaves, which says something unpleasant.
+tactics: The Medusae latches onto the nearest humanoid, then uses its host's eyes to attack others.
+look: A tiny floating fleshy translucent sac resembling a jellyfish or brain with long trailing tentacles, glowing faint purple neurons visible inside, drifting through the air.
+trait Host | When the Medusae hits with Tendrils, it latches on: it moves with the target, and attacks against it have Disadvantage unless the attacker accepts hitting the host on a miss.
+atk Tendrils | M +5 | 5 ft | 1d6+3 piercing + 2d6 psychic |
+save Eyeburst | DC 13 Wis | 3d8 psychic | half | Only while latched onto a host. One creature within 30 feet that can see the host's eyes.
+
+@killians-bane
+name: Killian's Bane
+faction: beast
+group: Behemoths & Mounts
+type: Huge monstrosity
+cr: 8
+ac: 16 (scaled skin)
+hp: 168 (16d12+64)
+speed: 40 ft., swim 50 ft.
+abil: 24 12 19 3 12 5
+saves: Str +10, Con +8
+skills: Perception +5, Stealth +5
+senses: darkvision 60 ft., passive Perception 15
+lang: -
+src: Koronus Bestiary p15-16
+desc: An enormous amphibious serpent-beast that swallowed a Rogue Trader whole.
+lore: Killian's Bane takes its name from the Rogue Trader it ate. House Killian went to Burnscour to hunt one, and its master was swallowed whole in front of his guests, along with a mysterious device. The house was ruined in a day. Banes are vast amphibious reptiles that float in swamps like logs, then surge out and swallow prey whole.
+tactics: The Bane lurks submerged, bursts out to Swallow the nearest Medium creature and retreats underwater.
+look: A Huge amphibious serpentine reptile beast with dark green scaled skin, a massive wide jaw lined with teeth capable of swallowing a man, a long powerful tail, bursting out of a murky swamp.
+trait Amphibious | The Bane can breathe air and water.
+trait Hold Breath | The Bane can submerge for up to 6 hours.
+act Multiattack | The Bane makes one Bite and one Tail attack.
+atk Bite | M +10 | 10 ft | 3d10+7 piercing | If the target is Medium or smaller, it has the Grappled condition (escape DC 18). The Bane can then use Swallow.
+atk Tail | M +10 | 15 ft | 2d8+7 bludgeoning | The target makes a DC 18 Strength save or is knocked Prone.
+bonus Swallow | The Bane swallows a Medium or smaller creature it is grappling: the target is Blinded and Restrained, has Total Cover and takes {4d6 acid} damage at the start of each of the Bane's turns. If the Bane takes 30 damage in one turn from inside, it regurgitates everything.
+
+@mukaali
+name: Mukaali
+faction: beast
+group: Behemoths & Mounts
+type: Large beast
+cr: 1
+ac: 12 (toughened hide)
+hp: 45 (6d10+12)
+speed: 50 ft.
+abil: 19 9 15 2 10 5
+res: Fire
+senses: passive Perception 10
+lang: -
+src: Koronus Bestiary p19-20
+desc: A long-necked desert beast of burden that would really rather not fight.
+lore: Mukaali are huge, long-necked desert beasts imported long ago to Naduesh, where they became part of nomad culture as mounts, pack animals and, in hard times, food. They can go for weeks without food or water and only fight to defend themselves. A herd stampede is another matter.
+tactics: Mukaali flee combat unless controlled by a rider or cornered.
+look: A Large long-necked desert beast of burden with thick leathery tan hide, a camel-like head, hooved legs and a hump, laden with nomad saddlebags and blankets.
+trait Pacifist | The mukaali tries to leave any fight. It attacks only if cornered or ordered by a rider.
+trait Beast of Burden | The mukaali counts as Huge for carrying capacity.
+atk Hooves | M +6 | 5 ft | 2d6+4 bludgeoning |
+
+@behemoth
+name: Behemoth
+faction: beast
+group: Behemoths & Mounts
+type: Gargantuan beast
+cr: 10
+ac: 16 (heavy plated carapace)
+hp: 232 (15d20+75)
+speed: 40 ft.
+abil: 26 6 21 2 10 4
+saves: Str +12, Con +9
+res: Bludgeoning, Piercing
+senses: passive Perception 10
+lang: -
+src: Stars of Inequity p37 (behemoth); Koronus Bestiary p135 (Casmirre's Behemoth)
+desc: A hill-sized grazer whose stampedes flatten forests and colonies.
+lore: Behemoths are the colossal grazers of many Expanse worlds, plated with armoured carapace and big enough to shake the ground as they walk. They are not hunters, but they don't need to be: a herd on the move can flatten a colony. Explorers have tried to tame them as living transports with mixed results.
+tactics: Behemoths trample whatever is in their way and charge at loud noises.
+look: A Gargantuan armoured herd beast like a colossal plated rhinoceros-tortoise with a thick heavy carapace, tusks and horns, columnar legs, dwarfing trees.
+trait Siege Monster | The Behemoth deals double damage to objects and structures.
+trait Trampling Charge | If the Behemoth moves at least 20 feet straight toward a creature and then hits it with Gore, the target makes a DC 20 Strength save or is knocked Prone, and the Behemoth can Stomp it as a Bonus Action.
+act Multiattack | The Behemoth makes two Gore attacks or one Gore and one Stomp.
+atk Gore | M +12 | 10 ft | 3d10+8 piercing |
+atk Stomp | M +12 | 5 ft | 4d10+8 bludgeoning | Prone targets only.
+
+@ptera-beast
+name: Ptera-Beast
+faction: beast
+group: Behemoths & Mounts
+type: Large beast
+cr: 3
+ac: 13
+hp: 60 (8d10+16)
+speed: 10 ft., fly 80 ft.
+abil: 18 15 15 2 13 5
+skills: Perception +5
+senses: passive Perception 15
+lang: -
+src: Stars of Inequity p37
+desc: A great winged predator that snatches prey from the ground and drops it from a height.
+lore: Ptera-beasts are huge flying predators, common on high-plateau and mountain worlds. They dive on prey, snatch it in their talons and carry it high before dropping it on the rocks below. Some feral tribes ride them.
+tactics: The Ptera-Beast dives, grabs a Medium creature and flies 60 feet up, dropping it next turn.
+look: A Large leathery winged pterosaur-like predator beast with a long beaked crest head, a wide wingspan of membrane, clawed feet grasping, diving from the sky.
+trait Flyby | It doesn't provoke Opportunity Attacks when it flies out of an enemy's reach.
+act Multiattack | The Ptera-Beast makes one Beak and one Talons attack.
+atk Beak | M +6 | 10 ft | 2d6+4 piercing |
+atk Talons | M +6 | 5 ft | 2d6+4 slashing | A Medium or smaller target has the Grappled condition (escape DC 14). While grappling, the Ptera-Beast can fly at half Speed carrying it.
+
+@venomous-terror
+name: Venomous Terror
+faction: beast
+group: Swarms & Vermin
+type: Small beast
+cr: 1/2
+ac: 13
+hp: 14 (4d6)
+speed: 30 ft., climb 30 ft.
+abil: 6 16 10 1 10 2
+skills: Stealth +5
+senses: darkvision 60 ft., passive Perception 10
+lang: -
+src: Stars of Inequity p39
+desc: A small, many-legged venomous crawler that hides in boots, crates and bedding.
+lore: Every world has something small and poisonous. On Expanse death worlds, the venomous terrors are fist-sized many-legged crawlers whose bite paralyses within seconds. They hitch rides in cargo and spread from ship to ship.
+tactics: It bites, hides and waits for the paralysis.
+look: A small, many-legged venomous crawler like a giant armoured centipede-spider hybrid with bright warning colours, dripping fangs and a curled stinger.
+atk Venom Bite | M +5 | 5 ft | 1d4+3 piercing + 2d6 poison | The target makes a DC 12 Constitution save or has the Poisoned condition for 1 hour; if it fails by 5 or more, it is also Paralyzed for 1 minute (save at end of each turn).
+
+@verminous-swarm
+name: Verminous Swarm
+faction: beast
+group: Swarms & Vermin
+type: Medium swarm of Tiny beasts
+cr: 1/2
+ac: 12
+hp: 24 (7d8-7)
+speed: 30 ft., climb 30 ft.
+abil: 7 15 9 1 10 3
+res: Bludgeoning, Piercing, Slashing
+cimm: Charmed, Frightened, Grappled, Paralyzed, Petrified, Prone, Restrained, Stunned
+senses: darkvision 30 ft., passive Perception 10
+lang: -
+src: Koronus Bestiary p133
+desc: Ship-rats, carrion beetles or stinging fliers: thousands of small hungry things.
+lore: Every voidship has rats, and some of them are as big as dogs. On death worlds the swarms are worse: carrion beetles, stinging flies, flesh-eating ants. A swarm is many tiny things acting as one tide, and it can strip a body in minutes.
+tactics: The swarm surges over the nearest creature. Fire works best.
+look: A seething swarm of mutated ship-rats and carrion beetles with glowing eyes and sharp teeth, a dark tide pouring out of a vent.
+trait Swarm | The swarm can occupy another creature's space and move through any opening large enough for a Tiny creature. It can't regain Hit Points.
+atk Bites | M +4 | 0 ft | 2d6 piercing | Deals {1d6 piercing} damage instead if the swarm has half its Hit Points or fewer.
+
+@corpse-snare
+name: Corpse Snare
+faction: beast
+group: Strange Life
+type: Large plant
+cr: 3
+ac: 12
+hp: 67 (9d10+18)
+speed: 5 ft.
+abil: 18 6 15 1 10 1
+res: Bludgeoning, Piercing
+vuln: Fire
+cimm: Blinded, Deafened, Frightened
+senses: blindsight 60 ft., passive Perception 10
+lang: -
+src: Koronus Bestiary p129-131 (Corpse Snare)
+desc: A carnivorous xenos plant that lures prey with rot and lashes out with vines.
+lore: Corpse Snares are carnivorous xenos plants that grow around the remains of their prey, luring scavengers with the smell of rot. When something comes close, lashing vines grab it and pull it into a digestive maw at the plant's heart.
+tactics: The snare grabs the closest creature and reels it in.
+look: A Large carnivorous xenos plant with a bulbous fleshy heart-maw ringed with thorns, thick lashing barbed vines, bones and remains scattered around it, sickly flowers.
+trait False Appearance | While motionless, it looks like an ordinary plant.
+act Multiattack | The snare makes two Lashing Vine attacks.
+atk Lashing Vines | M +6 | 15 ft | 2d6+4 bludgeoning | The target has the Grappled condition (escape DC 14) and is pulled 10 feet toward the snare.
+atk Digestive Maw | M +6 | 5 ft | 3d8+4 acid | Grappled targets only.
+
+@void-kraken
+name: Void Kraken
+faction: void
+group: Void Beasts
+type: Gargantuan monstrosity
+cr: 15
+ac: 18 (void-hardened hide)
+hp: 296 (16d20+128)
+speed: 10 ft., fly 60 ft. (void only)
+abil: 28 10 26 6 14 8
+saves: Str +14, Con +13, Wis +7
+res: Cold, Necrotic, Radiant; Bludgeoning, Piercing
+imm: Poison
+cimm: Frightened
+senses: blindsight 300 ft., passive Perception 12
+lang: -
+src: Koronus Bestiary p37 (Void Kraken); Battlefleet Koronus
+desc: A tentacled behemoth of the deep void that wraps around ships and tears into their hulls.
+lore: Spacers whisper of void krakens: colossal tentacled beasts that drift between the stars, drawn to the heat and light of voidships. They wrap around a vessel and pry open its hull to feed on the crew. Whether they are animals or something stranger nobody knows. A boarding action against one is fought on its own body as it tries to crush the ship.
+tactics: The Kraken fights a ship, not a party: it tears hull sections open and snatches crew. Fighting it means running across its tentacles or its own hide in void-suits.
+look: A Gargantuan void kraken, an immense tentacled space-squid-like monster with pale luminous void-hardened hide, dozens of glowing eyes and huge suckered tentacles wrapping around a gothic Imperial voidship hull.
+trait Void Dweller | The Kraken doesn't need air, warmth or pressure.
+trait Hull Breaker | The Kraken deals double damage to objects, structures and ships.
+lres 3
+act Multiattack | The Kraken makes four Tentacle attacks.
+atk Tentacle | M +14 | 30 ft | 3d8+9 bludgeoning | The target has the Grappled condition (escape DC 22). The Kraken can grapple up to eight creatures.
+save Crush the Hull (Recharge 5-6) | DC 22 Dex | 8d10 bludgeoning | half | Each creature in a 30-foot radius section of a ship; the section decompresses.
+legendary 3 | Legendary Action Uses: 3. Immediately after another creature's turn, the Kraken can expend a use to take one of the following actions. It regains all expended uses at the start of each of its turns.
+leg Tentacle | The Kraken makes one Tentacle attack.
+leg Fling (Costs 2) | The Kraken throws a creature it is grappling up to 60 feet; it takes {4d10 bludgeoning} damage, and in the void it may drift away.
+
+@warp-leech
+name: Warp Leech
+faction: void
+group: Void Beasts
+type: Large aberration (warp creature)
+cr: 5
+ac: 14
+hp: 95 (10d10+40)
+speed: 10 ft., fly 40 ft. (hover)
+abil: 18 14 18 4 12 6
+res: Cold, Necrotic, Psychic
+imm: Poison
+senses: blindsight 120 ft., passive Perception 11
+lang: -
+src: Navis Primer p27-47 (warp travel hazards), converted
+desc: A ribbon-like warp-thing that latches onto Gellar fields and drains them, then the crew.
+lore: Navigators speak of things in the warp that follow ships like remora: warp leeches, long ribbons of pale flesh with ring-mouths that cling to Gellar fields and suck the energy from them. If the field fails, they slip inside and feed on souls. A ship that drops out of the warp with leeches attached has a dangerous few hours ahead.
+tactics: Leeches latch onto psykers and the Navigator first. Fire and psychic attacks drive them off.
+look: A Large ribbon-like pale translucent warp leech creature floating in the air, a long eel-like body with a round lamprey mouth of rings of teeth, glowing warp-light inside, trailing ghostly vapour.
+trait Psychic Hunger | The leech has Advantage on attack rolls against psykers.
+act Multiattack | The leech makes two Lamprey Bite attacks.
+atk Lamprey Bite | M +7 | 10 ft | 2d8+4 piercing + 1d8 psychic | The leech attaches: the target is Grappled (escape DC 15) and takes {2d8 necrotic} damage at the start of each of the leech's turns.
+
+@hulk-hollow-man
+name: Hollow Man
+faction: void
+group: Hulk Horrors
+type: Medium humanoid (human)
+cr: 1
+ac: 15 (void-suit armour)
+hp: 33 (6d8+6)
+speed: 30 ft.
+abil: 14 13 13 10 10 6
+skills: Perception +2, Stealth +3
+res: Cold
+senses: darkvision 60 ft., passive Perception 12
+lang: Low Gothic (rarely)
+src: Lure of the Expanse p89-94 (Processional of the Damned, the Hollow Men)
+desc: A silent, void-suited scavenger of the hulk graveyard who never removes his helmet.
+lore: The Hollow Men are a scavenger group living among the space hulks of the Processional of the Damned. They wear sealed void-suits at all times and never show their faces; nobody knows whether anything human is left inside. They strip wrecks, ambush salvage crews and vanish into the dark of the hulks.
+tactics: Hollow Men ambush from wreckage, cut air lines and fall back into the dark.
+look: A silent figure in a battered, sealed, patched void-suit with a dark, featureless visor, tool belts and salvaged armour, carrying a cutting torch and a rivet gun, faint frost on the suit.
+trait Sealed | The Hollow Man doesn't need to breathe and is immune to vacuum.
+trait Line Cutter | When the Hollow Man hits a creature wearing a void-suit or rebreather, it can damage the seal: the target must spend an action to patch it or start suffocating.
+act Multiattack | The Hollow Man makes two Cutting Torch attacks, or one Rivet Gun attack.
+atk Cutting Torch | M +4 | 5 ft | 1d8+2 fire |
+atk Rivet Gun | R +3 | 30/90 ft | 2d6+1 piercing |
+
+@hulk-lurker
+name: Hulk Lurker
+faction: void
+group: Hulk Horrors
+type: Large aberration
+cr: 6
+ac: 15
+hp: 114 (12d10+48)
+speed: 30 ft., climb 30 ft.
+abil: 20 16 18 3 14 3
+skills: Stealth +9, Perception +5
+res: Cold
+senses: blindsight 60 ft., passive Perception 15
+lang: -
+src: Converted from Lure of the Expanse (Processional of the Damned) and Stars of Inequity p59 (grave-ships)
+desc: The thing that ate the last salvage crew, hiding in the ducts of a drifting wreck.
+lore: Every space hulk has something in it. Hulk Lurkers are what the salvage crews call whatever it was this time: a many-jointed, eyeless thing that lives in the ducts and air-shafts of derelict ships and feeds on whoever comes aboard. No two descriptions match.
+tactics: The Lurker hunts from the ducts, dragging one target away at a time.
+look: A Large eyeless many-jointed aberration with pale grey skin stretched over a long spidery body, too many long clawed limbs, a vertical split mouth, squeezing out of a voidship air duct.
+trait Duct Crawler | The Lurker can squeeze through a space as small as 2 feet wide without penalty.
+act Multiattack | The Lurker makes three Claw attacks.
+atk Claws | M +8 | 10 ft | 2d6+5 slashing | If two claws hit the same target, it has the Grappled condition (escape DC 16).
+bonus Drag into the Dark | The Lurker moves up to its Speed dragging a Grappled creature with it, without provoking Opportunity Attacks.

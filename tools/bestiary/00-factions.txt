@@ -1,0 +1,18 @@
+# Faction order = Codex order. Groups are the sub-sections inside each faction (like Pistols / Basic / Special for gear).
+@faction ork | Orks | Freebooterz, Waaagh! remnants and roks full of green muscle. The most common xenos threat in the Expanse. | Grots & Snotlings; Boyz; Oddboyz; Nobz & Bosses; Squigs & Beasts
+@faction eldar | Aeldari (Eldar) | Craftworld warhosts, corsair princes and the dead walking in wraithbone, all of them older and prouder than mankind. | Corsairs & Guardians; Aspect Warriors; Seers & Psykers; Wraith Constructs; Harlequins & Heralds
+@faction drukhari | Drukhari (Dark Eldar) | Raiders from the hidden city who feed on suffering. Not in the Rogue Trader books; built from wider 40k lore. | Kabals; Wych Cults; Covens & Horrors
+@faction chaos | Chaos Renegades | Cultists, reavers, heretek and sorcerers sworn to the Ruinous Powers, from slum cells to the Citadel of Skulls. | Cults & Heretics; Reavers & Renegades; Sorcerers & Champions; Heretic Astartes
+@faction daemon | Daemons & Warp Entities | Things from the Sea of Souls that wear the shapes of nightmares. Most only stay in reality while the warp is thin. | Lesser Daemons; Daemon Beasts; Warp Predators; Greater Horrors
+@faction mutant | Mutants & Underhive | Twisted outcasts, warp-touched wretches and the desperate scum of hives, hulks and stations. | Mutants; Scum & Scavengers
+@faction imperium | Imperial Foes & Pirates | Humans with guns: void pirates, rival Rogue Trader household troops, armsmen, assassins and the occasional Angel of Death. | Pirates & Gangers; Household & Armsmen; Agents & Assassins; Psykers & Witches; Adeptus Astartes
+@faction mechanicus | Servitors & Mechanicus | Flesh-and-iron drones, Skitarii and the Machine God's priests, loyal or otherwise. | Servitors & Skulls; Skitarii; Tech-Priests
+@faction civilian | Civilians & Crew | Ordinary people of Footfall, ship decks and colonies, for when a brawl, riot or mutiny breaks out. | Townsfolk; Crew & Workers; Notables
+@faction rakgol | Rak'Gol | Cybernetic, radiation-soaked xenos butchers from beyond the Rifts of Hecaton, hateful of all life. | Rak'Gol Warriors; Rak'Gol Leaders
+@faction yuvath | Yu'Vath | Remnants of a fallen warp-sorcerous empire: bone-things, living crystal and machines that dream. | Yu'Vath Constructs; Yu'Vath Horrors
+@faction stryxis | Stryxis & Sslyth | Stryxis caravan-traders and their vat-grown slaves, and the serpentine Sslyth who sell their blades to anyone. | Stryxis; Vat-Born; Sslyth
+@faction kroot | Kroot & T'au | Kroot mercenary kindreds who eat the strong to become them, and the rare T'au outrider in the Expanse. | Kroot; T'au
+@faction necron | Necrons | Undying machine-legions waking from tombs older than the Imperium. | Necron Warriors; Canoptek; Necron Nobility
+@faction tyranid | Tyranids & Genestealer Cults | The Great Devourer's vanguard: genestealers in the dark of space hulks and the hybrid cults they breed. | Genestealer Cult; Tyranid Organisms
+@faction beast | Beasts of the Koronus Expanse | Predators, behemoths and horrors of the Expanse's death worlds, ice moons and deserts. | Predators; Behemoths & Mounts; Swarms & Vermin; Strange Life
+@faction void | Void & Hulk Horrors | Things that live between the stars, in the warp-currents or the dark of drifting wrecks. | Void Beasts; Hulk Horrors

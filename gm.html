@@ -140,6 +140,14 @@ details>summary{cursor:pointer;color:var(--muted);font-size:13px}
 .cx .cx-img .ph{font-size:40px;opacity:.45;filter:grayscale(.3)}
 .cx-sec>summary{cursor:pointer;font:700 13px var(--f-display);letter-spacing:.1em;text-transform:uppercase;color:var(--gold);padding:6px 0}
 .cx-sec>summary .n{color:var(--muted);font-family:var(--f-mono);margin-left:6px}
+.cx-view{margin-bottom:6px}.cx-view button{font:700 13px var(--f-display);letter-spacing:.08em;text-transform:uppercase}
+.cx.bx{cursor:pointer}.cx.bx:hover{border-color:var(--gold-dk)}.cx.bx .cx-img{height:150px}.cx.bx .cx-img img{object-fit:cover;object-position:50% 20%}
+.bx-top{display:grid;grid-template-columns:200px 1fr;gap:12px;align-items:start}
+.bx-pic{height:240px;position:relative;display:grid;place-items:center;background:radial-gradient(circle at 50% 40%,rgba(138,43,34,.25),transparent 70%),#0e0c0a;border:1px solid var(--line);overflow:hidden}
+.bx-pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 20%}.bx-pic .ph{font-size:64px;opacity:.5}
+.bx-desc{font:italic 16px var(--f-body);color:var(--gold-hi);margin:4px 0 8px}.bx-p{font-size:15px;line-height:1.5;margin:0 0 6px}
+.bx-sb{background:var(--sunk);border:1px solid var(--line);border-top:3px solid #8a2b22;border-bottom:3px solid #8a2b22;padding:10px 14px;margin-top:10px}
+.bx-roll{position:sticky;bottom:0;margin-top:8px;padding:8px 10px;background:#2b1214;border:1px solid var(--blood);font:600 14px var(--f-mono)}
 nav.tabs{display:flex;gap:4px;margin-left:10px;flex-wrap:wrap}
 nav.tabs button{font:700 12px var(--f-display);letter-spacing:.08em;text-transform:uppercase;padding:6px 10px;background:transparent;border:1px solid var(--line);color:var(--muted);cursor:pointer}
 nav.tabs button.on{border-color:var(--gold);color:var(--gold-hi);background:#2a2216}
@@ -224,6 +232,7 @@ table.st s{color:var(--muted)}
 <script src="footfall-npcs.js"></script>
 <script src="corruption.js"></script>
 <script src="insanity.js"></script>
+<script src="bestiary-data.js"></script>
 <script src="bestiary.js"></script>
 <script>
 const SUPA_URL='https://xpljuyatduvrbhiwfbwn.supabase.co',SUPA_KEY='sb_publishable_zU8au39xaYFxmL3cZH09gQ_w95iJkD5',
@@ -313,8 +322,8 @@ function paint(sel,html){const el=$(sel);if(!el)return;const a=document.activeEl
 document.addEventListener('focusout',()=>setTimeout(()=>{const a=document.activeElement;[...pend].forEach(sel=>{const el=$(sel);if(!(a&&el&&el.contains(a)&&a.matches('input,textarea,select'))){pend.delete(sel);render();}});},0));
 let rT=0;function render(){if(rT)return;rT=requestAnimationFrame(()=>{rT=0;if(!G.data)return;
  paint('#cmd',vCmd());paint('#pParty',vParty());paint('#pSession',vSession());paint('#pGoals',vGoals());paint('#pStory',vStory());paint('#pPolls',vPolls());paint('#pNpcs',vNpcs());paint('#pClocks',vClocks());
- paint('#tabs',vTabs());{const tv=$('#tabView');const onCC=G.tab==='cc';$('#cc').hidden=!onCC;tv.hidden=onCC;if(!onCC)paint('#tabView',G.tab==='items'?`<section class="box"><h2>Give items</h2>${vItemsDrawer()}</section>`:G.tab==='codex'?`<section class="box"><h2>Codex · every weapon, armour and item</h2>${vCodex()}</section>`:G.tab==='vox'?vVoxTab():vShops());}
- if(G.drawer){$('#drawer').hidden=false;$('#drawer').classList.toggle('wide',G.drawer.type==='codex');$('#drawer').classList.toggle('mid',G.drawer.type==='pc');$('#dTitle').textContent=drawerTitle();paint('#dBody',vDrawer());}else $('#drawer').hidden=true;});}
+ paint('#tabs',vTabs());{const tv=$('#tabView');const onCC=G.tab==='cc';$('#cc').hidden=!onCC;tv.hidden=onCC;if(!onCC)paint('#tabView',G.tab==='items'?`<section class="box"><h2>Give items</h2>${vItemsDrawer()}</section>`:G.tab==='codex'?`<section class="box"><h2>${G.cx.view==='beasts'?'Codex · Bestiary':'Codex · every weapon, armour and item'}</h2>${vCodex()}</section>`:G.tab==='vox'?vVoxTab():vShops());}
+ if(G.drawer){$('#drawer').hidden=false;$('#drawer').classList.toggle('wide',G.drawer.type==='codex');$('#drawer').classList.toggle('mid',G.drawer.type==='pc'||G.drawer.type==='beast');$('#dTitle').textContent=drawerTitle();paint('#dBody',vDrawer());}else $('#drawer').hidden=true;});}
 
 function vCmd(){
  const m=G.map;const meta=(m&&m.meta)||{};const has=!!meta.cells;const I=meta.init||{};const toks=(m&&m.tokens)||{};
@@ -427,6 +436,7 @@ function drawerTitle(){const d=G.drawer;if(!d)return'';
  if(d.type==='npc'){const n=G.data.npcs.find(x=>x.id===d.id);return n?n.name||'NPC':'NPC';}
  if(d.type==='pc')return charName(d.id);
  if(d.type==='tok'){const t=mapToks()[d.id];return t?(t.name||'Token')+(tokType(t)?' \u00b7 '+tokType(t):''):'Token';}
+ if(d.type==='beast'){const b=RTM_BESTIARY.byId[d.id];return b?b.name:'Bestiary';}
  return{codex:'Codex · every weapon, armour and item',items:'Give items',vox:'Vox transmissions',poll:'Polls',factions:'Factions',import:'Import / export story',sessions:'All sessions',newmap:'New battle map'}[d.type]||'';}
 const LORE_L=[['tagline','In one line'],['look','Look'],['personality','Personality & voice'],['background','Background'],['wants','Wants'],['lever','Secret / lever'],['howto','How to run them'],['attacked','If attacked'],['stats','Stat block (5e 2024)'],['loot','Loot']];
 function loreFmt(t){return esc(t).split('\n').map(l=>{l=l.replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\*(.+?)\*/g,'<i>$1</i>');return /^- /.test(l)?`<div class="lb">• ${l.slice(2)}</div>`:`<div>${l}</div>`;}).join('');}
@@ -467,6 +477,7 @@ function vDrawer(){const d=G.drawer;
  if(d.type==='poll')return vPollDrawer();
  if(d.type==='items')return vItemsDrawer();
  if(d.type==='codex')return vCodex();
+ if(d.type==='beast')return vBeast(d.id);
  if(d.type==='factions')return`${G.data.factions.map((f,i)=>`<div class="pc" style="cursor:default"><div class="row"><input class="grow" data-k="factions.${i}.name" value="${esc(f.name)}" placeholder="Faction"><label class="ck">Standing<select data-ch="factions.${i}.standing">${[-3,-2,-1,0,1,2,3].map(v=>`<option value="${v}" ${+f.standing===v?'selected':''}>${sgn(v)}</option>`).join('')}</select></label><button class="sm ghost" data-act="rmconfirm" data-p="factions" data-i="${i}" data-name="${esc(f.name)}" aria-label="Remove">✕</button></div>
    <input data-k="factions.${i}.motive" value="${esc(f.motive||'')}" placeholder="What they want"><textarea data-k="factions.${i}.notes" placeholder="Notes">${esc(f.notes||'')}</textarea></div>`).join('')||'<p class="empty">No factions yet.</p>'}
    <div class="row"><input class="grow" id="newFac" placeholder="New faction"><button class="sm" data-act="addfac">Add</button></div>`;
@@ -645,7 +656,7 @@ document.addEventListener('input',e=>{const el=e.target;if(!G.items)return;const
 document.addEventListener('change',e=>{const el=e.target;if(!G.items)return;const C=G.items.c;if(el.id==='icCat'){C.cat=el.value;el.blur();pend.delete('#tabView');render();}if(el.id==='icRar')C.rarity=el.value;});
 /* ITEMS-END */
 /* CODEX-START: GM encyclopedia of every item, standard and homebrew, by type and rarity */
-G.cx={q:'',rar:'',src:'',form:null};
+G.cx={q:'',rar:'',src:'',form:null,view:(()=>{try{return localStorage.getItem('rtm.gm.cxview')||'gear';}catch(e){return'gear';}})()};
 const RORD=['common','uncommon','rare','veryrare','legendary'];const RLAB={common:'Common',uncommon:'Uncommon',rare:'Rare',veryrare:'Relic',legendary:'Artefact'};
 const wcls=c=>c.cls||(c.melee!==false&&!c.range?'melee':'basic');
 const CX_SECTIONS=[['pistol','Pistols',c=>c.cat==='weapon'&&wcls(c)==='pistol'],['basic','Basic weapons (rifles, carbines, shotguns)',c=>c.cat==='weapon'&&wcls(c)==='basic'],['special','Special weapons (flame, melta, plasma, launchers)',c=>c.cat==='weapon'&&wcls(c)==='special'],['heavy','Heavy weapons',c=>c.cat==='weapon'&&wcls(c)==='heavy'],['thrown','Thrown weapons',c=>c.cat==='weapon'&&wcls(c)==='thrown'],['melee','One-handed melee',c=>c.cat==='weapon'&&wcls(c)==='melee'],['twohanded','Two-handed melee',c=>c.cat==='weapon'&&wcls(c)==='twohanded'],['exotic','Exotic & archeotech weapons',c=>c.cat==='weapon'&&wcls(c)==='exotic'],
@@ -681,11 +692,12 @@ function cxForm(){const f=G.cx.form;if(!f)return '';const bases=(G.catalog&&G.ca
    :`<div class="grid"><label>Category<select id="cxCat">${cats.map(([k,l])=>`<option value="${esc(k)}" ${f.cat===k?'selected':''}>${esc(l)}</option>`).join('')}</select></label>${f.cat==='armour'?`<label>Armour AC (base)<input id="cxAc" type="number" value="${esc(f.ac??'')}"></label><label>Max Dex (blank = no limit)<input id="cxCap" type="number" value="${esc(f.cap??'')}"></label>`:''}</div>`}
   <label>Description<textarea id="cxDesc" placeholder="What it does, how often, any catch">${esc(f.desc||'')}</textarea></label>
   <div class="row"><span style="flex:1" class="muted">Saved to this party's homebrew list: shows here, in Give items, and in the sheets app's armoury search in GM mode. Players get it when you give it.</span><button data-act="cxcancel">Cancel</button><button class="pri" data-act="cxsave">Save to codex</button></div></div>`;}
-function vCodex(){if(!G.catalog)loadCatalog();const C=G.cx;const list=codexItems();const ro=c=>RORD.indexOf(c.rarity||'common');
+const cxViewRow=()=>`<div class="row cx-view">${[['gear','Armoury'],['beasts','Bestiary ('+RTM_BESTIARY.list.length+')']].map(([k,l])=>`<button class="${G.cx.view===k?'on':''}" data-act="cxview" data-v="${k}">${l}</button>`).join('')}</div>`;
+function vCodex(){if(G.cx.view==='beasts')return cxViewRow()+vBestiary();if(!G.catalog)loadCatalog();const C=G.cx;const list=codexItems();const ro=c=>RORD.indexOf(c.rarity||'common');
  const secs=CX_SECTIONS.map(([k,label,fn])=>{const xs=list.filter(fn).sort((a,b)=>ro(a)-ro(b)||(a.d20||a.d13||0)-(b.d20||b.d13||0)||String(a.name).localeCompare(String(b.name)));if(!xs.length)return '';
   const byR=RORD.map(r=>[r,xs.filter(c=>(c.rarity||'common')===r)]).filter(([,a])=>a.length);
   return `<details class="cx-sec" open><summary>${esc(label)}<span class="n">${xs.length}</span></summary>${byR.map(([r,a])=>`<div class="muted" style="margin:6px 0 4px;font-size:12px;color:${RARC[r]}">${RLAB[r]}</div><div class="cx-grid">${a.map(cxCard).join('')}</div>`).join('')}</details>`;}).join('');
- return `<div class="row"><input id="cxQ" class="grow" value="${esc(C.q)}" placeholder="Search: lasgun, Burst, healing, squig…" autocomplete="off"><button class="pri" data-act="cxnew">+ New homebrew item</button></div>
+ return cxViewRow()+`<div class="row"><input id="cxQ" class="grow" value="${esc(C.q)}" placeholder="Search: lasgun, Burst, healing, squig…" autocomplete="off"><button class="pri" data-act="cxnew">+ New homebrew item</button></div>
   <div class="row"><span class="muted">Rarity</span>${['',...RORD].map(r=>`<button class="sm ${C.rar===r?'on':''}" data-act="cxrar" data-v="${r}">${r?RLAB[r]:'All'}</button>`).join('')}
    <span class="muted" style="margin-left:8px">Source</span>${[['','All'],['std','Standard'],['hb','Homebrew ('+G.hb.length+')'],['curio','Curios']].map(([v,l])=>`<button class="sm ${C.src===v?'on':''}" data-act="cxsrc" data-v="${v}">${esc(l)}</button>`).join('')}</div>
   ${cxForm()}
@@ -708,6 +720,39 @@ document.addEventListener('input',e=>{const el=e.target;if(!G.cx)return;const f=
 document.addEventListener('change',e=>{const el=e.target;const f=G.cx&&G.cx.form;if(!f)return;
  if(el.id==='cxKind'){f.kind=el.value;cxRepaint();}if(el.id==='cxCat'){f.cat=el.value;cxRepaint();}if(el.id==='cxRar')f.rarity=el.value;if(el.id==='cxBase')f.base=el.value;if(el.id==='cxBonus')f.bonus=+el.value;});
 /* CODEX-END */
+/* BESTIARY-START: monsters by faction (bestiary-data.js, built by tools/bestiary/build.py). Click a card for the full sourcebook entry with rollable attacks. */
+G.bx={q:'',fac:'',cr:'',roll:null};
+const BX_CR=[['','All CR'],['0-1','CR ≤ 1',0,1],['2-4','CR 2–4',2,4],['5-8','CR 5–8',5,8],['9-12','CR 9–12',9,12],['13+','CR 13+',13,99]];
+const crNum=c=>String(c).includes('/')?eval(c):+c;
+function bxList(){const q=String(G.bx.q||'').split(/\s+/).map(iN).filter(Boolean);const band=BX_CR.find(x=>x[0]===G.bx.cr);
+ return RTM_BESTIARY.list.filter(b=>(!G.bx.fac||b.faction===G.bx.fac)&&(!band||!band[0]||(crNum(b.cr)>=band[2]&&crNum(b.cr)<=band[3]))
+  &&(!q.length||q.every(w=>iN([b.name,b.group,b.type,b.desc,b.lore,'cr '+b.cr,(RTM_BESTIARY.faction(b.faction)||{}).name].join(' ')).includes(w))));}
+function bxPic(b,cls){const u=RTM_BESTIARY.img(b.id);return `<div class="${cls||'cx-img'}">${u?`<img src="${esc(u)}" alt="" loading="lazy">`:`<span class="ph">${RTM_BESTIARY.glyph(b.faction)}</span>`}</div>`;}
+function bxCard(b){return `<div class="cx bx" data-act="dbeast" data-id="${esc(b.id)}" title="Open the full entry" style="--rc:${b.legendary?'#C8A24A':'#8a2b22'}">${bxPic(b)}
+  <div class="row" style="gap:6px"><b class="grow">${esc(b.name)}</b><span class="rr" style="color:${b.legendary?'var(--gold)':'#d27a68'}">CR ${esc(b.cr)}</span></div>
+  <div class="muted" style="font-size:12px;font-style:italic">${esc(b.type)}</div>
+  <div class="st">AC ${b.ac} · HP ${b.hp} · ${esc(b.speedText.split(',')[0])}${b.legendary?' · <span title="Legendary actions">★ Legendary</span>':''}</div>
+  <div class="ds">${esc(b.desc)}</div></div>`;}
+function vBestiary(){if(!RTM_BESTIARY.img.loaded&&G.client){RTM_BESTIARY.img.loaded=1;RTM_BESTIARY.loadImages(G.client,SUPA_URL).then(()=>{try{render();}catch(e){}});}
+ const list=bxList();
+ const secs=RTM_BESTIARY.factions.map(f=>{const xs=list.filter(b=>b.faction===f.id);if(!xs.length)return '';
+  return `<details class="cx-sec" open><summary>${RTM_BESTIARY.glyph(f.id)} ${esc(f.name)}<span class="n">${xs.length}</span></summary><p class="muted" style="margin:0 0 4px;font-size:13px">${esc(f.blurb)}</p>
+   ${f.groups.map(g=>{const a=xs.filter(b=>b.group===g);return a.length?`<div class="muted" style="margin:6px 0 4px;font-size:12px;color:#d27a68;text-transform:uppercase;letter-spacing:.06em">${esc(g)}</div><div class="cx-grid">${a.map(bxCard).join('')}</div>`:'';}).join('')}</details>`;}).join('');
+ return `<div class="row"><input id="bxQ" class="grow" value="${esc(G.bx.q)}" placeholder="Search: ork, daemon, psyker, swarm, legendary…" autocomplete="off"></div>
+  <div class="row" style="flex-wrap:wrap"><span class="muted">Faction</span>${[['','All'],...RTM_BESTIARY.factions.map(f=>[f.id,f.name])].map(([v,l])=>`<button class="sm ${G.bx.fac===v?'on':''}" data-act="bxfac" data-v="${esc(v)}">${esc(l)}</button>`).join('')}</div>
+  <div class="row"><span class="muted">Challenge</span>${BX_CR.map(([v,l])=>`<button class="sm ${G.bx.cr===v?'on':''}" data-act="bxcr" data-v="${v}">${l}</button>`).join('')}<span class="muted" style="margin-left:auto;font-size:12px">${list.length} of ${RTM_BESTIARY.list.length} · balanced around a level 5–6 party</span></div>
+  <div id="bxBody">${secs||'<p class="empty">Nothing matches.</p>'}</div>`;}
+const bxRollHtml=()=>G.bx.roll?`<div class="bx-roll">🎲 ${esc(G.bx.roll.txt)}</div>`:'';
+function vBeast(id){const b=RTM_BESTIARY.byId[id];if(!b)return '<p class="empty">Not in the Bestiary.</p>';RTM_BESTIARY.css();const f=RTM_BESTIARY.faction(b.faction)||{};
+ if(G.bx.roll&&G.bx.roll.id!==id)G.bx.roll=null;
+ return `<div class="bx-top">${bxPic(b,'bx-pic')}<div><div class="muted" style="font-size:12px;text-transform:uppercase;letter-spacing:.06em">${esc(f.name||'')} · ${esc(b.group)}</div>
+   <p class="bx-desc">${esc(b.desc)}</p><div class="row"><button class="sm" data-act="binit" data-b="${esc(b.id)}">🎲 Roll initiative</button></div>
+   <div class="muted" style="font-size:12px;margin-top:6px">Source: ${esc(b.src||'')}</div>${RTM_BESTIARY.img(b.id)?'':`<div class="muted" style="font-size:12px">No portrait yet: upload <b>${esc(b.id)}.png</b> to the monster-images bucket.</div>`}</div></div>
+  <h3 class="lore-h">Lore</h3><p class="bx-p">${esc(b.lore)}</p>
+  <h3 class="lore-h">Behaviour &amp; tactics</h3><p class="bx-p">${esc(b.tactics)}</p>
+  <div class="bx-sb">${RTM_BESTIARY.statBlock(b,{esc,roll:true})}</div><div id="bxRoll">${bxRollHtml()}</div>`;}
+document.addEventListener('input',e=>{const el=e.target;if(el.id!=='bxQ')return;G.bx.q=el.value;const bd=$('#bxBody');if(bd){const tmp=document.createElement('div');tmp.innerHTML=vBestiary();const nb=tmp.querySelector('#bxBody');if(nb)bd.innerHTML=nb.innerHTML;}});
+/* BESTIARY-END */
 /* SHOPS-START: tabs + the Shops tab (act as shopkeeper). Shop stock lives in gm_data.data.shops, seeded from shops.json. */
 G.tab=(()=>{const t=lsGet('rtm.gm.tab');return ['cc','items','codex','shops','vox'].includes(t)?t:'cc';})();
 function vTabs(){return [['cc','Command center'],['items','Give items'],['codex','Codex'],['shops','Shops'],['vox','Vox']].map(([k,l])=>`<button class="${G.tab===k?'on':''}" data-act="tab" data-v="${k}">${l}</button>`).join('');}
@@ -989,6 +1034,12 @@ root.addEventListener('click',async e=>{
   case'ditems':setTab('items');break;
   case'dcodex':setTab('codex');break;
   case'cxrar':G.cx.rar=b.dataset.v;render();break;
+  case'cxview':G.cx.view=b.dataset.v;try{localStorage.setItem('rtm.gm.cxview',b.dataset.v);}catch(err){}render();break;
+  case'bxfac':G.bx.fac=b.dataset.v;render();break;
+  case'bxcr':G.bx.cr=b.dataset.v;render();break;
+  case'dbeast':openDrawer('beast',b.dataset.id);break;
+  case'broll':{const bb=RTM_BESTIARY.byId[b.dataset.b];const r=RTM_BESTIARY.ruleAt(bb,b.dataset.s,b.dataset.i);if(!r)break;G.bx.roll={id:bb.id,txt:RTM_BESTIARY.rollRule(r)};const o=$('#bxRoll');if(o)o.innerHTML=bxRollHtml();break;}
+  case'binit':{const bb=RTM_BESTIARY.byId[b.dataset.b];if(!bb)break;const x=RTM_BESTIARY.rollInit(bb);G.bx.roll={id:bb.id,txt:`Initiative: ${x.tot} (d20 ${x.d}${bb.init>=0?'+':''}${bb.init})`};const o=$('#bxRoll');if(o)o.innerHTML=bxRollHtml();break;}
   case'cxsrc':G.cx.src=b.dataset.v;render();break;
   case'cxnew':G.cx.form={kind:'item',cat:'relic',rarity:'uncommon',bonus:0,base:'longsword'};render();break;
   case'cxcancel':G.cx.form=null;render();break;

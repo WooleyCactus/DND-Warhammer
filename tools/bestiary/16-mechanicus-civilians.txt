@@ -1,0 +1,355 @@
+@servo-skull
+name: Servo-Skull
+faction: mechanicus
+group: Servitors & Skulls
+type: Tiny construct
+cr: 0
+ac: 13
+hp: 5 (2d4)
+speed: 0 ft., fly 30 ft. (hover)
+abil: 3 16 10 6 12 3
+skills: Perception +3
+imm: Poison, Psychic
+cimm: Charmed, Frightened, Poisoned
+senses: darkvision 60 ft., passive Perception 13
+lang: understands Binaric and Low Gothic
+src: Core Rulebook p377 (Servo Skull)
+desc: A floating, augmented skull that records, scans and occasionally zaps.
+lore: Servo-skulls are the reanimated skulls of loyal servants, fitted with anti-grav units, auspexes, pict-recorders and tools. They float behind tech-priests, nobles and officers, recording everything. A skull that spots intruders shrieks an alarm across every vox-channel in range.
+tactics: Skulls stay out of reach and scream. They are more alarm than threat.
+look: A floating polished human skull fitted with brass anti-grav plates, a single glowing red augmetic eye, a little antenna and a dangling mechanical arm with a probe.
+trait Alarm | When the skull sees an intruder, it can broadcast an alarm to every ally within 1 mile as a Reaction.
+atk Laser Probe | R +5 | 30 ft | 1d4+3 radiant |
+
+@servitor
+name: Combat Servitor
+faction: mechanicus
+group: Servitors & Skulls
+type: Medium construct (cyborg)
+cr: 2
+ac: 16 (armour plating)
+hp: 45 (6d8+18)
+speed: 25 ft.
+abil: 16 8 16 3 8 3
+saves: Con +5
+res: Poison
+imm: Psychic
+cimm: Charmed, Frightened, Poisoned
+senses: darkvision 60 ft., passive Perception 9
+lang: understands Binaric but can't speak
+src: Core Rulebook p377; Citadel of Skulls p61
+desc: Lobotomised flesh-and-iron drone running a single order.
+lore: Servitors are humans, usually criminals or failures, whose minds have been burned out and replaced with simple programs, their bodies rebuilt with machinery. Combat servitors guard vaults, bridges and forges with heavy weapons grafted to their arms. They follow their last order with mechanical stubbornness and can be confused by anything their program didn't anticipate.
+tactics: The servitor attacks whatever its program says is hostile. If its controller dies, it keeps executing the last order until destroyed.
+look: A grim, hunched human combat servitor with a pale lobotomised face half covered by metal and a glowing red eye-lens, an arm replaced by a heavy stubber, the other a hydraulic claw, cables in its skull, iron armour plates.
+trait Programmed | When the servitor faces a situation its orders don't cover (a door it wasn't told to open, an enemy it can't see), it does nothing until its controller uses a Bonus Action to command it.
+atk Hydraulic Claw | M +5 | 5 ft | 2d6+3 bludgeoning |
+atk Arm Stubber | R +3 | 120/480 ft | 2d6 piercing | Burst: can instead spray a 10-foot cube within 60 feet; DC 12 Dexterity save or {2d6 piercing} damage.
+
+@servitor-gun
+name: Gun Servitor
+faction: mechanicus
+group: Servitors & Skulls
+type: Large construct (cyborg)
+cr: 5
+ac: 17 (heavy plating)
+hp: 102 (12d10+36)
+speed: 20 ft.
+abil: 18 8 17 3 10 3
+saves: Con +6
+res: Poison; Piercing
+imm: Psychic
+cimm: Charmed, Frightened, Poisoned
+senses: darkvision 60 ft., passive Perception 10
+lang: understands Binaric but can't speak
+src: Core Rulebook p377; Frozen Reaches p63
+desc: A tracked weapons-platform of meat and metal with a heavy bolter for arms.
+lore: Gun servitors are servitors built for war: torsos grafted onto tracks or heavy legs, with heavy bolters, autocannon or lascannons in place of limbs. They guard the gates of forge-holds and the decks of Mechanicus ships, firing until their ammunition is gone.
+tactics: The gun servitor holds position and fires at the nearest target in sight. It's slow to turn: attackers behind it have Advantage.
+look: A Large hulking gun servitor: a pale lobotomised human torso fused onto heavy tank-tracks, arms replaced by a heavy bolter and a multi-barrelled autocannon, ammunition belts, Mechanicus cog symbols.
+trait Slow Traverse | Attack rolls against the servitor from a creature behind it (outside its 180° front arc) have Advantage.
+act Multiattack | The servitor makes two Heavy Bolter attacks.
+atk Heavy Bolter | R +6 | 150/600 ft | 2d10+1 piercing + 1d6 fire |
+save Suppressing Fire (Recharge 5-6) | DC 14 Dex | 4d10 piercing | half | A 30-foot line 10 feet wide.
+
+@servitor-industrial
+name: Industrial Servitor
+faction: mechanicus
+group: Servitors & Skulls
+type: Large construct (cyborg)
+cr: 2
+ac: 14 (plating)
+hp: 52 (7d10+14)
+speed: 25 ft.
+abil: 20 6 15 2 6 2
+res: Fire, Poison
+imm: Psychic
+cimm: Charmed, Frightened, Poisoned
+senses: passive Perception 8
+lang: understands Binaric
+src: Citadel of Skulls p61 (Iniquity-pattern Industrial Servitor)
+desc: A heavy-lifting drone with a cutting torch and a hydraulic arm. Not built to fight, but it can.
+lore: Industrial servitors do the heavy work of forges, mines and shipyards: lifting, welding, cutting, hauling. They are everywhere in the Expanse, from Footfall's docks to reaver yards, and when someone hacks their programming, they become strong, mindless brawlers.
+tactics: Hacked or ordered to fight, the servitor grabs the nearest creature and cuts at it with its torch.
+look: A Large lumbering industrial servitor with a lobotomised human head in a welding mask, one massive hydraulic lifting arm, one cutting torch arm with blue flame, heavy cables and yellow hazard stripes.
+atk Hydraulic Arm | M +7 | 10 ft | 2d8+5 bludgeoning | If the target is Medium or smaller, it has the Grappled condition (escape DC 15).
+atk Cutting Torch | M +7 | 5 ft | 2d6+5 fire | Deals double damage to objects.
+
+@skitarii-ranger
+name: Skitarii Ranger
+faction: mechanicus
+group: Skitarii
+type: Medium humanoid (cyborg)
+cr: 2
+ac: 15 (skitarii war plate)
+hp: 39 (6d8+12)
+speed: 30 ft.
+abil: 12 16 14 11 13 8
+skills: Perception +5, Stealth +5, Survival +3
+res: Poison, Radiant
+senses: darkvision 120 ft., passive Perception 15
+lang: Binaric, Low Gothic
+src: Frozen Reaches p63 (Skitarii)
+desc: A cybernetic Mechanicus soldier with a galvanic rifle and omnispex eyes.
+lore: The Skitarii are the Mechanicus's cyborg legions, soldiers rebuilt for war and linked to their masters by data-tethers. Rangers scout ahead and snipe, their omnispex arrays tracking targets through walls and smoke. Explorator fleets carry companies of them, and they are loyal only to the Machine God and their magos.
+tactics: Rangers spread out at long range and focus on enemies the omnispex has marked.
+look: A hooded Skitarii ranger cyborg in red Mechanicus robes over metal war plate, a rebreather and glowing green augmetic eyes, a long galvanic sniper rifle, a mechanical leg and data-cables.
+trait Omnispex | The ranger ignores Half Cover and can see through smoke and fog within 120 feet.
+act Multiattack | The ranger makes two Galvanic Rifle attacks.
+atk Galvanic Rifle | R +5 | 150/600 ft | 1d10+3 piercing | On a critical hit, the target takes an extra {2d6 lightning} damage.
+
+@skitarii-vanguard
+name: Skitarii Vanguard
+faction: mechanicus
+group: Skitarii
+type: Medium humanoid (cyborg)
+cr: 3
+ac: 16 (skitarii war plate)
+hp: 52 (8d8+16)
+speed: 30 ft.
+abil: 14 14 15 10 12 8
+skills: Perception +3
+res: Poison, Radiant
+imm: Necrotic (radiation)
+senses: darkvision 120 ft., passive Perception 13
+lang: Binaric, Low Gothic
+src: Frozen Reaches p63 (Skitarii); wider 40k lore
+desc: A Skitarii shock trooper whose radium carbine leaves the air glowing.
+lore: Vanguard are the Skitarii's assault troops. Their bodies are so saturated with radiation that they sicken everything near them, and their radium carbines fire rounds that keep killing long after they hit. They advance in clouds of rad-dust, the flesh of their enemies blistering.
+tactics: Vanguard close to medium range and stay near enemies to sicken them with Rad-Saturation.
+look: A Skitarii vanguard cyborg in red robes and metal war plate glowing faintly green, a rebreather mask, firing a compact radium carbine, rad-warning symbols, mist of glowing dust.
+trait Rad-Saturation | Each enemy that starts its turn within 5 feet of the vanguard takes {1d6 necrotic} damage and has Disadvantage on its next Constitution save.
+act Multiattack | The vanguard makes two Radium Carbine attacks.
+atk Radium Carbine | R +4 | 80/240 ft | 1d8+2 piercing + 1d6 necrotic |
+atk Taser Goad | M +4 | 5 ft | 1d6+2 bludgeoning + 1d8 lightning |
+
+@tech-priest
+name: Tech-Priest
+faction: mechanicus
+group: Tech-Priests
+type: Medium humanoid (cyborg)
+cr: 3
+ac: 15 (augmetic plating, robes)
+hp: 58 (9d8+18)
+speed: 30 ft.
+abil: 13 10 14 17 14 9
+saves: Int +5, Wis +4
+skills: Mechanics +7, Arcana +5, Medicine +4
+res: Lightning, Poison
+senses: darkvision 60 ft., passive Perception 12
+lang: Binaric, Low Gothic, Lingua-technis
+src: Stars of Inequity p128-129 (Explorator Fleet, Tech-Priest Ulmir Arvein)
+desc: A priest of the Machine God, more machine than man, servo-arm whirring.
+lore: Tech-priests of the Adeptus Mechanicus tend the sacred machines of the Imperium. Explorator priests travel the Expanse seeking lost archeotech, and they can be powerful allies or ruthless rivals: a magos who wants your relic will not ask politely. Their bodies are mostly augmetic, their emotions mostly deleted.
+tactics: The tech-priest fights from behind its servitors, repairing them and zapping enemies. It surrenders rather than lose precious data.
+look: A robed red-cloaked Mechanicus tech-priest with a hood hiding a face of metal and glowing green optics, a mechadendrite servo-arm with a power claw, a crackling power axe with a cog head, cables trailing.
+trait Machine Blessing | Constructs allied with the tech-priest within 30 feet have Advantage on saves against being Stunned or Incapacitated.
+act Multiattack | The tech-priest makes one Omnissian Axe attack and one Servo-Arm attack.
+atk Omnissian Axe | M +3 | 5 ft | 1d10+1 slashing + 1d8 lightning |
+atk Servo-Arm | M +3 | 10 ft | 2d6+1 bludgeoning |
+atk Electro-Pistol | R +2 | 40/120 ft | 2d6 lightning |
+bonus Rite of Repair (2/Day) | One construct within 5 feet regains {2d8+3} Hit Points.
+
+@magos-explorator
+name: Magos Explorator
+faction: mechanicus
+group: Tech-Priests
+type: Medium humanoid (cyborg)
+cr: 9
+ac: 18 (refractor field, plating)
+hp: 161 (19d8+76)
+speed: 30 ft.
+abil: 16 12 18 22 16 10
+saves: Con +8, Int +10, Wis +7
+skills: Arcana +10, Mechanics +14, History +10, Medicine +7
+res: Fire, Lightning, Poison
+cimm: Charmed, Frightened, Poisoned
+senses: darkvision 120 ft., passive Perception 13
+lang: Binaric, Low Gothic, High Gothic, Lingua-technis
+src: Stars of Inequity p128 (Magos-Commodore Gnothis Trannarch)
+desc: A senior priest of the Mechanicus who has replaced almost everything human for something better.
+lore: A Magos Explorator commands expeditions into the unknown in search of the Standard Template Construct and other lost secrets. They are towering assemblages of mechadendrites, sensors and weapons around a vestige of flesh. Magos-Commodore Trannarch leads Explorator Fleet KX557.V in the Expanse, and his rivals would kill for its data.
+tactics: The Magos controls the field with servitors and Skitarii, using legendary actions to repair and command, and fires archeotech weapons from range.
+look: A towering Mechanicus Magos Explorator in deep red robes, a multi-limbed mass of mechadendrites ending in tools and weapons, a face that is a cluster of glowing green lenses, a staff topped by the cog-skull of the Machine God, a refractor field shimmering.
+trait Refractor Field | The first time each turn the Magos takes damage from a ranged attack, reduce it by {2d6}.
+lres 2
+act Multiattack | The Magos makes three attacks, using Mechadendrites or Archeotech Pistol.
+atk Mechadendrites | M +7 | 10 ft | 2d8+3 slashing + 1d8 lightning |
+atk Archeotech Pistol | R +10 | 60/180 ft | 3d8+6 radiant |
+save Noospheric Override (Recharge 5-6) | DC 18 Int | - | - | Each construct or augmented creature of its choice within 60 feet obeys the Magos until the end of its next turn. Augmented creatures that resist take {4d8 psychic} damage.
+legendary 2 | Legendary Action Uses: 2. Immediately after another creature's turn, the Magos can expend a use to take one of the following actions. It regains all expended uses at the start of each of its turns.
+leg Data-Tether Command | One Skitarii or servitor within 120 feet makes one attack.
+leg Repair Protocol | The Magos or a construct within 10 feet regains {2d8} Hit Points.
+
+@colonist
+name: Colonist
+faction: civilian
+group: Townsfolk
+type: Medium humanoid (human)
+cr: 0
+ac: 10
+hp: 4 (1d8)
+speed: 30 ft.
+abil: 10 10 10 10 10 10
+skills: Survival +2
+senses: passive Perception 10
+lang: Low Gothic
+src: Core Rulebook p371 (Colonist)
+desc: An ordinary settler, hab-worker or bystander. Also covers civilians in a crowd.
+lore: The Imperium runs on the backs of ordinary people: farmers, labourers, clerks and their families, most of whom will never leave their world. In the Expanse they are colonists on frontier worlds, workers on Footfall's decks and passengers in a Rogue Trader's holds. They don't want a fight; they want the fight to go somewhere else.
+tactics: Civilians flee, hide or beg. Cornered or panicked, they lash out with whatever is to hand.
+look: A tired ordinary Imperial colonist in drab work coveralls and a patched coat, a rebreather around the neck, holding a heavy wrench nervously, an aquila pendant.
+atk Improvised Weapon | M +2 | 5 ft | 1d4 bludgeoning |
+
+@hive-mob
+name: Rioting Mob
+faction: civilian
+group: Townsfolk
+type: Huge swarm of Medium humanoids (human)
+cr: 2
+ac: 10
+hp: 60 (8d12+8)
+speed: 30 ft.
+abil: 14 10 12 8 8 8
+res: Bludgeoning, Piercing, Slashing
+cimm: Charmed, Grappled, Paralyzed, Petrified, Prone, Restrained, Stunned
+senses: passive Perception 9
+lang: Low Gothic
+src: Navis Primer p122 (Torch-Wielding Mob)
+desc: An angry crowd with torches, tools and a grievance.
+lore: Footfall riots. Colonies riot. Ship decks riot when the rations are cut or a witch is found. A mob is a single beast made of many frightened people, and it will trample whatever gets in its way. Breaking it is usually smarter than fighting it.
+tactics: The mob surges at whatever it blames. Each time it takes damage from a frightening display (an explosion, a Space Marine, a dead leader), it must make a DC 12 Wisdom save or scatter.
+look: A dense crowd of angry ragged Imperial hive citizens with torches, pipes, wrenches and placards, shouting faces lit by firelight.
+trait Swarm | The mob can occupy other creatures' spaces and move through any opening large enough for a Medium creature.
+trait Breakable | If the mob drops to half its Hit Points or fewer, it scatters at the end of its next turn unless a leader rallies it.
+atk Trample and Beat | M +4 | 0 ft | 4d6 bludgeoning | Deals {2d6 bludgeoning} damage instead if the mob has half its Hit Points or fewer.
+save Hail of Rubbish | DC 11 Dex | 2d6 bludgeoning | half | Each creature in a 20-foot cone.
+
+@deck-rating
+name: Deck Rating
+faction: civilian
+group: Crew & Workers
+type: Medium humanoid (human)
+cr: 1/8
+ac: 11 (work coveralls)
+hp: 9 (2d8)
+speed: 30 ft.
+abil: 13 11 12 9 10 9
+skills: Athletics +3
+senses: passive Perception 10
+lang: Low Gothic, ship cant
+src: Core Rulebook p371; Into the Storm p149 (serving aboard)
+desc: A voidship crewman: tough, superstitious and not paid enough for this.
+lore: Ratings are the countless crew of a voidship, born and raised on its decks, working the gun-decks, engines and holds. They are tough and superstitious, and a crew pushed too far mutinies. Most ratings carry a spanner or a cutlass and know every hidden duct of their section.
+tactics: Ratings fight in groups in familiar corridors, retreating through hatches they know and the enemy doesn't.
+look: A grimy voidship deck rating in oil-stained coveralls and a cloth cap, a heavy spanner in hand and a cutlass on the belt, crude tattoos of the ship's name.
+atk Spanner or Cutlass | M +3 | 5 ft | 1d6+1 bludgeoning |
+atk Thrown Spanner | R +2 | 20/60 ft | 1d4+1 bludgeoning |
+
+@enforcer
+name: Station Enforcer
+faction: civilian
+group: Crew & Workers
+type: Medium humanoid (human)
+cr: 1/2
+ac: 15 (enforcer flak, riot shield)
+hp: 22 (4d8+4)
+speed: 30 ft.
+abil: 14 12 12 10 11 10
+skills: Athletics +4, Intimidation +2, Perception +2
+senses: passive Perception 12
+lang: Low Gothic
+src: Lure of the Expanse (Footfall); Core Rulebook p377
+desc: A Footfall peacekeeper or colony constable with a shock maul and a riot shield.
+lore: Every power broker on Footfall keeps its own enforcers, and the colony governors have their constables. They break up brawls, collect protection money and guard warehouses. They are not elite, but they know the corridors and can call for many friends.
+tactics: Enforcers form a shield wall, stun troublemakers and arrest rather than kill unless fired on.
+look: A human station enforcer in dark riot armour and a mirrored visor helmet, a riot shield and a crackling shock maul, a stub pistol on the hip, a faction badge.
+trait Shield Wall | While the enforcer is within 5 feet of another enforcer, it has +2 AC.
+atk Shock Maul | M +4 | 5 ft | 1d6+2 bludgeoning + 1d4 lightning | Instead of dealing damage, the enforcer can try to subdue: the target makes a DC 12 Constitution save or has the Incapacitated condition until the end of its next turn.
+atk Stub Pistol | R +3 | 50/150 ft | 1d6+1 piercing |
+
+@mine-overseer
+name: Overseer
+faction: civilian
+group: Crew & Workers
+type: Medium humanoid (human)
+cr: 1
+ac: 13 (padded coat)
+hp: 33 (6d8+6)
+speed: 30 ft.
+abil: 14 12 13 11 12 13
+skills: Intimidation +3, Insight +3
+senses: passive Perception 11
+lang: Low Gothic
+src: Converted from Core Rulebook NPC templates
+desc: A foreman, slave-driver or deck boss with a whip and a pistol.
+lore: Overseers keep workers working: mine foremen, gang bosses on the docks, slave-drivers on reaver worlds. Some are fair, most are hated, and all of them have the shooting rights.
+tactics: The overseer orders workers into the way and retreats to raise the alarm.
+look: A heavyset human overseer in a padded leather coat and a peaked cap, a neural whip coiled in one hand and a laspistol in the other, a data-slate clipped to the belt.
+atk Neural Whip | M +4 | 10 ft | 1d4+2 slashing + 1d6 psychic | The target makes a DC 11 Constitution save or has Disadvantage on attack rolls until the end of its next turn.
+atk Laspistol | R +3 | 60/180 ft | 1d6+1 radiant |
+bonus Get Back to Work! | One commoner within 30 feet that can hear the overseer uses its Reaction to move up to its Speed.
+
+@noble-scion
+name: Noble Scion
+faction: civilian
+group: Notables
+type: Medium humanoid (human)
+cr: 1/2
+ac: 15 (refractor field, fine clothes)
+hp: 13 (3d8)
+speed: 30 ft.
+abil: 10 12 11 12 12 15
+skills: Deception +4, Insight +3, Persuasion +4
+senses: passive Perception 11
+lang: Low Gothic, High Gothic
+src: Converted from Core Rulebook NPC templates; Into the Storm (Child of Dynasty)
+desc: A pampered heir of a Rogue Trader house or Footfall merchant family, with a duelling blade and a refractor field.
+lore: The Expanse is full of the second sons and spare daughters of dynasties, merchant houses and Footfall bosses. They carry fine weapons, finer manners and a personal refractor field, and they expect someone else to do the fighting.
+tactics: The scion fights only to save face, and surrenders loudly when hurt, demanding to be ransomed.
+look: An elegant young human noble scion in rich velvet and brocade with a high collar and jewelled rings, a slim duelling rapier and an ornate laspistol, a faint shimmering refractor field, an arrogant expression.
+trait Refractor Field | The first time each round the scion is hit, it reduces the damage by {1d6}.
+atk Duelling Blade | M +3 | 5 ft | 1d8+1 piercing |
+atk Ornate Laspistol | R +3 | 60/180 ft | 1d6+1 radiant |
+react Parry | The scion adds 2 to its AC against one melee attack that would hit it.
+
+@merchant-factor
+name: Merchant Factor
+faction: civilian
+group: Notables
+type: Medium humanoid (human)
+cr: 1/4
+ac: 12 (armoured coat)
+hp: 11 (2d8+2)
+speed: 30 ft.
+abil: 9 11 12 14 13 14
+skills: Insight +5, Persuasion +4, Deception +4
+senses: passive Perception 11
+lang: Low Gothic, High Gothic, trade-cant, one xenos trade-tongue
+src: Lure of the Expanse (Footfall traders); Edge of the Abyss p94 (Kasballica Mission)
+desc: A trader, broker or fixer with a hold-out pistol and a lot of friends who owe them.
+lore: Footfall runs on deals, and every deal has a factor in the middle: a broker who knows who sells what and who wants it dead. They are not fighters, but they rarely go anywhere without bodyguards, and their hold-out pistols are better quality than they look.
+tactics: The factor stays behind its guards, shooting only to escape, and offers a deal the moment things turn bad.
+look: A sharp-eyed human merchant factor in a fine dark coat with gold trim, data-slates and a ledger, rings on every finger, a tiny ornate hold-out pistol in hand, a sly smile.
+atk Hold-out Pistol | R +2 | 30/90 ft | 1d6 piercing |
+react Bodyguard! | When the factor is targeted by an attack, one ally within 5 feet can swap places with it and become the target.
