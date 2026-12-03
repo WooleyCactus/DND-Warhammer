@@ -810,6 +810,9 @@ details.mc summary{cursor:pointer;font-family:var(--f-caps);font-weight:700;lett
 .spb-up-h{font-family:var(--f-mono,monospace);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--upc);margin-bottom:2px}
 .spb-up-h small{display:block;letter-spacing:.02em;text-transform:none;color:var(--muted);font-size:12px}
 .spb-up .spb-row{border-bottom-color:rgba(63,184,168,.25)}
+.spb-row.per{border:1px dashed var(--warp,#8e5bc4);border-radius:6px;background:rgba(142,91,196,.07);margin:6px 0;padding-top:8px;padding-bottom:8px;box-shadow:inset 3px 0 0 rgba(142,91,196,.55)}
+.spb-row.per .perils{background:transparent;border-radius:3px;color:#c7a8ee}
+.spb-row.per.sel{background:rgba(142,91,196,.14)}
 .spb-lv{display:inline-block;vertical-align:middle;position:relative;top:-1px;line-height:1.45;font-family:var(--f-mono,monospace);font-size:10.5px;font-weight:400;color:var(--upc);border:1px solid currentColor;border-radius:3px;padding:0 4px;margin-left:8px}
 .spb-hi{font-size:12.5px;color:var(--upc-hi)}
 .spb-eff{display:none}
@@ -3348,7 +3351,7 @@ function vSpellbook(ch,d){const st=ch.state||{};const used=st.slots||{};const tr
  const PA=powerAttacks(ch,d);const ex=!!ch.example;
  const rolls=x=>{const i=PA.findIndex(p=>p.src===x.src);if(i<0)return '';const p=PA[i];return `<span class="spb-rl">${p.atk!=null?`<button class="roll" data-act="how" data-kind="patk" data-k="${i}">${sgn(p.atk)}</button>`:p.save?`<span class="mono">${esc(p.save.slice(0,3).toUpperCase())} ${p.dc}</span>`:''}<button class="roll" data-act="how" data-kind="pdmg" data-k="${i}">${esc(p.dice)}${p.flat?' '+sgn(p.flat):''}</button></span>`;};
  const row=(x,castL,up)=>{const left=castL?slotsLeft(ch,d,castL).total:0;const hi=up?spHigher(x,trad):'';
-  return `<div class="sp sheet-sp spb-row${up?' up':''}${S.spOpen===x.src?' sel':''}" data-act="spopen" data-sp="${esc(x.src)}" role="button" tabindex="0" title="Show the full power"><div class="spb-nm"><span class="sp-n">${esc(x.name40k)}${x.perils?' <span class="perils">PERILS</span>':''}${up?` <span class="spb-lv">${ORD[x.lvl]} → ${ORD[castL]}</span>`:''}</span><span class="sp-m">${esc(x.src)}${x.discipline?' · '+esc(x.discipline):''}</span>${up&&hi?`<span class="spb-hi">▲ ${esc(hi.length>150?hi.slice(0,150)+'…':hi)}</span>`:`<span class="sp-q">${esc(powerSummary(powerMeta(x.src,trad)))}</span>`}${rolls(x)}</div>
+  return `<div class="sp sheet-sp spb-row${up?' up':''}${x.perils?' per':''}${S.spOpen===x.src?' sel':''}" data-act="spopen" data-sp="${esc(x.src)}" role="button" tabindex="0" title="Show the full power"><div class="spb-nm"><span class="sp-n">${esc(x.name40k)}${x.perils?' <span class="perils">PERILS</span>':''}${up?` <span class="spb-lv">${ORD[x.lvl]} → ${ORD[castL]}</span>`:''}</span><span class="sp-m">${esc(x.src)}${x.discipline?' · '+esc(x.discipline):''}</span>${up&&hi?`<span class="spb-hi">▲ ${esc(hi.length>150?hi.slice(0,150)+'…':hi)}</span>`:`<span class="sp-q">${esc(powerSummary(powerMeta(x.src,trad)))}</span>`}${rolls(x)}</div>
    ${spEff(x,trad,up?hi:'')}
    ${castL?`<button class="btn sm${left?' primary':''} spb-cast" data-act="spcast" data-l="${castL}" data-n="${esc(x.name40k)}"${left&&!ex?'':' disabled'}>${left?(up?`Cast at ${ORD[castL]}`:'Cast'):'No slots'}</button>`:x.lvl===0?'<span class="spb-will">At will</span>':''}</div>`;};
  const res=resources(ch,d);const resTop=res.length?`<div class="slvl">Limited-use powers</div><div class="spb-res">${res.map(r=>resRowHtml(r,st.res||{})).join('')}</div>`:'';
