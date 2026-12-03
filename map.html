@@ -168,6 +168,7 @@ body.embed .hud .chip{display:none}
 
 <script src="mapgen.js"></script>
 <script src="footfall-maps.js"></script>
+<script src="ai.js"></script>
 <script>
 const SUPA_URL='https://xpljuyatduvrbhiwfbwn.supabase.co';
 const SUPA_KEY='sb_publishable_zU8au39xaYFxmL3cZH09gQ_w95iJkD5';
@@ -625,7 +626,7 @@ function tokenPanel(){
  if(!S.meta)return`<p class="muted" style="margin:0">${S.veiled?'The GM hasn\'t revealed the map yet.':S.gm?'Make a map on the GM tab first.':'Waiting for the GM to set up a map.'}</p>${S.role?'':'<p class="muted" style="margin:0">Pick your character at the top so you can move your token.</p>'}`;
  if(!t){const toks=Object.values(S.tokens);return`<p class="muted" style="margin:0">Tap a token to see it here. The turn order runs across the top of the map.</p><div class="list">${toks.map(t=>`<div class="it" data-pick="${esc(t.id)}"><span class="sw" style="background:${esc(t.color)}"></span><span class="nm">${esc(stats(t).name)}${t.hidden?' 👁':''}</span></div>`).join('')}</div>`;}
  const st=stats(t),ed=canEdit(t),gm=S.gm,pc=t.kind==='pc';
- let h=`<div class="row"><span class="sw" style="background:${esc(t.color)};width:26px;height:26px"></span><b style="font:700 16px var(--f-display);flex:1">${esc(st.name)}</b><button data-act="center">Find</button></div>`;
+ let h=`<div class="row"><span class="sw" style="background:${esc(t.color)};width:26px;height:26px"></span><b style="font:700 16px var(--f-display);flex:1">${esc(st.name)}${t.type&&t.type!==baseName({name:st.name})?`<span class="muted" style="display:block;font:12px var(--f-body,inherit)">${esc(t.type)}</span>`:''}</b><button data-act="center">Find</button></div>`;
  if(st.maxHp&&(pc||gm))h+=`<div class="muted">HP <b style="color:var(--ink)">${st.hp} / ${st.maxHp}</b> · AC ${esc(st.ac==null?'–':st.ac)} · Speed ${st.speed} ft${pc?' · from the character sheet':''}</div>`;
  else h+=`<div class="muted">Speed ${st.speed} ft</div>`;
  if(!pc&&gm){
@@ -668,6 +669,7 @@ function gmPanel(){
  <label>HP<input id="nHp" type="number" value="${esc((S.npc||{}).hp||9)}"></label><label>AC<input id="nAc" type="number" value="${esc((S.npc||{}).ac||12)}"></label>
  <label>Speed (ft)<input id="nSp" type="number" step="5" value="${esc((S.npc||{}).speed||30)}"></label><label>Size<select id="nSize">${[1,2,3].map(v=>`<option value="${v}" ${((S.npc||{}).size||1)==v?'selected':''}>${['','1 square','2×2','3×3'][v]}</option>`).join('')}</select></label></div>
  <label class="ck"><input type="checkbox" id="nHid" ${(S.npc||{}).hidden?'checked':''}> Hidden until revealed</label>
+ <label class="ck"><input type="checkbox" id="nAi" ${aiNamesOn()?'checked':''}> Give each one its own name (Claude makes them up)</label>
  <button class="pri" data-act="addnpc">Add to the middle of the screen</button>
  <p class="muted" style="margin:0">Presets use the SRD 5.2 stat-swap picks (Cultist, Ghoul, Tough, Goblin Warrior, Animated Armor, Imp, Ogre, Gladiator). Double-check against your stat block.</p>
  <h3>Party</h3><button data-act="placeparty">Place every character from the party</button>
@@ -675,7 +677,20 @@ function gmPanel(){
  <p class="muted" style="margin:0">Party ${esc(S.code)} · Forgot the PIN? Ask Claude to reset it in the database.</p>`;
 }
 function clearFoesLocal(){for(const t of Object.values(S.tokens))if(t.kind!=='pc')delToken(t.id);}
-function readNpcForm(){S.npc={name:$('#nName').value.trim()||'Enemy',count:Math.max(1,Math.min(20,+$('#nCount').value||1)),hp:+$('#nHp').value||1,ac:+$('#nAc').value||10,speed:+$('#nSp').value||30,size:+$('#nSize').value||1,hidden:$('#nHid').checked};return S.npc;}
+function readNpcForm(){S.npc={name:$('#nName').value.trim()||'Enemy',count:Math.max(1,Math.min(20,+$('#nCount').value||1)),hp:+$('#nHp').value||1,ac:+$('#nAc').value||10,speed:+$('#nSp').value||30,size:+$('#nSize').value||1,hidden:$('#nHid').checked};
+ if($('#nAi'))lsSet('rtm.map.ainames',$('#nAi').checked?'1':'0');return S.npc;}
+const aiNamesOn=()=>lsGet('rtm.map.ainames')!=='0';
+const baseName=t=>t.type||(t.name||'').replace(/\s*\d+$/,'');
+/* Ask Claude (via the GM-only edge function) for unique names, then rename the placeholder tokens.
+   Tokens keep their numbered name if anything fails, and a token the GM renamed in the meantime is left alone. */
+async function aiRename(ids,type){
+ if(!S.gm||!S.pin||!ids.length||!window.RTM_AI)return;
+ const avoid=Object.values(S.tokens).filter(x=>x.kind!=='pc'&&!ids.includes(x.id)).map(x=>x.name);
+ const was={};ids.forEach(id=>{if(S.tokens[id])was[id]=S.tokens[id].name;});
+ try{const names=await RTM_AI.names({party:S.code,pin:S.pin,type,count:ids.length,avoid});let k=0;
+  ids.forEach((id,i)=>{const t=S.tokens[id];if(t&&t.name===was[id]&&names[i]){saveToken(Object.assign({},t,{name:names[i]}));k++;}});
+  if(k)toast('Named: '+names.slice(0,k).join(', ')+'.');}
+ catch(e){toast('AI names unavailable: '+(e.name==='AbortError'?'Claude took too long':e.message)+'. Kept the numbers.');}}
 function viewCenterCell(){const r=$('#stage').getBoundingClientRect();return cellAt(r.width/2,r.height/2);}
 function onPanelClick(e){
  if(e.target.matches('input,select,label'))return;
@@ -729,18 +744,22 @@ function onPanelClick(e){
   case'veil':setLive(false);break;
   case'mode-move':S.mode='move';renderPanel(true);break;
   case'mode-paint':S.mode='paint';S.sel=null;renderPanel(true);draw();break;
-  case'addnpc':{const n=readNpcForm();const c=viewCenterCell();const existing=Object.values(S.tokens).filter(x=>x.kind!=='pc'&&(x.name||'').replace(/\s*\d+$/,'')===n.name).length;
-   const col=NPC_COLORS[hashStr(n.name)%NPC_COLORS.length];let k=0;
+  case'addnpc':{const n=readNpcForm();const c=viewCenterCell();const existing=Object.values(S.tokens).filter(x=>x.kind!=='pc'&&baseName(x)===n.name).length;
+   const col=NPC_COLORS[hashStr(n.name)%NPC_COLORS.length];let k=0;const ai=aiNamesOn()&&S.gm&&!!S.pin,ids=[];
    for(let i=0;i<n.count;i++){const p=freeSpot(c.x,c.y,n.size);if(!p){toast('No room left on the map.');break;}
-    const num=existing+i+1;const tk={id:'n-'+uid(),kind:'npc',name:(n.count>1||existing)?`${n.name} ${num}`:n.name,color:col,x:p.x,y:p.y,size:n.size,hp:n.hp,maxHp:n.hp,ac:n.ac,speed:n.speed,hidden:n.hidden,cond:[]};
-    S.tokens[tk.id]=tk;saveToken(tk);k++;}
-   if(k)toast(`Added ${k} ${n.name}${k>1?'s':''}${n.hidden?' (hidden)':''}.`);break;}
+    const num=existing+i+1;const tk={id:'n-'+uid(),kind:'npc',name:(n.count>1||existing)?`${n.name} ${num}`:n.name,color:col,x:p.x,y:p.y,size:n.size,hp:n.hp,maxHp:n.hp,ac:n.ac,speed:n.speed,hidden:n.hidden,cond:[],type:n.name};
+    if(ai){tk.name=`${n.name} ${num}`;tk.label=(n.name.trim()[0]||'?').toUpperCase()+num;}
+    S.tokens[tk.id]=tk;saveToken(tk);ids.push(tk.id);k++;}
+   if(k)toast(`Added ${k} ${n.name}${k>1?'s':''}${n.hidden?' (hidden)':''}.${ai?' Naming them\u2026':''}`);
+   if(ai&&k)aiRename(ids,n.name);break;}
   case'placeparty':{let k=0;Object.values(S.chars).forEach(c=>{if(!c.away&&!S.tokens['pc-'+c.id]){const tk=pcToken(c);S.tokens[tk.id]=tk;saveToken(tk);k++;}});toast(k?`Placed ${k} character${k>1?'s':''}.`:'Everyone is already on the map.');break;}
   case'clearnpc':if(confirm('Remove every enemy token?'))Object.values(S.tokens).filter(x=>x.kind!=='pc').forEach(x=>delToken(x.id));break;
   case'clearall':if(confirm('Remove every token, including the party?'))delToken('*');break;
   case'dmg':case'heal':{if(!t)return;const di=b.closest('#side,#tcard').querySelector('[data-dmg]');const v=+(di&&di.value)||0;S.dmgDraft='';if(di)di.value='';if(!v)return;const max=+t.maxHp||0;let hp=(+t.hp||0)+(b.dataset.act==='dmg'?-v:v);if(max)hp=Math.min(max,hp);saveToken(Object.assign({},t,{hp:Math.max(0,hp)}));break;}
   case'dup':{if(!t)return;const p=freeSpot(t.x,t.y,t.size||1);if(!p)return;const base=(t.name||'Enemy').replace(/\s*\d+$/,'');const n=Object.values(S.tokens).filter(x=>(x.name||'').replace(/\s*\d+$/,'')===base).length+1;
-   const tk=Object.assign({},t,{id:'n-'+uid(),x:p.x,y:p.y,hp:t.maxHp,name:`${base} ${n}`,label:'',cond:[]});S.tokens[tk.id]=tk;S.sel=tk.id;saveToken(tk);break;}
+   const tk=Object.assign({},t,{id:'n-'+uid(),x:p.x,y:p.y,hp:t.maxHp,name:`${base} ${n}`,label:'',cond:[]});
+   if(t.type){const m=Object.values(S.tokens).filter(x=>x.kind!=='pc'&&baseName(x)===t.type).length+1;tk.name=`${t.type} ${m}`;tk.label=(t.type.trim()[0]||'?').toUpperCase()+m;}
+   S.tokens[tk.id]=tk;S.sel=tk.id;saveToken(tk);if(t.type&&aiNamesOn())aiRename([tk.id],t.type);break;}
   case'del':if(t&&confirm(`Remove ${stats(t).name} from the map?`))delToken(t.id);break;
   case'startcombat':{const order=Object.values(S.tokens).filter(x=>!isDead(x)&&(x.kind==='pc'||cellOpen(x.x,x.y))).sort((a,b)=>(+b.init||-99)-(+a.init||-99)||(a.kind==='pc'?-1:1)).map(x=>x.id);
    S.meta.init={on:true,order,turn:0,round:1};const wasHidden=S.meta.live===false;S.meta.live=true;saveMeta(true);if(wasHidden)send('reload',{});changed();const f=S.tokens[order[0]];if(f)centerOn(f);break;}
