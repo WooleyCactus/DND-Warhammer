@@ -49,7 +49,7 @@ main{position:relative;display:grid;grid-template-columns:1fr 340px;min-height:0
 #order .bar{pointer-events:auto;display:flex;align-items:flex-start;max-width:calc(100% - 16px);filter:drop-shadow(0 4px 10px rgba(0,0,0,.7))}
 #order .cap{flex:none;width:30px;height:46px;margin-top:2px;color:var(--gold)}
 #order .cap.r{transform:scaleX(-1)}
-#order .rail{position:relative;display:flex;gap:2px;align-items:flex-start;overflow-x:auto;min-width:0;padding:4px 2px 14px;scrollbar-width:thin}
+#order .rail{position:relative;display:flex;gap:2px;align-items:flex-start;overflow-x:auto;min-width:0;padding:4px 2px 16px;scrollbar-width:thin}
 #order .ctl{flex:none;display:flex;flex-direction:column;align-items:stretch;gap:3px;margin:4px 0 0 4px;position:relative}
 #order .ctl button{padding:3px 8px;font-size:12px;white-space:nowrap;background:rgba(27,24,21,.92)}
 #order .ctl button.pri{background:linear-gradient(180deg,var(--gold-hi),var(--gold))}
@@ -57,32 +57,49 @@ main{position:relative;display:grid;grid-template-columns:1fr 340px;min-height:0
 #order .menu{position:absolute;top:100%;right:0;margin-top:4px;display:flex;flex-direction:column;gap:3px;background:rgba(27,24,21,.97);border:1px solid var(--gold-dk);padding:6px;z-index:4;min-width:150px}
 #order .menu button{text-align:left}
 #order .mini{pointer-events:auto;margin-top:6px;padding:4px 10px;font:700 12px var(--f-display);letter-spacing:.06em;background:rgba(13,12,10,.75);border-color:var(--gold-dk);color:var(--gold-hi)}
-.po{flex:none;position:relative;display:flex;flex-direction:column;align-items:center;cursor:pointer}
-.po .face{position:relative;width:44px;height:56px;display:grid;place-items:center;font:700 15px var(--f-display);color:#fff;text-shadow:0 1px 2px #000,0 0 5px #000;border:2px solid #3FA9D8;box-shadow:inset 0 0 0 1px rgba(0,0,0,.6),inset 0 -18px 18px rgba(0,0,0,.45);overflow:hidden;transition:transform .12s}
-.po.foe .face{border-color:#C0303A}
-.po .face .ln{max-width:42px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:10.5px;letter-spacing:-.2px}
-.po .face.img{place-items:end center;padding-bottom:1px;font-size:12px}
-.beast-pic{width:44px;height:44px;flex:none;border-radius:50%;object-fit:cover;object-position:50% 25%;border:2px solid var(--gold-dk);background:var(--sunk)}
-.beast-ph{width:44px;height:44px;flex:none;border-radius:50%;display:grid;place-items:center;font-size:20px;border:2px solid var(--gold-dk)}
-button.typ{all:unset;cursor:pointer;color:var(--gold);text-decoration:underline dotted;text-underline-offset:3px}
-#beastDlg{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.6);display:grid;place-items:center;padding:16px}
-#beastDlg>div{background:var(--panel,#1b1814);border:1px solid var(--gold-dk);max-width:620px;width:100%;max-height:86vh;overflow:auto;padding:14px 16px}
-#beastDlg img{width:100%;height:320px;object-fit:contain;background:radial-gradient(circle at 50% 40%,rgba(138,43,34,.25),transparent 70%),#0e0c0a;display:block;margin-bottom:10px}
-.po:hover .face{transform:translateY(1px);filter:brightness(1.15)}
-.po.cur .face{border-color:#fff;box-shadow:0 0 0 1px var(--gold-hi),0 0 14px rgba(235,203,122,.8),inset 0 -18px 18px rgba(0,0,0,.45);transform:translateY(3px)}
-.po.sel:not(.cur) .face{border-style:dashed}
-.po.dead .face{filter:grayscale(1) brightness(.55);border-color:#666}
-.po .car{position:absolute;bottom:-12px;font-size:9px;line-height:1;color:rgba(232,222,198,.85);text-shadow:0 1px 2px #000}
-.po.cur .car{color:#fff;font-size:11px;bottom:-14px}
-.po .hb{position:absolute;left:0;right:0;bottom:0;height:4px;background:rgba(0,0,0,.7)}
-.po .hb i{display:block;height:100%}
-.po .cd{position:absolute;right:2px;top:2px;width:7px;height:7px;border-radius:50%;background:#ff5252;box-shadow:0 0 3px #000}
-.po .hid{position:absolute;left:1px;top:0;font-size:10px;text-shadow:none}
-.po.drop-l .face{box-shadow:-4px 0 0 var(--gold-hi)}
-.po.drop-r .face{box-shadow:4px 0 0 var(--gold-hi)}
+/* Turn-bar cards: square portraits in forged frames (iron, bronze, silver, gold, blood-and-gold) with ornaments that build up: rivets, corner spikes, a skull, laurels, horns and wings; class pennants behind players. All loops are slow. */
+.po{flex:none;position:relative;display:flex;flex-direction:column;align-items:center;cursor:pointer;margin:0 9px}
+.po .fr{position:relative;width:44px;height:56px;margin:12px 0 0}
+.po .face{position:absolute;inset:0;display:grid;place-items:center;font:700 14px var(--f-display);color:#e8dec6;text-shadow:0 1px 2px #000,0 0 6px #000;overflow:hidden;z-index:1;box-shadow:inset 0 0 12px rgba(0,0,0,.9),inset 0 -18px 16px rgba(0,0,0,.55)}
+.po .face::after{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at 28% 22%,rgba(255,255,255,.07),transparent 45%),radial-gradient(ellipse at 50% 50%,transparent 45%,rgba(0,0,0,.55) 100%)}
+.po .face .ln{max-width:42px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:10px;letter-spacing:-.2px;position:relative;z-index:1}
+.po .face.img{place-items:end center;padding-bottom:2px;font-size:11px}
+.po .frs{position:absolute;left:-14px;top:-14px;width:calc(100% + 28px);height:calc(100% + 44px);z-index:2;pointer-events:none;overflow:visible;filter:drop-shadow(0 2px 2px rgba(0,0,0,.8))}
+.po .frs.bk{z-index:0}
+.po:hover .fr{filter:brightness(1.15)}
+.po.cur .frs:not(.bk){filter:drop-shadow(0 0 4px rgba(235,203,122,.9)) drop-shadow(0 2px 2px #000)}
+.po.cur .fr{transform:translateY(2px)}
+.po.sel:not(.cur) .frs:not(.bk){filter:drop-shadow(0 0 2px #e8dec6) drop-shadow(0 2px 2px #000)}
+.po.dead .fr{filter:grayscale(1) brightness(.45)}
+.po .car{position:absolute;bottom:-40px;font-size:11px;line-height:1;color:var(--gold-hi);text-shadow:0 1px 2px #000}
+.po .hb{position:absolute;left:3px;right:3px;bottom:2px;height:3px;background:rgba(0,0,0,.85);z-index:1;box-shadow:0 0 0 1px #0a0908}
+.po .hb i{display:block;height:100%;filter:saturate(.7) brightness(.85)}
+.po .cd{position:absolute;right:4px;top:4px;width:6px;height:6px;transform:rotate(45deg);background:#8a1a1c;box-shadow:0 0 0 1px #000;z-index:2}
+.po .hid{position:absolute;left:3px;top:2px;font-size:10px;text-shadow:none;z-index:2;filter:grayscale(1)}
+.po .cg{position:absolute;left:3px;top:2px;font:700 10px var(--f-display);color:#c8b48a;text-shadow:0 0 2px #000,0 0 3px #000;line-height:1;pointer-events:none;z-index:2}
+.po .fac{position:absolute;left:0;right:0;top:0;height:2px;opacity:.7;z-index:2}
+.po.drop-l .fr{box-shadow:-8px 0 0 -4px var(--gold-hi)}
+.po.drop-r .fr{box-shadow:8px 0 0 -4px var(--gold-hi)}
 .po.dragging{opacity:.4}
-.po input{width:44px;margin-top:3px;padding:1px 2px;text-align:center;font-size:12px;background:rgba(10,9,8,.9)}
-.po .iv{font:11px var(--f-mono);color:var(--muted);margin-top:3px;text-shadow:0 1px 2px #000}
+.po input{width:44px;margin-top:20px;padding:1px 2px;text-align:center;font-size:12px;background:rgba(10,9,8,.9);position:relative;z-index:3}
+.po .iv{font:11px var(--f-mono);color:var(--muted);margin-top:20px;text-shadow:0 1px 2px #000}
+.po.foe input,.po.foe .iv{margin-top:8px}
+#order .rail{gap:0;padding:6px 6px 44px}
+/* sizes by threat */
+.po.t-fod .fr{width:38px;height:48px;margin-top:18px}
+.po.t-boss .fr{width:52px;height:66px;margin-top:10px}
+.po.t-boss:not(.dead) .fr{animation:ember 4.5s ease-in-out infinite}
+@keyframes ember{0%,100%{filter:drop-shadow(0 0 3px rgba(120,10,14,.5))}50%{filter:drop-shadow(0 0 10px rgba(170,20,24,.85))}}
+/* Corruption tints the portrait (grey stone > warp purple > blood > burning) with a slow inner breath; Insanity lets a pale after-image of the frame drift off it */
+.po .face.cp{animation:warpBreath 6s ease-in-out infinite}
+@keyframes warpBreath{0%,100%{box-shadow:inset 0 0 12px rgba(0,0,0,.9),inset 0 -18px 16px rgba(0,0,0,.55)}50%{box-shadow:inset 0 0 16px rgba(0,0,0,.7),inset 0 0 14px var(--glow,rgba(140,60,200,.6)),inset 0 -18px 16px rgba(0,0,0,.5)}}
+.po .face.burn{background-size:100% 100%,100% 100%,100% 220%!important;animation:warpBreath 6s ease-in-out infinite,burn 7s ease-in-out infinite alternate}
+@keyframes burn{0%{background-position:0 0,0 0,0 100%}100%{background-position:0 0,0 0,0 60%}}
+.po .frs.ig{z-index:3;opacity:calc(.25 + .45 * var(--ci));filter:grayscale(1) brightness(1.6) blur(.3px);mix-blend-mode:screen;animation:mindDrift calc(11s - 4s * var(--ci)) ease-in-out infinite}
+@keyframes mindDrift{0%,100%{transform:translate(0,0);opacity:0}30%{transform:translate(calc(-2px - 4px * var(--ci)),calc(1px + 2px * var(--ci))) rotate(calc(-1.5deg * var(--ci)));opacity:calc(.25 + .45 * var(--ci))}60%{transform:translate(calc(2px + 4px * var(--ci)),calc(-1px - 2px * var(--ci))) rotate(calc(1.2deg * var(--ci))) scale(calc(1 + .04 * var(--ci)));opacity:calc(.15 + .35 * var(--ci))}85%{transform:translate(0,calc(2px * var(--ci)));opacity:.1}}
+.po.ih .face{animation:warpBreath 6s ease-in-out infinite,lurch 12s ease-in-out infinite}
+@keyframes lurch{0%,88%,100%{transform:none}91%{transform:scale(1.04) skewX(-1.5deg)}94%{transform:scale(.98) skewX(1deg)}97%{transform:none}}
+@media (prefers-reduced-motion:reduce){.po .fr,.po .face,.po .frs.ig{animation:none!important}.po .frs.ig{display:none}}
 #tcard{position:absolute;right:10px;top:104px;width:310px;max-width:calc(100% - 20px);max-height:calc(100% - 120px);overflow:auto;z-index:3;background:rgba(27,24,21,.94);border:1px solid var(--gold-dk);box-shadow:0 8px 28px rgba(0,0,0,.6);padding:10px;display:flex;flex-direction:column;gap:8px}
 #tcard .qn{font:700 15px var(--f-display);color:var(--gold-hi);flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #tcard .row button{padding:4px 8px}
@@ -232,7 +249,7 @@ async function loadChars(){
   const test=new Set();
   (rows||[]).forEach(r=>{const d=r.data||{},src=d.src||{},st=d.state||{};const max=+src.maxHp||0;
    if(d.gmTest){test.add(r.id);if(!S.pin)return;}
-   out[r.id]={id:r.id,name:src.name||'Unnamed',maxHp:max,hp:st.hp==null?max:+st.hp,ac:src.ac,speed:+src.speed||30,test:!!d.gmTest,away:!!d.away};});
+   out[r.id]={id:r.id,name:src.name||'Unnamed',maxHp:max,hp:st.hp==null?max:+st.hp,ac:src.ac,speed:+src.speed||30,test:!!d.gmTest,away:!!d.away,lvl:(src.classes||[]).reduce((a,c)=>a+(+c.level||1),0),cls:String(((src.classes||[]).slice().sort((a,b)=>(+b.level||1)-(+a.level||1))[0]||{}).cls||'').toLowerCase(),corr:+st.corruption||0,ins:+st.insanity||0,titles:Array.isArray(st.titles)?st.titles.filter(x=>typeof x==='string'&&x):[]};});
   S.chars=out;S.testIds=test;
   if(S.wantRole){const w=S.wantRole;S.wantRole=null;const c=out[w];
    if(c&&w!==S.role&&(lsGet('rtm.key.'+S.code+'.'+w)||c.test&&S.pin)){S.role=w;lsSet('rtm.map.role.'+S.code,w);S.gm=false;if(S.tab==='gm')S.tab='token';loadMap();}}renderRole();ensureMyToken();ensurePartyTokens();changed();
@@ -622,27 +639,69 @@ document.addEventListener('focusout',()=>setTimeout(()=>{if(panelPending&&!typin
 // Players see who's up, the order, portraits and PC health. The GM also sees enemy health, hidden tokens and the turn controls.
 function orderVis(t){return!!t&&(S.gm||t.kind==='pc'||cellVisible(t.x,t.y));}
 const CAP=`<svg class="cap" viewBox="0 0 30 46" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M29 4 H18 C9 4 4 10 4 17 C4 23 9 26 13 23 C16 20 14 15 10 16"/><path d="M29 42 H20 C14 42 11 38 12 34"/><path d="M29 4 V42"/><path d="M22 10 C17 12 15 18 18 24 C20 29 26 30 29 28"/></g><circle cx="10" cy="16.5" r="1.6" fill="currentColor"/></svg>`;
-function portrait(t,cur,setup){const st=stats(t),pc=t.kind==='pc';const dead=isDead(t)||(pc&&+st.maxHp>0&&+st.hp<=0);
+// Threat tier for an enemy card: the GM's pick (token.tier) or the Bestiary CR against the party's average level.
+const FAC_COL={ork:'#5EA33A',eldar:'#3FC3B8',drukhari:'#8A4FD0',chaos:'#E0562A',daemon:'#FF8A2A',mutant:'#A8C23A',imperium:'#E6C04A',mechanicus:'#D8502E',civilian:'#9A9A9A',rakgol:'#A88A5A',yuvath:'#8C6CE0',stryxis:'#C89A4A',kroot:'#C8A05A',necron:'#3FE08A',tyranid:'#B05AE0',beast:'#A8885A',void:'#4A8AE0'};
+const crNum=c=>{const m=String(c==null?'':c).match(/^(\d+)\/(\d+)$/);return m?+m[1]/+m[2]:+c;};
+function partyLvl(){const L=Object.values(S.chars).filter(c=>!c.test&&!c.away&&c.lvl).map(c=>c.lvl);return L.length?L.reduce((a,b)=>a+b,0)/L.length:5;}
+function threat(t){if(!t||t.kind==='pc')return'';if(['fod','std','eli','boss'].includes(t.tier))return t.tier;const b=beastOf(t);if(!b)return'std';
+ if(b.legendary)return'boss';const cr=crNum(b.cr),L=partyLvl();if(isNaN(cr))return'std';return cr>=L+3?'boss':cr>=L-1?'eli':cr<Math.max(1,L/4)?'fod':'std';}
+const TIER_NAME={fod:'Fodder',std:'',eli:'Elite',boss:'Boss'};
+// Player frames that evolve: class sets the colour and glyph; level adds trim; Corruption and Insanity (0-100) add taint; GM-granted titles add laurels, a seal and a ribbon.
+const CLASS_FRAME={fighter:['#7d868c','⚔'],paladin:['#a8873a','✠'],ranger:['#4f6b3a','➶'],rogue:['#4a4650','†'],wizard:['#3f5577','✦'],cleric:['#b8ab88','☩'],warlock:['#5b3d78','⛧'],sorcerer:['#8a4428','✹'],bard:['#7a3a5a','♪'],druid:['#3f6650','❦'],barbarian:['#7a3426','Ψ'],monk:['#8a6a2a','☯'],artificer:['#7a5232','⚙']};
+// Forged metal gradients shared by every frame (one hidden <svg> of defs).
+function frameDefs(){if(document.getElementById('frDefs'))return;const d=document.createElement('div');d.style.cssText='position:absolute;width:0;height:0;overflow:hidden';
+ const g=(id,st)=>`<linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1">${st.map(([o,c])=>`<stop offset="${o}" stop-color="${c}"/>`).join('')}</linearGradient>`;
+ d.innerHTML=`<svg id="frDefs" width="0" height="0"><defs>${g('mIron',[[0,'#5a544c'],[.35,'#2a2622'],[.55,'#4a443c'],[1,'#14120f']])}${g('mBronze',[[0,'#d8a55a'],[.3,'#6a4518'],[.55,'#b07a36'],[.8,'#4a2e10'],[1,'#8a5a24']])}${g('mSilver',[[0,'#eef1f4'],[.3,'#6a7078'],[.55,'#c4cad2'],[.8,'#3a3e44'],[1,'#9aa0a8']])}${g('mGold',[[0,'#fbe6a0'],[.3,'#8a6420'],[.55,'#e8c060'],[.8,'#5a4010'],[1,'#c89a3a']])}${g('mBlood',[[0,'#7a1a1c'],[.4,'#2a0507'],[.7,'#5e0f12'],[1,'#140203']])}${g('mBone',[[0,'#f0e8d4'],[1,'#9a8e74']])}
+ <linearGradient id="bnCloth" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity=".1"/><stop offset="1" stop-color="#000" stop-opacity=".65"/></linearGradient></defs></svg>`;document.body.appendChild(d);}
+const METAL={iron:'mIron',bronze:'mBronze',silver:'mSilver',gold:'mGold',blood:'mBlood'};
+// One frame. W×H = portrait size; ornaments are drawn around it in the same units. o: {metal, rim, studs, spikes, skull, demon, laurel, horns, wings, banner:{col,glyph}|'boss'}
+function frameSVG(W,H,o){const M=`url(#${METAL[o.metal]||'mIron'})`,E='#0a0908',P=14;let back='',f='';
+ const R=(x,y,w,h,s,sw,fl)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${fl||'none'}" stroke="${s}" stroke-width="${sw}"/>`;
+ if(o.banner==='boss')back+=`<path d="M${W/2-12} ${H-8} H${W/2+12} V${H+22} L${W/2+8} ${H+18} L${W/2+5} ${H+25} L${W/2+1} ${H+19} L${W/2-3} ${H+26} L${W/2-6} ${H+18} L${W/2-12} ${H+23} Z" fill="#5e0f12" stroke="#2a0507" stroke-width="1"/><path d="M${W/2-12} ${H-8} H${W/2+12} V${H+22} L${W/2-12} ${H+23}Z" fill="url(#bnCloth)"/>`;
+ else if(o.banner){const bp=`M${W/2-10} ${H-6} H${W/2+10} V${H+27} L${W/2} ${H+20} L${W/2-10} ${H+27} Z`;back+=`<path d="${bp}" fill="${o.banner.col}"/><path d="${bp}" fill="url(#bnCloth)" stroke="#7A5C1E" stroke-width=".9"/><path d="M${W/2-8} ${H+9} H${W/2+8}" stroke="#7A5C1E" stroke-width=".6"/>${o.banner.glyph?`<text x="${W/2}" y="${H+18}" text-anchor="middle" font-size="8" font-family="Cinzel,serif" fill="#c8b48a">${o.banner.glyph}</text>`:''}`;}
+ if(o.wings){const wing=s=>`<path transform="translate(${s<0?0:W} 0) scale(${-s} 1)" d="M-3 22 C-7 16 -12 8 -14 -10 L-11.5 -4 L-11 -12 L-8.5 -3 L-7 -13 L-5 -4 L-3 -12 L-2 -2 Z" fill="#1c1712" stroke="url(#mGold)" stroke-width=".9" stroke-linejoin="round"/><path transform="translate(${s<0?0:W} 0) scale(${-s} 1)" d="M-3 20 L-11.5 -4 M-4 12 L-8.5 -3 M-3.5 6 L-5 -4" stroke="#7A5C1E" stroke-width=".5"/>`;back+=wing(-1)+wing(1);}
+ if(o.laurel){const side=s=>{let l='';for(let i=0;i<6;i++){const y=H*0.3+i*(H*0.13),x=-9.5+(i>3?(i-3)*1.6:0);l+=`<ellipse cx="${x}" cy="${y}" rx="1.6" ry="3.6" transform="rotate(${-28+i*6} ${x} ${y})" fill="${M}" stroke="${E}" stroke-width=".4"/>`;}return`<g transform="translate(${s<0?0:W} 0) scale(${-s} 1)">${l}<path d="M-8 ${H*0.28} Q-11 ${H*0.75} -3 ${H+6}" fill="none" stroke="${M}" stroke-width=".9"/></g>`;};o._lau=side(-1)+side(1);}
+ if(o.spikes){const sp=(x,y,sx,sy)=>`<path d="M${x} ${y+sy*4} L${x+sx*9} ${y+sy*9} L${x+sx*4} ${y}Z" fill="${M}" stroke="${E}" stroke-width=".6"/>`;f+=sp(-3,-3,-1,-1)+sp(W+3,-3,1,-1)+sp(-3,H+3,-1,1)+sp(W+3,H+3,1,1);}
+ f+=(o._lau||'')+R(-5.5,-5.5,W+11,H+11,E,1.2)+R(-3,-3,W+6,H+6,M,o.rim||4)+R(-.8,-.8,W+1.6,H+1.6,E,1)+`<path d="M-4.6 ${H+4} V-4.6 H${W+4}" fill="none" stroke="rgba(255,255,255,.22)" stroke-width=".7"/>`;
+ if(o.metal==='blood')f+=R(-1.6,-1.6,W+3.2,H+3.2,'url(#mGold)',.8)+R(-4.6,-4.6,W+9.2,H+9.2,'url(#mGold)',.7);
+ if(o.horns){const horn=s=>`<path transform="translate(${s<0?-3:W+3} -3) scale(${-s} 1)" d="M0 6 C-3 2 -5 -3 -4 -9 C-6 -6 -9 -3 -9 2 C-8 -2 -5 -3 -3 -2 C-2 1 -1 3 0 6Z" fill="${M}" stroke="${E}" stroke-width=".6"/>`;f+=horn(-1)+horn(1);}
+ if(o.studs)[[-3,-3],[W+3,-3],[-3,H+3],[W+3,H+3]].forEach(([x,y])=>f+=`<circle cx="${x}" cy="${y}" r="2.3" fill="${M}" stroke="${E}" stroke-width=".7"/><circle cx="${x-.6}" cy="${y-.6}" r=".7" fill="rgba(255,255,255,.35)"/>`);
+ if(o.skull||o.demon){const x=W/2,y=H+3.5,s=o.demon?1.25:1;f+=`<g transform="translate(${x} ${y}) scale(${s})">${o.demon?`<path d="M-4 -3 C-8 -5 -9 -9 -8 -13 C-6 -9 -4 -8 -2 -7Z M4 -3 C8 -5 9 -9 8 -13 C6 -9 4 -8 2 -7Z" fill="url(#mGold)" stroke="${E}" stroke-width=".5"/>`:''}<path d="M-5 -1.5 C-5 -6.5 5 -6.5 5 -1.5 C5 1.5 3.2 2.5 3.2 4 L-3.2 4 C-3.2 2.5 -5 1.5 -5 -1.5Z" fill="url(#mBone)" stroke="${E}" stroke-width=".7"/><ellipse cx="-2" cy="-1.2" rx="1.4" ry="1.6" fill="${o.demon?'#a01a1e':E}"/><ellipse cx="2" cy="-1.2" rx="1.4" ry="1.6" fill="${o.demon?'#a01a1e':E}"/><path d="M-1.7 4 V2.6 M0 4 V2.6 M1.7 4 V2.6" stroke="${E}" stroke-width=".6"/></g>`;}
+ const vb=`${-P} ${-P} ${W+2*P} ${H+P+30}`;
+ return{back:back?`<svg class="frs bk" viewBox="${vb}" preserveAspectRatio="none" aria-hidden="true">${back}</svg>`:'',front:`<svg class="frs" viewBox="${vb}" preserveAspectRatio="none" aria-hidden="true">${f}</svg>`};}
+// Players: metal by level, ornaments by GM-granted titles, class pennant behind, portrait tint by Corruption, drifting after-image by Insanity.
+function pcFrame(c){if(!c)return null;const cf=CLASS_FRAME[c.cls]||['#4f5a60',''];const lv=c.lvl||1,T=c.titles||[];
+ const cs=Math.min(10,Math.floor((c.corr||0)/10)),is=Math.min(10,Math.floor((c.ins||0)/10));
+ const o={metal:lv>=11?'gold':lv>=5?'silver':'bronze',studs:true,skull:T.length>=1,spikes:T.length>=2,laurel:T.length>=3,horns:T.length>=5,banner:{col:cf[0],glyph:cf[1]}};
+ const fill=c.corr>=90?['burn','linear-gradient(180deg,#1a0304 0%,#5e0f12 30%,#b8401a 60%,#f0a030 85%,#ffd27a 100%)','rgba(255,140,40,.55)']:c.corr>=60?['cp','linear-gradient(170deg,#7a1a1e,#2a0507)','rgba(200,30,40,.5)']:c.corr>=30?['cp','linear-gradient(170deg,#4a2a66,#160a22)','rgba(150,70,210,.55)']:null;
+ return{o,fill,is,cs,T,ih:is>=8};}
+function portrait(t,cur,setup){const st=stats(t),pc=t.kind==='pc';const dead=isDead(t)||(pc&&+st.maxHp>0&&+st.hp<=0);frameDefs();
  const showHp=+st.maxHp>0&&(pc||S.gm);const f=showHp?Math.max(0,Math.min(1,(+st.hp||0)/st.maxHp)):0;const conds=t.cond||[];
- const ini=t.init==null?'':String(t.init);const drag=S.gm&&!setup;
- const col=String(t.color||'#555');
- const tip=[fullName(st),showHp?`HP ${st.hp}/${st.maxHp}`:'',conds.join(', '),t.hidden?'hidden from players':'',drag?'drag to change the order':''].filter(Boolean).join(' · ');
- return`<div class="po${cur?' cur':''}${t.id===S.sel?' sel':''}${pc?'':' foe'}${dead?' dead':''}" data-pick="${esc(t.id)}" title="${esc(tip)}"${drag?' draggable="true"':''}>
- <div class="face${!pc&&RTM_BESTIARY.img(t.typeId)?' img':''}" style="background:${!pc&&RTM_BESTIARY.img(t.typeId)?`url('${esc(RTM_BESTIARY.img(t.typeId))}') 50% 30%/130% auto no-repeat,`:''}linear-gradient(160deg,${esc(col)} 0%,${esc(col)} 45%,#0d0c0a 130%)">${label(t).length>3?`<span class="ln">${esc(label(t))}</span>`:esc(label(t))}${conds.length?'<span class="cd"></span>':''}${t.hidden?'<span class="hid">👁</span>':''}${showHp?`<span class="hb"><i style="width:${f*100}%;background:${f>.5?'var(--ok)':f>.25?'var(--warn)':'var(--blood)'}"></i></span>`:''}</div>
- ${setup?(canEdit(t)?`<input type="number" inputmode="numeric" data-init="${esc(t.id)}" value="${esc(ini)}" placeholder="init" aria-label="Initiative for ${esc(st.name)}">`:`<span class="iv">${esc(ini===''?'–':ini)}</span>`):(pc||cur?`<span class="car">${cur?'▲':'△'}</span>`:'')}</div>`;}
+ const ini=t.init==null?'':String(t.init);const drag=S.gm&&!setup;const col=String(t.color||'#555');
+ const tier=threat(t),b=beastOf(t),fc=b&&FAC_COL[b.faction];const ch=pc&&S.chars[t.charId];const pf=pc?pcFrame(ch):null;
+ const W=tier==='fod'?38:tier==='boss'?52:44,H=tier==='fod'?48:tier==='boss'?66:56;
+ const o=pc?(pf?pf.o:{metal:'bronze',studs:true,banner:{col:'#4f5a60',glyph:''}}):tier==='boss'?{metal:'blood',rim:4.5,studs:true,spikes:true,demon:true,wings:true,banner:'boss'}:tier==='eli'?{metal:'bronze',studs:true,spikes:true,skull:true}:tier==='fod'?{metal:'iron',rim:2.5}:{metal:'iron',studs:true};
+ const fr=frameSVG(W,H,o);const img=!pc&&RTM_BESTIARY.img(t.typeId);
+ const bg=pf&&pf.fill?pf.fill[1]:`linear-gradient(170deg,color-mix(in srgb,${esc(col)} 45%,#1a1612) 0%,color-mix(in srgb,${esc(col)} 25%,#0d0c0a) 100%)`;
+ const tip=[fullName(st),pf&&pf.T.length?'“'+pf.T.join('”, “')+'”':'',ch&&ch.corr?'Corruption '+ch.corr:'',ch&&ch.ins?'Insanity '+ch.ins:'',TIER_NAME[tier]&&(t.tier?TIER_NAME[tier]:TIER_NAME[tier]+(b?` (CR ${b.cr})`:'')),b&&RTM_BESTIARY.faction(b.faction)&&RTM_BESTIARY.faction(b.faction).name,showHp?`HP ${st.hp}/${st.maxHp}`:'',conds.join(', '),t.hidden?'hidden from players':'',drag?'drag to change the order':''].filter(Boolean).join(' · ');
+ const lab=label(t);
+ return`<div class="po${cur?' cur':''}${t.id===S.sel?' sel':''}${pc?' pc':' foe t-'+tier}${pf&&pf.ih?' ih':''}${dead?' dead':''}" data-pick="${esc(t.id)}" title="${esc(tip)}"${drag?' draggable="true"':''}>
+ <div class="fr" style="width:${W}px;height:${H}px">${fr.back}<div class="face${img?' img':''}${pf&&pf.fill?' '+pf.fill[0]:''}" style="${pf&&pf.fill?`--glow:${pf.fill[2]};`:''}background:${img?`url('${esc(img)}') 50% 30%/130% auto no-repeat,`:''}${bg}">${lab.length>3?`<span class="ln">${esc(lab)}</span>`:esc(lab)}${fc?`<span class="fac" style="background:${fc}"></span>`:''}${pc&&!pf?'':pc&&CLASS_FRAME[ch.cls]?'':''}${conds.length?'<span class="cd"></span>':''}${t.hidden?'<span class="hid" title="Hidden from players">🕶</span>':''}${showHp?`<span class="hb"><i style="width:${f*100}%;background:${f>.5?'var(--ok)':f>.25?'var(--warn)':'var(--blood)'}"></i></span>`:''}</div>${fr.front}${pf&&pf.is?fr.front.replace('class="frs"',`class="frs ig" style="--ci:${(pf.is/10).toFixed(2)}"`):''}</div>
+ ${setup?(canEdit(t)?`<input type="number" inputmode="numeric" data-init="${esc(t.id)}" value="${esc(ini)}" placeholder="init" aria-label="Initiative for ${esc(st.name)}">`:`<span class="iv">${esc(ini===''?'–':ini)}</span>`):(cur?'<span class="car">▲</span>':'')}</div>`;}
 function renderOrder(){const el=$('#order');const I=(S.meta&&S.meta.init)||{on:false,order:[],turn:0,round:1};
  const html=(()=>{if(!S.meta)return'';
   if(I.on){const cur=curTurnId();const ids=(I.order||[]).filter(id=>orderVis(S.tokens[id]));
    if(S.oMin)return`<button class="mini" data-act="omax" title="Show the turn order">⚔ Round ${I.round}${cur&&S.tokens[cur]&&orderVis(S.tokens[cur])?' · '+esc(stats(S.tokens[cur]).name):''} ▾</button>`;
    const extra=S.gm?Object.values(S.tokens).filter(t=>!(I.order||[]).includes(t.id)&&!isDead(t)&&(t.kind==='pc'||cellOpen(t.x,t.y))).length:0;
-   return`<div class="bar">${CAP}<div class="rail">${ids.map(id=>portrait(S.tokens[id],id===cur,false)).join('')}</div>${CAP.replace('class="cap"','class="cap r"')}
+   const hasBoss=ids.some(id=>threat(S.tokens[id])==='boss'&&!isDead(S.tokens[id]));
+   return`<div class="bar">${CAP}<div class="rail${hasBoss?' boss':ids.some(id=>{const t=S.tokens[id];return t&&t.kind==='pc'&&S.chars[t.charId]&&S.chars[t.charId].titles.length>=5;})?' ribbon':ids.some(id=>{const t=S.tokens[id];return t&&t.kind==='pc'&&S.chars[t.charId]&&S.chars[t.charId].corr>=40;})?' warp':''}">${ids.map(id=>portrait(S.tokens[id],id===cur,false)).join('')}</div>${CAP.replace('class="cap"','class="cap r"')}
    <div class="ctl"><div class="rd">ROUND ${I.round}</div>${S.gm?`<button class="pri" data-act="next">Next ▸</button><button data-act="omenu" title="More turn controls">⋯${extra?' •':''}</button>
    ${S.oMenu?`<div class="menu"><button data-act="prev">◂ Previous turn</button><button data-act="sortinit">${extra?`Add ${extra} new to the order`:'Re-sort by initiative'}</button><button data-act="omin">▴ Shrink this bar</button><button class="bad" data-act="endcombat">End combat</button></div>`:''}`
    :`<button data-act="omin" title="Shrink">▴</button>`}</div></div>`;}
   const toks=Object.values(S.tokens).filter(t=>!isDead(t)&&orderVis(t)).sort((a,b)=>(+b.init||-99)-(+a.init||-99));
   if(!toks.length)return'';
   if(S.oMin)return`<button class="mini" data-act="omax" title="Show initiative">⚔ Initiative ▾</button>`;
-  return`<div class="bar">${CAP}<div class="rail">${toks.map(t=>portrait(t,false,true)).join('')}</div>${CAP.replace('class="cap"','class="cap r"')}
+  return`<div class="bar">${CAP}<div class="rail${toks.some(t=>threat(t)==='boss')?' boss':''}">${toks.map(t=>portrait(t,false,true)).join('')}</div>${CAP.replace('class="cap"','class="cap r"')}
   <div class="ctl"><div class="rd">INITIATIVE</div>${S.gm?`<button class="pri" data-act="startcombat">${S.meta.live===false?'Start &amp; reveal':'Start combat'}</button><button data-act="rollfoes" title="Roll d20 initiative for every enemy the players can see that has none yet">🎲 Enemies</button><button data-act="omin" title="Shrink">▴</button>`
    :`<button data-act="omin" title="Shrink">▴</button>`}</div></div>`;})();
  if(el._h!==html){el._h=html;el.innerHTML=html;el.hidden=!html;const r=el.querySelector('.rail'),c=el.querySelector('.po.cur');if(r&&c&&(c.offsetLeft<r.scrollLeft||c.offsetLeft+c.offsetWidth>r.scrollLeft+r.clientWidth))r.scrollLeft=c.offsetLeft-r.clientWidth/2+c.offsetWidth/2;}}
@@ -667,6 +726,7 @@ function renderCard(){const el=$('#tcard');const t=S.gm&&S.cardOn&&S.sel&&S.toke
  ${pc?'':`<div class="row"><input type="number" inputmode="numeric" data-dmg placeholder="amount" style="max-width:90px" value="${esc(S.dmgDraft||'')}"><button class="bad" data-act="dmg">Damage</button><button data-act="heal">Heal</button></div>`}
  <div class="chips">${CONDS.map(c=>`<button data-cond="${c}" class="${(t.cond||[]).includes(c)?'on':''}">${c}</button>`).join('')}</div>
  ${statCard()}
+ ${pc?'':`<label class="ck" style="font-size:13px;color:var(--muted)">Threat in the turn bar<select data-f="tier" style="flex:1">${[['','Auto'+(beastOf(t)?' (from CR '+esc(beastOf(t).cr)+')':'')],['fod','Fodder'],['std','Standard'],['eli','Elite'],['boss','Boss']].map(([v,n])=>`<option value="${v}" ${(t.tier||'')===v?'selected':''}>${n}</option>`).join('')}</select></label>`}
  <div class="row"><label class="ck"><input type="checkbox" data-flag="hidden" ${t.hidden?'checked':''}> Hidden from players</label><span style="flex:1"></span><button data-act="tokentab" title="Name, size, colour and more in the Token tab">More…</button></div>`;
  if(el._h!==html){el._h=html;el.innerHTML=html;}}
 function renderBanner(){const b=$('#banner');const id=curTurnId();const t=id&&S.tokens[id];const I=(S.meta||S.pmeta||{}).init;
