@@ -213,7 +213,7 @@ async function loadChars(){
   const test=new Set();
   (rows||[]).forEach(r=>{const d=r.data||{},src=d.src||{},st=d.state||{};const max=+src.maxHp||0;
    if(d.gmTest){test.add(r.id);if(!S.pin)return;}
-   out[r.id]={id:r.id,name:src.name||'Unnamed',maxHp:max,hp:st.hp==null?max:+st.hp,ac:src.ac,speed:+src.speed||30,test:!!d.gmTest};});
+   out[r.id]={id:r.id,name:src.name||'Unnamed',maxHp:max,hp:st.hp==null?max:+st.hp,ac:src.ac,speed:+src.speed||30,test:!!d.gmTest,away:!!d.away};});
   S.chars=out;S.testIds=test;
   if(S.wantRole){const w=S.wantRole;S.wantRole=null;const c=out[w];
    if(c&&w!==S.role&&(lsGet('rtm.key.'+S.code+'.'+w)||c.test&&S.pin)){S.role=w;lsSet('rtm.map.role.'+S.code,w);S.gm=false;if(S.tab==='gm')S.tab='token';loadMap();}}renderRole();ensureMyToken();ensurePartyTokens();changed();
@@ -329,13 +329,13 @@ function pcToken(c){const p=freeSpot(S.meta.start.x,S.meta.start.y,1);const ids=
  return{id:'pc-'+c.id,kind:'pc',charId:c.id,name:c.name,...(c.test?{test:true}:{}),color:PC_COLORS[Math.max(0,ids.indexOf(c.id))%PC_COLORS.length],x:p?p.x:0,y:p?p.y:0,size:1,cond:[]};}
 function ensurePartyTokens(){
  if(!S.gm||!S.meta)return;if(ensurePartyTokens.busy)return;
- const miss=Object.values(S.chars).filter(c=>!c.test&&!S.tokens['pc-'+c.id]);if(!miss.length)return;
+ const miss=Object.values(S.chars).filter(c=>!c.test&&!c.away&&!S.tokens['pc-'+c.id]);if(!miss.length)return;
  ensurePartyTokens.busy=true;setTimeout(()=>ensurePartyTokens.busy=false,3000);
  miss.forEach(c=>{const tk=pcToken(c);S.tokens[tk.id]=tk;saveToken(tk);});}
 function setLive(on){S.meta.live=on;saveMeta(true);send('reload',{});changed();toast(on?'Map revealed to players.':'Map hidden from players.');}
 function ensureMyToken(){
  if(!S.meta||!S.role||S.role==='gm'||!S.chars[S.role])return;
- if(S.tokens['pc-'+S.role])return;
+ if(S.tokens['pc-'+S.role]||S.chars[S.role].away)return;
  if(ensureMyToken.busy)return;ensureMyToken.busy=true;setTimeout(()=>ensureMyToken.busy=false,3000);
  saveToken(pcToken(S.chars[S.role]));
 }
@@ -718,7 +718,7 @@ function onPanelClick(e){
     const num=existing+i+1;const tk={id:'n-'+uid(),kind:'npc',name:(n.count>1||existing)?`${n.name} ${num}`:n.name,color:col,x:p.x,y:p.y,size:n.size,hp:n.hp,maxHp:n.hp,ac:n.ac,speed:n.speed,hidden:n.hidden,cond:[]};
     S.tokens[tk.id]=tk;saveToken(tk);k++;}
    if(k)toast(`Added ${k} ${n.name}${k>1?'s':''}${n.hidden?' (hidden)':''}.`);break;}
-  case'placeparty':{let k=0;Object.values(S.chars).forEach(c=>{if(!S.tokens['pc-'+c.id]){const tk=pcToken(c);S.tokens[tk.id]=tk;saveToken(tk);k++;}});toast(k?`Placed ${k} character${k>1?'s':''}.`:'Everyone is already on the map.');break;}
+  case'placeparty':{let k=0;Object.values(S.chars).forEach(c=>{if(!c.away&&!S.tokens['pc-'+c.id]){const tk=pcToken(c);S.tokens[tk.id]=tk;saveToken(tk);k++;}});toast(k?`Placed ${k} character${k>1?'s':''}.`:'Everyone is already on the map.');break;}
   case'clearnpc':if(confirm('Remove every enemy token?'))Object.values(S.tokens).filter(x=>x.kind!=='pc').forEach(x=>delToken(x.id));break;
   case'clearall':if(confirm('Remove every token, including the party?'))delToken('*');break;
   case'dmg':case'heal':{if(!t)return;const di=b.closest('#side,#tcard').querySelector('[data-dmg]');const v=+(di&&di.value)||0;S.dmgDraft='';if(di)di.value='';if(!v)return;const max=+t.maxHp||0;let hp=(+t.hp||0)+(b.dataset.act==='dmg'?-v:v);if(max)hp=Math.min(max,hp);saveToken(Object.assign({},t,{hp:Math.max(0,hp)}));break;}
