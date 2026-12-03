@@ -40,6 +40,56 @@ section.box{background:var(--plate);border:1px solid var(--line);padding:12px;di
 h2{font:700 12px var(--f-display);letter-spacing:.12em;color:var(--gold);margin:0;text-transform:uppercase;display:flex;align-items:center;gap:8px}
 h2 .sp{flex:1}
 h2 .n{font:12px var(--f-mono);color:var(--muted);letter-spacing:0;text-transform:none}
+.mapbox{position:relative}
+#tokMenu{position:absolute;left:12px;top:40px;z-index:8;width:340px;max-width:calc(100% - 24px);max-height:calc(100% - 52px);overflow:auto;background:rgba(27,24,21,.98);border:1px solid var(--gold-dk);box-shadow:0 10px 30px rgba(0,0,0,.65);padding:10px 12px;display:flex;flex-direction:column;gap:9px}
+#tokMenu .tm-h{display:flex;align-items:center;gap:8px}#tokMenu .tm-h b{font:700 13px var(--f-display);letter-spacing:.1em;text-transform:uppercase;color:var(--gold);flex:1}
+#tokMenu .tm-l{font:700 10.5px var(--f-mono);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+#tokMenu .tm-pick{display:flex;flex-wrap:wrap;gap:4px;max-height:96px;overflow:auto}
+#tokMenu .tm-pick button{display:flex;align-items:center;gap:5px;padding:2px 8px;font-size:13px}
+#tokMenu .tm-sw{width:12px;height:12px;border-radius:50%;flex:none;border:1px solid rgba(255,255,255,.35)}
+#tokMenu .tm-cols{display:flex;flex-wrap:wrap;gap:6px}#tokMenu .tm-cols button{width:26px;height:26px;border-radius:50%;padding:0;border:2px solid transparent}#tokMenu .tm-cols button.on{border-color:var(--ink);box-shadow:0 0 0 2px #000 inset}
+#tokMenu .tm-seg{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}#tokMenu .tm-seg button{padding:4px 2px;font-size:12.5px;line-height:1.15}#tokMenu .tm-seg small{display:block;color:var(--muted);font-size:10.5px}
+#tokMenu .tm-tg{display:grid;grid-template-columns:1fr 1fr;gap:6px}#tokMenu .tm-tg button{font-size:13px;text-align:left}
+#tokBtn.on{border-color:var(--gold);color:var(--gold-hi)}
+/* Enemy panel: laid out like the player sheet (big HP with Heal / Damage, stat tiles, ability row) */
+.tk-hero{display:flex;gap:12px;align-items:center}
+.tk-pic{width:64px;height:64px;flex:none;border-radius:50%;border:2px solid var(--gold-dk);background:var(--sunk) center/cover;display:grid;place-items:center;font-size:28px;box-shadow:0 0 0 3px #0008}
+.tk-id{flex:1;min-width:0}
+.tk-nm{display:flex;align-items:center;gap:6px;margin:0;font:700 22px/1.15 var(--f-display);color:var(--gold-hi);min-width:0}
+.tk-nm span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tk-pen{flex:none;background:none;border:1px solid transparent;color:var(--muted);padding:0 5px;font-size:15px;line-height:1.4}.tk-pen:hover{color:var(--gold-hi);border-color:var(--gold-dk)}
+.tk-nmin{font:700 20px var(--f-display);color:var(--gold-hi);width:100%;padding:2px 6px}
+.tk-sub{font-size:13.5px;color:var(--muted);margin-top:2px;display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center}
+.tk-sub .typ{all:unset;cursor:pointer;color:var(--gold);text-decoration:underline dotted;text-underline-offset:3px}
+.tk-card{background:linear-gradient(180deg,#1f1a15,#141110);border:1px solid var(--line);padding:8px 12px}
+.tk-hp{display:grid;grid-template-columns:auto 1fr;gap:10px 14px;align-items:center}
+.tk-adj{display:grid;gap:3px;width:88px}
+.tk-adj input{width:100%;text-align:center;padding:3px 4px;font-size:15px}
+.tk-b{border:1px solid;background:none;font-family:var(--f-mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;padding:3px 4px;cursor:pointer}
+.tk-b.heal{color:#9BD08A;border-color:#4d6b40}.tk-b.heal:hover{background:rgba(127,163,106,.15)}
+.tk-b.dmg{color:#ff8487;border-color:#7a2a2c}.tk-b.dmg:hover{background:rgba(179,38,42,.18)}
+.tk-hpr{display:flex;flex-direction:column;gap:6px;min-width:0}
+.tk-hpn{display:flex;align-items:flex-end;justify-content:center;gap:8px}
+.tk-k{display:block;font:10px var(--f-mono);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);text-align:center}
+.tk-big{width:2.4em;font:400 32px/1.1 var(--f-mono);text-align:center;color:var(--gold-hi);background:none;border:1px solid transparent;padding:0}
+.tk-big:hover,.tk-big:focus{border-color:var(--line);background:var(--sunk)}
+.tk-sl{font-size:26px;color:var(--muted);padding-bottom:3px}
+.tk-hp.low .tk-cur{color:var(--warn)}.tk-hp.down .tk-cur{color:#ff8487}
+.tk-lab{text-align:center;font:700 11px var(--f-display);letter-spacing:.14em;text-transform:uppercase;color:var(--gold)}
+.tk-hpr .hpbar{height:8px}
+.tk-tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.tk-tile{position:relative;background:linear-gradient(180deg,#1f1a15,#141110);border:1px solid var(--line);padding:6px 4px 7px;display:flex;flex-direction:column;align-items:center;gap:1px;min-width:0}
+.tk-tile .tk-big{font-size:26px;width:2.2em}
+.tk-tile small{font-size:11px;color:var(--muted);text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.tk-tile.ac{border:0;background:none;padding:0}
+.tk-tile.ac svg{position:absolute;inset:0;width:100%;height:100%;color:var(--gold-dk)}.tk-tile.ac>*:not(svg){position:relative}
+.tk-tile.ac .tk-k{margin-top:9px}.tk-tile.ac small{margin-bottom:6px}
+.tk-tile .tk-r{position:absolute;right:2px;bottom:2px;padding:0 4px;font-size:12px;line-height:1.4}
+.tk-ab{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}
+.tk-ab div{background:var(--sunk);border:1px solid var(--line);text-align:center;padding:3px 0 4px}
+.tk-ab b{display:block;font:10px var(--f-mono);letter-spacing:.12em;color:var(--muted)}.tk-ab span{display:block;font:20px/1.1 var(--f-mono);color:var(--ink)}.tk-ab small{display:block;font:11px var(--f-mono);color:var(--muted)}
+.tk-big::-webkit-outer-spin-button,.tk-big::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}.tk-big{-moz-appearance:textfield;appearance:textfield}
+.tk-foot{display:flex;gap:6px;align-items:center;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:10px}
 .mapbox iframe{width:100%;height:clamp(420px,64vh,820px);border:1px solid var(--line);background:#08070a;display:block}
 .cc.bigmap .mapbox iframe{height:clamp(480px,78vh,1000px)}
 @media (max-width:760px){.mapbox iframe{height:72vh}}
@@ -102,10 +152,13 @@ details>summary{cursor:pointer;color:var(--muted);font-size:13px}
 .lore-l{display:block;font:11px var(--f-mono);text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-bottom:2px}
 .lore-s.stat{background:var(--sunk);border:1px solid var(--line);padding:8px 10px;font-size:13px}
 .lore-s .lb{padding-left:10px;text-indent:-10px}
-#drawer{position:fixed;inset:0;z-index:20;background:rgba(5,4,3,.55);display:flex;justify-content:flex-end}
+#drawer{position:fixed;inset:0;z-index:20;background:rgba(5,4,3,.16);display:flex;justify-content:flex-end}
+/* Token / character panel: a light mute only, and clicks pass through to the map and the lists so you can pick the next one */
+#drawer.peek{background:rgba(5,4,3,.07);pointer-events:none}#drawer.peek .dp{pointer-events:auto}
 #drawer .dp{width:min(560px,100%);height:100%;background:var(--plate);border-left:1px solid var(--gold-dk);display:flex;flex-direction:column;box-shadow:-10px 0 40px rgba(0,0,0,.6)}
 #drawer.wide .dp{width:min(1180px,100%)}
 #drawer.mid .dp{width:min(680px,100%)}
+#drawer.tokp .dp{width:min(500px,100%)}
 .mono{font-family:var(--f-mono)}
 .ghp{background:var(--sunk);border:1px solid var(--line);padding:8px 10px;display:flex;flex-direction:column;gap:6px}
 .ghp .hpbar{height:10px}.ghpn{font-size:24px;color:var(--ink)}.ghpn small{font-size:15px;color:var(--muted)}
@@ -197,7 +250,7 @@ table.st s{color:var(--muted)}
 .shsec .n{color:var(--muted);font-family:var(--f-mono)}
 #drawer .dh{display:flex;align-items:center;gap:8px;padding:12px 14px;padding-top:max(12px,env(safe-area-inset-top));border-bottom:1px solid var(--line)}
 #drawer .dh b{font:700 15px var(--f-display);color:var(--gold-hi);flex:1}
-#drawer .db{overflow:auto;padding:14px;display:flex;flex-direction:column;gap:12px;padding-bottom:max(30px,env(safe-area-inset-bottom))}
+#drawer .db{overflow:auto;overflow-anchor:none;padding:14px;display:flex;flex-direction:column;gap:12px;padding-bottom:max(30px,env(safe-area-inset-bottom))}
 #lock{position:fixed;inset:0;background:rgba(8,7,10,.96);display:grid;place-items:center;padding:20px;z-index:30}
 #lock .box{background:var(--plate);border:1px solid var(--gold-dk);padding:20px;max-width:380px;width:100%;display:flex;flex-direction:column;gap:12px}
 #lock h3{font:700 18px var(--f-display);color:var(--gold-hi);margin:0}
@@ -214,8 +267,8 @@ table.st s{color:var(--muted)}
 <div class="cc" id="cc">
  <div class="colL"><section class="box" id="pParty"></section></div>
  <div class="colC">
-  <section class="box mapbox"><h2>Battle map<span class="sp"></span><button class="sm" data-act="bigmap" id="bigBtn">⤢ Bigger</button><a href="map.html" target="_blank" rel="noopener" style="text-transform:none;letter-spacing:0;font-family:var(--f-body);color:var(--gold-hi)">Full screen ↗</a></h2>
-   <iframe id="mapf" title="Battle map" loading="eager"></iframe></section>
+  <section class="box mapbox"><h2>Battle map<button class="sm" data-act="tokmenu" id="tokBtn" title="Recolour, resize, hide or duplicate a token" style="font:700 12px var(--f-display);letter-spacing:.08em">🎨 Token ▾</button><span class="sp"></span><button class="sm" data-act="bigmap" id="bigBtn">⤢ Bigger</button><a href="map.html" target="_blank" rel="noopener" style="text-transform:none;letter-spacing:0;font-family:var(--f-body);color:var(--gold-hi)">Full screen ↗</a></h2>
+   <iframe id="mapf" title="Battle map" loading="eager"></iframe><div id="tokMenu" hidden></div></section>
   <section class="box" id="pSession"></section>
  </div>
  <div class="colR"><section class="box" id="pNpcs"></section><section class="box" id="pGoals"></section><section class="box" id="pStory"></section><section class="box" id="pPolls"></section><section class="box" id="pClocks"></section></div>
@@ -238,6 +291,7 @@ table.st s{color:var(--muted)}
 <script src="insanity.js"></script>
 <script src="bestiary-data.js"></script>
 <script src="bestiary.js"></script>
+<script src="ai.js"></script>
 <script>
 const SUPA_URL='https://xpljuyatduvrbhiwfbwn.supabase.co',SUPA_KEY='sb_publishable_zU8au39xaYFxmL3cZH09gQ_w95iJkD5',
  SUPA_LIB='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.3/dist/umd/supabase.js';
@@ -327,7 +381,8 @@ document.addEventListener('focusout',()=>setTimeout(()=>{const a=document.active
 let rT=0;function render(){if(rT)return;rT=requestAnimationFrame(()=>{rT=0;if(!G.data)return;
  paint('#cmd',vCmd());paint('#pParty',vParty());paint('#pSession',vSession());paint('#pGoals',vGoals());paint('#pStory',vStory());paint('#pPolls',vPolls());paint('#pNpcs',vNpcs());paint('#pClocks',vClocks());
  paint('#tabs',vTabs());{const tv=$('#tabView');const onCC=G.tab==='cc';$('#cc').hidden=!onCC;tv.hidden=onCC;if(!onCC)paint('#tabView',G.tab==='items'?`<section class="box"><h2>Give items</h2>${vItemsDrawer()}</section>`:G.tab==='codex'?`<section class="box"><h2>${G.cx.view==='beasts'?'Codex · Bestiary':'Codex · every weapon, armour and item'}</h2>${vCodex()}</section>`:G.tab==='vox'?vVoxTab():vShops());}
- if(G.drawer){$('#drawer').hidden=false;$('#drawer').classList.toggle('wide',G.drawer.type==='codex');$('#drawer').classList.toggle('mid',G.drawer.type==='pc'||G.drawer.type==='beast');$('#dTitle').textContent=drawerTitle();paint('#dBody',vDrawer());}else $('#drawer').hidden=true;});}
+ if(G.drawer){$('#drawer').hidden=false;$('#drawer').classList.toggle('wide',G.drawer.type==='codex');$('#drawer').classList.toggle('mid',G.drawer.type==='pc'||G.drawer.type==='beast');$('#drawer').classList.toggle('peek',G.drawer.type==='tok'||G.drawer.type==='pc');$('#drawer').classList.toggle('tokp',G.drawer.type==='tok');$('#dTitle').textContent=drawerTitle();paint('#dBody',vDrawer());}else $('#drawer').hidden=true;
+ {const m=$('#tokMenu');m.hidden=!G.tokMenu;if(G.tokMenu)paint('#tokMenu',vTokMenu());$('#tokBtn').classList.toggle('on',!!G.tokMenu);}});}
 
 function vCmd(){
  const m=G.map;const meta=(m&&m.meta)||{};const has=!!meta.cells;const I=meta.init||{};const toks=(m&&m.tokens)||{};
@@ -419,7 +474,7 @@ function vParty(){
  const foeHtml=foes.map(t=>combatCard(t,{act:'dtok',id:t.id,name:t.name||'?',sub:tokType(t),pic:RTM_BESTIARY.img(t.typeId),kind:'t'})).join('');
  return`<h2>Party<span class="sp"></span><span class="n">${G.chars.length}</span></h2>${G.chars.length?`<div class="pcs lst">${pcs}</div>`:`<p class="empty">No characters in ${esc(G.code)} yet. Send the invite link from the Party page.</p>`}
   <h2 style="margin-top:6px">Companions<span class="sp"></span><span class="n">${G.data.npcs.filter(n=>n.companion).length}</span></h2>${comps?`<div class="pcs lst">${comps}</div>`:'<p class="empty">NPCs travelling with the party show here. Mark one as a companion in the NPC list.</p>'}
-  <h2 style="margin-top:6px">On the map<span class="sp"></span><span class="n">${foes.length}</span></h2>${foeHtml?`<div class="pcs lst">${foeHtml}</div>`:`<p class="empty">${G.map&&G.map.meta&&G.map.meta.cells?'No enemies or NPCs on the map. Add them from the NPC list or the map’s GM tab.':'No battle map yet.'}</p>`}`;
+  <h2 style="margin-top:6px">Enemies on Map<span class="sp"></span><span class="n">${foes.length}</span></h2>${foeHtml?`<div class="pcs lst">${foeHtml}</div>`:`<p class="empty">${G.map&&G.map.meta&&G.map.meta.cells?'No enemies or NPCs on the map. Add them from the NPC list or the map’s GM tab.':'No battle map yet.'}</p>`}`;
 }
 function curSession(){return G.data.sessions[0]||null;}
 function vSession(){const s=curSession();
@@ -476,7 +531,7 @@ function drawerTitle(){const d=G.drawer;if(!d)return'';
  if(d.type==='arc'){const a=G.data.story.arcs.find(x=>x.id===d.id);return a?a.title:'Arc';}
  if(d.type==='npc'){const n=G.data.npcs.find(x=>x.id===d.id);return n?n.name||'NPC':'NPC';}
  if(d.type==='pc')return charName(d.id);
- if(d.type==='tok'){const t=mapToks()[d.id];return t?(t.name||'Token')+(tokType(t)?' \u00b7 '+tokType(t):''):'Token';}
+ if(d.type==='tok'){const t=mapToks()[d.id];return !t?'Token':t.npcRef?'NPC on the map':t.free?'Ally on the map':'Enemy on the map';}
  if(d.type==='beast'){const b=RTM_BESTIARY.byId[d.id];return b?b.name:'Bestiary';}
  return{codex:'Codex · every weapon, armour and item',items:'Give items',vox:'Vox transmissions',poll:'Polls',factions:'Factions',import:'Import / export story',sessions:'All sessions',newmap:'New battle map'}[d.type]||'';}
 const LORE_L=[['tagline','In one line'],['look','Look'],['personality','Personality & voice'],['background','Background'],['wants','Wants'],['lever','Secret / lever'],['howto','How to run them'],['attacked','If attacked'],['stats','Stat block (5e 2024)'],['loot','Loot']];
@@ -541,17 +596,58 @@ function vDrawer(){const d=G.drawer;
    <p class="muted" style="margin:0">To paint walls or add enemies, use the GM tab on the map itself.</p>`;}
  return'';
 }
+/* The one panel for anything on the map that the GM runs: opened from the map (click a token or a turn-order portrait)
+   and from the Enemies on Map / Companions cards. Laid out like the player sheet. Name, HP, AC, speed and initiative edit in place. */
+const AC_SVG='<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M50 3 L94 14 V48 C94 74 74 90 50 97 C26 90 6 74 6 48 V14 Z" fill="#141110" stroke="currentColor" stroke-width="2.5" vector-effect="non-scaling-stroke"/></svg>';
+const sgnAb=v=>{const m=Math.floor(((+v||10)-10)/2);return(m>=0?'+':'−')+Math.abs(m);};
 function vTok(id){const t=mapToks()[id];if(!t){G.drawer=null;return'';}const ref=t.npcRef&&G.data.npcs.find(n=>n.id===t.npcRef);
- return`<div class="grid"><label>Name<input data-t="name" value="${esc(t.name||'')}"></label><label>HP<input type="number" data-t="hp" value="${esc(t.hp??'')}"></label><label>Max HP<input type="number" data-t="maxHp" value="${esc(t.maxHp??'')}"></label>
-   <label>AC<input type="number" data-t="ac" value="${esc(t.ac??'')}"></label><label>Speed (ft)<input type="number" step="5" data-t="speed" value="${esc(t.speed??30)}"></label><label>Initiative<input type="number" data-t="init" value="${esc(t.init??'')}"></label>
-   <label>Size<select data-t="size">${[[1,'1 square'],[2,'2×2'],[3,'3×3'],[4,'4×4']].map(([v,l])=>`<option value="${v}" ${(t.size||1)==v?'selected':''}>${l}</option>`).join('')}</select></label></div>
-  <div class="row"><input type="number" inputmode="numeric" class="qd" placeholder="amount" style="width:90px" aria-label="Amount"><button class="bad" data-act="tdmg" data-id="${esc(id)}">− Damage</button><button data-act="theal" data-id="${esc(id)}">+ Heal</button></div>
-  ${vTokSheet(t)}
-  <h2>Conditions</h2><div class="row">${CONDS.map(c=>`<button class="sm ${(t.cond||[]).includes(c)?'on':''}" data-act="tcond" data-id="${esc(id)}" data-c="${c}">${c}</button>`).join('')}</div>
-  <label class="ck"><input type="checkbox" data-tf="hidden" ${t.hidden?'checked':''}> Hidden from players</label>
-  <label class="ck"><input type="checkbox" data-tf="free" ${t.free?'checked':''}> Players can move it</label>
-  <div class="row" style="margin-top:6px">${ref?`<button class="sm" data-act="dnpc" data-id="${esc(ref.id)}">Open ${esc(ref.name)} in NPC list</button>`:`<button class="sm" data-act="tok2npc" data-id="${esc(id)}">Save to NPC list</button>`}<span style="flex:1"></span><button class="sm bad" data-act="tdel" data-id="${esc(id)}">Remove from map</button></div>
-  <p class="muted" style="margin:0">Changes show on the battle map for everyone right away. Move tokens on the map itself.</p>`;}
+ const b=RTM_BESTIARY.byId[t.typeId];const pic=RTM_BESTIARY.img(t.typeId);const f=b&&RTM_BESTIARY.faction(b.faction);
+ const hp=t.hp==null?(+t.maxHp||0):+t.hp,max=+t.maxHp||0;const fr=max?hp/max:1;const cur=curTurn()===t.id;
+ const nm=G.tkRen===id?`<input class="tk-nmin" id="tkName" data-t="name" value="${esc(t.name||'')}" aria-label="Name" autocomplete="off">`
+  :`<h3 class="tk-nm"><span title="${esc(t.name||'')}">${esc(t.name||'Unnamed')}</span><button class="tk-pen" data-act="tkren" data-id="${esc(id)}" title="Rename" aria-label="Rename">✎</button></h3>`;
+ const tn=tokType(t)||(b?b.name:'');
+ const sub=[tn?(b?`<button class="typ" data-act="dbeast" data-id="${esc(b.id)}" title="Open the full Bestiary entry">${esc(tn)}</button>`:esc(tn)):'',b?`CR ${esc(b.cr)}`:'',f?esc(f.name):''].filter(Boolean).join(' · ')
+  +(cur?' <span class="tag main">Its turn</span>':'')+(max&&hp<=0?' <span class="tag bad">Down</span>':'')+(t.hidden?' <span class="tag" title="Players can’t see this token">👁 Hidden</span>':'');
+ const big=(k,v,cls,lbl,step)=>`<input class="tk-big ${cls||''}" type="number" inputmode="numeric" ${step?`step="${step}"`:''} data-t="${k}" value="${esc(v??'')}" placeholder="–" aria-label="${lbl}">`;
+ const initMod=b?+b.init||0:+((tokSheet(t)||{}).init)||0;
+ return`<div class="tk-hero"><div class="tk-pic" style="${pic?`background-image:url('${esc(pic)}')`:`background:${esc(t.color||'#555')}`}">${pic?'':b?RTM_BESTIARY.glyph(b.faction):'☠'}</div>
+  <div class="tk-id">${nm}<div class="tk-sub">${sub||'<span>Custom token</span>'}</div></div></div>
+ <div class="tk-card tk-hp${max&&hp<=0?' down':fr<=.5?' low':''}">
+  <div class="tk-adj"><button class="tk-b heal" data-act="theal" data-id="${esc(id)}">Heal</button><input type="number" inputmode="numeric" min="0" class="qd mono" placeholder="0" aria-label="Amount to heal or damage"><button class="tk-b dmg" data-act="tdmg" data-id="${esc(id)}">Damage</button></div>
+  <div class="tk-hpr"><div class="tk-hpn"><label><span class="tk-k">Current</span>${big('hp',t.hp??t.maxHp,'tk-cur','Current HP')}</label><span class="tk-sl">/</span><label><span class="tk-k">Max</span>${big('maxHp',t.maxHp,'','Max HP')}</label></div>
+   ${max?hpBar(hp,max):''}<div class="tk-lab">Wounds (hit points)</div></div></div>
+ <div class="tk-tiles">
+  <label class="tk-tile ac">${AC_SVG}<span class="tk-k">Armour</span>${big('ac',t.ac,'','Armour class')}<small>class</small></label>
+  <label class="tk-tile"><span class="tk-k">Speed</span>${big('speed',t.speed??30,'','Speed in feet',5)}<small>feet</small></label>
+  <label class="tk-tile"><span class="tk-k">Initiative</span>${big('init',t.init,'','Initiative')}<small>d20${initMod?(initMod>0?'+':'−')+Math.abs(initMod):''}</small><button class="sm ghost tk-r" data-act="tinit" data-id="${esc(id)}" title="Roll initiative (d20${initMod?(initMod>0?'+':'')+initMod:''})">🎲</button></label>
+  <div class="tk-tile"><span class="tk-k">Size</span><span class="tk-big" style="font-size:22px;padding-top:3px">${(t.size||1)}×${(t.size||1)}</span><small>${['','Medium','Large','Huge','Gargantuan'][t.size||1]||''}</small></div></div>
+ ${b&&b.abil?`<div class="tk-ab">${['STR','DEX','CON','INT','WIS','CHA'].map((k,i)=>`<div><b>${k}</b><span>${sgnAb(b.abil[i])}</span><small>${esc(b.abil[i])}</small></div>`).join('')}</div>`:''}
+ <h2>Conditions</h2><div class="row">${CONDS.map(c=>`<button class="sm ${(t.cond||[]).includes(c)?'on':''}" data-act="tcond" data-id="${esc(id)}" data-c="${c}">${c}</button>`).join('')}</div>
+ ${vTokSheet(t)}
+ <div class="row" style="gap:14px"><label class="ck"><input type="checkbox" data-tf="hidden" ${t.hidden?'checked':''}> Hidden from players</label><label class="ck"><input type="checkbox" data-tf="free" ${t.free?'checked':''}> Players can move it</label></div>
+ <div class="tk-foot">${ref?`<button class="sm" data-act="dnpc" data-id="${esc(ref.id)}">Open ${esc(ref.name)} in NPC list</button>`:`<button class="sm" data-act="tok2npc" data-id="${esc(id)}">Save to NPC list</button>`}<button class="sm" data-act="tokmenu" data-id="${esc(id)}" title="Colour, size, duplicate">🎨 Token options</button><span style="flex:1"></span><button class="sm bad" data-act="tdel" data-id="${esc(id)}">Remove from map</button></div>`;}
+/* Token options overlay (🎨 Token above the battle map): colour, size, hidden, players can move, duplicate. */
+const PC_COLORS=['#C8A24A','#4F8FD6','#7FA36A','#8E5BC4','#D08A2E','#3FB3A8','#D06A9C','#C9C9C9'];
+const tokName=t=>t.kind==='pc'&&t.charId?charName(t.charId):(t.name||'?');
+function vTokMenu(){const T=mapToks();const all=Object.values(T).sort((a,b)=>(a.kind==='pc')-(b.kind==='pc')||String(tokName(a)).localeCompare(tokName(b),undefined,{numeric:true}));
+ const t=G.selTok&&T[G.selTok];const pc=t&&t.kind==='pc';
+ const pick=all.length?`<div class="tm-pick">${all.map(x=>`<button class="${t&&x.id===t.id?'on':''}" data-act="tmpick" data-id="${esc(x.id)}"><span class="tm-sw" style="background:${esc(x.color||'#555')}"></span>${esc(tokName(x))}${x.hidden?' 👁':''}</button>`).join('')}</div>`:'<p class="empty">No tokens on the map yet.</p>';
+ const body=!t?'<p class="muted" style="margin:0">Pick a token above, or click one on the map.</p>':`
+  <div class="tm-l">Colour</div><div class="tm-cols">${(pc?PC_COLORS:NPC_COLORS.concat(PC_COLORS)).map(c=>`<button data-act="tmcol" data-c="${c}" class="${t.color===c?'on':''}" style="background:${c}" aria-label="Colour ${c}" title="${c}"></button>`).join('')}</div>
+  <div class="tm-l">Size</div><div class="tm-seg">${[[1,'1×1','Medium'],[2,'2×2','Large'],[3,'3×3','Huge'],[4,'4×4','Garg.']].map(([v,a,n])=>`<button data-act="tmsize" data-v="${v}" class="${(t.size||1)==v?'on':''}">${a}<small>${n}</small></button>`).join('')}</div>
+  <div class="tm-tg"><button data-act="tmflag" data-f="hidden" class="${t.hidden?'on':''}">${t.hidden?'👁 Hidden':'👁 Visible'}<small class="muted" style="display:block;font-size:11px">${t.hidden?'players can’t see it':'players see it'}</small></button>
+   ${pc?'':`<button data-act="tmflag" data-f="free" class="${t.free?'on':''}">✋ Players can move<small class="muted" style="display:block;font-size:11px">${t.free?'on: ally, drone, familiar':'off: only you'}</small></button>`}</div>
+  <div class="row">${pc?'':`<button class="sm" data-act="tmdup">⧉ Duplicate</button>`}<span style="flex:1"></span><button class="sm ghost" data-act="tmopen" title="Open the full panel">Open panel ▸</button></div>`;
+ return`<div class="tm-h"><b>🎨 Token</b>${t?`<span class="muted" style="flex:none">${esc(tokName(t))}</span>`:''}<button class="sm ghost" data-act="tmclose" aria-label="Close">✕</button></div>${pick}${body}`;}
+// Tell the map iframe which token the panel shows, so it highlights it (and optionally centres on it).
+function mapSel(id,center){const f=$('#mapf');try{f&&f.contentWindow&&f.contentWindow.postMessage({rtm:'sel',id:id||null,center:!!center},location.origin);}catch(e){}}
+// The map iframe reports a token click (or a click on empty floor, id null).
+function pickFromMap(id){if(!id){if(G.drawer&&(G.drawer.type==='tok'||G.drawer.type==='pc'))closeDrawer(true);return;}
+ const t=mapToks()[id];if(!t){loadMap().then(()=>{if(mapToks()[id])pickFromMap(id);});return;}
+ G.selTok=id;if(t.kind==='pc'&&t.charId&&G.chars.some(r=>r.id===t.charId)){if(!(G.drawer&&G.drawer.type==='pc'&&G.drawer.id===t.charId))openDrawer('pc',t.charId,true);else render();return;}
+ if(G.drawer&&G.drawer.type==='tok'&&G.drawer.id===id){render();return;}
+ openDrawer('tok',id,true);}
+window.addEventListener('message',e=>{const f=$('#mapf');if(!f||e.source!==f.contentWindow||e.origin!==location.origin)return;const d=e.data||{};if(d.rtm==='pick')pickFromMap(d.id);});
 const PC_CONDS=['Blinded','Charmed','Deafened','Exhaustion','Frightened','Grappled','Incapacitated','Invisible','Paralyzed','Petrified','Poisoned','Prone','Restrained','Stunned','Unconscious','Concentrating'];
 function pcConds(r){const c=r&&r.data&&r.data.state&&r.data.state.cond;return Array.isArray(c)?c.filter(x=>typeof x==='string'&&x):[];}
 /* GM writes to a player's sheet. Each change shows at once, then is queued per character and re-applied to the freshest copy, so quick clicks never undo each other. */
@@ -1015,7 +1111,9 @@ root.addEventListener('input',e=>{const el=e.target;if(el.closest('#lock'))retur
 root.addEventListener('change',e=>{const el=e.target;if(el.closest('#lock'))return;
  if(el.dataset.ck){setPath(G.data,el.dataset.ck,el.checked);const r=el.closest('.ck-row');if(r)r.classList.toggle('done',el.checked);dirty();render();return;}
  if(el.dataset.ch){let v=el.value;if(/attitude|standing/.test(el.dataset.ch))v=+v;setPath(G.data,el.dataset.ch,v);dirty();render();return;}
- if(el.dataset.t&&G.drawer&&G.drawer.type==='tok'){const t=mapToks()[G.drawer.id];if(!t)return;let v=el.value;if(el.dataset.t!=='name')v=v===''?null:+v;tokPut(Object.assign({},t,{[el.dataset.t]:v}));return;}
+ if(el.dataset.t&&G.drawer&&G.drawer.type==='tok'){const t=mapToks()[G.drawer.id];if(!t)return;let v=el.value;
+  if(el.dataset.t==='name'){v=v.trim();G.tkRen=null;if(!v||v===t.name){el.blur();render();return;}el.blur();tokPut(Object.assign({},t,{name:v,label:''}));return;}
+  v=v===''?null:+v;const nt=Object.assign({},t,{[el.dataset.t]:v});if(el.dataset.t==='hp'&&v!=null)nt.hp=Math.max(0,v);if(el.dataset.t==='maxHp'&&v!=null&&t.hp!=null&&+t.hp>v)nt.hp=v;tokPut(nt);return;}
  if(el.dataset.tf&&G.drawer&&G.drawer.type==='tok'){const t=mapToks()[G.drawer.id];if(!t)return;tokPut(Object.assign({},t,{[el.dataset.tf]:el.checked}));return;}
  if(el.dataset.n!=null&&el.dataset.i!=null){const n=G.data.npcs[+el.dataset.i];if(!n)return;n[el.dataset.n]=el.value===''?null:+el.value;dirty();const t=npcToken(n);
   if(t&&['hp','maxHp','ac','speed'].includes(el.dataset.n))tokPut(Object.assign({},t,{[el.dataset.n]:n[el.dataset.n]}));render();return;}
@@ -1028,12 +1126,18 @@ root.addEventListener('keydown',e=>{
  if(e.key!=='Enter'||e.target.tagName!=='INPUT')return;const map={newGoal:'addgoal',newArc:'addarc',newClock:'addclock',newFac:'addfac',newNpc:'addnpc',pcCondIn:'pccond',newMs:'addms',lPin:null};
  const a=map[e.target.id];if(a){e.preventDefault();const b=e.target.parentElement.querySelector(`[data-act=${a}]`);if(b)b.click();}});
 $('#drawer').addEventListener('click',e=>{if(e.target.id==='drawer')closeDrawer();});
+$('#drawer').addEventListener('focusout',e=>{if(e.target.id==='tkName')setTimeout(()=>{if(G.tkRen&&document.activeElement!==$('#tkName')){G.tkRen=null;render();}},0);});
+$('#drawer').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('.tk-big,#tkName'))e.target.blur();if(e.key==='Enter'&&e.target.matches('.tk-adj .qd')){e.preventDefault();const b=$('.tk-adj [data-act=tdmg]');if(b)b.click();}});
 $('#drawer').addEventListener('input',e=>{if(e.target.id==='ffQ'&&$('#ffRes'))$('#ffRes').innerHTML=ffResults(e.target.value,'ffmap');});
 $('#drawer').addEventListener('keydown',e=>{if(e.target.id==='ffQ'&&e.key==='Enter'){const f=$('#ffRes .ffres');if(f)f.click();}});
-function openDrawer(type,id){
- G.drawer={type,id};
+function openDrawer(type,id,fromMap){
+ G.drawer={type,id};G.tkRen=null;
+ if(type==='tok'){G.selTok=id;if(!fromMap)mapSel(id,true);}else if(type==='pc'){if(!fromMap)mapSel(tokenFor(id)?'pc-'+id:null,true);}
  $('#dBody')._h='';render();setTimeout(()=>{$('#dBody').scrollTop=0;if(type==='newmap'&&$('#ffQ'))$('#ffQ').focus();},0);return true;}
-function closeDrawer(){G.drawer=null;render();}
+function closeDrawer(fromMap){const d=G.drawer;G.drawer=null;G.tkRen=null;if(!fromMap&&d&&(d.type==='tok'||d.type==='pc'))mapSel(null);render();}
+// The token panel lets clicks through to the page, so a click on empty page space (not a button, card or field) closes it.
+document.addEventListener('mousedown',e=>{const d=G.drawer;if(!d||(d.type!=='tok'&&d.type!=='pc'))return;if(e.target.closest('.dp,#tokMenu,[data-act],input,select,textarea,label,a,iframe,#lock'))return;closeDrawer();});
+document.addEventListener('mousedown',e=>{if(G.tokMenu&&!e.target.closest('#tokMenu,#tokBtn,[data-act="tokmenu"]')){G.tokMenu=false;render();}});
 root.addEventListener('click',async e=>{
  if(e.target.matches('input,select,textarea,label'))return;
  const b=e.target.closest('[data-act]');if(!b||b.closest('#lock'))return;const a=b.dataset.act;const D=G.data;if(!D)return;
@@ -1044,6 +1148,27 @@ root.addEventListener('click',async e=>{
   case'away':{const r=G.allChars.find(x=>x.id===b.dataset.id);if(!r)return;await setCharAway(r.id,!isAway(r));const n=D.npcs.find(x=>x.companion&&sameName(x.name,charInfo(r).name));if(n){if(isAway(r))n.away=true;else delete n.away;dirty();}render();break;}
   case'npcaway':{const n=D.npcs.find(x=>x.id===b.dataset.id);if(n)await setNpcAway(n,!npcAway(n));break;}
   case'dtok':openDrawer('tok',b.dataset.id);break;
+  case'tkren':G.tkRen=b.dataset.id;$('#dBody')._h='';pend.delete('#dBody');render();setTimeout(()=>{const i=$('#tkName');if(i){i.focus();i.select();}},30);break;
+  case'tinit':{const t=mapToks()[b.dataset.id];if(!t)return;const bb=RTM_BESTIARY.byId[t.typeId];const m=bb?+bb.init||0:+((tokSheet(t)||{}).init)||0;const d=1+Math.floor(Math.random()*20);
+   await tokPut(Object.assign({},t,{init:d+m}));toast(`${t.name||'It'} rolled ${d+m} for initiative (d20 ${d}${m?(m>0?'+':'')+m:''}).`,true);break;}
+  case'tokmenu':{if(b.dataset.id){G.selTok=b.dataset.id;G.tokMenu=true;}else{G.tokMenu=!G.tokMenu;if(G.tokMenu&&!G.selTok&&G.drawer&&G.drawer.type==='tok')G.selTok=G.drawer.id;}render();break;}
+  case'tmclose':G.tokMenu=false;render();break;
+  case'tmpick':G.selTok=b.dataset.id;mapSel(b.dataset.id,true);render();break;
+  case'tmopen':{const t=mapToks()[G.selTok];if(!t)return;G.tokMenu=false;if(t.kind==='pc'&&t.charId)openDrawer('pc',t.charId);else openDrawer('tok',t.id);break;}
+  case'tmcol':{const t=mapToks()[G.selTok];if(t)await tokPut(Object.assign({},t,{color:b.dataset.c}));break;}
+  case'tmflag':{const t=mapToks()[G.selTok];const k=b.dataset.f;if(t)await tokPut(Object.assign({},t,{[k]:!t[k]}));break;}
+  case'tmsize':{const t=mapToks()[G.selTok];if(!t)return;const v=+b.dataset.v;const m=G.map&&G.map.meta;const nt=Object.assign({},t,{size:v});
+   if(m&&m.cells){const others=Object.values(mapToks()).filter(o=>o.id!==t.id);const busy=(x,y,s)=>others.some(o=>{const os=o.size||1;return x<o.x+os&&x+s>o.x&&y<o.y+os&&y+s>o.y;});
+    if(!walkable(m,t.x,t.y,v)||busy(t.x,t.y,v)){const p=nearestWalk(m,t.x,t.y,v,busy);if(!p){toast('No room for a token that big there.');return;}nt.x=p.x;nt.y=p.y;}}
+   await tokPut(nt);break;}
+  case'tmdup':{const t=mapToks()[G.selTok];if(!t||t.kind==='pc')return;const m=G.map&&G.map.meta;if(!m||!m.cells)return;const s=t.size||1;const all=Object.values(mapToks());
+   const p=nearestWalk(m,t.x,t.y,s,(x,y,ss)=>all.some(o=>{const os=o.size||1;return x<o.x+os&&x+ss>o.x&&y<o.y+os&&y+ss>o.y;}));if(!p){toast('No room left on the map.');return;}
+   const base=tokType(t)||t.type||String(t.name||'Enemy').replace(/\s*\d+$/,'');const n=all.filter(x=>x.kind!=='pc'&&(x.type===base||String(x.name||'').replace(/\s*\d+$/,'')===base)).length+1;
+   const tk=Object.assign(clone(t),{id:'n-'+uid(),x:p.x,y:p.y,hp:t.maxHp,name:`${base} ${n}`,label:(base.trim()[0]||'?').toUpperCase()+n,cond:[],init:null});delete tk.npcRef;
+   if(tk.sheet&&tk.sheet.abilities)tk.sheet.abilities.forEach(a=>{a.used=0;});
+   await tokPut(tk);G.selTok=tk.id;mapSel(tk.id);toast(`Added ${tk.name}.`,true);
+   if(t.type&&window.RTM_AI&&lsGet('rtm.map.ainames')!=='0'){try{const nm=(await RTM_AI.names({party:G.code,pin:G.pin,type:t.type,count:1,avoid:all.filter(x=>x.kind!=='pc').map(x=>x.name)}))[0];const cur=mapToks()[tk.id];if(cur&&cur.name===tk.name&&nm)await tokPut(Object.assign({},cur,{name:nm}));}catch(err){}}
+   break;}
   case'tdmg':case'theal':case'ndmg':case'nheal':{const box=b.closest('.pc,.db,.row');const inp=(b.parentElement.querySelector('.qd'))||(box&&box.querySelector('.qd'));const v=Math.abs(+((inp||{}).value)||0);if(!v){toast('Type an amount first.');return;}
    const sign=/dmg$/.test(a)?-1:1;if(a[0]==='t'){const t=mapToks()[b.dataset.id];if(!t)return;const base=t.hp==null?(+t.maxHp||0):+t.hp;const hp=Math.max(0,Math.min(+t.maxHp||Infinity,base+sign*v));await tokPut(Object.assign({},t,{hp}));}
    else{const n=D.npcs.find(x=>x.id===b.dataset.id);if(!n)return;const base=n.hp==null?(+n.maxHp||0):+n.hp;n.hp=Math.max(0,Math.min(+n.maxHp||Infinity,base+sign*v));dirty();render();}
@@ -1223,7 +1348,7 @@ async function sendPoll(){
 $('#lGo').onclick=()=>{const c=normCode($('#lCode').value);const p=$('#lPin').value;if(c.length<9){$('#lErr').textContent='Party codes look like VOID-7K3Q.';return;}if(p.length<4){$('#lErr').textContent='PINs are 4 or more characters.';return;}unlock(c,p);};
 $('#lPin').addEventListener('keydown',e=>{if(e.key==='Enter')$('#lGo').click();});
 $('#lockBtn').onclick=()=>{lsSet('rtm.map.pin.'+G.code,null);location.reload();};
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&G.drawer)closeDrawer();});
+document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(e.target.id==='tkName'){e.target.value=e.target.defaultValue;G.tkRen=null;e.target.blur();render();return;}if(G.tokMenu){G.tokMenu=false;render();return;}if(G.drawer)closeDrawer();});
 (function init(){
  if(lsGet('rtm.gm.bigmap')){$('#cc').classList.add('bigmap');$('#bigBtn').textContent='⤡ Smaller';}
  const code=normCode(lsGet('rtm.party.code'));const pin=code.length===9?lsGet('rtm.map.pin.'+code):null;

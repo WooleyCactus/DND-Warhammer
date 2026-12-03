@@ -37,7 +37,7 @@ button.on{border-color:var(--gold);background:#3a2f1c;color:var(--gold-hi)}
 button:disabled{opacity:.45;cursor:default}
 #role{max-width:44vw}
 main{position:relative;display:grid;grid-template-columns:1fr 340px;min-height:0}
-#stage{position:relative;min-height:0;overflow:hidden;touch-action:none;background:#08070a}
+#stage{position:relative;min-height:0;overflow:hidden;touch-action:none;background:#08070a;user-select:none;-webkit-user-select:none}
 #cv{display:block;width:100%;height:100%;cursor:grab}
 #cv.paint{cursor:crosshair}
 .hud{position:absolute;left:10px;bottom:10px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
@@ -60,6 +60,7 @@ main{position:relative;display:grid;grid-template-columns:1fr 340px;min-height:0
 .po{flex:none;position:relative;display:flex;flex-direction:column;align-items:center;cursor:pointer}
 .po .face{position:relative;width:44px;height:56px;display:grid;place-items:center;font:700 15px var(--f-display);color:#fff;text-shadow:0 1px 2px #000,0 0 5px #000;border:2px solid #3FA9D8;box-shadow:inset 0 0 0 1px rgba(0,0,0,.6),inset 0 -18px 18px rgba(0,0,0,.45);overflow:hidden;transition:transform .12s}
 .po.foe .face{border-color:#C0303A}
+.po .face .ln{max-width:42px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:10.5px;letter-spacing:-.2px}
 .po .face.img{place-items:end center;padding-bottom:1px;font-size:12px}
 .beast-pic{width:44px;height:44px;flex:none;border-radius:50%;object-fit:cover;object-position:50% 25%;border:2px solid var(--gold-dk);background:var(--sunk)}
 .beast-ph{width:44px;height:44px;flex:none;border-radius:50%;display:grid;place-items:center;font-size:20px;border:2px solid var(--gold-dk)}
@@ -91,7 +92,7 @@ aside{border-left:1px solid var(--gold-dk);background:var(--plate);display:flex;
 .tabs button{flex:1;border:0;border-radius:0;background:transparent;padding:10px 6px;font:700 12px var(--f-display);letter-spacing:.08em;color:var(--muted);border-bottom:2px solid transparent}
 .tabs button.on{color:var(--gold-hi);border-bottom-color:var(--gold)}
 .tabs .grip{flex:0 0 44px;display:none}
-.body{overflow:auto;padding:12px;padding-bottom:max(14px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px}
+.body{overflow:auto;overflow-anchor:none;padding:12px;padding-bottom:max(14px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px}
 h3{font:700 12px var(--f-display);letter-spacing:.1em;color:var(--gold);margin:4px 0 0;text-transform:uppercase}
 .row{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
 .row>input,.row>select{flex:1}
@@ -277,6 +278,13 @@ function openBeast(id,t){const b=RTM_BESTIARY.byId[id];const u=RTM_BESTIARY.img(
   const r=e.target.closest('[data-act="broll"]');if(r&&b){const x=RTM_BESTIARY.rollRule(RTM_BESTIARY.ruleAt(b,r.dataset.s,r.dataset.i));
    const o=d.querySelector('#bRoll');if(o)o.innerHTML=`<div style="position:sticky;bottom:0;margin-top:8px;padding:6px 8px;background:#2b1214;border:1px solid var(--blood);font:600 14px 'Share Tech Mono',monospace">\u{1F3B2} ${esc(x)}</div>`;}});
  document.body.appendChild(d);}
+// Inside the GM Command Center (map.html?embed=1 in an iframe) the GM's token panel lives in the Command Center, not in this sidebar:
+// clicking a token or a turn-order portrait tells the host page, which opens its right-hand panel.
+const EMBED=!!new URLSearchParams(location.search).get('embed')&&window.parent!==window;
+const hostPanel=()=>EMBED&&S.gm;
+function tellHost(id){if(!hostPanel())return;try{window.parent.postMessage({rtm:'pick',id:id||null},location.origin);}catch(e){}}
+window.addEventListener('message',e=>{if(e.source!==window.parent||e.origin!==location.origin)return;const d=e.data||{};
+ if(d.rtm==='sel'){const id=d.id&&S.tokens[d.id]?d.id:null;if(S.sel===id)return;S.sel=id;S.cardOn=false;if(id&&d.center)centerOn(S.tokens[id]);changed();}});
 const canMove=t=>S.gm||!!t.free||(t.kind==='pc'&&!!S.role&&t.charId===S.role);
 const canEdit=t=>S.gm||(t.kind==='pc'&&!!S.role&&t.charId===S.role);
 // Would players see this token right now? (hidden tokens, and enemies while the map is veiled, stay private)
@@ -429,7 +437,15 @@ function zoomAt(f,px,py){const v=S.view,ns=Math.max(.2,Math.min(4,v.s*f));v.x=px
 function centerOn(t){const r=$('#stage').getBoundingClientRect(),cs=CELL*S.view.s;S.view.x=r.width/2-(t.x+(t.size||1)/2)*cs;S.view.y=r.height/2-(t.y+(t.size||1)/2)*cs;draw();}
 function rangeFor(t,ox,oy){const key=[t.id,ox,oy,t.size||1,S.metaVer,S.meta&&S.meta.cells.length].join(':');
  if(!rangeCache||rangeCache.key!==key)rangeCache={key,d:flood(S.meta,ox,oy,t.size||1)};return rangeCache.d;}
-const label=t=>{if(t.label)return t.label;const n=(stats(t).name||'?').trim();const num=(n.match(/(\d+)$/)||[])[1];const w=n.replace(/\s*\d+$/,'').split(/\s+/);
+// A foe with its own (AI) name shows the name's first word, not the O1/O2 badge. A label the GM typed still wins.
+const aiNamed=t=>t.kind!=='pc'&&!!t.type&&!!t.name&&!/\d$/.test(t.name.trim())&&t.name.trim()!==t.type;
+// Characters and named NPCs show their first name, skipping titles ("Lord-Captain Antoniio Sopranius, ..." -> "Antoniio").
+const TITLES=/^(lord|lady|captain|capt|sir|dame|master|mistress|mr|mrs|ms|dr|doctor|brother|sister|father|mother|sergeant|sgt|lieutenant|lt|commander|commissar|inquisitor|magos|rogue|trader|navigator|seneschal|confessor|enginseer|tech-priest|the)\.?$/i;
+function firstName(n){const w=String(n||'').replace(/[,;:(].*$/,'').trim().split(/\s+/).filter(Boolean);
+ const i=w.findIndex(x=>!x.split('-').every(p=>TITLES.test(p)));return(w[i<0?w.length-1:i]||'?').replace(/[^\p{L}\p{N}'-]+$/u,'');}
+const autoNpcLabel=n=>{const w=String(n||'NPC').split(/[\s-]+/).filter(Boolean);return w.length>1?w[w.length-1].slice(0,2):(w[0]||'').slice(0,2);};
+const label=t=>{if(t.kind==='pc')return firstName(stats(t).name);if(t.npcRef&&(!t.label||t.label===autoNpcLabel(t.name)))return firstName(t.name);
+ if(aiNamed(t)&&(!t.label||/^[A-Z]\d+$/.test(t.label)))return t.name.trim().split(/\s+/)[0];if(t.label)return t.label;const n=(stats(t).name||'?').trim();const num=(n.match(/(\d+)$/)||[])[1];const w=n.replace(/\s*\d+$/,'').split(/\s+/);
  return num?(w[0][0]+num):(w.length>1?w[0][0]+w[1][0]:n.slice(0,2));};
 const isDead=t=>!!t&&t.kind!=='pc'&&+t.maxHp>0&&t.hp!=null&&t.hp!==''&&+t.hp<=0;
 function curTurnId(){const I=(S.meta||S.pmeta||{}).init;if(!I||!I.on)return null;return I.order[I.turn]||null;}
@@ -470,8 +486,11 @@ function paint(){
    ctx.beginPath();ctx.arc(cx,cy,r,0,7);ctx.lineWidth=Math.max(3,sz*.09);ctx.strokeStyle=t.color||'#B3262A';if(t.hidden)ctx.setLineDash([4*dpr,4*dpr]);ctx.stroke();ctx.setLineDash([]);}
   else{ctx.lineWidth=Math.max(2,sz*.06);ctx.strokeStyle=t.kind==='pc'?'#EBCB7A':'#1a0a0a';if(t.hidden)ctx.setLineDash([4*dpr,4*dpr]);ctx.stroke();ctx.setLineDash([]);}
   if(st.maxHp&&st.hp>0&&st.hp<=st.maxHp/2&&t.kind!=='pc'&&!S.gm){ctx.strokeStyle='#ff4040';ctx.lineWidth=2*dpr;ctx.beginPath();ctx.arc(cx,cy,r+3*dpr,0,7);ctx.stroke();}
-  ctx.fillStyle='#fff';ctx.font=`700 ${Math.max(8,pic?r*.5:r*.8)}px 'Alegreya Sans',sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.shadowColor='rgba(0,0,0,.95)';ctx.shadowBlur=(pic?5:3)*dpr;
-  ctx.fillText(label(t),cx,pic?cy+r*.62:cy+1);ctx.shadowBlur=0;
+  ctx.fillStyle='#fff';ctx.textAlign='center';ctx.textBaseline='middle';ctx.shadowColor='rgba(0,0,0,.95)';ctx.shadowBlur=(pic?5:3)*dpr;
+  {let lb=label(t),fs=Math.max(8,pic?r*.5:r*.8);const maxW=sz*.98,minF=Math.max(6.5*dpr,r*.3);ctx.font=`700 ${fs}px 'Alegreya Sans',sans-serif`;
+   let w=ctx.measureText(lb).width;if(w>maxW){fs=Math.max(minF,fs*maxW/w);ctx.font=`700 ${fs}px 'Alegreya Sans',sans-serif`;}
+   while(lb.length>2&&ctx.measureText(lb).width>maxW)lb=lb.slice(0,-2)+'\u2026';
+   ctx.fillText(lb,cx,pic?cy+r*.62:cy+1);}ctx.shadowBlur=0;
   if(dead){ctx.strokeStyle='#E8DEC6';ctx.lineWidth=3*dpr;ctx.beginPath();ctx.moveTo(cx-r*.6,cy-r*.6);ctx.lineTo(cx+r*.6,cy+r*.6);ctx.moveTo(cx+r*.6,cy-r*.6);ctx.lineTo(cx-r*.6,cy+r*.6);ctx.stroke();}
   if(st.maxHp&&(t.kind==='pc'||S.gm)){const bw=sz*.78,bh=Math.max(3,cs*.09),bx=cx-bw/2,by=y0+sz-bh-1;ctx.fillStyle='rgba(0,0,0,.75)';ctx.fillRect(bx-1,by-1,bw+2,bh+2);
    const f=Math.max(0,Math.min(1,st.hp/st.maxHp));ctx.fillStyle=f>.5?'#7FA36A':f>.25?'#D08A2E':'#B3262A';ctx.fillRect(bx,by,bw*f,bh);}
@@ -500,6 +519,7 @@ function revertDrag(){const d=S.drag;S.drag=null;if(!d)return;const t=S.tokens[d
 function paintCell(c){const m=S.meta;if(!m||c.x<0||c.y<0||c.x>=m.w||c.y>=m.h)return;const i=c.y*m.w+c.x;if(m.cells[i]===S.brush)return;
  m.cells=m.cells.slice(0,i)+S.brush+m.cells.slice(i+1);terrainDirty();S.painted=true;draw();}
 let dragSent=0;
+cv.addEventListener('mousedown',e=>e.preventDefault()); // no text selection or focus jump from fast repeated clicks on a token
 cv.addEventListener('pointerdown',e=>{
  try{cv.setPointerCapture(e.pointerId);}catch(err){}ptrs.set(e.pointerId,{x:e.offsetX,y:e.offsetY});
  if(ptrs.size===2){revertDrag();S.painting=false;S.press=null;clearTimeout(lpT);const[a,b]=[...ptrs.values()];
@@ -532,12 +552,12 @@ function endPtr(e){
  if(S.painting){S.painting=false;if(S.painted){S.painted=false;saveMeta();}return;}
  const pr=S.press;S.press=null;S.pan=null;
  if(S.drag){const d=S.drag;const t=S.tokens[d.id];
-  if(!d.moved||!t){S.drag=null;if(pr&&!pr.pinged){S.sel=d.id;changed();}return;}
+  if(!d.moved||!t){S.drag=null;if(pr&&!pr.pinged){S.sel=d.id;changed();tellHost(d.id);}return;}
   const ok=rangeFor(t,d.ox,d.oy)[d.y*S.meta.w+d.x]>=0&&!occupied(d.x,d.y,t.size||1,t.id);
   if((ok||S.gm&&walkable(S.meta,d.x,d.y,t.size||1)&&!occupied(d.x,d.y,t.size||1,t.id))&&(d.x!==d.ox||d.y!==d.oy)){S.drag=null;moveToken(t,d.x,d.y);}
   else{if(d.x!==d.ox||d.y!==d.oy)toast('Can\'t end there.');revertDrag();}
   return;}
- if(pr&&!pr.moved&&!pr.pinged){const t=hit(pr.cell);S.sel=t?t.id:null;if(t&&window.innerWidth<=760&&S.tab!=='token'){S.tab='token';}changed();}
+ if(pr&&!pr.moved&&!pr.pinged){const t=hit(pr.cell);S.sel=t?t.id:null;if(t&&window.innerWidth<=760&&S.tab!=='token'&&!hostPanel()){S.tab='token';}changed();tellHost(S.sel);}
 }
 cv.addEventListener('pointerup',endPtr);cv.addEventListener('pointercancel',endPtr);
 cv.addEventListener('dblclick',e=>doPing(cellAt(e.offsetX,e.offsetY)));
@@ -550,7 +570,7 @@ $('#zMe').onclick=()=>{const t=(S.role&&S.tokens['pc-'+S.role])||S.tokens[curTur
 window.addEventListener('resize',resize);
 if(window.ResizeObserver)new ResizeObserver(()=>resize()).observe($('#stage'));
 document.addEventListener('keydown',e=>{if(e.target.matches('input,select,textarea'))return;const t=S.sel&&S.tokens[S.sel];
- if(e.key==='Escape'){S.sel=null;S.cardOn=false;changed();}
+ if(e.key==='Escape'){S.sel=null;S.cardOn=false;changed();tellHost(null);}
  if(t&&canMove(t)&&S.meta){const k={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[e.key];if(k){e.preventDefault();const x=t.x+k[0],y=t.y+k[1];
   if(walkable(S.meta,x,y,t.size||1)&&!occupied(x,y,t.size||1,t.id))moveToken(t,x,y);}}
  if(e.key==='Delete'&&t&&S.gm&&confirm(`Remove ${stats(t).name} from the map?`))delToken(t.id);});
@@ -581,14 +601,16 @@ async function claimGM(pin){
 /* ---------- panel ---------- */
 let panelPending=false;
 function renderPanel(force){
- const side=$('#side');
+ const side=$('#side');const pn=$('#panel');const keep=pn.scrollTop,was=S.tab;
  if(!force&&typing()){panelPending=true;renderBanner();return;}
  panelPending=false;
  if(S.tab==='turn')S.tab='token';
- const tabs=[['token','Token'],['gm','GM']];
+ if(hostPanel())S.tab='gm';
+ const tabs=hostPanel()?[['gm','GM tools']]:[['token','Token'],['gm','GM']];
  $('#tabs').innerHTML=tabs.map(([k,n])=>`<button data-tab="${k}" class="${S.tab===k?'on':''}">${n}</button>`).join('')+`<button class="grip" data-act="min" title="Show or hide panel">${S.min?'▴':'▾'}</button>`;
  side.classList.toggle('min',S.min);
- $('#panel').innerHTML=S.tab==='token'?tokenPanel()+statCard()+(S.meta?legend():''):gmPanel();
+ const html=S.tab==='token'?tokenPanel()+statCard()+(S.meta?legend():''):gmPanel();
+ if(pn._h!==html){pn._h=html;pn.innerHTML=html;}if(S.tab===was&&pn.scrollTop!==keep)pn.scrollTop=keep;
  filterPick();
  cv.classList.toggle('paint',S.mode==='paint'&&S.gm);
  renderOrder();renderCard();renderBanner();
@@ -606,7 +628,7 @@ function portrait(t,cur,setup){const st=stats(t),pc=t.kind==='pc';const dead=isD
  const col=String(t.color||'#555');
  const tip=[fullName(st),showHp?`HP ${st.hp}/${st.maxHp}`:'',conds.join(', '),t.hidden?'hidden from players':'',drag?'drag to change the order':''].filter(Boolean).join(' · ');
  return`<div class="po${cur?' cur':''}${t.id===S.sel?' sel':''}${pc?'':' foe'}${dead?' dead':''}" data-pick="${esc(t.id)}" title="${esc(tip)}"${drag?' draggable="true"':''}>
- <div class="face${!pc&&RTM_BESTIARY.img(t.typeId)?' img':''}" style="background:${!pc&&RTM_BESTIARY.img(t.typeId)?`url('${esc(RTM_BESTIARY.img(t.typeId))}') 50% 30%/130% auto no-repeat,`:''}linear-gradient(160deg,${esc(col)} 0%,${esc(col)} 45%,#0d0c0a 130%)">${esc(label(t))}${conds.length?'<span class="cd"></span>':''}${t.hidden?'<span class="hid">👁</span>':''}${showHp?`<span class="hb"><i style="width:${f*100}%;background:${f>.5?'var(--ok)':f>.25?'var(--warn)':'var(--blood)'}"></i></span>`:''}</div>
+ <div class="face${!pc&&RTM_BESTIARY.img(t.typeId)?' img':''}" style="background:${!pc&&RTM_BESTIARY.img(t.typeId)?`url('${esc(RTM_BESTIARY.img(t.typeId))}') 50% 30%/130% auto no-repeat,`:''}linear-gradient(160deg,${esc(col)} 0%,${esc(col)} 45%,#0d0c0a 130%)">${label(t).length>3?`<span class="ln">${esc(label(t))}</span>`:esc(label(t))}${conds.length?'<span class="cd"></span>':''}${t.hidden?'<span class="hid">👁</span>':''}${showHp?`<span class="hb"><i style="width:${f*100}%;background:${f>.5?'var(--ok)':f>.25?'var(--warn)':'var(--blood)'}"></i></span>`:''}</div>
  ${setup?(canEdit(t)?`<input type="number" inputmode="numeric" data-init="${esc(t.id)}" value="${esc(ini)}" placeholder="init" aria-label="Initiative for ${esc(st.name)}">`:`<span class="iv">${esc(ini===''?'–':ini)}</span>`):(pc||cur?`<span class="car">${cur?'▲':'△'}</span>`:'')}</div>`;}
 function renderOrder(){const el=$('#order');const I=(S.meta&&S.meta.init)||{on:false,order:[],turn:0,round:1};
  const html=(()=>{if(!S.meta)return'';
@@ -733,8 +755,8 @@ function onPanelClick(e){
  const b=e.target.closest('button,[data-pick]');if(!b)return;
  if(b.dataset.tab){S.tab=b.dataset.tab;S.min=false;renderPanel(true);return;}
  if(b.dataset.pick){const id=b.dataset.pick,fromStrip=e.currentTarget.id==='order';
-  if(fromStrip&&S.gm)S.cardOn=!(S.sel===id&&S.cardOn);else if(fromStrip)S.tab='token';
-  if(S.sel!==id)S.dmgDraft='';S.sel=id;const t=S.tokens[id];if(t)centerOn(t);changed();return;}
+  if(fromStrip&&hostPanel())S.cardOn=false;else if(fromStrip&&S.gm)S.cardOn=!(S.sel===id&&S.cardOn);else if(fromStrip)S.tab='token';
+  if(S.sel!==id)S.dmgDraft='';S.sel=id;const t=S.tokens[id];if(t)centerOn(t);changed();tellHost(id);return;}
  const t=S.sel&&S.tokens[S.sel];
  if(b.dataset.cond&&t){const c=new Set(t.cond||[]);c.has(b.dataset.cond)?c.delete(b.dataset.cond):c.add(b.dataset.cond);saveToken(Object.assign({},t,{cond:[...c]}));return;}
  if(b.dataset.color&&t){saveToken(Object.assign({},t,{color:b.dataset.color}));return;}
