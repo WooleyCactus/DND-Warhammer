@@ -1,0 +1,435 @@
+@nurgling-swarm
+name: Nurgling Swarm
+faction: daemon
+group: Lesser Daemons
+type: Medium swarm of Tiny fiends (daemon, Nurgle)
+cr: 1
+ac: 11
+hp: 36 (8d8)
+speed: 20 ft.
+abil: 10 12 11 6 10 8
+res: Bludgeoning, Piercing, Slashing
+imm: Poison
+cimm: Charmed, Frightened, Grappled, Paralyzed, Petrified, Poisoned, Prone, Restrained, Stunned
+senses: darkvision 60 ft., passive Perception 10
+lang: understands the Dark Tongue
+src: Citadel of Skulls p55-66 (Nurgling)
+desc: A giggling heap of tiny pox-daemons that nibble, scratch and infect.
+lore: Nurglings are the smallest daemons of the Plague God: pot-bellied mites with tiny horns and running sores, as mischievous as children and as filthy as a plague pit. They swarm around greater daemons of Nurgle and leak into reality through any rift that smells of rot. Every bite carries a gift of disease.
+tactics: The swarm climbs onto the nearest living creature and stays there. It is a nuisance alone and a disaster combined with real fighters.
+look: A heap of a dozen tiny green-grey pot-bellied nurgling daemons with little horns, single eyes, pustules and wide grins, tumbling and climbing over each other, flies buzzing.
+trait Swarm | The swarm can occupy another creature's space and move through any opening large enough for a Tiny creature. It can't regain Hit Points or gain Temporary Hit Points.
+trait Daemonic | The swarm vanishes back to the warp when reduced to 0 Hit Points.
+atk Infectious Bites | M +3 | 0 ft | 2d6 piercing + 1d6 poison | The target makes a DC 11 Constitution save or has the Poisoned condition until it finishes a Short Rest.
+
+@daemon
+name: Lesser Daemon
+faction: daemon
+group: Lesser Daemons
+type: Medium fiend (daemon)
+cr: 2
+ac: 13
+hp: 45 (7d8+14)
+speed: 30 ft.
+abil: 16 14 14 8 12 12
+res: Cold, Fire, Lightning; Bludgeoning, Piercing, Slashing from non-warded weapons
+imm: Poison
+cimm: Poisoned, Frightened
+senses: darkvision 60 ft., passive Perception 11
+lang: Dark Tongue
+src: Core Rulebook p379 (Ebon Geist and warp entities); Koronus Bestiary ch. 3
+desc: A lesser warp entity wearing a borrowed shape.
+lore: Not every daemon belongs to a named god. The warp seethes with minor entities, hungry fragments of emotion given form, and wherever the veil grows thin they pour through: in the wake of a failed Gellar field, at the end of a heretic's ritual, around a dying psyker. They wear shapes stolen from the nightmares of nearby mortals and fade back to the warp when their hold on reality breaks.
+tactics: Lesser daemons rush the nearest living soul and claw at it. They fear psykers and blessed weapons and will turn to attack whoever wounds them with one.
+look: A gaunt, horned lesser daemon with smoky crimson-black skin that blurs into warp mist at the edges, glowing pale eyes, long talons and a lipless fanged grin, crouched to pounce.
+trait Daemonic Instability | When the daemon ends its turn with half its Hit Points or fewer and no other daemon within 30 feet, roll a d6. On a 1, it fades back into the warp.
+trait Daemonic | Damage from blessed, psychic-charged or force weapons ignores the daemon's resistances.
+act Multiattack | The daemon makes two Warp Talon attacks.
+atk Warp Talons | M +5 | 5 ft | 1d8+3 slashing + 1d4 necrotic |
+
+@daemon-bloodletter
+name: Bloodletter
+faction: daemon
+group: Lesser Daemons
+type: Medium fiend (daemon, Khorne)
+cr: 4
+ac: 15 (brass hide)
+hp: 76 (9d8+36)
+speed: 35 ft.
+abil: 19 14 18 6 12 10
+saves: Str +6, Con +6
+res: Cold, Lightning; Bludgeoning, Piercing, Slashing from non-warded weapons
+imm: Fire, Poison
+cimm: Charmed, Frightened, Poisoned
+senses: darkvision 60 ft., passive Perception 11
+lang: Dark Tongue
+src: Wider 40k lore; threat level from Flesh Hound (Koronus Bestiary p120)
+desc: A horned red daemon of the Blood God carrying a hellblade that drinks souls.
+lore: Bloodletters are the foot soldiers of Khorne: lean red daemons with long horns, burning eyes and black hellblades that drip with the blood of the slain. They exist only to kill, and every skull they take is an offering to the Blood God. They despise sorcery and cowardice, and they always come in numbers.
+tactics: Bloodletters charge the strongest-looking melee fighter and keep swinging. They never retreat and never use cover.
+look: A lean, muscular crimson-skinned Bloodletter daemon of Khorne with long swept-back horns, burning yellow eyes, a fanged snarling face, wielding a long black hellblade glowing with heat and dripping blood, brass armour pieces.
+trait Blood for the Blood God | When a creature within 30 feet of the bloodletter drops to 0 Hit Points, the bloodletter gains 5 Temporary Hit Points and can move up to 10 feet.
+trait Daemonic | Damage from blessed, psychic-charged or force weapons ignores the bloodletter's resistances. It vanishes at 0 Hit Points.
+act Multiattack | The bloodletter makes two Hellblade attacks.
+atk Hellblade | M +6 | 5 ft | 1d10+4 slashing + 1d8 fire | On a critical hit, the target also takes {2d10 necrotic} damage.
+
+@daemon-plaguebearer
+name: Plaguebearer
+faction: daemon
+group: Lesser Daemons
+type: Medium fiend (daemon, Nurgle)
+cr: 4
+ac: 13
+hp: 93 (11d8+44)
+speed: 25 ft.
+abil: 16 10 19 10 12 8
+saves: Con +6
+res: Cold, Necrotic; Bludgeoning, Piercing, Slashing from non-warded weapons
+imm: Poison
+cimm: Charmed, Frightened, Poisoned, Exhaustion
+senses: darkvision 60 ft., passive Perception 11
+lang: Dark Tongue
+src: Navis Primer p148
+desc: A one-eyed, one-horned plague daemon that counts the diseases of the galaxy.
+lore: Plaguebearers are the tallymen of Nurgle, endlessly counting the new diseases loosed into the world and droning their numbers in a monotone. Their flesh is rotten and their bellies split, and the plagueswords they carry infect anything they cut. They are slow, patient and almost impossible to put down.
+tactics: Plaguebearers advance at a steady walk, surrounded by flies that make them hard to hit, and simply outlast their foes.
+look: A gaunt, rotting green Plaguebearer daemon of Nurgle with a single horn and a single cyclopean eye, slack mouth, split belly with dangling entrails, a rusted plaguesword, surrounded by a cloud of buzzing flies.
+trait Cloud of Flies | Ranged attack rolls against the plaguebearer have Disadvantage if the attacker is more than 30 feet away.
+trait Disgustingly Resilient | When the plaguebearer takes damage, roll a d6. On a 6, it takes none.
+trait Daemonic | Damage from blessed, psychic-charged or force weapons ignores the plaguebearer's resistances. It vanishes at 0 Hit Points.
+act Multiattack | The plaguebearer makes two Plaguesword attacks.
+atk Plaguesword | M +5 | 5 ft | 1d8+3 slashing + 2d6 poison | The target makes a DC 14 Constitution save or contracts Nurgle's Rot: it has the Poisoned condition and can't regain Hit Points until cured by a Long Rest and a DC 14 Medicine check.
+
+@daemon-daemonette
+name: Daemonette
+faction: daemon
+group: Lesser Daemons
+type: Medium fiend (daemon, Slaanesh)
+cr: 4
+ac: 15
+hp: 66 (12d8+12)
+speed: 40 ft.
+abil: 14 20 12 12 13 18
+saves: Dex +7, Cha +6
+skills: Acrobatics +7, Persuasion +6
+res: Cold, Fire; Bludgeoning, Piercing, Slashing from non-warded weapons
+imm: Poison
+cimm: Charmed, Frightened, Poisoned
+senses: darkvision 60 ft., passive Perception 11
+lang: Dark Tongue, telepathy 60 ft.
+src: Fallen Suns p67 (Daemonette)
+desc: A beautiful, terrible daemon of Slaanesh with crab-like claws and a hypnotic musk.
+lore: Daemonettes are the handmaidens of Slaanesh, the Dark Prince of excess, which was born of the Aeldari's ancient fall. They are lithe, pale and alluring in a way that makes the eye slide away and come back, with long claws where hands should be. Their musk numbs the will, and they cut their victims slowly. On the craftworld ruin of Lu'Nasad they hunt for Aeldari souls above all.
+tactics: Daemonettes move fast and strike the softest target, using Soporific Musk to keep the rest from helping.
+look: A lithe, pale lavender-skinned Daemonette of Slaanesh with a beautiful but alien face, long dark hair, a single breast, crab-like pincer claws instead of hands, backward-jointed legs, a hypnotic smile, wisps of pink musk.
+trait Soporific Musk | Each creature that starts its turn within 10 feet of the daemonette makes a DC 14 Wisdom save. On a failure its Speed is halved and it can't take Reactions until the start of its next turn.
+trait Daemonic | Damage from blessed, psychic-charged or force weapons ignores the daemonette's resistances. It vanishes at 0 Hit Points.
+act Multiattack | The daemonette makes three Rending Claw attacks.
+atk Rending Claw | M +7 | 5 ft | 1d6+5 slashing | On a critical hit, the target takes an extra {2d6 slashing} damage.
+
+@daemon-pink-horror
+name: Pink Horror
+faction: daemon
+group: Lesser Daemons
+type: Medium fiend (daemon, Tzeentch)
+cr: 3
+ac: 12
+hp: 52 (8d8+16)
+speed: 30 ft.
+abil: 12 14 14 10 12 14
+res: Fire, Psychic; Bludgeoning, Piercing, Slashing from non-warded weapons
+imm: Poison
+cimm: Charmed, Frightened, Poisoned
+senses: darkvision 60 ft., passive Perception 11
+lang: Dark Tongue
+src: Wider 40k lore; threat level from Screamer (Koronus Bestiary p122)
+desc: A cackling, cartwheeling daemon of Tzeentch that splits in two when killed.
+lore: Pink Horrors are the mad, giggling daemons of the Changer of Ways. They cavort and shriek, flinging coloured warpflame from their fingers, and when one is slain it splits into two sulking Blue Horrors. Where they pass, reality bends: stone flows, metal sings and colours that should not exist bloom.
+tactics: Horrors keep their distance and throw warpflame. Kill them with area effects; single shots just make more of them.
+look: A bright pink, rubbery Pink Horror daemon of Tzeentch with long gangly arms, a face set in its torso, a manic grin, cartwheeling with multicoloured warpflame flickering from its fingers.
+trait Split | When the Pink Horror drops to 0 Hit Points from a single attack, two Blue Horrors (use this block with 15 Hit Points, AC 12 and only one Warpflame attack, no Split) appear in its space.
+trait Daemonic | Damage from blessed, psychic-charged or force weapons ignores the horror's resistances.
+act Multiattack | The horror makes two Warpflame attacks.
+atk Warpflame | R +4 | 60 ft | 2d6+2 fire | On a hit, roll a d6; on a 6 the target also catches multicoloured flame and takes {1d6 fire} damage at the start of each of its turns until it uses an action to put it out.
+
+@daemon-flesh-hound
+name: Flesh Hound of Khorne
+faction: daemon
+group: Daemon Beasts
+type: Large fiend (daemon, Khorne)
+cr: 4
+ac: 15 (brass-scaled hide)
+hp: 76 (8d10+32)
+speed: 50 ft.
+abil: 19 15 18 3 14 6
+saves: Str +6, Con +6
+skills: Perception +6, Survival +6
+res: Cold, Fire; Bludgeoning, Piercing, Slashing from non-warded weapons
+imm: Poison
+cimm: Charmed, Frightened, Poisoned
+senses: darkvision 120 ft., passive Perception 16
+lang: -
+src: Koronus Bestiary p120; Citadel of Skulls p63; Navis Primer p146
+desc: A hound of the Blood God that tracks its prey across worlds and ignores sorcery.
+lore: Flesh Hounds hunt for Khorne. They are great scaled beasts with backswept horns and brass collars, and once they have a quarry's scent they will follow it across worlds and through the warp. The Collar of Khorne they wear repels sorcery, which makes them the bane of psykers who think themselves safe behind their powers. The Huntsman of the Expanse keeps a pack.
+tactics: Hounds run down fleeing targets and psykers first, dragging them down and tearing at them as a pack.
+look: A huge, muscular red-scaled Flesh Hound daemon of Khorne, a wolfish beast with backswept horns, a fanged maw of black teeth, a spiked brass collar glowing with a skull rune, bounding forward.
+trait Collar of Khorne | The hound has Advantage on saving throws against psychic powers and spells. When it succeeds on one, it takes no damage.
+trait Pack Tactics | The hound has Advantage on attack rolls against a creature if at least one ally is within 5 feet of the creature and isn't Incapacitated.
+trait Daemonic | Damage from blessed, psychic-charged or force weapons ignores the hound's resistances. It vanishes at 0 Hit Points.
+act Multiattack | The hound makes two Fang attacks.
+atk Fangs | M +6 | 5 ft | 2d6+4 piercing | If the target is Large or smaller, it makes a DC 14 Strength save or is knocked Prone.
+
+@daemon-screamer
+name: Screamer of Tzeentch
+faction: daemon
+group: Daemon Beasts
+type: Large fiend (daemon, Tzeentch)
+cr: 3
+ac: 14
+hp: 52 (8d10+8)
+speed: 0 ft., fly 60 ft. (hover)
+abil: 14 18 12 4 12 6
+res: Fire; Bludgeoning, Piercing, Slashing from non-warded weapons
+imm: Poison
+cimm: Charmed, Frightened, Poisoned, Prone
+senses: darkvision 60 ft., passive Perception 11
+lang: -
+src: Koronus Bestiary p122
+desc: A manta-ray daemon that swims through air as if it were the warp itself.
+lore: Screamers are the sharks of the Immaterium: flat, ray-like daemons with fanged maws that swim the warp's currents and, in reality, the air. They keen as they fly, a sound that sets teeth on edge, and their warp-jaws bite through armour as if it were not there. They are drawn to psykers and to engines, and sometimes follow ships out of the warp.
+tactics: Screamers make strafing passes, biting and flying on without stopping. Their jaws ignore armour.
+look: A flying manta-ray-like Screamer daemon of Tzeentch with iridescent blue and pink hide, a fanged lamprey maw, horned head and a long whipping tail, trailing blue warp sparks.
+trait Flyby | The screamer doesn't provoke Opportunity Attacks when it flies out of an enemy's reach.
+trait Warp Jaws | The screamer's Bite ignores armour: against a creature wearing armour, the attack is made against AC 12 + the target's Dexterity modifier instead.
+act Multiattack | The screamer makes one Bite and one Tail attack.
+atk Bite | M +6 | 5 ft | 2d8+4 piercing |
+atk Tail | M +6 | 10 ft | 1d6+4 slashing |
+
+@daemon-fury
+name: Fury of Chaos
+faction: daemon
+group: Daemon Beasts
+type: Medium fiend (daemon)
+cr: 2
+ac: 13
+hp: 45 (7d8+14)
+speed: 20 ft., fly 60 ft.
+abil: 15 15 14 5 12 6
+res: Bludgeoning, Piercing, Slashing from non-warded weapons
+imm: Poison
+cimm: Poisoned, Frightened
+senses: darkvision 60 ft., passive Perception 11
+lang: -
+src: Koronus Bestiary p121
+desc: A bat-winged daemon that flocks around warp breaches and dives on the unwary.
+lore: Furies are unaligned daemons of no single god: bat-winged, horned, red-skinned things that flock around warp breaches like carrion birds. They are the most common daemons to slip aboard ships with failing Gellar fields, and the crew stories about things in the rafters are usually about Furies.
+tactics: Furies flock. They dive on isolated or wounded targets and retreat into the air.
+look: A gaunt, bat-winged Fury of Chaos daemon with leathery red-black skin, curled horns, a fanged skull-like face, long claws, diving with wings spread wide.
+trait Flock | The fury has Advantage on attack rolls against a creature if two or more other furies attacked it this round.
+trait Daemonic Instability | When the fury ends its turn with half its Hit Points or fewer and no other daemon within 30 feet, roll a d6. On a 1, it fades back into the warp.
+act Multiattack | The fury makes two Claw attacks.
+atk Claws | M +4 | 5 ft | 1d8+2 slashing |
+
+@daemon-beast-of-nurgle
+name: Beast of Nurgle
+faction: daemon
+group: Daemon Beasts
+type: Large fiend (daemon, Nurgle)
+cr: 6
+ac: 12
+hp: 136 (13d10+65)
+speed: 20 ft.
+abil: 20 6 20 4 10 12
+saves: Con +8
+res: Cold, Necrotic; Bludgeoning, Piercing, Slashing from non-warded weapons
+imm: Acid, Poison
+cimm: Charmed, Frightened, Poisoned, Exhaustion
+senses: darkvision 60 ft., passive Perception 10
+lang: -
+src: Koronus Bestiary p119
+desc: A huge, slug-like, eager-to-please daemon that slimes and smothers out of affection.
+lore: Beasts of Nurgle are the Plague God's pets: enormous slug-like daemons with tentacled maws and stubby limbs, endlessly friendly and endlessly lethal. They want only to play, and their idea of play is to lick, hug and slobber over the nearest living thing until it dissolves. Plants wither where they slither and the air turns thick and sick.
+tactics: The beast bounces from one creature to the next, losing interest in anything that stops moving.
+look: A huge, bloated slug-like Beast of Nurgle daemon with mottled green-grey slimy skin, a gaping tentacled mouth with a lolling tongue, a crest of tentacles and tubes on its back, a single goofy eye, trailing glistening slime.
+trait Trail of Slime | Ground the beast moves through is Difficult Terrain until the end of its next turn.
+trait Daemonic Presence | Creatures within 20 feet of the beast have Disadvantage on Constitution saving throws.
+trait Disgustingly Resilient | The beast regains 10 Hit Points at the start of its turn if it has at least 1 Hit Point.
+act Multiattack | The beast makes one Slobbering Tentacles attack and uses Spewing Tentacles.
+atk Slobbering Tentacles | M +8 | 10 ft | 3d8+5 bludgeoning + 2d6 acid | The target has the Grappled condition (escape DC 16).
+save Spewing Tentacles | DC 16 Con | 3d6 poison | half | A 15-foot cone of flies, filth and bile. Creatures that fail also have the Poisoned condition until the end of their next turn.
+
+@khymera
+name: Khymera
+faction: daemon
+group: Warp Predators
+type: Large fiend (warp creature)
+cr: 4
+ac: 14
+hp: 68 (8d10+24)
+speed: 50 ft.
+abil: 17 18 16 3 12 6
+skills: Perception +4, Stealth +7
+res: Cold, Necrotic; Bludgeoning, Piercing, Slashing from non-warded weapons
+imm: Poison
+cimm: Frightened, Poisoned
+senses: darkvision 120 ft., passive Perception 14
+lang: -
+src: Koronus Bestiary p14
+desc: A pack-hunting nightmare that walks through walls and is born from fear.
+lore: Khymerae are warp creatures that coalesce around the psychic residue of terror, beasts born from nightmares. They hunt in packs, passing through walls as if they were mist, and they feed on the fear of their prey as much as its flesh. When they have glutted themselves they fade back into the Immaterium, leaving only smoke. Aeldari raiders have been seen leading packs of them like hunting hounds.
+tactics: Khymerae come through walls on every side at once, targeting frightened creatures. They prefer to ambush rather than fight in the open.
+look: A lean, eyeless quadruped warp beast like a skinless wolf of smoky crimson flesh, many-jointed raptorial praying-mantis arms folded at its shoulders, fanged maw, its body dissolving into dark red smoke at the edges.
+trait Phase | The khymera can move through creatures and objects as if they were Difficult Terrain. It takes {1d10 force} damage if it ends its turn inside an object.
+trait Feed on Fear | The khymera has Advantage on attack rolls against Frightened creatures.
+act Multiattack | The khymera makes one Bite and two Raptorial Arm attacks.
+atk Bite | M +6 | 5 ft | 1d10+4 piercing |
+atk Raptorial Arms | M +6 | 10 ft | 1d6+4 slashing |
+save Nightmare Howl (Recharge 6) | DC 13 Wis | - | - | Each creature within 30 feet that can hear the khymera has the Frightened condition until the end of its next turn on a failure.
+
+@unquenched
+name: Unquenched
+faction: daemon
+group: Warp Predators
+type: Medium undead (warp creature)
+cr: 3
+ac: 13
+hp: 58 (9d8+18)
+speed: 30 ft., burrow 20 ft.
+abil: 10 16 14 11 12 7
+skills: Stealth +7, Perception +5
+res: Necrotic; Bludgeoning, Piercing, Slashing from non-warded weapons
+imm: Poison
+cimm: Exhaustion, Poisoned
+senses: darkvision 120 ft., tremorsense 30 ft., passive Perception 15
+lang: understands Low Gothic but can't speak
+src: Koronus Bestiary p34
+desc: A withered thing from the warp that drains every drop of moisture from its victims.
+lore: The Unquenched are warp-spawned creatures that feed on the fluids of the living, leaving behind dry, desiccated husks. They burrow through sand and rubble, rising beneath sleeping camps. Kill the body and the thing persists as a ghost; destroy that and it returns days later, unless it was slain by psychic or blessed means. Explorers on desert worlds learn to sleep in shifts.
+tactics: The Unquenched rises from below a sleeping or isolated target, grabs it and drains it dry, retreating underground when hurt.
+look: A withered, desiccated grey humanoid warp creature like a dried-out corpse with cracked parchment skin, hollow glowing eyes and a gaping lamprey mouth, long fingers reaching, rising out of sand.
+trait Children of the Immaterium | The first time the Unquenched drops to 0 Hit Points, it rises at once as an incorporeal shade with 20 Hit Points that can move through objects. If that form is destroyed by anything other than psychic, force or blessed damage, it returns in {1d10} days.
+act Multiattack | The Unquenched makes two Withering Touch attacks.
+atk Withering Touch | M +5 | 5 ft | 1d8+3 necrotic | The target's Hit Point maximum is reduced by the damage taken until it finishes a Long Rest.
+bonus Unending Thirst | If the Unquenched hit the same creature with both touches this turn, it regains Hit Points equal to half the damage dealt.
+
+@veiled-deceit
+name: Veiled Deceit
+faction: daemon
+group: Warp Predators
+type: Large fiend (warp creature)
+cr: 6
+ac: 13
+hp: 97 (13d10+26)
+speed: 0 ft., fly 30 ft. (hover)
+abil: 8 14 14 20 16 20
+saves: Int +8, Wis +6, Cha +8
+skills: Deception +11, Insight +6
+res: Cold, Necrotic; Bludgeoning, Piercing, Slashing from non-warded weapons
+imm: Psychic, Poison
+cimm: Charmed, Frightened, Poisoned, Prone
+senses: truesight 60 ft., passive Perception 13
+lang: all, telepathy 120 ft.
+src: Koronus Bestiary p124
+desc: A shrouded warp-thing that speaks in every tongue and turns minds against their owners.
+lore: A Veiled Deceit is a warp entity of manipulation. It appears as a drifting, cowled shape whose face is never quite visible, and the air around it turns to freezing wind. It speaks in many voices at once, a glossolalia that makes listeners believe what it says, and it prefers to make mortals do its killing. A Veiled Deceit can hold a ship's crew in thrall for months before anyone notices.
+tactics: The Deceit never fights in melee. It Dominates the strongest warrior, turns allies against each other and flees through the warp if cornered.
+look: A floating, hooded warp entity draped in ragged veils of grey-blue cloth with no visible face, only a void and a ring of whispering mouths, frost forming in the air around it, spectral hands reaching out.
+trait Glossolalia | Creatures that can hear the Veiled Deceit have Disadvantage on saving throws against being Charmed.
+trait Chill of the Rift | Creatures that start their turn within 15 feet of it take {1d6 cold} damage.
+act Multiattack | The Veiled Deceit uses Mind Spike twice, or Dominate and Mind Spike.
+save Mind Spike | DC 16 Wis | 3d8 psychic | half | One creature within 90 feet.
+save Dominate | DC 16 Wis | - | - | One creature within 60 feet has the Charmed condition for 1 minute: on its turns, the Veiled Deceit chooses its actions. It repeats the save at the end of each of its turns, and whenever it takes damage.
+bonus Delude | One creature within 60 feet makes a DC 16 Wisdom save or sees an ally as an enemy until the end of its next turn.
+
+@ebon-geist
+name: Ebon Geist
+faction: daemon
+group: Warp Predators
+type: Medium fiend (warp creature)
+cr: 5
+ac: 14
+hp: 82 (11d8+33)
+speed: 0 ft., fly 40 ft. (hover)
+abil: 6 18 16 10 14 14
+skills: Stealth +8
+res: Acid, Cold, Fire, Lightning; Bludgeoning, Piercing, Slashing from non-warded weapons
+imm: Necrotic, Poison
+cimm: Charmed, Exhaustion, Grappled, Paralyzed, Poisoned, Prone, Restrained
+senses: darkvision 120 ft., passive Perception 12
+lang: -
+src: Core Rulebook p379
+desc: A drifting shadow from the warp that steals warmth, light and life.
+lore: Ebon Geists are warp predators that manifest as living darkness, slipping aboard ships through failing Gellar fields and haunting the lower decks. Lights die where they pass and crewmen are found frozen and grey, their souls gone. Voidfarers whisper about them at every shift change.
+tactics: The Geist puts out lights, strikes from darkness and retreats through walls. It avoids bright light.
+look: A drifting, inky black shadow-wraith warp entity with a vaguely humanoid upper body that trails into smoke, long clawed fingers, two cold white pinpoint eyes, draining light around it.
+trait Incorporeal Movement | The geist can move through creatures and objects as if they were Difficult Terrain. It takes {1d10 force} damage if it ends its turn inside an object.
+trait Light Eater | Non-magical light sources within 30 feet of the geist dim to darkness. In bright light it has Disadvantage on attack rolls.
+act Multiattack | The geist makes two Soul Chill attacks.
+atk Soul Chill | M +7 | 5 ft | 2d8+4 cold | The target's Strength score is reduced by 1d4 until it finishes a Short Rest. A creature reduced to 0 Strength dies.
+
+@daemon-herald-khorne
+name: Herald of Khorne
+faction: daemon
+group: Greater Horrors
+type: Large fiend (daemon, Khorne)
+cr: 9
+ac: 17 (brass armour)
+hp: 157 (15d10+75)
+speed: 40 ft.
+abil: 22 14 20 8 14 14
+saves: Str +10, Con +9
+skills: Athletics +10, Intimidation +6
+res: Cold, Lightning; Bludgeoning, Piercing, Slashing from non-warded weapons
+imm: Fire, Poison
+cimm: Charmed, Frightened, Poisoned
+senses: darkvision 120 ft., passive Perception 12
+lang: Dark Tongue
+src: Edge of the Abyss p88 (greater daemon, threat level); wider 40k lore
+desc: A champion daemon of Khorne leading a pack of bloodletters, brass skulls rattling.
+lore: A Herald of Khorne is a bloodletter that has taken so many skulls it has been raised to command: taller, heavier, and armoured in brass. It leads a tide of lesser daemons and seeks single combat with the mightiest foe on the field.
+tactics: The Herald charges the biggest warrior and challenges it. It is a mid-campaign boss: run it with a squad of bloodletters.
+look: A towering Large crimson Herald of Khorne daemon in brass armour with long horns and a crest of brass skulls, a huge two-handed burning hellblade, roaring, surrounded by blood mist.
+trait Blood for the Blood God | When a creature within 30 feet drops to 0 Hit Points, the herald gains 10 Temporary Hit Points.
+trait Daemonic | Damage from blessed, psychic-charged or force weapons ignores the herald's resistances.
+lres 1
+act Multiattack | The herald makes three Great Hellblade attacks.
+atk Great Hellblade | M +10 | 10 ft | 2d10+6 slashing + 2d6 fire |
+legendary 2 | Legendary Action Uses: 2. Immediately after another creature's turn, the herald can expend a use to take one of the following actions. It regains all expended uses at the start of each of its turns.
+leg Blood Charge | The herald moves up to its Speed toward an enemy without provoking Opportunity Attacks.
+leg Skulls for the Throne | One bloodletter within 60 feet makes one attack.
+
+@greater-daemon
+name: Greater Daemon
+faction: daemon
+group: Greater Horrors
+type: Huge fiend (daemon)
+cr: 17
+ac: 19 (natural armour)
+hp: 297 (22d12+154)
+speed: 40 ft., fly 60 ft.
+abil: 26 16 24 18 18 24
+saves: Str +14, Con +13, Wis +10, Cha +13
+skills: Intimidation +13, Perception +10, Arcana +10
+res: Cold, Lightning, Necrotic; Bludgeoning, Piercing, Slashing from non-warded weapons
+imm: Fire, Poison, Psychic
+cimm: Charmed, Exhaustion, Frightened, Poisoned
+senses: truesight 120 ft., passive Perception 20
+lang: all, telepathy 120 ft.
+src: Edge of the Abyss p88 (Saynay greater daemon); Koronus Bestiary ch. 3
+desc: A titanic emissary of the Dark Gods. Choose its patron when it appears.
+lore: Greater daemons are the generals of the warp, colossal beings of immense power summoned only by the most terrible rituals or the most catastrophic breaches. Each serves one of the Chaos Gods: the winged Bloodthirster of Khorne, the bloated Great Unclean One of Nurgle, the seductive Keeper of Secrets of Slaanesh, or the bird-headed Lord of Change of Tzeentch. Its arrival is the climax of a campaign, not a random encounter.
+tactics: The greater daemon uses legendary actions every round and lair actions in its domain. Pick a patron for its signature ability below. Expect it to try to bargain before it fights.
+look: A colossal Huge greater daemon of Chaos with great horns and leathery wings, burning eyes, a brass-armoured muscular body wreathed in warpfire, wielding a huge axe and whip, towering over tiny figures, eight-pointed star glowing behind it.
+trait Patron | Choose when it appears. Khorne (Bloodthirster): its Warp Axe deals an extra {2d10 slashing} damage. Nurgle (Great Unclean One): it regains 20 Hit Points at the start of its turn. Slaanesh (Keeper of Secrets): enemies within 30 feet have Disadvantage on saves against Charmed. Tzeentch (Lord of Change): it can use Warp Storm as a Bonus Action once per round.
+trait Daemonic | Damage from blessed, psychic-charged or force weapons ignores its resistances.
+lres 3
+act Multiattack | The greater daemon makes three Warp Axe attacks, or two and one Lash attack.
+atk Warp Axe | M +14 | 15 ft | 3d12+8 slashing + 2d8 necrotic |
+atk Lash of Torment | M +14 | 30 ft | 2d8+8 slashing | The target has the Grappled condition (escape DC 22) and is pulled up to 25 feet toward the daemon.
+save Warp Storm (Recharge 5-6) | DC 21 Dex | 10d8 fire | half | A 30-foot radius sphere within 150 feet.
+legendary 3 | Legendary Action Uses: 3 (4 in its lair). Immediately after another creature's turn, the daemon can expend a use to take one of the following actions. It regains all expended uses at the start of each of its turns.
+leg Move | The daemon moves or flies up to half its Speed.
+leg Axe | The daemon makes one Warp Axe attack.
+leg Dread Gaze (Costs 2) | Each enemy within 60 feet that can see the daemon makes a DC 21 Wisdom save or has the Frightened condition until the end of its next turn.
+lair Reality Tears | On initiative count 20: a lesser daemon of its patron steps out of the air; or the floor in a 20-foot radius turns to flesh (Difficult Terrain); or each creature in the lair makes a DC 18 Wisdom save or takes {4d6 psychic} damage.

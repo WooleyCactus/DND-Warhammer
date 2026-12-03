@@ -1,0 +1,424 @@
+@necron-scarab-swarm
+name: Canoptek Scarab Swarm
+faction: necron
+group: Canoptek
+type: Medium swarm of Tiny constructs (necron)
+cr: 2
+ac: 15
+hp: 45 (10d8)
+speed: 30 ft., fly 30 ft.
+abil: 8 16 10 2 10 1
+res: Bludgeoning, Piercing, Slashing
+imm: Necrotic, Poison, Psychic
+cimm: Charmed, Exhaustion, Frightened, Grappled, Paralyzed, Petrified, Poisoned, Prone, Restrained, Stunned
+senses: darkvision 60 ft., passive Perception 10
+lang: -
+src: Shedding Light p19 (scarab swarm)
+desc: A skittering cloud of beetle-like machines that strip metal and flesh to feed the tomb.
+lore: Canoptek scarabs are the Necrons' tomb-keepers and scavengers: palm-sized metal beetles that swarm by the thousand, disassembling anything they touch into raw matter for repairs. A tomb waking up is heralded by the rustle of scarabs in the dark.
+tactics: The swarm pours over armoured targets and eats their gear. It ignores anyone who stays still.
+look: A dense skittering swarm of dozens of palm-sized metallic black-and-green Necron canoptek scarab beetles with glowing green eyes, crawling and flying, tiny mandibles.
+trait Swarm | The swarm can occupy another creature's space and move through any opening large enough for a Tiny creature. It can't regain Hit Points.
+trait Entropic Strike | When the swarm hits a creature wearing armour, the armour's AC bonus drops by 1 (min 0) until repaired during a Long Rest.
+atk Mandibles | M +5 | 0 ft | 3d6 slashing | Deals {1d6 slashing} damage instead if the swarm has half its Hit Points or fewer.
+
+@necron-warrior
+name: Necron Warrior
+faction: necron
+group: Necron Warriors
+type: Medium construct (necron)
+cr: 3
+ac: 17 (living metal)
+hp: 60 (8d8+24)
+speed: 25 ft.
+abil: 16 10 16 6 10 3
+saves: Con +5
+res: Necrotic; Bludgeoning, Piercing, Slashing
+imm: Poison, Psychic
+cimm: Charmed, Exhaustion, Frightened, Poisoned
+senses: darkvision 120 ft., passive Perception 10
+lang: understands Necrontyr but rarely speaks
+src: Shedding Light p19 (Necron Warrior)
+desc: A skeletal machine-soldier of an undying legion, with a gauss flayer that peels matter apart.
+lore: Necron Warriors are the rank and file of the Necron legions: silent, skeletal machines that were once living people before they traded their souls and flesh for metal bodies sixty million years ago. They advance without fear and without hurry, their gauss flayers stripping targets molecule by molecule, and when they fall they often stand back up. Beneath the Imperial world of Solace, a tomb of them stirred.
+tactics: Warriors advance in phalanxes, firing every turn. Expect fallen warriors to rise; finishing them with fire or force stops it.
+look: A gaunt skeletal Necron Warrior android of tarnished silver living metal, a skull-like face with glowing green eye slits, a ribbed torso, holding a long gauss flayer rifle crackling with green energy and a bayonet blade.
+trait Reanimation Protocols | When the warrior drops to 0 Hit Points and the damage wasn't Force, Lightning or a critical hit, roll a d6 at the start of its next turn. On a 4 or higher, it stands up with 10 Hit Points.
+act Multiattack | The warrior makes two Gauss Flayer attacks.
+atk Gauss Flayer | R +5 | 90/270 ft | 1d10+3 necrotic | A critical hit also lowers the target's AC by 1 until the end of the encounter.
+atk Bayonet | M +5 | 5 ft | 1d8+3 piercing |
+
+@necron-flayed-one
+name: Flayed One
+faction: necron
+group: Necron Warriors
+type: Medium construct (necron)
+cr: 4
+ac: 16 (living metal, flesh)
+hp: 76 (9d8+36)
+speed: 35 ft., climb 30 ft.
+abil: 17 16 18 6 12 3
+skills: Stealth +7
+res: Necrotic; Bludgeoning, Piercing, Slashing
+imm: Poison, Psychic
+cimm: Charmed, Exhaustion, Frightened, Poisoned
+senses: darkvision 120 ft., passive Perception 11
+lang: -
+src: Wider 40k lore (fits Shedding Light's tomb)
+desc: A mad Necron draped in the skin of its victims, emerging from a nightmare dimension to slash.
+lore: Flayed Ones carry a curse: a digital virus that drives Necrons into a cannibal madness and a hunger for flesh they can never satisfy. They drape themselves in the flayed skins of their victims and haunt the edges of battlefields, stepping out of a pocket dimension to tear apart anyone left alone.
+tactics: Flayed Ones appear from nowhere around isolated targets and claw them apart, always attacking the wounded.
+look: A horrific gaunt Necron Flayed One android with long razor-clawed fingers, draped in grisly tattered strips of flayed skin over its silver metal skeleton, glowing green eyes, crouched to pounce.
+trait Ambush from Elsewhere | Once per encounter, the Flayed One can appear in any space within 60 feet of a creature that has no ally within 10 feet of it.
+trait Reanimation Protocols | As Necron Warrior.
+act Multiattack | The Flayed One makes three Flayer Claw attacks.
+atk Flayer Claws | M +6 | 5 ft | 1d8+3 slashing | If the target is Bloodied (half Hit Points or fewer), it takes an extra {1d8 slashing} damage.
+
+@necron-tomb-stalker
+name: Tomb Stalker
+faction: necron
+group: Canoptek
+type: Huge construct (necron)
+cr: 9
+ac: 17 (living metal)
+hp: 189 (18d12+72)
+speed: 40 ft., climb 40 ft., burrow 20 ft.
+abil: 22 16 18 4 12 3
+saves: Str +10, Dex +7, Con +8
+res: Necrotic; Bludgeoning, Piercing, Slashing
+imm: Poison, Psychic
+cimm: Charmed, Exhaustion, Frightened, Poisoned
+senses: darkvision 120 ft., tremorsense 60 ft., passive Perception 11
+lang: -
+src: Shedding Light p20 (Tomb Stalker)
+desc: A colossal serpentine Canoptek guardian that hunts intruders through the tomb walls.
+lore: Tomb Stalkers are the guardians of Necron sepulchres: huge, many-legged serpentine machines that slither through hidden passages and burst out of walls to kill intruders. They can phase partly out of reality, and their crushing claws tear tanks apart. The one beneath Solace is the climax of the adventure.
+tactics: The Stalker emerges from a wall or floor, sweeps its claws through every enemy in reach and dives back in when damaged.
+look: A Huge serpentine Necron Tomb Stalker, a long segmented metallic centipede-like body with many bladed legs, a scythe-armed upper torso, a skull-like head with glowing green eyes, phasing out of a stone wall.
+trait Phase Shift | The Stalker can move through walls and floors as Difficult Terrain while burrowing. Attacks against it have Disadvantage on the turn it emerges.
+lres 1
+act Multiattack | The Stalker makes three Crushing Claw attacks, or uses Gauss Blasters and makes two claw attacks.
+atk Crushing Claws | M +10 | 15 ft | 2d10+6 slashing |
+save Sweeping Claws (Recharge 5-6) | DC 18 Dex | 4d10+6 slashing | half | Each creature within 15 feet.
+atk Gauss Blasters | R +7 | 90/270 ft | 3d10 necrotic |
+legendary 2 | Legendary Action Uses: 2. Immediately after another creature's turn, the Stalker can expend a use to take one of the following actions. It regains all expended uses at the start of each of its turns.
+leg Slither | The Stalker moves up to half its Speed, including through walls.
+leg Claw | The Stalker makes one Crushing Claw attack.
+
+@necron-cryptek
+name: Cryptek
+faction: necron
+group: Necron Nobility
+type: Medium construct (necron)
+cr: 7
+ac: 17 (living metal)
+hp: 120 (16d8+48)
+speed: 30 ft.
+abil: 14 14 16 20 16 12
+saves: Con +7, Int +9, Wis +7
+skills: Arcana +9, Mechanics +13, History +9
+res: Necrotic; Bludgeoning, Piercing, Slashing
+imm: Poison, Psychic
+cimm: Charmed, Exhaustion, Frightened, Poisoned
+senses: darkvision 120 ft., passive Perception 13
+lang: Necrontyr, can imitate any language it has heard
+src: Shedding Light p16 (Cryptek)
+desc: A Necron techno-sorcerer whose staff bends time, space and lightning.
+lore: Crypteks are the scientists, engineers and sorcerers of the Necron dynasties, masters of a technology so advanced it might as well be magic. Each specialises: some command time, others the stars, others the very fabric of reality. They repair their legions, wake the sleepers and unleash horrors from their staves.
+tactics: The Cryptek stays behind its warriors, repairing fallen ones and blasting the party with Eldritch Lance.
+look: A tall Necron Cryptek android in ornate gold and silver living metal with a crested headdress like an ancient pharaoh, glowing green eyes, holding a long staff crackling with green lightning, floating glyphs around it.
+trait Reanimation Protocols | As Necron Warrior, but on a 3 or higher.
+trait Technomancer | Necron allies within 30 feet of the Cryptek succeed on Reanimation Protocols on a 3 or higher.
+act Multiattack | The Cryptek makes two Staff of Light attacks, or uses Eldritch Lance and makes one staff attack.
+atk Staff of Light | MR +9 | 5 ft or 90 ft | 2d8+5 lightning |
+save Eldritch Lance | DC 17 Dex | 6d10 force | half | A 90-foot line 5 feet wide.
+save Chronometron (Recharge 5-6) | DC 17 Wis | - | - | Up to three creatures within 60 feet; on a failure each is Slowed (Speed halved, no Reactions, one attack per turn) until the end of its next turn.
+bonus Repair Matrix | One Necron within 30 feet regains {2d10} Hit Points, or a destroyed one rises immediately with 10 Hit Points.
+
+@necron-lord
+name: Necron Lord
+faction: necron
+group: Necron Nobility
+type: Medium construct (necron)
+cr: 13
+ac: 20 (living metal, resurrection orb)
+hp: 220 (21d8+126)
+speed: 30 ft.
+abil: 22 14 22 18 16 20
+saves: Str +11, Con +11, Wis +8, Cha +10
+skills: Intimidation +10, History +9, Perception +8
+res: Necrotic, Lightning; Bludgeoning, Piercing, Slashing
+imm: Poison, Psychic
+cimm: Charmed, Exhaustion, Frightened, Poisoned
+senses: truesight 60 ft., darkvision 120 ft., passive Perception 18
+lang: Necrontyr, Low Gothic (learned from observation)
+src: Wider 40k lore (fits the optional Necron twist of the Beyond the Maw draft)
+desc: An undying noble of a dynasty older than the stars, regal, arrogant and nearly unkillable.
+lore: Necron Lords are the aristocrats of the dynasties, who kept more of their minds than the soldiers they command. Proud, eccentric and impossibly old, they wake to find their worlds infested with younger races and set about reclaiming them. A Lord carries a warscythe that cleaves through armour and a resurrection orb that drags its legion back from destruction.
+tactics: The Lord fights in the open with its warriors around it, mocking its foes. Its orb and legendary actions make its legion hard to grind down. A campaign boss.
+look: A regal Necron Lord android in ornate gold and silver living metal with a high ceremonial headdress and a tattered cloak, glowing green eyes, holding a long crackling warscythe and a glowing green resurrection orb.
+trait Reanimation Protocols | The first time the Lord drops to 0 Hit Points, it rises at the start of its next turn with half its Hit Points unless the killing damage was Force.
+lres 3
+act Multiattack | The Lord makes three Warscythe attacks.
+atk Warscythe | M +11 | 10 ft | 2d12+6 slashing + 2d8 force |
+atk Staff of Light | R +9 | 90 ft | 3d8+4 lightning |
+act Resurrection Orb (1/Day) | Every destroyed Necron within 120 feet rises with half its Hit Points.
+legendary 3 | Legendary Action Uses: 3 (4 in its tomb). Immediately after another creature's turn, the Lord can expend a use to take one of the following actions. It regains all expended uses at the start of each of its turns.
+leg Command Protocol | One Necron ally within 60 feet makes one attack.
+leg Scythe | The Lord makes one Warscythe attack.
+leg My Will Be Done (Costs 2) | Each Necron ally within 60 feet regains {2d8} Hit Points and gains Advantage on its next attack.
+lair The Tomb Awakens | On initiative count 20: scarabs pour from the walls (a Canoptek Scarab Swarm appears); or a gauss pylon fires at one creature ({4d10 necrotic}, DC 17 Dexterity save for half); or every door in the tomb seals until the next count 20.
+
+@genestealer-acolyte
+name: Acolyte Hybrid
+faction: tyranid
+group: Genestealer Cult
+type: Medium humanoid (hybrid)
+cr: 1
+ac: 14 (mining overalls, chitin)
+hp: 33 (6d8+6)
+speed: 30 ft., climb 20 ft.
+abil: 16 14 13 10 11 12
+skills: Athletics +5, Stealth +4
+senses: darkvision 60 ft., passive Perception 10
+lang: Low Gothic, telepathic link to the Cult
+src: Stars of Inequity p75 (genestealer complication); wider 40k lore
+desc: A cult hybrid with an extra arm, a heavy rock drill and a fanatical faith in the Star Children.
+lore: Genestealers reproduce by implanting their genetic code into victims, who then father hybrid children that look more alien with each generation. Those children form secret cults that worship the Star Children and work to bring the Hive Fleet. Acolyte Hybrids are the third generation: purple-skinned, muscular, with a third arm, and loyal unto death. Mining colonies across the Expanse may already be infested.
+tactics: Acolytes ambush from tunnels and ducts, overwhelm with numbers and drag the wounded away for implantation.
+look: A muscular purple-tinged hybrid human-alien acolyte with a bulging bald ridged skull, a third clawed arm, yellow eyes, wearing industrial mining overalls with a cult symbol, wielding a heavy rock drill and an autopistol.
+trait Cult Ambush | In the first round of combat, the acolyte can take its turn before anyone else.
+act Multiattack | The acolyte makes two attacks: Rock Drill and Rending Claw, or two Autopistol attacks.
+atk Heavy Rock Drill | M +5 | 5 ft | 1d10+3 piercing |
+atk Rending Claw | M +5 | 5 ft | 1d6+3 slashing |
+atk Autopistol | R +4 | 50/150 ft | 1d6+2 piercing |
+
+@genestealer
+name: Purestrain Genestealer
+faction: tyranid
+group: Genestealer Cult
+type: Medium monstrosity (tyranid)
+cr: 4
+ac: 16 (chitin)
+hp: 68 (8d8+32)
+speed: 40 ft., climb 40 ft.
+abil: 18 20 18 8 14 12
+saves: Dex +7
+skills: Stealth +9, Perception +4, Athletics +6
+res: Poison
+cimm: Frightened
+senses: darkvision 120 ft., passive Perception 14
+lang: Hive Mind telepathy
+src: Stars of Inequity p75 (genestealer); Lure of the Expanse p89-94 (space hulks)
+desc: A four-armed alien killer from the dark of space hulks, whose claws tear through armour.
+lore: Genestealers are the Hive Mind's infiltrators: fast, four-armed predators with claws that shred power armour. They nest in drifting space hulks, waiting for ships to dock, then slip aboard to implant crews and seed cults. The Processional of the Damned holds hulks no one has fully explored. Genestealers may be why.
+tactics: Genestealers attack from ducts and dark corridors at full speed, all at once, from every side. They retreat to regroup and come back.
+look: A sleek four-armed Tyranid Purestrain Genestealer with a domed purple-blue chitinous head, a long tongue in a fanged maw, two pairs of arms ending in razor rending claws, a hunched predatory stance, glowing yellow eyes, deep blue carapace.
+trait Lightning Reflexes | The genestealer has Advantage on Initiative rolls and can't be surprised.
+trait Rending Claws | The genestealer's claw attacks score a critical hit on a roll of 19 or 20.
+act Multiattack | The genestealer makes three Rending Claw attacks.
+atk Rending Claws | M +7 | 5 ft | 1d8+5 slashing |
+atk Implanting Tongue | M +7 | 5 ft | 1d4+5 piercing | Only against an Incapacitated or Grappled target: it makes a DC 15 Constitution save or is implanted (cured only by surgery; the GM decides what that means).
+
+@genestealer-magus
+name: Cult Magus
+faction: tyranid
+group: Genestealer Cult
+type: Medium humanoid (hybrid, psyker)
+cr: 6
+ac: 14 (robes, familiar)
+hp: 91 (14d8+28)
+speed: 30 ft.
+abil: 11 14 14 16 16 20
+saves: Wis +6, Cha +8
+skills: Deception +8, Persuasion +8, Insight +6
+cimm: Charmed
+senses: darkvision 60 ft., passive Perception 13
+lang: Low Gothic, Hive Mind telepathy
+src: Wider 40k lore
+desc: A near-human cult leader whose hypnotic gaze turns enemies into puppets.
+lore: The Magus is the public face of a genestealer cult: a fourth-generation hybrid who can almost pass as human, with a mind full of psychic power. It preaches, recruits and manipulates the colony's leaders, and in battle it seizes control of enemy minds.
+tactics: The Magus stays behind its cult, Mind-Controlling the party's strongest fighter.
+look: A tall, gaunt, almost human Genestealer Cult Magus with pale lilac skin, a high ridged bald forehead and huge black eyes, in ornate dark purple robes with a high collar, a staff, a small alien familiar creature at its feet.
+act Multiattack | The Magus uses Mind Blast twice, or Mind Control and Mind Blast.
+save Mind Blast | DC 16 Int | 3d8 psychic | half | One creature within 60 feet.
+save Mind Control | DC 16 Wis | - | - | One creature within 60 feet has the Charmed condition until the end of its next turn and uses its turn to attack the Magus's chosen target.
+react Familiar's Warning | When an attack would hit the Magus, it gains +4 AC against it.
+
+@genestealer-patriarch
+name: Genestealer Patriarch
+faction: tyranid
+group: Genestealer Cult
+type: Large monstrosity (tyranid, psyker)
+cr: 12
+ac: 18 (chitin)
+hp: 207 (18d10+108)
+speed: 40 ft., climb 40 ft.
+abil: 22 18 22 16 18 20
+saves: Dex +9, Con +11, Wis +9, Cha +10
+skills: Perception +9, Stealth +9
+res: Poison, Psychic
+cimm: Charmed, Frightened
+senses: darkvision 120 ft., passive Perception 19
+lang: Hive Mind telepathy 1 mile
+src: Wider 40k lore
+desc: The bloated, ancient father of a genestealer cult, whose mind binds every hybrid.
+lore: The Patriarch is the first genestealer of a cult: the alien that bred it. Over generations it grows huge, ancient and psychically overwhelming, worshipped as a god by every hybrid. It lairs at the heart of the cult's tunnels, and killing it throws the whole cult into confusion.
+tactics: The Patriarch fights in its lair surrounded by guards. It uses legendary actions to rip and dominate, and lair actions to collapse tunnels.
+look: A huge bloated Large Genestealer Patriarch with a massive ridged purple-blue skull, four huge rending clawed arms, glowing hypnotic eyes, a writhing tongue, enthroned in a dark cavern lair.
+trait Lightning Reflexes | The Patriarch has Advantage on Initiative rolls and can't be surprised.
+lres 3
+act Multiattack | The Patriarch makes four Rending Claw attacks, or two and uses Mind Lash.
+atk Rending Claws | M +11 | 10 ft | 2d8+6 slashing |
+save Mind Lash | DC 18 Wis | 5d8 psychic | half | One creature within 120 feet. On a failure it also has the Charmed condition until the end of its next turn.
+legendary 3 | Legendary Action Uses: 3 (4 in its lair). Immediately after another creature's turn, the Patriarch can expend a use to take one of the following actions. It regains all expended uses at the start of each of its turns.
+leg Lunge | The Patriarch moves up to its Speed and makes one claw attack.
+leg Hypnotic Gaze | One creature within 60 feet makes a DC 18 Wisdom save or has the Stunned condition until the end of its next turn.
+leg Call the Brood (Costs 2) | Two Acolyte Hybrids emerge from the tunnels within 30 feet.
+lair The Brood Stirs | On initiative count 20: a tunnel collapses (DC 17 Dex save, {4d10 bludgeoning}, Restrained on a failure); or a Purestrain Genestealer emerges; or all hybrids in the lair gain 10 Temporary Hit Points.
+
+@tyranid-ripper-swarm
+name: Ripper Swarm
+faction: tyranid
+group: Tyranid Organisms
+type: Medium swarm of Tiny beasts (tyranid)
+cr: 1
+ac: 12
+hp: 33 (6d8+6)
+speed: 30 ft., burrow 10 ft.
+abil: 10 14 12 1 8 1
+res: Bludgeoning, Piercing, Slashing
+cimm: Charmed, Frightened, Grappled, Paralyzed, Petrified, Prone, Restrained, Stunned
+senses: tremorsense 30 ft., passive Perception 9
+lang: -
+src: Wider 40k lore
+desc: A seething carpet of tiny tyranid eating-machines.
+lore: Rippers are the smallest Tyranid organisms: writhing serpent-like things with oversized jaws that eat everything in their path, flesh, crops and corpses alike, to feed the hive fleet. Where rippers have passed, nothing living remains.
+tactics: The swarm pours over the nearest creature and eats it.
+look: A seething swarm of dozens of small serpent-like Tyranid rippers with oversized fanged jaws and purple-pink carapace, writhing and burrowing out of the ground.
+trait Swarm | The swarm can occupy another creature's space and move through any opening large enough for a Tiny creature. It can't regain Hit Points.
+atk Bites | M +4 | 0 ft | 3d6 piercing | Deals {1d6 piercing} damage instead if the swarm has half its Hit Points or fewer.
+
+@tyranid-termagant
+name: Termagant
+faction: tyranid
+group: Tyranid Organisms
+type: Small monstrosity (tyranid)
+cr: 1/2
+ac: 13 (chitin)
+hp: 19 (3d6+9)
+speed: 40 ft.
+abil: 12 15 16 3 10 4
+cimm: Frightened (within Synapse range)
+senses: darkvision 60 ft., passive Perception 10
+lang: Hive Mind
+src: Wider 40k lore
+desc: A small, fast tyranid gun-beast whose fleshborer fires living beetles.
+lore: Termagants are the endless infantry of the hive fleets: small, fast, six-limbed creatures carrying living guns that fire flesh-eating beetles. They attack in waves of thousands, guided by the Hive Mind.
+tactics: Termagants come in waves, firing as they run, ignoring losses.
+look: A small six-limbed Tyranid termagant with purple-pink chitin and a long skull, running on two legs, holding a bio-organic fleshborer gun fused to its arms, a fanged maw.
+trait Pack Tactics | The termagant has Advantage on attack rolls against a creature if at least one ally is within 5 feet of the creature and isn't Incapacitated.
+atk Fleshborer | R +4 | 60/180 ft | 1d10+2 piercing |
+atk Claws | M +3 | 5 ft | 1d6+1 slashing |
+
+@tyranid-hormagaunt
+name: Hormagaunt
+faction: tyranid
+group: Tyranid Organisms
+type: Small monstrosity (tyranid)
+cr: 1
+ac: 14 (chitin)
+hp: 27 (5d6+10)
+speed: 50 ft.
+abil: 14 18 14 3 10 4
+senses: darkvision 60 ft., passive Perception 10
+lang: Hive Mind
+src: Wider 40k lore
+desc: A leaping, scything tyranid that bounds over the battlefield in swarms.
+lore: Hormagaunts are leaping, scything-taloned tyranids, bred for speed and endless hunger. They bound over obstacles in great swarms and fall on the enemy in a tide of claws.
+tactics: Hormagaunts leap at the nearest enemy and never retreat.
+look: A lean Tyranid hormagaunt with powerful hind legs mid-leap, two pairs of scything bone talons, purple-pink chitin and a fanged elongated head.
+trait Bounding Leap | The hormagaunt's long jump is 30 feet with or without a running start.
+act Multiattack | The hormagaunt makes two Scything Talon attacks.
+atk Scything Talons | M +6 | 5 ft | 1d6+4 slashing |
+
+@tyranid-warrior
+name: Tyranid Warrior
+faction: tyranid
+group: Tyranid Organisms
+type: Large monstrosity (tyranid)
+cr: 6
+ac: 17 (chitin)
+hp: 114 (12d10+48)
+speed: 35 ft.
+abil: 20 14 18 10 14 10
+saves: Str +8, Con +7
+res: Poison
+cimm: Frightened
+senses: darkvision 120 ft., passive Perception 12
+lang: Hive Mind telepathy 1 mile
+src: Wider 40k lore
+desc: A synapse creature that carries the Hive Mind's will and leads the lesser beasts.
+lore: Tyranid Warriors are the Hive Mind's officers: tall, armoured, four-armed creatures that relay its will to the swarms around them. Without them, lesser tyranids revert to animal instinct. Kill the synapse, break the swarm.
+tactics: The Warrior stays among its lesser beasts, directing them and fighting fiercely. Killing it is the key to the fight.
+look: A tall Large Tyranid Warrior with a crested armoured carapace head, purple-pink chitin, four limbs holding a bonesword and a lash whip, a living deathspitter gun, menacing stance.
+trait Synapse | Tyranid allies within 60 feet of the Warrior can't be Frightened and have Advantage on attacks. When the Warrior dies, each of them makes a DC 12 Wisdom save or flees for 1 round.
+act Multiattack | The Warrior makes two Bonesword attacks and one Lash Whip attack, or two Deathspitter attacks.
+atk Bonesword | M +8 | 5 ft | 2d8+5 slashing |
+atk Lash Whip | M +8 | 15 ft | 1d6+5 slashing | The target makes a DC 16 Strength save or is pulled 10 feet toward the Warrior.
+atk Deathspitter | R +5 | 90/270 ft | 2d8+2 acid |
+
+@tyranid-lictor
+name: Lictor
+faction: tyranid
+group: Tyranid Organisms
+type: Large monstrosity (tyranid)
+cr: 9
+ac: 17 (chameleonic chitin)
+hp: 152 (16d10+64)
+speed: 40 ft., climb 40 ft.
+abil: 22 20 18 10 16 6
+saves: Dex +9, Con +8
+skills: Stealth +13, Perception +7
+cimm: Frightened
+senses: darkvision 120 ft., passive Perception 17
+lang: Hive Mind
+src: Wider 40k lore
+desc: A chameleonic tyranid assassin that hunts a world's leaders before the swarm arrives.
+lore: Lictors arrive on a world long before the hive fleet, stalking unseen and hunting its most important inhabitants. Their skin shifts colour to vanish into any background, their flesh hooks pull prey close and their feeder tendrils devour the brain, stealing memories for the Hive Mind.
+tactics: The Lictor hunts from total concealment, hooks one isolated target, kills it and vanishes. It never fights a fair battle.
+look: A tall Large Tyranid Lictor with chameleonic camouflage skin blending into the jungle, huge scything talons, flesh-hook tentacles and feeder tendrils around its mouth, crouched in ambush.
+trait Chameleon Skin | The Lictor can take the Hide action as a Bonus Action, even in the open, and creatures more than 30 feet away can't see it while it is motionless.
+act Multiattack | The Lictor makes two Scything Talon attacks and one Flesh Hooks attack.
+atk Scything Talons | M +10 | 10 ft | 2d10+6 slashing |
+atk Flesh Hooks | R +9 | 30 ft | 2d6+5 piercing | The target is pulled up to 25 feet toward the Lictor and has the Grappled condition (escape DC 18).
+bonus Feeder Tendrils | One Grappled creature takes {3d10 piercing} damage and makes a DC 16 Intelligence save or forgets one important memory (the Lictor learns it).
+
+@tyranid-carnifex
+name: Carnifex
+faction: tyranid
+group: Tyranid Organisms
+type: Huge monstrosity (tyranid)
+cr: 13
+ac: 19 (armoured carapace)
+hp: 250 (20d12+120)
+speed: 40 ft.
+abil: 26 8 22 3 12 5
+saves: Str +13, Con +11
+res: Acid, Poison; Bludgeoning, Piercing, Slashing
+cimm: Frightened
+senses: darkvision 120 ft., passive Perception 11
+lang: Hive Mind
+src: Wider 40k lore
+desc: A living siege engine of chitin and rage.
+lore: Carnifexes are the Hive Mind's battering rams: enormous armoured beasts bred to smash through tanks and fortress walls. They charge into the enemy, crushing everything, and their bio-cannons spit acid and living ammunition.
+tactics: The Carnifex charges the biggest target and smashes it. It is a straight fight: don't stand in its path.
+look: A Huge hulking Tyranid Carnifex with a massive armoured purple carapace, huge crushing scything claws, a heavily ridged skull and a bio-cannon on its back, charging.
+trait Living Battering Ram | If the Carnifex moves at least 20 feet straight toward a creature and hits it with a Crushing Claw attack on the same turn, the target takes an extra {3d10 bludgeoning} damage and is knocked Prone. Deals double damage to objects and structures.
+lres 1
+act Multiattack | The Carnifex makes two Crushing Claw attacks and one Bio-Cannon attack.
+atk Crushing Claws | M +13 | 10 ft | 3d10+8 slashing |
+atk Bio-Cannon | R +6 | 90/270 ft | 4d10 acid |
+legendary 2 | Legendary Action Uses: 2. Immediately after another creature's turn, the Carnifex can expend a use to take one of the following actions. It regains all expended uses at the start of each of its turns.
+leg Trample | The Carnifex moves up to half its Speed through creatures' spaces; each creature it moves through makes a DC 20 Dexterity save or takes {2d10+8 bludgeoning} damage.
+leg Claw (Costs 2) | The Carnifex makes one Crushing Claw attack.

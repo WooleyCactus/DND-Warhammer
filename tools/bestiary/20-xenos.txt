@@ -1,0 +1,558 @@
+@rakgol-marauder
+name: Rak'Gol Marauder
+faction: rakgol
+group: Rak'Gol Warriors
+type: Large monstrosity (rak'gol, cyborg)
+cr: 4
+ac: 16 (implanted plates)
+hp: 85 (10d10+30)
+speed: 35 ft., climb 20 ft.
+abil: 19 11 17 8 11 5
+saves: Con +5
+skills: Athletics +6, Intimidation +3
+res: Necrotic (radiation), Poison
+cimm: Frightened
+senses: darkvision 60 ft., passive Perception 10
+lang: Rak'Gol (clicks and static)
+src: Koronus Bestiary p86-89; Edge of the Abyss p71-74
+desc: A multi-limbed, radiation-soaked cyborg butcher from beyond the Rifts of Hecaton.
+lore: The Rak'Gol are a xenos race of nightmare: towering, multi-armed creatures who cut away their own flesh and replace it with crude, radioactive machinery. They come from the Rifts of Hecaton in rusting butcher-ships and attack every living thing they meet, Imperial, xenos or ork, without negotiation or mercy. Their weapons are built to cause maximum agony and they eat their prey. Marauders are the warriors of the packs.
+tactics: Marauders enter a hunting frenzy immediately, charging the nearest target and fighting to the death. They never take prisoners for any reason except to eat later.
+look: A towering Large Rak'Gol xenos, a hunched multi-armed creature on four reverse-jointed legs, grey stone-like hide studded with crude rusted cybernetic implants, plates and glowing green radioactive tubes, a fanged maw, wielding a jagged rad-cleaver and a heavy flamer.
+trait Hunting Frenzy | At the start of combat, the marauder becomes frenzied: it has Advantage on melee attack rolls and attack rolls against it have Advantage, until the combat ends.
+trait Radioactive | A creature that starts its turn within 5 feet of the marauder takes {1d4 necrotic} damage.
+act Multiattack | The marauder makes three attacks: two with its Rak'Gol Cleaver and one with its Bite, or one Rad-Flamer attack and two Cleaver attacks.
+atk Rak'Gol Cleaver | M +6 | 10 ft | 1d10+4 slashing |
+atk Bite | M +6 | 5 ft | 1d8+4 piercing |
+save Rad-Flamer (Recharge 5-6) | DC 13 Dex | 3d6 fire + 2d6 necrotic | half | 20-foot cone.
+
+@rakgol-render
+name: Rak'Gol Render
+faction: rakgol
+group: Rak'Gol Warriors
+type: Large monstrosity (rak'gol, cyborg)
+cr: 6
+ac: 17 (implanted plates)
+hp: 114 (12d10+48)
+speed: 35 ft.
+abil: 22 10 18 5 11 3
+saves: Str +9, Con +7
+skills: Athletics +9, Intimidation +2
+res: Necrotic (radiation), Poison; Bludgeoning, Piercing, Slashing
+cimm: Frightened
+senses: darkvision 60 ft., passive Perception 10
+lang: Rak'Gol
+src: Koronus Bestiary p91
+desc: A Rak'Gol that has replaced its arms with spinning mono-blades and its mind with rage.
+lore: Renders are Rak'Gol who have given themselves entirely to melee, their arms surgically replaced with whirling saws, mono-edged blades and hydraulic rams. They are kept chained aboard butcher-ships until a boarding action, then unleashed into the enemy decks. What is left afterwards is not recognisable.
+tactics: The render goes straight for the closest creature and cuts it apart. It cannot be reasoned with or frightened.
+look: A massive Large Rak'Gol render, a hunched four-legged xenos with grey stony hide and rusted cybernetic plates, its many arms replaced by whirling circular saws, mono-blades and pistons, glowing green radiation tubes, a gaping fanged maw.
+trait Frenzied Butcher | The render has Advantage on melee attack rolls. Attack rolls against it have Advantage.
+trait Radioactive | A creature that starts its turn within 5 feet of the render takes {1d6 necrotic} damage.
+act Multiattack | The render makes four Mono-Saw attacks.
+atk Mono-Saw | M +9 | 10 ft | 1d8+6 slashing |
+react Bloody Riposte | When a creature within 10 feet hits the render with a melee attack, it makes one Mono-Saw attack against that creature.
+
+@rakgol-abomination
+name: Rak'Gol Abomination
+faction: rakgol
+group: Rak'Gol Leaders
+type: Large monstrosity (rak'gol, cyborg)
+cr: 8
+ac: 18 (implanted ceramic plates)
+hp: 147 (14d10+70)
+speed: 40 ft.
+abil: 21 12 20 12 12 8
+saves: Str +9, Con +9
+skills: Athletics +9, Intimidation +3, Perception +5
+res: Necrotic (radiation), Poison; Bludgeoning, Piercing, Slashing
+cimm: Frightened
+senses: darkvision 60 ft., passive Perception 15
+lang: Rak'Gol
+src: Koronus Bestiary p90; Edge of the Abyss p74 (Broodmaster)
+desc: A pack-leader of the Rak'Gol, armed with an intimidator shock-maul and a rad-axe.
+lore: Abominations lead Rak'Gol packs, more machine than meat and more cunning than the Marauders who follow them. They plan boarding actions, set traps and choose which prey to take alive for later. A ship that has been visited by an Abomination's pack is usually found later drifting, empty and glowing with radiation.
+tactics: The Abomination stays in the thick of its pack, using Pack Fury to send marauders at weak targets and shocking the strongest enemy into helplessness.
+look: A huge Large Rak'Gol abomination warlord, many-limbed and four-legged, plated in rusted ceramic armour and glowing radioactive implants, a crackling shock maul in one hand and a huge glowing rad-axe in another, trophies of skulls and helmets, a fanged maw.
+trait Hunting Frenzy | The Abomination has Advantage on melee attack rolls.
+trait Radioactive | A creature that starts its turn within 10 feet of the Abomination takes {1d6 necrotic} damage.
+lres 1
+act Multiattack | The Abomination makes three attacks: Intimidator, Rad Axe and Bite.
+atk Intimidator | M +9 | 10 ft | 2d8+5 bludgeoning + 2d6 lightning | The target makes a DC 17 Constitution save or has the Stunned condition until the end of its next turn.
+atk Rad Axe | M +9 | 10 ft | 2d10+5 slashing + 2d6 necrotic |
+atk Bite | M +9 | 5 ft | 1d10+5 piercing |
+legendary 2 | Legendary Action Uses: 2. Immediately after another creature's turn, the Abomination can expend a use to take one of the following actions. It regains all expended uses at the start of each of its turns.
+leg Pack Fury | One Rak'Gol ally within 60 feet moves up to its Speed and makes one attack.
+leg Lunge | The Abomination moves up to 20 feet and makes one Bite attack.
+
+@rakgol-techno-shaman
+name: Rak'Gol Techno-Shaman
+faction: rakgol
+group: Rak'Gol Leaders
+type: Large monstrosity (rak'gol, cyborg, psyker)
+cr: 7
+ac: 16 (implanted plates)
+hp: 126 (12d10+60)
+speed: 35 ft.
+abil: 18 10 20 14 16 6
+saves: Con +8, Wis +6
+skills: Arcana +5, Mechanics +8
+res: Necrotic (radiation), Poison, Psychic
+cimm: Frightened
+senses: darkvision 60 ft., passive Perception 13
+lang: Rak'Gol
+src: Navis Primer p140
+desc: A Rak'Gol psyker whose resonator implants turn its rage into psychic storms.
+lore: Techno-shamans are the rarest of the Rak'Gol: psykers whose powers are amplified by crude resonator implants hammered into their skulls. They maintain the packs' ghastly technology and unleash bursts of psychic fury that boil blood and burst machines. Whether the Rak'Gol worship anything is unknown; if they do, the shamans are its priests.
+tactics: The shaman stays behind its marauders, unleashing Roiling Fury on clusters of foes and repairing Rak'Gol machinery.
+look: A Large Rak'Gol techno-shaman, a hunched multi-limbed xenos with crackling resonator antennae and wires hammered into its skull, glowing green psychic lightning arcing between them, rusted plates and radioactive tubes, holding a staff of scrap.
+trait Radioactive | A creature that starts its turn within 5 feet of the shaman takes {1d6 necrotic} damage.
+act Multiattack | The shaman makes two Resonator Staff attacks, or uses Roiling Fury and makes one staff attack.
+atk Resonator Staff | M +7 | 10 ft | 2d8+4 bludgeoning + 2d6 psychic |
+save Roiling Fury (Recharge 5-6) | DC 16 Con | 6d8 psychic | half | Each creature in a 20-foot radius within 90 feet.
+save Machine Scream | DC 16 Con | 3d10 lightning | half | One construct or augmented creature, or one vehicle or device, within 60 feet. A device that fails stops working for 1 minute.
+
+@yuvath-crystalwisp
+name: Crystalwisp
+faction: yuvath
+group: Yu'Vath Constructs
+type: Large construct (yu'vath)
+cr: 5
+ac: 16 (crystalline shell)
+hp: 85 (10d10+30)
+speed: 0 ft., fly 30 ft. (hover)
+abil: 6 14 16 20 16 3
+saves: Int +8, Wis +6
+res: Cold, Fire, Radiant
+imm: Poison, Psychic
+cimm: Charmed, Exhaustion, Frightened, Poisoned, Prone
+senses: blindsight 60 ft., passive Perception 13
+lang: -
+src: Koronus Bestiary p110
+desc: A floating crystal intelligence that lashes out with light and devours data and memory.
+lore: Crystalwisps are relics of the Yu'Vath, the warp-sorcerous empire the Angevin Crusade destroyed. They drift through Yu'Vath ruins like slowly turning chandeliers, and their energy lashes can interface with any store of information, mechanical, electronic or organic, and devour it. Cogitators go blank; people forget their names. Tech-priests would pay fortunes for an intact one, if they could catch it.
+tactics: The Crystalwisp drifts above melee reach, lashing the creature that knows the most. It devours data-slates and auspexes first.
+look: A large floating Yu'Vath crystalwisp, a slowly rotating chandelier-like cluster of glowing translucent crystal shards and facets, beams and lashes of prismatic light whipping out from its core.
+trait Datavore | When the Crystalwisp damages a creature with Energy Lash, the creature makes a DC 16 Wisdom save or forgets the last hour (and the GM may delete one known fact or memory). Cogitators, data-slates and auspexes it touches are wiped.
+act Multiattack | The Crystalwisp makes two Energy Lash attacks.
+atk Energy Lash | R +8 | 15 ft | 2d10+5 radiant |
+save Prismatic Flare (Recharge 5-6) | DC 16 Con | 6d6 radiant | half | Each creature within 20 feet; creatures that fail also have the Blinded condition until the end of their next turn.
+
+@yuvath-shardspider
+name: Shardspider
+faction: yuvath
+group: Yu'Vath Constructs
+type: Small construct (yu'vath)
+cr: 1/2
+ac: 14 (crystal shell)
+hp: 18 (4d6+4)
+speed: 40 ft., climb 40 ft.
+abil: 8 16 12 3 12 3
+imm: Poison, Psychic
+cimm: Charmed, Frightened, Poisoned
+senses: tremorsense 60 ft., passive Perception 11
+lang: -
+src: Dark Frontier p10
+desc: A scuttling crystal-and-bone construct that animates the remains of the dead.
+lore: Shardspiders are small Yu'Vath constructs: a spidery frame of bone and warp-crystal that clings to corpses and walks them like puppets, or scurries alone through ducts looking for fresh remains. They were part of the trap the Yu'Vath left in the Psycharus Worm's wake, and a ship infested with them is a ship of the walking dead.
+tactics: Shardspiders swarm from ducts and ceilings, and a killed spider may jump into a nearby corpse.
+look: A small, scuttling spider-like construct of pale bone and glowing violet crystal shards, eight needle-sharp legs, a cluster of crystal eyes, clinging to a ceiling.
+trait Spider Climb | The shardspider can climb difficult surfaces, including ceilings, without making an ability check.
+trait Corpse Rider | As an action, the shardspider can burrow into a Medium corpse within 5 feet; the corpse rises with the shardspider's statistics but 30 Hit Points and a Slam attack ({1d8+2 bludgeoning}).
+atk Crystal Legs | M +5 | 5 ft | 1d6+3 piercing + 1d4 psychic |
+
+@yuvath-bone-warden
+name: Bone Warden
+faction: yuvath
+group: Yu'Vath Constructs
+type: Large undead (yu'vath)
+cr: 6
+ac: 16 (fused bone)
+hp: 126 (12d10+60)
+speed: 30 ft.
+abil: 20 10 20 6 12 8
+saves: Str +8, Con +8
+res: Necrotic; Piercing
+imm: Poison, Psychic
+cimm: Charmed, Exhaustion, Frightened, Poisoned
+senses: darkvision 120 ft., passive Perception 11
+lang: -
+src: Dark Frontier p11 (Diminished Bone Warden)
+desc: A hulking guardian of fused corpses that rebuilds itself from the dead around it.
+lore: Bone Wardens guard Yu'Vath vaults and traps: towering amalgams of bone and dead flesh bound together by warp-sorcery. They absorb the remains of their victims, growing larger with each kill, and lurch through corridors with slow, crushing purpose.
+tactics: The Warden blocks the only exit and pounds whoever approaches. It drags corpses into itself to heal.
+look: A Large hulking Yu'Vath bone warden, a lumbering humanoid mass of fused skeletons, ribcages and skulls bound together with glowing violet warp-crystal sinews, massive bone club arms.
+act Multiattack | The Warden makes two Bone Fist attacks.
+atk Bone Fist | M +8 | 10 ft | 2d10+5 bludgeoning |
+bonus Absorb the Dead | The Warden pulls a corpse within 10 feet into itself and regains {2d10+5} Hit Points.
+
+@yuvath-bone-conqueror
+name: Bone Conqueror
+faction: yuvath
+group: Yu'Vath Horrors
+type: Huge undead (yu'vath, psyker)
+cr: 11
+ac: 15 (ablative corpses)
+hp: 230 (20d12+100)
+speed: 30 ft., fly 30 ft. (hover)
+abil: 22 12 20 16 14 18
+saves: Str +11, Con +10, Wis +7
+skills: Perception +7, Arcana +8
+res: Necrotic; Bludgeoning, Piercing, Slashing
+imm: Poison, Psychic
+cimm: Charmed, Exhaustion, Frightened, Poisoned, Prone
+senses: darkvision 120 ft., passive Perception 17
+lang: understands Yu'Vath
+src: Koronus Bestiary p108
+desc: A whirling cloud of animated corpses around a crown of warp-shards.
+lore: The Bone Conqueror is one of the Yu'Vath's greatest horrors: a warp-shard crown that floats over a whirling cloud of corpses, flinging bodies like weapons. Each kill adds to its cloud. It is said that during the Angevin Crusade one wiped out an entire regiment and wore them as its own. Destroy the crown, and the corpses fall like rain.
+tactics: The Conqueror spreads its cloud over the whole party and attacks everyone at once. Its crown is the weak point: the GM may let a called shot target it.
+look: A Huge floating Yu'Vath bone conqueror, a whirling tornado of dozens of animated corpses, bones and skulls swirling around a central floating jagged crown of glowing violet warp-crystal shards.
+trait Cloud of Corpses | The Conqueror's space and every space within 10 feet of it is Difficult Terrain, and creatures there have Disadvantage on attack rolls against anything but the crown.
+trait Warp-Shard Crown | A creature can attack the crown directly (AC 19). If the crown takes 50 damage in total, the Conqueror is Stunned for 1 round and loses its resistances until the end of its next turn.
+lres 3
+act Multiattack | The Conqueror uses Corpse Storm, then makes two Hurled Corpse attacks.
+save Corpse Storm | DC 18 Dex | 3d10+6 bludgeoning | half | Each creature of its choice within 15 feet.
+atk Hurled Corpse | R +11 | 60/120 ft | 2d10+6 bludgeoning | The target makes a DC 18 Strength save or is knocked Prone.
+legendary 3 | Legendary Action Uses: 3. Immediately after another creature's turn, the Conqueror can expend a use to take one of the following actions. It regains all expended uses at the start of each of its turns.
+leg Drift | The Conqueror moves up to half its Speed.
+leg Claim the Fallen | A creature that died within 60 feet joins the cloud; the Conqueror regains {2d10} Hit Points.
+leg Warp Shriek (Costs 2) | Each creature within 30 feet makes a DC 17 Wisdom save or takes {3d8 psychic} damage and has the Frightened condition until the end of its next turn.
+
+@yuvath-fossil-horror
+name: Fossil Horror
+faction: yuvath
+group: Yu'Vath Horrors
+type: Huge monstrosity (yu'vath)
+cr: 9
+ac: 16 (stone-like hide)
+hp: 187 (15d12+90)
+speed: 30 ft., burrow 40 ft.
+abil: 24 8 22 3 12 5
+saves: Str +11, Con +10
+res: Bludgeoning, Piercing, Slashing
+imm: Poison, Psychic
+cimm: Charmed, Frightened, Poisoned
+senses: tremorsense 120 ft., passive Perception 11
+lang: -
+src: Koronus Bestiary p112
+desc: A dormant Yu'Vath abomination that looks like rock until its tentacles burst from the stone.
+lore: Fossil Horrors are Yu'Vath war-beasts that slept for millennia inside the rock of their dead worlds. To an auspex they read as stone. Mining crews and archaeologists wake them, and the first sign is a dozen petrified tentacles erupting from the cavern walls. They are slow to rouse and impossible to stop once awake.
+tactics: The Horror lies hidden, bursts out beneath the largest group and flails tentacles at everything within reach. It retreats underground when badly hurt.
+look: A Huge Yu'Vath fossil horror, a writhing mass of petrified grey stone-like tentacles bursting out of a cavern floor, fossil-patterned hide, a hidden circular maw of crystal teeth glowing faint violet.
+trait False Appearance | While motionless and buried, the Horror is indistinguishable from rock, even to an auspex.
+trait Many Tentacles | The Horror makes {2d4} Tentacle attacks with Multiattack instead of a fixed number (roll each turn).
+act Multiattack | The Horror makes 2d4 Tentacle attacks.
+atk Fossilised Tentacle | M +11 | 20 ft | 2d6+7 bludgeoning | If the target is Large or smaller, it has the Grappled condition (escape DC 19). The Horror can grapple up to four creatures.
+save Burst from Below (Recharge 6) | DC 18 Dex | 6d10 bludgeoning | half | The Horror erupts from the ground: each creature in a 20-foot radius makes the save; on a failure it is also knocked Prone.
+
+@yuvath-sandslime
+name: Sandslime
+faction: yuvath
+group: Yu'Vath Horrors
+type: Huge ooze (yu'vath)
+cr: 8
+ac: 15 (crystalline structure)
+hp: 175 (14d12+84)
+speed: 20 ft., climb 20 ft.
+abil: 20 6 22 2 8 2
+saves: Con +10
+res: Cold, Fire, Psychic; Bludgeoning, Piercing
+imm: Poison
+cimm: Blinded, Charmed, Deafened, Exhaustion, Frightened, Prone
+senses: blindsight 60 ft., passive Perception 9
+lang: -
+src: Koronus Bestiary p114
+desc: An amorphous mass of living crystal sand whose touch carries mind-melting toxins.
+lore: The Sandslime is a Yu'Vath bio-weapon: a heaving ooze of living crystalline grains that hides in desert sands and engulfs whatever walks over it. Its toxins seep through skin and armour seals and induce dreadful hallucinations before they kill. It changes its size at will, squeezing through cracks or swelling to swallow a vehicle.
+tactics: The Sandslime lies flat beneath sand until prey is on top of it, then engulfs and squeezes.
+look: A Huge heaving ooze made of glittering crystalline sand and glassy grains, half-transparent, with a sickly violet glow inside and half-dissolved bones floating in it, rising out of desert sand.
+trait Amorphous | The Sandslime can move through a space as narrow as 1 inch wide without squeezing, and it can change its size by one step as a Bonus Action.
+trait Sandslime Toxins | A creature that touches the Sandslime or is hit by it makes a DC 18 Constitution save or has the Poisoned condition for 1 minute; while Poisoned this way, it sees hallucinations and has Disadvantage on Wisdom saves.
+act Multiattack | The Sandslime makes two Pseudopod attacks.
+atk Pseudopod | M +9 | 10 ft | 2d10+5 bludgeoning + 2d6 poison |
+save Engulf (Recharge 5-6) | DC 18 Dex | 4d8 acid | - | The Sandslime moves into the space of up to two Large or smaller creatures. On a failure, a creature is engulfed: it is Restrained, takes the damage now and at the start of each of the Sandslime's turns, and can't breathe.
+
+@psycharus-worm
+name: Psycharus Worm
+faction: yuvath
+group: Yu'Vath Horrors
+type: Large aberration (yu'vath)
+cr: 7
+ac: 15 (chitinous plates)
+hp: 133 (14d10+56)
+speed: 30 ft., climb 30 ft.
+abil: 18 12 18 16 14 18
+saves: Int +6, Wis +5, Cha +7
+res: Psychic
+imm: Poison
+cimm: Charmed, Frightened
+senses: darkvision 120 ft., passive Perception 12
+lang: telepathy 120 ft.
+src: Forsaken Bounty (Psycharus Worm); Dark Frontier
+desc: A Yu'Vath mind-parasite that turns a ship's crew into its puppets.
+lore: The Psycharus Worm took the crew of the lost cruiser Emperor's Bounty. It is a segmented, many-legged thing that feeds on minds, controlling whole crews through a psychic link and wearing them like an extended body. Destroying it frees its thralls, if anything of them remains.
+tactics: The Worm never fights alone. It sends thralls at the party and dominates the strongest of them, attacking directly only when cornered.
+look: A Large pale segmented worm-like Yu'Vath aberration with dozens of thin chitinous legs, a lamprey head ringed with feeler tendrils and glowing violet eyes, coiled in a voidship corridor, psychic energy rippling from it.
+trait Thrall Link | Creatures charmed by the Worm act as its allies. When the Worm drops to 0 Hit Points, all its thralls fall Unconscious for {1d4} rounds.
+act Multiattack | The Worm makes one Bite and one Tendril attack, or uses Dominate.
+atk Bite | M +7 | 5 ft | 2d10+4 piercing |
+atk Feeler Tendrils | M +7 | 10 ft | 2d6+4 bludgeoning + 2d6 psychic |
+save Dominate | DC 15 Wis | - | - | One creature within 60 feet becomes the Worm's thrall (Charmed) for 1 minute; it repeats the save at the end of each of its turns.
+save Mind Lash (Recharge 5-6) | DC 15 Int | 6d8 psychic | half | Each creature within 30 feet.
+
+@stryxis-nomad
+name: Stryxis Nomad
+faction: stryxis
+group: Stryxis
+type: Small humanoid (stryxis)
+cr: 1/4
+ac: 13 (ghost-field)
+hp: 13 (3d6+3)
+speed: 30 ft.
+abil: 9 15 12 13 11 14
+skills: Deception +6, Persuasion +4, Sleight of Hand +4
+senses: darkvision 60 ft., passive Perception 10
+lang: Stryxis, pidgin Low Gothic and several xenos trade-tongues
+src: Koronus Bestiary p95-98; Edge of the Abyss p76-79
+desc: A hunched, robed xenos trader who will sell you anything and cheat you on all of it.
+lore: The Stryxis are nomadic xenos traders who wander the Expanse in ramshackle caravan-ships made from hulks and asteroids. Hunched beneath layers of rags and trinkets, they trade in anything, slaves and secrets included, and their deals always have a hidden cost. They are cowards and liars, but they have things no one else has, and Rogue Traders keep coming back.
+tactics: Nomads let their vat-slaves fight. If cornered they offer a deal, then stab in the back.
+look: A small hunched Stryxis xenos trader swathed in layers of colourful filthy rags, beads, chains and stolen trinkets, a thin grey wrinkled face with large dark eyes and a long nose peeking from the hood, holding a light pistol and a parrying dagger.
+trait Ghost-Field | The first attack that hits the nomad each round has its damage reduced by {1d6}.
+atk Light Pistol | R +4 | 40/120 ft | 1d6+2 radiant |
+atk Parrying Dagger | M +4 | 5 ft | 1d4+2 piercing |
+react Deal! | When a creature the nomad can see is about to hit it, the nomad offers a bribe; if the creature accepts, the attack misses.
+
+@stryxis-vat-master
+name: Stryxis Vat-Master
+faction: stryxis
+group: Stryxis
+type: Small humanoid (stryxis)
+cr: 4
+ac: 14 (ghost-field)
+hp: 66 (12d6+24)
+speed: 30 ft.
+abil: 9 14 14 18 14 16
+saves: Int +7, Wis +5
+skills: Deception +9, Medicine +7, Arcana +7
+res: Poison
+cimm: Poisoned
+senses: darkvision 60 ft., passive Perception 12
+lang: Stryxis, Low Gothic, several trade-tongues
+src: Koronus Bestiary p99
+desc: A Stryxis gene-crafter who grows slaves and monsters in vats and sells them to anyone.
+lore: Vat-Masters oversee the breeding vats where the Stryxis grow their Vat-Born: hulking labourers, brutes and stranger creations sold by the dozen. They are resistant to almost every poison and drug, having marinated in chemicals all their lives. A Vat-Master always has something in its vats it would rather not sell.
+tactics: The Vat-Master stays behind its brutes, firing a dart-gun and using Vat Commands to send them where they are needed.
+look: A small hunched Stryxis gene-crafter in stained ragged robes hung with vials and tubes of glowing chemicals, a mechanical controller rig on its back with antennae, a needle dart-gun, a sly grin.
+trait Ghost-Field | The first attack that hits the Vat-Master each round has its damage reduced by {1d8}.
+act Multiattack | The Vat-Master makes two Dart-Gun attacks.
+atk Dart-Gun | R +5 | 30/90 ft | 1d4+2 piercing + 3d6 poison |
+bonus Vat Command | One Vat-Born within 60 feet uses its Reaction to move up to its Speed and make one attack.
+
+@stryxis-vat-brute
+name: Vat-Brute
+faction: stryxis
+group: Vat-Born
+type: Large construct (vat-born)
+cr: 3
+ac: 15 (machine plating)
+hp: 68 (8d10+24)
+speed: 30 ft.
+abil: 20 8 17 4 10 3
+res: Poison
+cimm: Charmed, Frightened
+senses: darkvision 60 ft., passive Perception 10
+lang: understands Stryxis
+src: Edge of the Abyss p79 (Vat-Brute); Koronus Bestiary p101 (Vat-Labourer)
+desc: A hulking vat-grown slave of meat and machine, sold to anyone with the coin.
+lore: Vat-Born are grown in Stryxis vats and fitted with machine parts: hulking slaves for labour, protection and war. Brutes are the combat models, their fists reinforced, often with a heavy stubber bolted on. They have no will of their own and obey whoever holds the controller rig.
+tactics: The brute guards its master and pounds anything that comes close. If its master dies it stands still, waiting for orders.
+look: A Large hulking Stryxis vat-brute, grey-skinned vat-grown flesh grafted with crude metal plating and pistons, a small blank face with a control box bolted to the skull, huge piston fists and a shoulder-mounted heavy stubber.
+trait Controlled | If the vat-brute's controller is killed or out of range (1 mile), it can't take actions until a new controller takes the rig.
+act Multiattack | The brute makes two Brute Fist attacks, or one Heavy Stubber attack.
+atk Brute Fist | M +7 | 5 ft | 2d8+5 bludgeoning |
+atk Heavy Stubber | R +3 | 120/480 ft | 2d6+1 piercing |
+
+@stryxis-vat-labourer
+name: Vat-Labourer
+faction: stryxis
+group: Vat-Born
+type: Medium construct (vat-born)
+cr: 1/2
+ac: 12 (plating)
+hp: 26 (4d8+8)
+speed: 30 ft.
+abil: 16 8 14 4 8 3
+res: Poison
+cimm: Charmed, Frightened
+senses: darkvision 60 ft., passive Perception 9
+lang: understands Stryxis
+src: Koronus Bestiary p101
+desc: A dull-eyed vat-grown worker, more tool than creature.
+lore: Vat-Labourers are the simplest Vat-Born: placid, dull-eyed workers grown by the hundred to haul cargo and crew the caravan-ships. They fight only when commanded, and not well.
+tactics: Labourers grab and hold enemies for others to kill.
+look: A grey-skinned vat-grown labourer in worn practical clothing with crude metal implants and a bolted-on control nodule, blank dull eyes, big hands.
+atk Fists | M +5 | 5 ft | 1d8+3 bludgeoning | The target has the Grappled condition (escape DC 13) if the labourer chooses.
+
+@sslyth-mercenary
+name: Sslyth Mercenary
+faction: stryxis
+group: Sslyth
+type: Large monstrosity (sslyth)
+cr: 5
+ac: 16 (scales, carapace)
+hp: 104 (11d10+44)
+speed: 30 ft.
+abil: 19 16 18 11 13 10
+saves: Dex +6, Con +7
+skills: Perception +4, Stealth +6
+senses: darkvision 60 ft., passive Perception 14
+lang: Aeldari, Low Gothic, Sslyth
+src: Koronus Bestiary p94
+desc: A four-armed serpentine bodyguard who fights with a gun in every hand.
+lore: The Sslyth are a serpentine xenos race with four arms and a serpent's lower body, who sell their services as bodyguards and mercenaries, most often to the Drukhari and Aeldari corsairs. They are loyal to the contract, ruthless in combat and astonishingly fast with weapons in every hand.
+tactics: The Sslyth guards its employer, firing pistols with all four arms, then constricting anything that closes in.
+look: A Large Sslyth xenos mercenary with a muscular scaled serpent lower body, a humanoid upper torso with four muscular arms in sleek dark carapace armour, a snake-like head with slit eyes, holding splinter pistols and a shard carbine.
+trait Multiple Arms | The Sslyth can wield up to four weapons and can't be disarmed of more than one per turn.
+act Multiattack | The Sslyth makes four attacks, using Splinter Pistol or Blade in any combination, or two Shard Carbine attacks and one Constrict.
+atk Splinter Pistol | R +6 | 40/120 ft | 1d4+3 piercing + 1d6 poison |
+atk Blade | M +7 | 5 ft | 1d8+4 slashing |
+atk Shard Carbine | R +6 | 120/360 ft | 1d10+3 piercing + 1d6 poison |
+atk Constrict | M +7 | 10 ft | 2d8+4 bludgeoning | The target has the Grappled and Restrained conditions (escape DC 15).
+react Bodyguard | When a creature within 10 feet of the Sslyth is targeted by an attack, it becomes the target instead.
+
+@kroot-carnivore
+name: Kroot Carnivore
+faction: kroot
+group: Kroot
+type: Medium humanoid (kroot)
+cr: 1
+ac: 14 (leather and quills)
+hp: 33 (6d8+6)
+speed: 35 ft., climb 25 ft.
+abil: 15 16 13 9 13 8
+skills: Athletics +4, Perception +3, Stealth +5, Survival +3
+senses: darkvision 60 ft., passive Perception 13
+lang: Kroot, Low Gothic (some)
+src: Core Rulebook p378 (Kroot Mercenary); Into the Storm p47-56; Edge of the Abyss p67
+desc: A lean, quilled avian mercenary with a long rifle-blade and an appetite for victory.
+lore: The Kroot are a mercenary race who absorb the traits of what they eat. A kindred that devours strong foes grows strong; one that eats weak prey dwindles. In the Expanse, kindreds like the Tuskbreakers and the Forsaken hire themselves to Rogue Traders, pirates and anyone else who pays, and they consider a fallen enemy a meal and an honour.
+tactics: Kroot ambush from foliage and rubble, fire, then charge with their rifle-blades. They eat the fallen after the battle and are insulted if forbidden.
+look: A lean Kroot carnivore warrior with grey-green leathery skin, a beaked avian face and a crest of long quills, wiry muscles, leather harness and bone trophies, holding a long kroot rifle with blades at both ends.
+trait Forest Stalker | The Kroot can take the Hide action as a Bonus Action in foliage, rubble or ruins.
+act Multiattack | The Kroot makes two Rifle-Blade attacks, or one Kroot Rifle attack.
+atk Rifle-Blade | M +5 | 5 ft | 1d8+3 slashing |
+atk Kroot Rifle | R +5 | 120/360 ft | 1d10+3 piercing |
+
+@kroot-shaper
+name: Kroot Shaper
+faction: kroot
+group: Kroot
+type: Medium humanoid (kroot)
+cr: 5
+ac: 15 (leather, trophies)
+hp: 97 (13d8+39)
+speed: 35 ft., climb 25 ft.
+abil: 17 17 16 13 16 13
+saves: Dex +6, Wis +6
+skills: Perception +6, Stealth +6, Survival +9, Medicine +6
+senses: darkvision 60 ft., passive Perception 16
+lang: Kroot, Low Gothic
+src: Stars of Inequity p138 (Master Shaper Te'Logk); Edge of the Abyss p67
+desc: The leader of a kroot kindred, who decides what the kindred eats and so what it becomes.
+lore: A Shaper is the leader of a kindred, guiding its evolution by choosing which foes to devour. They are wise, cunning and very old for a Kroot, and they command absolute loyalty. A Shaper who sees the party as worthy prey is a deadly enemy; one who respects them can be a priceless ally.
+tactics: The Shaper directs its carnivores to surround a target, then strikes with its blade where they create an opening.
+look: An old, scarred Kroot shaper with a magnificent crest of long quills and bone ornaments, a cloak of skins and feathers, carrying an ornate kroot rifle and a curved ceremonial blade, wise piercing eyes.
+trait Kindred Command | Kroot allies within 30 feet that can hear the Shaper have Advantage on attack rolls against a creature the Shaper hit this turn.
+act Multiattack | The Shaper makes three attacks, using Shaper's Blade or Kroot Rifle.
+atk Shaper's Blade | M +6 | 5 ft | 1d10+3 slashing |
+atk Kroot Rifle | R +6 | 120/360 ft | 1d10+3 piercing |
+bonus The Hunt | One Kroot ally within 60 feet moves up to its Speed without provoking Opportunity Attacks.
+
+@krootox
+name: Krootox
+faction: kroot
+group: Kroot
+type: Large beast (kroot)
+cr: 3
+ac: 13 (thick hide)
+hp: 68 (8d10+24)
+speed: 40 ft.
+abil: 21 9 17 4 11 6
+skills: Athletics +7
+senses: darkvision 60 ft., passive Perception 10
+lang: understands Kroot
+src: Into the Storm p47-56 (Kroot); wider 40k lore
+desc: A huge, placid kroot offshoot carrying a big gun on its back and a rider to aim it.
+lore: Krootox are a branch of the Kroot evolution that ate the wrong things and became huge, slow-witted and strong. They serve their kindreds as beasts of burden and gun platforms, a long-barrelled kroot gun strapped to their backs and a rider to fire it.
+tactics: The Krootox stays at range while its rider fires the kroot gun; if enemies close, it pounds them with its fists.
+look: A Large hulking Krootox beast, a massive gorilla-like kroot creature with grey leathery skin, a small beaked head and quills, knuckle-walking on huge arms, a long-barrelled heavy kroot gun strapped to its back with a Kroot rider.
+act Multiattack | The Krootox makes two Fist attacks, or one Fist attack and its rider fires the Kroot Gun.
+atk Fist | M +7 | 5 ft | 2d8+5 bludgeoning |
+atk Kroot Gun | R +4 | 150/600 ft | 3d8 piercing |
+
+@kroot-hound
+name: Kroot Hound
+faction: kroot
+group: Kroot
+type: Medium beast (kroot)
+cr: 1/2
+ac: 13
+hp: 22 (4d8+4)
+speed: 50 ft.
+abil: 14 16 12 3 13 5
+skills: Perception +5, Survival +3
+senses: darkvision 60 ft., passive Perception 15
+lang: -
+src: Wider 40k lore (Kroot kindreds)
+desc: A fast, beaked hunting beast that runs down prey for the kindred.
+lore: Kroot hounds are another offshoot of the Kroot, fast and keen-sensed predators used to scout and to run down fleeing enemies. A pack can track a single scent for days.
+tactics: Hounds run down fleeing or isolated targets in packs.
+look: A lean, fast Kroot hound, a beaked reptilian-avian quadruped with quills along its spine, long legs and a snapping beak full of sharp teeth, mid-run.
+trait Pack Tactics | The hound has Advantage on attack rolls against a creature if at least one ally is within 5 feet of the creature and isn't Incapacitated.
+atk Beak | M +5 | 5 ft | 2d6+3 piercing | If the target is Medium or smaller, it makes a DC 12 Strength save or is knocked Prone.
+
+@tau-fire-warrior
+name: T'au Fire Warrior
+faction: kroot
+group: T'au
+type: Medium humanoid (t'au)
+cr: 2
+ac: 16 (fire warrior armour)
+hp: 39 (6d8+12)
+speed: 30 ft.
+abil: 11 14 14 12 12 11
+skills: Perception +3
+senses: darkvision 60 ft., passive Perception 13
+lang: T'au, Low Gothic (some)
+src: Tau Character Guide p8
+desc: A disciplined soldier of the T'au Empire with a pulse rifle that outranges most guns in the Expanse.
+lore: The T'au are a young, expansionist xenos empire whose soldiers fight with advanced pulse weapons and absolute discipline. In the Koronus Expanse they are rare, mostly explorers and envoys pushing the Greater Good into new territory. Their pulse rifles hit harder and reach further than lasguns, and their drones fight beside them.
+tactics: Fire Warriors keep their distance, firing in disciplined volleys, and fall back as enemies advance.
+look: A T'au Fire Warrior soldier in sleek ochre and white plated armour with a smooth helmet and glowing optics, blue-grey skin at the neck, aiming a long pulse rifle, a gun drone hovering nearby.
+trait For the Greater Good | When the fire warrior attacks a creature that another T'au hit since the end of its last turn, it has Advantage.
+act Multiattack | The fire warrior makes two Pulse Rifle attacks.
+atk Pulse Rifle | R +4 | 150/450 ft | 1d10+2 fire |
+
+@tau-gun-drone
+name: Gun Drone
+faction: kroot
+group: T'au
+type: Small construct (t'au)
+cr: 1/2
+ac: 15
+hp: 16 (3d6+6)
+speed: 0 ft., fly 40 ft. (hover)
+abil: 6 16 14 4 12 3
+imm: Poison, Psychic
+cimm: Charmed, Frightened, Poisoned
+senses: darkvision 60 ft., passive Perception 11
+lang: -
+src: Tau Character Guide p30
+desc: A saucer-shaped T'au drone with twin pulse carbines and a cheerful disregard for its own survival.
+lore: T'au drones are flying robotic support units that guard Fire Warriors, scout and fight. Gun drones mount twin pulse carbines and hover alongside their owners, interposing themselves when needed.
+tactics: Drones hover around their owners and shoot whatever they shoot.
+look: A small saucer-shaped T'au gun drone, smooth ochre and white disc with an anti-grav ring, a glowing blue sensor eye and twin pulse carbines underneath.
+atk Twin Pulse Carbine | R +5 | 90/270 ft | 1d8+3 fire |
+react Saviour Protocol | When a T'au within 5 feet is hit, the drone takes the damage instead.

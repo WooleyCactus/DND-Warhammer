@@ -1,0 +1,152 @@
+@drukhari-kabalite
+name: Kabalite Warrior
+faction: drukhari
+group: Kabals
+type: Medium humanoid (aeldari)
+cr: 1
+ac: 15 (kabalite armour)
+hp: 27 (6d8)
+speed: 35 ft.
+abil: 10 17 10 12 11 12
+skills: Perception +2, Stealth +5
+senses: darkvision 60 ft., passive Perception 12
+lang: Aeldari, Low Gothic
+src: Wider 40k lore (no Rogue Trader stat block); threat level from Eldar Corsair
+desc: A cruel raider of the Dark City, armed with a splinter rifle full of agonising toxins.
+lore: The Drukhari are the Aeldari who never fled their race's fall. They hide in Commorragh, a city in the webway, and feed their withering souls on the suffering of others. Kabalite Warriors are the foot soldiers of their noble kabals, raiding real-space for slaves. Their splinter rifles fire slivers of crystal soaked in poisons designed for maximum pain rather than a quick death. In the Expanse they hit outlying colonies and vanish before any warship arrives.
+tactics: Kabalites prefer to wound rather than kill, to take captives. They focus fire on one target until it drops, then try to drag it away.
+look: A gaunt, pale Drukhari kabalite warrior in sharp-edged black and purple segmented armour with blade-like spikes and a fanged helm, aiming a long splinter rifle with a bayonet blade, cruel smile.
+trait Power from Pain | The first time each round a creature within 30 feet of the warrior drops to 0 Hit Points, the warrior gains 5 Temporary Hit Points.
+atk Splinter Rifle | R +5 | 120/360 ft | 1d6+3 piercing + 2d6 poison | The target makes a DC 12 Constitution save or has the Poisoned condition until the end of its next turn.
+atk Bayonet Blade | M +5 | 5 ft | 1d6+3 slashing |
+
+@drukhari-wych
+name: Wych
+faction: drukhari
+group: Wych Cults
+type: Medium humanoid (aeldari)
+cr: 3
+ac: 15 (wychsuit)
+hp: 55 (10d8+10)
+speed: 40 ft.
+abil: 12 20 12 11 12 14
+saves: Dex +7
+skills: Acrobatics +7, Performance +4
+senses: darkvision 60 ft., passive Perception 11
+lang: Aeldari
+src: Wider 40k lore
+desc: A gladiator of the arenas of Commorragh who fights for applause and pain.
+lore: Wyches are the gladiators of the Dark City, performing in its arenas for crowds who feed on the spectacle of death. On a raid they leap from skimming Raiders into the enemy, using nets, razor flails and hydra gauntlets to entangle and torture. Combat drugs make them faster than any human could hope to be.
+tactics: Wyches dodge and spin through melee, preferring to Restrain enemies with shardnets and toy with them.
+look: An athletic Drukhari Wych gladiatrix in a skin-tight black wychsuit with minimal armour plates, wild crimson hair, mid-leap with a shardnet and an impaler spike, combat drug injectors on her spine.
+trait Combat Drugs | Roll a d6 at the start of combat. 1-2: +10 feet Speed. 3-4: +2 to damage rolls. 5-6: Advantage on Dexterity saves.
+trait Dodge | Melee attack rolls against the wych have Disadvantage if she hasn't been hit since the start of her last turn.
+act Multiattack | The wych makes three attacks with her blades or two and uses her Shardnet.
+atk Wych Blades | M +7 | 5 ft | 1d6+5 slashing |
+save Shardnet | DC 15 Dex | 1d6 slashing | - | One creature within 10 feet; on a failure it takes the damage and has the Restrained condition (escape DC 15).
+
+@drukhari-incubus
+name: Incubus
+faction: drukhari
+group: Kabals
+type: Medium humanoid (aeldari)
+cr: 6
+ac: 18 (incubus warsuit)
+hp: 99 (18d8+18)
+speed: 35 ft.
+abil: 16 20 12 12 14 10
+saves: Str +6, Dex +8
+skills: Athletics +6, Perception +5
+cimm: Frightened
+senses: darkvision 60 ft., passive Perception 15
+lang: Aeldari
+src: Wider 40k lore
+desc: A silent mercenary swordsman in black armour, hired by archons who trust no one else.
+lore: Incubi are a warrior cult of Drukhari mercenaries who serve whoever pays, and honour their contracts absolutely. In heavy black armour they guard archons and carry out executions with the klaive, a great two-handed power blade. Their discipline is absolute; their contempt for every other living thing is total.
+tactics: Incubi guard their employer and cut down anyone who comes within reach. They seek out the strongest warrior for a clean duel.
+look: A tall, menacing Drukhari Incubus in heavy dark armour with sweeping blade-like plates, a tall horned crested helm with glowing slits, holding a huge curved two-handed klaive power blade.
+act Multiattack | The incubus makes two Klaive attacks.
+atk Klaive | M +8 | 5 ft | 2d8+5 slashing + 2d6 force | On a critical hit, the target also loses one limb (GM's choice) or takes an extra {4d8 slashing} damage.
+react Bodyguard | When a creature within 5 feet of the incubus is hit by an attack, the incubus becomes the target instead.
+
+@drukhari-archon
+name: Archon
+faction: drukhari
+group: Kabals
+type: Medium humanoid (aeldari)
+cr: 11
+ac: 19 (ghostplate, shadowfield)
+hp: 165 (22d8+66)
+speed: 40 ft.
+abil: 14 22 16 18 14 22
+saves: Dex +11, Wis +7, Cha +11
+skills: Deception +11, Intimidation +11, Insight +7, Perception +7
+cimm: Charmed, Frightened
+senses: darkvision 60 ft., passive Perception 17
+lang: Aeldari, Low Gothic
+src: Wider 40k lore (fits the Kabal of the Hollow Sun in the Beyond the Maw draft)
+desc: The ancient, utterly cruel lord of a Drukhari kabal.
+lore: An Archon rules a kabal through fear, wit and the bodies of rivals. Many are thousands of years old, kept youthful by the pain of others. They lead raids personally for the thrill of it, protected by a shadowfield that nothing touches until it collapses, and armed with weapons that can kill an Astartes in a single cut.
+tactics: The Archon toys with the party, using legendary actions to strike and slip away. It retreats through the webway rather than die, swearing revenge.
+look: A tall, regal Drukhari Archon in elegant spiked black and silver ghostplate armour, a high collar and long cape, a cruel ageless face with a cold smile, a huskblade glowing sickly green, a shimmering dark shadowfield around him.
+trait Shadowfield (Recharges after a Long Rest) | The Archon has 40 Temporary Hit Points at the start of combat. While it has any, it can't be Grappled or knocked Prone.
+lres 3
+act Multiattack | The Archon makes three attacks, using Huskblade or Blast Pistol in any combination.
+atk Huskblade | M +11 | 5 ft | 2d8+6 slashing + 3d8 necrotic | A creature reduced to 0 Hit Points by this attack crumbles into dry husks.
+atk Blast Pistol | R +11 | 30/90 ft | 4d8 radiant |
+bonus Soul Feast | If a creature died within 30 feet since the Archon's last turn, it regains {2d10} Hit Points.
+legendary 3 | Legendary Action Uses: 3. Immediately after another creature's turn, the Archon can expend a use to take one of the following actions. It regains all expended uses at the start of each of its turns.
+leg Blade | The Archon makes one Huskblade attack.
+leg Shadow Step | The Archon teleports up to 30 feet to an unoccupied space in dim light or darkness it can see.
+leg Cruel Command (Costs 2) | Each Drukhari ally within 60 feet can use its Reaction to make one attack.
+
+@drukhari-mandrake
+name: Mandrake
+faction: drukhari
+group: Covens & Horrors
+type: Medium humanoid (aeldari)
+cr: 4
+ac: 15
+hp: 66 (12d8+12)
+speed: 35 ft.
+abil: 14 18 12 11 14 10
+skills: Stealth +10, Perception +5
+res: Cold, Necrotic
+senses: darkvision 120 ft., passive Perception 15
+lang: Aeldari
+src: Wider 40k lore
+desc: A shadow-born killer who steps out of darkness itself, skin burning with cold runes.
+lore: Mandrakes are Drukhari who have dwelt so long in the shadow realm of Aelindrach that they have become part shadow themselves. Their black skin is covered in glowing runes, and they can step out of any patch of darkness. Mercenaries and assassins, they are paid in the blood of their victims.
+tactics: Mandrakes appear from shadows behind isolated targets, attack, and melt back into darkness.
+look: A gaunt, jet-black humanoid Drukhari mandrake with skin like living shadow etched with glowing cold blue runes, long blades, emerging half-formed from a pool of darkness, dripping wisps of black smoke.
+trait Shadow Walk | As part of its move, the mandrake can step into one area of dim light or darkness and out of another within 60 feet.
+trait Shadow Born | While in dim light or darkness, the mandrake is Invisible to creatures without darkvision.
+act Multiattack | The mandrake makes two Glimmersteel Blade attacks.
+atk Glimmersteel Blade | M +6 | 5 ft | 1d8+4 slashing + 1d8 cold |
+save Baleblast (Recharge 5-6) | DC 13 Con | 4d8 cold | half | 15-foot cone of freezing shadow fire.
+
+@drukhari-haemonculus
+name: Haemonculus
+faction: drukhari
+group: Covens & Horrors
+type: Medium humanoid (aeldari)
+cr: 8
+ac: 16 (flesh-grafts)
+hp: 136 (16d8+64)
+speed: 30 ft.
+abil: 14 14 18 20 14 12
+saves: Con +8, Int +9
+skills: Medicine +9, Intimidation +5
+res: Poison, Necrotic
+senses: darkvision 60 ft., passive Perception 12
+lang: Aeldari, Low Gothic
+src: Wider 40k lore
+desc: A flesh-sculptor who turns living victims into art, weapons and servants.
+lore: Haemonculi are the torturers and fleshcrafters of Commorragh, ageless masters of pain who can restore a dead Drukhari to life for a price. They sculpt their own bodies into grotesque, stitched forms and fill vats with Wracks, Grotesques and stranger things. A Haemonculus on a raid is there for raw material.
+tactics: The Haemonculus stays behind its wracks, injecting the strongest foe with Liquifier and capturing the weak.
+look: A grotesque elongated Drukhari haemonculus with grey stitched flesh, surgical tools and syringes grafted into his fingers, a leather apron and a cruel narrow smile, vials of glowing poisons on his belt.
+trait Insensible to Pain | The first time each round the Haemonculus takes damage, reduce it by 5.
+act Multiattack | The Haemonculus makes two Scissorhand attacks, or one and uses Liquifier Gun.
+atk Scissorhand | M +7 | 5 ft | 1d8+4 slashing + 3d6 poison |
+save Liquifier Gun | DC 16 Dex | 4d8 acid | half | 15-foot cone.
+bonus Agoniser Touch | One creature within 5 feet makes a DC 16 Constitution save or has the Incapacitated condition until the end of its next turn.

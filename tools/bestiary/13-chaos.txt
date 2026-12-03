@@ -1,0 +1,239 @@
+@cultist
+name: Cultist
+faction: chaos
+group: Cults & Heretics
+type: Medium humanoid (human)
+cr: 1/8
+ac: 12 (flak rags)
+hp: 9 (2d8)
+speed: 30 ft.
+abil: 11 12 10 10 11 10
+skills: Deception +2, Religion +2
+senses: passive Perception 10
+lang: Low Gothic
+src: Core Rulebook p375 (Renegade); Citadel of Skulls; Game Master's Kit (the Whisperers)
+desc: Robed heretic with a knife, an autopistol and a borrowed prayer.
+lore: Every hive, station and colony in the Expanse has its secret cells of heretics: the desperate, the greedy and the bored who have turned to the Ruinous Powers for answers the Imperium never gave. Most are ordinary people with a hidden tattoo and a hidden knife. They gather in maintenance tunnels to chant, hoard stolen weapons and wait for the sign their dark masters promised.
+tactics: Cultists fight fanatically in numbers, swarming the nearest enemy, but break and run if their leader dies and no one else is preaching.
+look: A hooded human cultist in grimy red-brown robes daubed with an eight-pointed star of Chaos, a ritual dagger in one hand and a battered autopistol in the other, hollow fanatical eyes.
+trait Dark Devotion | The cultist has Advantage on saving throws against the Charmed and Frightened conditions.
+atk Ritual Knife | M +3 | 5 ft | 1d4+1 piercing |
+atk Autopistol | R +3 | 50/150 ft | 1d6+1 piercing |
+
+@cult-fanatic
+name: Cult Demagogue
+faction: chaos
+group: Cults & Heretics
+type: Medium humanoid (human, psyker)
+cr: 2
+ac: 13 (robes over flak)
+hp: 44 (8d8+8)
+speed: 30 ft.
+abil: 11 14 12 11 13 15
+saves: Wis +3
+skills: Deception +4, Persuasion +4, Religion +2
+senses: passive Perception 11
+lang: Low Gothic
+src: Core Rulebook p379 (Warp Witch); Game Master's Kit (the Whisperers)
+desc: The preacher of a cell, whose whispered gifts come with a price.
+lore: A Demagogue is the voice of a cult: a charismatic preacher whose sermons reach the desperate and whose prayers are sometimes answered. Many have a trickle of warp-craft, enough to make a congregant's wounds close or an enemy's heart stop. They are the ones the Inquisition most wants to take alive.
+tactics: The Demagogue stays behind its congregation, using Dark Blessing on the most dangerous cultist and Hex on the most dangerous foe.
+look: A gaunt human cult preacher in tattered dark red vestments embroidered with blasphemous runes, a horned iron crown, one hand raised crackling with purple warp light, an ornate sacrificial knife in the other.
+trait Dark Devotion | The Demagogue has Advantage on saving throws against the Charmed and Frightened conditions.
+act Multiattack | The Demagogue makes two Sacrificial Knife attacks, or uses Hex and makes one knife attack.
+atk Sacrificial Knife | M +4 | 5 ft | 1d4+2 piercing + 1d6 necrotic |
+save Hex | DC 12 Wis | 2d8 psychic | - | One creature within 60 feet. On a failure, it also has Disadvantage on its next attack roll.
+bonus Dark Blessing (2/Day) | One cultist within 30 feet gains 8 Temporary Hit Points and Advantage on its next attack.
+
+@chaos-reaver
+name: Chaos Reaver
+faction: chaos
+group: Reavers & Renegades
+type: Medium humanoid (human)
+cr: 1
+ac: 14 (flak and spikes)
+hp: 33 (6d8+6)
+speed: 30 ft.
+abil: 15 13 13 9 10 10
+skills: Athletics +4, Intimidation +2
+senses: passive Perception 10
+lang: Low Gothic
+src: Citadel of Skulls p59; Fallen Suns p62
+desc: A void-raider sworn to a Chaos lord, decked in spikes and stolen trophies.
+lore: Chaos reavers are the crews of the warships that prey on the Expanse's trade lanes from strongholds like Iniquity. They are pirates, deserters and heretics bound to a reaver lord by greed and dark oaths, branded with the marks of the gods. They raid for slaves, loot and the sacrifices their lords demand.
+tactics: Reavers board in waves, firing autoguns then charging with chain-axes. They fight to the death in front of their lord; without one, they loot first.
+look: A brutal human Chaos reaver pirate in spiked black flak armour with a horned helm and trophies of skulls, branded with an eight-pointed star, wielding a chain-axe and an autogun.
+trait Brutal Oaths | When the reaver hits a creature that is Prone, it deals an extra {1d6} damage.
+act Multiattack | The reaver makes two Chain-Axe attacks or two Autogun attacks.
+atk Chain-Axe | M +4 | 5 ft | 1d8+2 slashing |
+atk Autogun | R +3 | 100/300 ft | 1d8+1 piercing |
+
+@chaos-heretek
+name: Heretek
+faction: chaos
+group: Reavers & Renegades
+type: Medium humanoid (human, augmented)
+cr: 3
+ac: 15 (corrupted plating)
+hp: 58 (9d8+18)
+speed: 30 ft.
+abil: 12 12 14 17 13 9
+saves: Con +4, Int +5
+skills: Mechanics +7, Arcana +5
+res: Lightning, Poison
+cimm: Poisoned
+senses: darkvision 60 ft., passive Perception 11
+lang: Low Gothic, Binaric, Lingua-technis
+src: Citadel of Skulls p62
+desc: A fallen tech-priest who serves the warp, and whose machines have daemons in them.
+lore: Hereteks are tech-priests who broke from the Adeptus Mechanicus in pursuit of forbidden knowledge, or who were cast out for it. In reaver strongholds they maintain the warships and forge the daemon-engines, binding warp-spirits into weapons and servitors. Their bodies are riddled with crude, pulsing augmetics that are partly alive.
+tactics: The heretek fights from behind its corrupted servitors, zapping enemies with its electro-flail and taking control of nearby machines.
+look: A hunched renegade heretek tech-priest in ragged red-black robes, a corroded rebreather mask with glowing green eyes, mechadendrite tentacles ending in claws and whips, crackling electro-flail, warp runes on the metal.
+trait Daemon-bound Augmetics | When the heretek is reduced to 0 Hit Points, its augmetics explode: each creature within 10 feet makes a DC 13 Dexterity save, taking {3d6 lightning} damage on a failure or half on a success.
+act Multiattack | The heretek makes two Mechadendrite attacks and one Electro-Flail attack.
+atk Mechadendrite | M +5 | 10 ft | 1d6+3 slashing |
+atk Electro-Flail | M +5 | 5 ft | 1d8+3 bludgeoning + 2d6 lightning |
+save Scrapcode (Recharge 5-6) | DC 13 Int | - | - | One servitor, construct or machine within 60 feet obeys the heretek until the end of its next turn. A creature with augmetics instead takes {3d8 psychic} damage on a failure.
+
+@renegade-psyker
+name: Renegade Psyker
+faction: chaos
+group: Sorcerers & Champions
+type: Medium humanoid (human, psyker)
+cr: 4
+ac: 12 (robes)
+hp: 66 (12d8+12)
+speed: 30 ft.
+abil: 9 14 12 14 14 17
+saves: Wis +4, Cha +5
+skills: Arcana +4, Deception +5
+senses: passive Perception 12
+lang: Low Gothic, High Gothic
+src: Navis Primer p124-127 (rogue psykers); Core Rulebook p379
+desc: An unsanctioned psyker on the run, power leaking from every pore.
+lore: The Imperium takes its psykers in the Black Ships, and many in the Expanse came here to escape them. Unsanctioned and untrained, these witches learn their power by trial and error, and the error is usually daemonic. Some sell their gifts to pirates and cartels; others become the prophets of cults. All of them are a disaster waiting to happen.
+tactics: The psyker uses its strongest power first. Each time it rolls a 1 on a d20 it risks Perils, so it is as dangerous to its allies as to the party.
+look: A haggard human rogue psyker in ragged travel robes, eyes blazing with blue-white warp fire, frost and lightning crawling up his arms, nosebleed, wild hair floating in a psychic aura.
+trait Perils of the Warp | When the psyker rolls a 1 on a d20, roll a d6. 1-3: it takes {2d10 psychic} damage. 4-5: each creature within 10 feet takes {2d6 force} damage. 6: a Lesser Daemon appears within 10 feet, hostile to everyone.
+act Multiattack | The psyker uses Smite twice.
+save Smite | DC 13 Dex | 3d8 lightning | half | One creature within 60 feet.
+save Psychic Scream (Recharge 5-6) | DC 13 Wis | 4d8 psychic | half | Each creature within 20 feet of the psyker. Creatures that fail also have the Frightened condition until the end of their next turn.
+bonus Warp Ward (1/Day) | The psyker gains 15 Temporary Hit Points.
+
+@chaos-sorcerer
+name: Chaos Sorcerer
+faction: chaos
+group: Sorcerers & Champions
+type: Medium humanoid (human, psyker)
+cr: 7
+ac: 15 (warded armour)
+hp: 110 (17d8+34)
+speed: 30 ft.
+abil: 11 14 14 18 14 19
+saves: Int +7, Wis +5, Cha +7
+skills: Arcana +10, Deception +7, Religion +7
+res: Psychic
+cimm: Charmed, Frightened
+senses: darkvision 60 ft., passive Perception 12
+lang: Low Gothic, High Gothic, Dark Tongue
+src: Fallen Suns p62; Edge of the Abyss p83-87 (Chaos sorcery, the Saynay sorcerer)
+desc: A practised servant of the dark gods, bargaining power from the warp one soul at a time.
+lore: Unlike a rogue psyker, a Chaos sorcerer has learned. Through forbidden texts, daemon pacts and blood sacrifice they have mastered rituals that bend reality. In the Expanse sorcerers serve reaver lords like Karrad Vall or lead their own cults, and they guard their secrets jealously. Their bodies show the price: an extra eye, a voice that echoes, skin that is not quite skin.
+tactics: The sorcerer opens with Warp Bolt on the biggest threat, wraps itself in Dark Shield and summons a daemon when its bodyguards fall.
+look: A sinister Chaos sorcerer in dark ornate robes over spiked armour, a horned crown and a staff topped with a screaming skull, crackling with violet and green warp fire, an unholy eight-pointed star symbol glowing behind him.
+trait Warded | The sorcerer has Advantage on saving throws against psychic powers and spells.
+act Multiattack | The sorcerer makes two attacks, using Force Staff or Warp Bolt in any combination.
+atk Force Staff | M +5 | 5 ft | 1d8+2 bludgeoning + 3d6 psychic |
+atk Warp Bolt | R +7 | 120 ft | 4d8 necrotic |
+save Doombolt (Recharge 5-6) | DC 15 Dex | 8d6 fire | half | A 20-foot radius sphere within 120 feet.
+act Summon Daemon (1/Day) | A Lesser Daemon, Bloodletter or Pink Horror appears within 30 feet and acts after the sorcerer.
+bonus Dark Shield (2/Day) | The sorcerer gains 20 Temporary Hit Points.
+
+@chaos-champion
+name: Reaver Champion
+faction: chaos
+group: Sorcerers & Champions
+type: Medium humanoid (human, mutated)
+cr: 6
+ac: 17 (carapace with spikes)
+hp: 119 (14d8+56)
+speed: 30 ft.
+abil: 19 13 18 10 12 14
+saves: Str +7, Con +7
+skills: Athletics +7, Intimidation +5
+res: Necrotic
+cimm: Frightened
+senses: darkvision 60 ft., passive Perception 11
+lang: Low Gothic, Dark Tongue
+src: Citadel of Skulls p55-58 (Drexus Skar, the Felthan twins); Fallen Suns p60-61 (Karrad Vall)
+desc: A favoured killer of a reaver lord, half-mutated, entirely loyal, utterly brutal.
+lore: Every reaver warband has its champions: veterans who have survived a hundred raids and earned the dark gods' notice. Their gifts show in horns, tusks and armour that has grown into their skin. They duel rivals for rank and lead the boarding assaults, and their lords reward them with the choicest slaves and weapons.
+tactics: The champion challenges the strongest warrior in the party, attacking only that creature unless others interfere.
+look: A hulking human Chaos champion in spiked black and brass carapace armour fused to his flesh, curling horns from his helm, a crackling power axe and a heavy bolt pistol, trophy skulls hanging from his belt.
+trait Mark of the Gods | Choose one when it appears. Khorne: extra {1d6 slashing} damage on melee hits. Nurgle: resistance to Bludgeoning, Piercing and Slashing damage. Slaanesh: +2 AC and it can't be Charmed. Tzeentch: once per round, impose Disadvantage on a ranged attack against it.
+act Multiattack | The champion makes three Power Axe attacks, or two Power Axe attacks and one Bolt Pistol attack.
+atk Power Axe | M +7 | 5 ft | 1d10+4 slashing + 1d8 force |
+atk Bolt Pistol | R +4 | 40/120 ft | 2d4+1 piercing + 1d6 fire |
+react Challenge Accepted | When a creature within 5 feet hits the champion, it makes one Power Axe attack against that creature.
+
+@chaos-space-marine
+name: Chaos Space Marine
+faction: chaos
+group: Heretic Astartes
+type: Medium humanoid (astartes)
+cr: 9
+ac: 19 (power armour)
+hp: 152 (16d8+80)
+speed: 30 ft.
+abil: 21 14 20 12 13 14
+saves: Str +9, Con +9, Wis +5
+skills: Athletics +9, Intimidation +6, Perception +5
+res: Necrotic
+cimm: Frightened
+senses: darkvision 60 ft., passive Perception 15
+lang: Low Gothic, Dark Tongue
+src: Wider 40k lore (fits the Word Bearers of the Beyond the Maw draft)
+desc: A traitor Astartes in ancient corrupted power armour, ten thousand years of hate in a single warrior.
+lore: Chaos Space Marines are Astartes who betrayed the Emperor, some during the Horus Heresy ten millennia ago and others since. They are everything a loyal Space Marine is, and worse: genetically engineered super-soldiers in ancient power armour, warped by long service to the Ruinous Powers. A single one aboard a voidship is a crisis. A squad is a massacre.
+tactics: The traitor advances through fire, bolting the most dangerous target, then closes with a chainsword. It enjoys terror and prefers to leave survivors to spread it.
+look: A massive Chaos Space Marine in ancient spiked crimson and black power armour etched with blasphemous scripture, a horned helm with glowing red eye lenses, firing a boltgun with a chainsword in the other hand, skull trophies chained to his armour.
+trait Superhuman Physiology | The marine has Advantage on saving throws against being Poisoned, Stunned or knocked Prone.
+trait Hatred Eternal | The marine deals an extra {1d8} damage with weapon attacks against any creature wearing an Imperial sigil.
+act Multiattack | The marine makes two Chainsword attacks and one Boltgun attack, or three Boltgun attacks.
+atk Chainsword | M +9 | 5 ft | 1d8+5 slashing + 1d6 slashing |
+atk Boltgun | R +6 | 120/360 ft | 2d6+2 piercing + 1d8 fire |
+save Frag Grenade (1/Day) | DC 16 Dex | 4d6 piercing | half | 15-foot radius sphere within 60 feet.
+
+@chaos-dark-apostle
+name: Dark Apostle
+faction: chaos
+group: Heretic Astartes
+type: Medium humanoid (astartes, psyker)
+cr: 14
+ac: 20 (ornate power armour)
+hp: 230 (20d8+140)
+speed: 30 ft.
+abil: 22 12 24 16 16 22
+saves: Str +11, Con +12, Wis +8, Cha +11
+skills: Intimidation +11, Religion +8, Persuasion +11
+res: Necrotic, Psychic
+cimm: Charmed, Frightened
+senses: darkvision 60 ft., passive Perception 13
+lang: Low Gothic, High Gothic, Dark Tongue
+src: Wider 40k lore (Word Bearers Dark Apostle, the Beyond the Maw draft)
+desc: A traitor-priest of the Word Bearers whose sermons tear holes in reality.
+lore: Dark Apostles are the preachers of the Word Bearers Legion, the first of the Astartes to embrace Chaos as a faith. Every battle is a sermon and every slaughter a prayer. Their crozius maces burn with dark blessings, and they bind daemons, convert worlds and raise Chaos cults across the Expanse. Where a Dark Apostle walks, the warp follows.
+tactics: The Apostle preaches from behind its marines, buffing them with Dark Zealotry, then wades in with its crozius. Its lair actions shake reality. A campaign-arc boss.
+look: An imposing Word Bearers Dark Apostle Chaos Space Marine in crimson power armour covered in scrolls of blasphemous scripture, a skull-faced helm, a massive spiked crozius mace burning with dark fire, a tattered book chained to his belt, preaching mid-gesture.
+trait Dark Zealotry | Chaos allies within 60 feet that can hear the Apostle have Advantage on attack rolls and immunity to the Frightened condition.
+lres 3
+act Multiattack | The Apostle makes three Accursed Crozius attacks, or two and uses Profane Litany.
+atk Accursed Crozius | M +11 | 5 ft | 2d10+6 bludgeoning + 3d8 necrotic |
+atk Bolt Pistol | R +6 | 40/120 ft | 2d4+1 piercing + 1d6 fire |
+save Profane Litany | DC 19 Wis | 6d8 psychic | half | Each enemy within 30 feet that can hear the Apostle. Creatures that fail also have the Frightened condition until the end of their next turn.
+act Benediction of Darkness (1/Day) | Two Lesser Daemons or one Bloodletter squad (three Bloodletters) burst out of the warp within 60 feet.
+legendary 3 | Legendary Action Uses: 3 (4 in its lair). Immediately after another creature's turn, the Apostle can expend a use to take one of the following actions. It regains all expended uses at the start of each of its turns.
+leg Sermon | One Chaos ally within 60 feet makes one attack using its Reaction.
+leg Crozius | The Apostle makes one Accursed Crozius attack.
+leg Unholy Fervour (Costs 2) | The Apostle regains {3d10} Hit Points and ends one condition on itself.
+lair The Warp Answers | On initiative count 20, choose one: a 20-foot radius within 120 feet becomes Difficult Terrain of grasping hands until the next count 20; or each enemy in the lair makes a DC 16 Wisdom save or takes {3d6 psychic} damage; or a dead creature in the lair rises as a Lesser Daemon.

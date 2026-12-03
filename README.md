@@ -14,3 +14,5 @@ Single-file app (`index.html`). Without a party, characters save in the browser.
 Live site: https://wooleycactus.github.io/DND-Warhammer/
 Player guide: https://wooleycactus.github.io/DND-Warhammer/guide.html
 Battle map: https://wooleycactus.github.io/DND-Warhammer/map.html
+
+- Bestiary (GM Codex → Bestiary, and the map's Add enemies picker): monsters live in `tools/bestiary/*.txt` (one block per monster: lore, tactics, full 5e 2024 stat block). Run `python3 tools/bestiary/build.py` to rebuild `bestiary-data.js` and `tools/bestiary/monster-portrait-prompts.csv`. Portraits go in the Supabase bucket `monster-images` as `<id>.png`.

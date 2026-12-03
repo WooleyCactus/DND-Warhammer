@@ -1,0 +1,479 @@
+@eldar-corsair
+name: Eldar Corsair
+faction: eldar
+group: Corsairs & Guardians
+type: Medium humanoid (aeldari)
+cr: 2
+ac: 16 (mesh armour)
+hp: 36 (8d8)
+speed: 35 ft.
+abil: 11 18 10 13 12 14
+saves: Dex +6
+skills: Acrobatics +6, Perception +3, Stealth +6
+senses: darkvision 60 ft., passive Perception 13
+lang: Aeldari, Low Gothic
+src: Koronus Bestiary p62; Core Rulebook p378; Edge of the Abyss p59 (Twilight Swords)
+desc: A flamboyant Aeldari pirate, fast, arrogant and very good with a shuriken pistol.
+lore: Corsairs are Aeldari who have fled the rigid paths of their craftworlds to live for thrills and plunder among the stars. They dress in bright, mismatched finery, decorate their armour with trophies and carry the finest weapons their kind can make. In the Koronus Expanse corsair bands such as the Twilight Swords and the Crow Spirits raid Imperial shipping, vanish into the webway and treat mankind as an infestation to be culled for sport.
+tactics: Corsairs strike first, from range and cover, then withdraw before the enemy can close. They target officers and psykers. A band that loses its prince scatters rather than die for nothing.
+look: A slender, elegant Aeldari corsair pirate in sleek dark-blue mesh armour with a tall crested helm, flowing ragged cloak with trophies, a shuriken pistol and a curved power-bladed sword, arrogant pose.
+trait Battle Focus | The corsair can take the Dash action as a Bonus Action, and it doesn't provoke Opportunity Attacks when it moves out of an enemy's reach if it attacked that enemy this turn.
+act Multiattack | The corsair makes two attacks, using Shuriken Pistol or Xenos Blade in any combination.
+atk Shuriken Pistol | R +6 | 40/120 ft | 1d8+4 slashing | On a critical hit, the target also takes {2d6 slashing} damage (rending).
+atk Xenos Blade | M +6 | 5 ft | 1d8+4 slashing |
+react Fade | When an attacker the corsair can see hits it, the corsair takes half the damage and moves 10 feet without provoking Opportunity Attacks (only if it has its Speed left).
+
+@eldar-guardian
+name: Guardian
+faction: eldar
+group: Corsairs & Guardians
+type: Medium humanoid (aeldari)
+cr: 1
+ac: 15 (mesh armour)
+hp: 27 (6d8)
+speed: 35 ft.
+abil: 10 16 10 12 12 11
+skills: Perception +3
+senses: darkvision 60 ft., passive Perception 13
+lang: Aeldari
+src: Koronus Bestiary p62
+desc: A craftworld citizen-soldier, artist or poet by day, deadly shot by night.
+lore: Every craftworld Aeldari spends part of a very long life on the Path of the Warrior, but in times of need all of them take up arms as Guardians. They are not the elite of their race, but they fight in disciplined squads with shuriken catapults that shred flesh, and they move with a grace no human can match. Craftworld Kaelor's Guardians watch over the maiden worlds and ancient sites of the Expanse.
+tactics: Guardians fight as a squad, keeping 60 feet or more from the enemy and focusing fire on one target at a time. They retreat behind their Aspect Warriors when the enemy closes.
+look: A slim Aeldari guardian soldier in sleek bone-white and blue mesh armour with a smooth domed helmet with glowing lenses, holding a long elegant shuriken catapult, a spirit stone gem on the chest.
+trait Battle Focus | The guardian can take the Dash action as a Bonus Action.
+atk Shuriken Catapult | R +5 | 90/270 ft | 1d10+3 slashing | Burst: instead, the guardian can make the attack against two targets within 10 feet of each other, at Disadvantage.
+atk Power Blade | M +5 | 5 ft | 1d6+3 slashing |
+
+@eldar-ranger
+name: Eldar Ranger
+faction: eldar
+group: Corsairs & Guardians
+type: Medium humanoid (aeldari)
+cr: 3
+ac: 15 (mesh armour)
+hp: 49 (11d8)
+speed: 35 ft.
+abil: 10 18 10 13 16 11
+saves: Dex +6, Wis +5
+skills: Perception +7, Stealth +8, Survival +5
+senses: darkvision 60 ft., passive Perception 17
+lang: Aeldari, Low Gothic
+src: Converted from Eldar lore (Koronus Bestiary Eldar chapter)
+desc: A cloaked Aeldari wanderer whose long rifle can find a man's eye at a mile.
+lore: Rangers are Aeldari who have left their craftworlds to wander the galaxy, scouting ahead of warhosts and watching for threats. Their chameleoline cloaks blend into any background and their long rifles fire a needle of laser light that can pick out a single weak point. Many a Rogue Trader explorer on a maiden world has died without ever seeing who shot him.
+tactics: Rangers never stand in the open. They fire once, then use Bonus Actions to Hide again, moving between firing positions.
+look: An Aeldari ranger in a long tattered chameleoline cloak that shimmers into its surroundings, hood and breathing mask, aiming an extremely long elegant sniper long rifle.
+trait Chameleoline Cloak | The ranger can take the Hide action as a Bonus Action, even when only lightly obscured, and has Advantage on Dexterity (Stealth) checks.
+trait Marksman | The ranger's ranged attacks score a critical hit on a roll of 19 or 20.
+atk Ranger Long Rifle | R +8 | 150/600 ft | 1d12+4 radiant | If the ranger had Advantage, the target takes an extra {2d6 radiant} damage.
+atk Shuriken Pistol | R +6 | 40/120 ft | 1d8+4 slashing |
+
+@eldar-dark-reaper
+name: Dark Reaper
+faction: eldar
+group: Aspect Warriors
+type: Medium humanoid (aeldari)
+cr: 5
+ac: 17 (aspect armour)
+hp: 78 (12d8+24)
+speed: 30 ft.
+abil: 12 18 14 13 15 12
+saves: Dex +7, Wis +5
+skills: Perception +5
+senses: darkvision 60 ft., passive Perception 15
+lang: Aeldari
+src: Koronus Bestiary p50
+desc: An Aspect Warrior of the Destroyer, whose missile launcher never seems to miss.
+lore: Dark Reapers walk the aspect of Khaine as the Destroyer. Their heavy black armour is fitted with targeting systems and stabilisers, and their reaper launchers fire salvo after salvo of armour-piercing missiles. Their shrines are grim and silent; the warriors who serve there are said to come closest to losing themselves forever on the Path of the Warrior.
+tactics: Reapers take a high position and stay there. They fire every turn and never move into melee. Destroy their line of sight or rush them.
+look: An Aeldari Dark Reaper aspect warrior in heavy black and bone segmented armour with a sinister skull-like helm with tall crest and glowing red lenses, aiming a long heavy reaper missile launcher with a targeting rangefinder.
+trait Inescapable Accuracy | The Dark Reaper's ranged attacks ignore Half Cover and Three-Quarters Cover, and it doesn't have Disadvantage on attacks against flying or fast-moving targets.
+act Multiattack | The Dark Reaper makes two Reaper Launcher attacks.
+atk Reaper Launcher | R +7 | 150/600 ft | 2d10+4 piercing |
+save Starshot Missile (Recharge 5-6) | DC 15 Dex | 6d6 force | half | The missile bursts in a 10-foot radius sphere within 150 feet.
+
+@eldar-fire-dragon
+name: Fire Dragon
+faction: eldar
+group: Aspect Warriors
+type: Medium humanoid (aeldari)
+cr: 5
+ac: 17 (aspect armour)
+hp: 71 (11d8+22)
+speed: 35 ft.
+abil: 12 17 14 13 13 12
+saves: Dex +6, Con +5
+skills: Athletics +4
+res: Fire
+senses: darkvision 60 ft., passive Perception 11
+lang: Aeldari
+src: Koronus Bestiary p51
+desc: An Aspect Warrior of the Destroyer whose fusion gun turns tanks to slag.
+lore: Fire Dragons embody the war god's love of destruction. They wear red and gold dragon-scaled armour and carry fusion guns: short-ranged, terrifying weapons that turn armour, bulkheads and Astartes alike to molten slag. They are the hammer a warhost brings for its hardest targets, and they relish the work.
+tactics: Fire Dragons close fast to 20 feet of the most heavily armoured target and fire. Their melta bombs open doors and vehicles.
+look: An Aeldari Fire Dragon aspect warrior in red, orange and gold scaled dragon-like armour with a crested helm and glowing eyes, firing a stubby fusion gun shimmering with heat, smoke rising.
+trait Battle Focus | The Fire Dragon can take the Dash action as a Bonus Action.
+trait Tank Hunter | The Fire Dragon's attacks deal double damage to objects and structures, and it has Advantage on attack rolls against vehicles and constructs.
+act Multiattack | The Fire Dragon makes two attacks with its Fusion Gun, or one with its Fusion Gun and one with its Power Blade.
+atk Fusion Gun | R +6 | 20/40 ft | 4d8 fire | If the target is within 10 feet, it takes an extra {2d8 fire} damage.
+atk Power Blade | M +6 | 5 ft | 1d6+3 slashing |
+act Melta Bomb (1/Day) | The Fire Dragon attaches a bomb to an object, structure or vehicle within 5 feet; at the end of its next turn the bomb deals {10d8 fire} damage to it.
+
+@eldar-howling-banshee
+name: Howling Banshee
+faction: eldar
+group: Aspect Warriors
+type: Medium humanoid (aeldari)
+cr: 5
+ac: 17 (aspect armour)
+hp: 71 (13d8+13)
+speed: 40 ft.
+abil: 12 20 12 12 14 14
+saves: Dex +8, Wis +5
+skills: Acrobatics +8, Athletics +4
+senses: darkvision 60 ft., passive Perception 12
+lang: Aeldari
+src: Koronus Bestiary p52
+desc: A screaming, leaping Aspect Warrior whose cry paralyses her prey.
+lore: Howling Banshees take their name from the Aeldari spirit whose wail heralds death. Their mask amplifiers turn a war cry into a psychosonic shriek that locks the nervous system of anyone who hears it, and before the victim can move again a power sword has cut them apart. They are swift, merciless and usually upon the enemy before it fires a shot.
+tactics: Banshees close at full speed, scream as they arrive to lock down a cluster of enemies, then cut down the stunned ones. They retreat to cover once their scream is spent.
+look: An agile Aeldari Howling Banshee in sleek bone-white and red aspect armour with a long flowing plume of hair from a screaming-mask helm, leaping mid-air with a curved power sword and shuriken pistol.
+trait Acrobatic | The Banshee doesn't provoke Opportunity Attacks, and difficult terrain doesn't cost it extra movement.
+act Multiattack | The Banshee makes three Power Sword attacks, or two Power Sword attacks and one Shuriken Pistol attack.
+atk Power Sword | M +8 | 5 ft | 1d8+5 slashing + 1d6 force |
+atk Shuriken Pistol | R +8 | 40/120 ft | 1d8+5 slashing |
+save Banshee Mask (Recharge 5-6) | DC 15 Con | 3d6 thunder | - | Each creature of the Banshee's choice within 15 feet makes the save. On a failure it takes the damage and has the Stunned condition until the end of the Banshee's next turn. On a success it takes half damage only.
+
+@eldar-striking-scorpion
+name: Striking Scorpion
+faction: eldar
+group: Aspect Warriors
+type: Medium humanoid (aeldari)
+cr: 5
+ac: 17 (aspect armour)
+hp: 82 (11d8+33)
+speed: 35 ft.
+abil: 16 18 16 12 14 10
+saves: Dex +7, Con +6
+skills: Stealth +10, Perception +5
+senses: darkvision 60 ft., passive Perception 15
+lang: Aeldari
+src: Koronus Bestiary p54
+desc: A green-armoured Aspect Warrior who stalks from the shadows, mandiblasters spitting.
+lore: Striking Scorpions are the Aeldari's ambushers. Their heavy green armour is far quieter than it looks, and their helmets carry mandiblasters: tiny lasers that fire a stinging blast into the face of anyone they close with. They creep unseen through jungle, ruin and void-ship ducts, then strike with chainsword and pistol from a direction no one was watching.
+tactics: Scorpions begin Hidden, close to melee in one move and attack with surprise. They fight to the death in melee, never at range.
+look: A heavily armoured Aeldari Striking Scorpion warrior in deep green segmented armour with a scorpion-tail plumed helm and fanged mandiblaster pods on the face, crouching with a sleek scorpion chainsword.
+trait Shadow Strike | The Scorpion has Advantage on Dexterity (Stealth) checks in dim light or darkness. If it attacks while Hidden, its first hit that turn deals an extra {3d6} damage.
+act Multiattack | The Scorpion makes two Scorpion Chainsword attacks and fires its Mandiblasters.
+atk Scorpion Chainsword | M +7 | 5 ft | 1d10+4 slashing | On a critical hit, the target takes an extra {1d10 slashing} damage.
+save Mandiblasters | DC 14 Dex | 2d6 lightning | - | One creature within 5 feet makes the save or takes the damage.
+atk Shuriken Pistol | R +7 | 40/120 ft | 1d8+4 slashing |
+
+@eldar-warp-spider
+name: Warp Spider
+faction: eldar
+group: Aspect Warriors
+type: Medium humanoid (aeldari)
+cr: 5
+ac: 17 (aspect armour)
+hp: 71 (13d8+13)
+speed: 35 ft.
+abil: 11 18 12 14 14 10
+saves: Dex +7, Wis +5
+skills: Perception +5, Acrobatics +7
+senses: darkvision 60 ft., passive Perception 15
+lang: Aeldari
+src: Koronus Bestiary p56
+desc: An Aspect Warrior who blinks through the warp and nets foes in monofilament.
+lore: The Warp Spider shrine guards the infinity circuit of its craftworld from warp intrusion, and its warriors wear jump generators that hurl them through the warp in short, dangerous hops. Their death spinners spit a cloud of monofilament wire that slices through flesh as it tangles. Few Aspect Warriors take greater risks; a jump gone wrong leaves nothing behind.
+tactics: Warp Spiders appear behind the enemy line, net a group with their death spinners and vanish before the reply comes.
+look: An Aeldari Warp Spider aspect warrior in dark red and black armour with a spider-themed helm with many lenses, a backpack warp jump generator crackling with blue energy, firing a death spinner spraying glittering monofilament.
+trait Warp Jump | On its turn, the Warp Spider can teleport up to 40 feet to an unoccupied space it can see, as part of its move. When it does, roll a d20: on a 1 it is lost in the warp until the end of the encounter.
+act Multiattack | The Warp Spider makes two Death Spinner attacks.
+atk Death Spinner | R +7 | 30/90 ft | 2d8+4 slashing | The target has its Speed reduced by 10 feet until the start of the Warp Spider's next turn.
+save Spinner Web (Recharge 5-6) | DC 15 Dex | 4d8 slashing | half | A 15-foot cube within 30 feet. Creatures that fail also have the Restrained condition (escape DC 15) as monofilament wraps them.
+bonus Flickerjump | When the Warp Spider is hit by an attack, it can use this after the attack to teleport 15 feet. (Usable as a Bonus Action on its next turn only once per round.)
+
+@eldar-swooping-hawk
+name: Swooping Hawk
+faction: eldar
+group: Aspect Warriors
+type: Medium humanoid (aeldari)
+cr: 4
+ac: 16 (aspect armour)
+hp: 60 (11d8+11)
+speed: 30 ft., fly 60 ft.
+abil: 10 18 12 12 14 11
+saves: Dex +6
+skills: Perception +4, Acrobatics +6
+senses: darkvision 60 ft., passive Perception 14
+lang: Aeldari
+src: Koronus Bestiary p55
+desc: A winged Aspect Warrior who rains grenades from above.
+lore: Swooping Hawks fight on shimmering feathered wings, wheeling high over the battlefield and dropping grenade packs on the enemy as they pass. Their lasblasters are light and fast, and the warriors can soar into the upper atmosphere and drop back like falling stars. In the Expanse they are used to scout ahead of corsair raids.
+tactics: Hawks fly over the enemy, dropping grenades, and land only out of melee reach. They focus on enemies without ranged weapons.
+look: An Aeldari Swooping Hawk aspect warrior in blue and grey armour with a beaked helm and huge shimmering wings of glowing feather-like vanes spread wide, firing a slender lasblaster in flight.
+trait Flyby | The Hawk doesn't provoke Opportunity Attacks when it flies out of an enemy's reach.
+act Multiattack | The Hawk makes two Lasblaster attacks.
+atk Lasblaster | R +6 | 80/240 ft | 1d8+4 radiant |
+save Grenade Pack | DC 14 Dex | 3d6 fire | half | As part of its move, the Hawk drops grenades on a 10-foot radius area it flies over.
+
+@eldar-shadow-spectre
+name: Shadow Spectre
+faction: eldar
+group: Aspect Warriors
+type: Medium humanoid (aeldari)
+cr: 6
+ac: 17 (aspect armour, holo-field)
+hp: 84 (13d8+26)
+speed: 30 ft., fly 40 ft. (hover)
+abil: 11 18 14 13 14 11
+saves: Dex +7, Wis +5
+skills: Stealth +10, Perception +5
+senses: darkvision 60 ft., passive Perception 15
+lang: Aeldari
+src: Koronus Bestiary p53
+desc: A ghostly Aspect Warrior of a lost shrine, whose prism rifles merge into one beam.
+lore: The Shadow Spectres are an Aspect thought nearly extinct, the last of a shrine that came from the dead craftworld Altansar. They fly on jet packs inside holo-fields that smear their outline into a ghostly blur, and their prism rifles can be linked to focus one devastating beam. Sightings in the Expanse are rare and fearful.
+tactics: Spectres hover at the edge of sight and link their rifles on the toughest target: each Spectre that uses Ghostlight on the same creature adds to the damage.
+look: An Aeldari Shadow Spectre aspect warrior in pale ghostly grey armour, half transparent and blurred by a shimmering holo-field, floating on a small jetpack, aiming a crystalline prism rifle with a glowing beam.
+trait Holo-field | Attack rolls against the Spectre have Disadvantage unless the attacker is within 10 feet of it or can see invisible creatures.
+atk Prism Rifle | R +7 | 120/480 ft | 2d8+4 radiant |
+act Ghostlight | The Spectre fires a merged beam at one target within 300 feet: {4d8 radiant} damage, no attack roll, if every Shadow Spectre that uses Ghostlight this round targets the same creature (add 2d8 for each extra Spectre). The target can make a DC 15 Dexterity save for half damage.
+
+@eldar-autarch
+name: Autarch
+faction: eldar
+group: Aspect Warriors
+type: Medium humanoid (aeldari)
+cr: 10
+ac: 19 (master aspect armour, forceshield)
+hp: 150 (20d8+60)
+speed: 40 ft., fly 60 ft. (swooping hawk wings)
+abil: 14 22 16 18 18 18
+saves: Dex +10, Wis +8, Cha +8
+skills: Acrobatics +10, Insight +8, Perception +8
+cimm: Frightened
+senses: darkvision 60 ft., passive Perception 18
+lang: Aeldari, Low Gothic
+src: Koronus Bestiary p60
+desc: A master of many Aspects who commands the warhost with perfect, cold foresight.
+lore: An Autarch is an Aeldari who has walked many Aspect paths and emerged a supreme war leader, able to draw on the skills of each shrine. They carry relic weapons, personal forceshields and the wings or jump generators of whichever Aspect suits the battle. Autarchs plan in lifetimes; when one appears in person, something on that world matters very much to the Aeldari.
+tactics: The Autarch strikes where the battle is turning, using legendary actions to redirect its warriors and a forceshield to shrug off the first deadly shot.
+look: An imposing Aeldari Autarch war-leader in ornate multi-coloured master aspect armour with a towering crest and banner, glowing forceshield, swooping hawk wings, wielding a gleaming power sword and a fusion pistol.
+trait Path of Command | Aeldari allies within 60 feet of the Autarch add a d4 to attack rolls and saving throws.
+trait Personal Forceshield (3/Day) | When the Autarch is hit by an attack, it can make the attack miss instead.
+lres 2
+act Multiattack | The Autarch makes three attacks, using Laser Lance, Fusion Pistol or Power Sword in any combination.
+atk Laser Lance | M +10 | 10 ft | 2d8+6 piercing + 2d6 radiant |
+atk Power Sword | M +10 | 5 ft | 1d8+6 slashing + 2d6 force |
+atk Fusion Pistol | R +10 | 20/40 ft | 4d8 fire |
+legendary 3 | Legendary Action Uses: 3. Immediately after another creature's turn, the Autarch can expend a use to take one of the following actions. It regains all expended uses at the start of each of its turns.
+leg Redeploy | One Aeldari ally within 60 feet moves up to its Speed without provoking Opportunity Attacks.
+leg Strike | The Autarch makes one attack.
+leg Foreseen (Costs 2) | Until the start of its next turn, the next attack roll against the Autarch has Disadvantage, and it flies up to half its fly speed.
+
+@eldar-warlock
+name: Warlock
+faction: eldar
+group: Seers & Psykers
+type: Medium humanoid (aeldari, psyker)
+cr: 6
+ac: 15 (rune armour)
+hp: 91 (14d8+28)
+speed: 35 ft.
+abil: 11 16 14 16 18 15
+saves: Wis +7, Cha +5
+skills: Arcana +6, Insight +7, Perception +7
+senses: darkvision 60 ft., passive Perception 17
+lang: Aeldari, Low Gothic
+src: Navis Primer p121-135 (Eldar psychic adversaries)
+desc: A battle-psyker of the craftworld, witch-blade in hand and rune armour humming.
+lore: Warlocks are seers who walk the Path of the Warrior, using their psychic gifts in battle. Their rune armour hums with protective wards and their witchblades cut through armour as if it were silk. They lead Guardian squads and turn their minds to blinding, protecting or destroying as the battle requires.
+tactics: The Warlock fights alongside Guardians, shielding them with Conceal or Embolden and cutting down anyone who reaches the squad.
+look: An Aeldari warlock psyker in flowing robes over sleek rune armour, glowing runes orbiting his head, a tall ornate helm, wielding a long glowing witchblade crackling with psychic blue energy.
+trait Rune Armour | The Warlock has Advantage on saving throws against spells and psychic powers.
+act Multiattack | The Warlock makes two Witchblade attacks, or uses Destructor and makes one Witchblade attack.
+atk Witchblade | M +6 | 5 ft | 1d8+3 slashing + 2d8 psychic |
+save Destructor | DC 15 Dex | 4d8 fire | half | A 30-foot cone of psychic fire.
+save Mind War (Recharge 5-6) | DC 15 Wis | 6d6 psychic | half | One creature within 60 feet. On a failure it also has the Stunned condition until the end of its next turn.
+bonus Embolden | One Aeldari ally within 30 feet gains 10 Temporary Hit Points and has Advantage on its next attack.
+
+@eldar-farseer
+name: Farseer
+faction: eldar
+group: Seers & Psykers
+type: Medium humanoid (aeldari, psyker)
+cr: 12
+ac: 17 (ghosthelm, rune armour)
+hp: 168 (24d8+60)
+speed: 35 ft.
+abil: 11 16 16 20 22 18
+saves: Int +10, Wis +11, Cha +9
+skills: Arcana +10, History +10, Insight +11, Perception +11
+cimm: Charmed, Frightened
+senses: truesight 30 ft., darkvision 60 ft., passive Perception 21
+lang: all, telepathy 120 ft.
+src: Fallen Suns p63 (Farseer Caille); Navis Primer p130
+desc: An ancient seer who reads the skeins of fate and nudges them toward Aeldari survival.
+lore: Farseers have walked the Path of the Seer for centuries, reading the branching futures and steering their craftworld through them. They see battles before they happen and arrange for their foes to stand exactly where the killing blow will fall. They are profoundly dangerous and profoundly tired; many slowly crystallise into living statues in their craftworld's dome of crystal seers. Farseer Caille watches Lu'Nasad.
+tactics: The Farseer stays behind its bodyguard, using Doom on the strongest foe and Fortune on its champion. Its legendary actions let it react to every turn, making it hard to ambush.
+look: An ancient Aeldari Farseer in flowing robes of white and deep blue, a tall ornate ghosthelm, glowing runes of fate spinning around one hand, holding a long singing spear and a witchblade, ethereal and regal.
+trait Foreseen | The Farseer can't be surprised, and attack rolls against it can't have Advantage.
+trait Ghosthelm | When the Farseer fails a saving throw against a psychic or warp effect, it can make the power fizzle instead (once per round).
+lres 3
+act Multiattack | The Farseer makes two Singing Spear attacks, or uses Mind War and makes one Singing Spear attack.
+atk Singing Spear | MR +9 | 10 ft or 60/120 ft | 1d10+3 piercing + 4d8 psychic | When thrown, the spear returns to the Farseer's hand.
+save Mind War | DC 19 Wis | 8d8 psychic | half | One creature within 120 feet. On a failure it also has the Stunned condition until the end of its next turn.
+save Eldritch Storm (Recharge 5-6) | DC 19 Dex | 10d6 lightning | half | A 20-foot radius sphere within 150 feet. Creatures that fail are pushed 15 feet and knocked Prone.
+bonus Doom | One creature within 120 feet: until the start of the Farseer's next turn, attacks against it have Advantage and it can't regain Hit Points.
+legendary 3 | Legendary Action Uses: 3. Immediately after another creature's turn, the Farseer can expend a use to take one of the following actions. It regains all expended uses at the start of each of its turns.
+leg Fortune | One ally within 60 feet: the next attack against it this round misses.
+leg Glimpse the Strand | The Farseer moves up to half its Speed, or makes the creature that just acted reroll one d20 it rolled this turn (the GM uses the new roll).
+leg Mind Spike (Costs 2) | One creature within 60 feet takes {3d8 psychic} damage (DC 19 Wis save for half).
+
+@eldar-void-dreamer
+name: Corsair Void Dreamer
+faction: eldar
+group: Seers & Psykers
+type: Medium humanoid (aeldari, psyker)
+cr: 7
+ac: 15 (mesh armour, psychic wards)
+hp: 104 (16d8+32)
+speed: 35 ft.
+abil: 10 16 14 16 14 20
+saves: Wis +6, Cha +9
+skills: Arcana +7, Deception +9, Perception +6
+senses: darkvision 60 ft., passive Perception 16
+lang: Aeldari, Low Gothic, telepathy 60 ft.
+src: Navis Primer p135
+desc: A corsair psyker whose unbound mind pulls nightmares out of the warp.
+lore: Void Dreamers are corsair psykers who never walked the disciplined Path of the Seer. Their gifts are raw and reckless: they bend the void around their ships, hide raiders in shadow and pull horrors from the warp. Corsair princes keep one aboard to steer their vessels through warp-storms no human Navigator would touch.
+tactics: The Void Dreamer opens with Nightmare Shroud to frighten the enemy line, then picks off anyone who resists with Warp Lance. It flees through a Void Rift when badly hurt.
+look: A slender Aeldari corsair psyker with wild white hair and swirling void-black robes full of stars, eyes glowing violet, dark warp energy and ghostly screaming faces swirling from outstretched hands.
+trait Unbound Mind | When the Void Dreamer rolls a 1 on any d20, warp energy lashes out: each creature within 10 feet, including the Dreamer, takes {2d6 psychic} damage.
+act Multiattack | The Void Dreamer uses Warp Lance twice.
+save Warp Lance | DC 17 Con | 4d8 necrotic | half | One creature within 90 feet.
+save Nightmare Shroud (Recharge 5-6) | DC 17 Wis | 6d6 psychic | half | Each enemy in a 30-foot radius within 90 feet. Creatures that fail also have the Frightened condition for 1 minute (save ends at the end of each of its turns).
+bonus Void Rift (1/Day) | The Dreamer and up to two allies within 10 feet teleport up to 300 feet to places it has seen.
+
+@eldar-wraithguard
+name: Wraithguard
+faction: eldar
+group: Wraith Constructs
+type: Large construct (aeldari)
+cr: 7
+ac: 18 (wraithbone)
+hp: 126 (12d10+60)
+speed: 25 ft.
+abil: 20 10 20 3 12 6
+saves: Con +8, Wis +4
+res: Necrotic; Bludgeoning, Piercing, Slashing
+imm: Poison, Psychic
+cimm: Charmed, Exhaustion, Frightened, Poisoned
+senses: darkvision 60 ft., passive Perception 11
+lang: understands Aeldari but can't speak
+src: Koronus Bestiary p57; Fallen Suns p66 (Corrupt Wraithguard)
+desc: A towering wraithbone body animated by the soul of a dead Aeldari warrior.
+lore: When the Aeldari are desperate, they wake their dead. The soul of a fallen warrior is drawn from its spirit stone into a wraithbone body, a silent giant armed with a wraithcannon that tears holes in reality itself. Wraithguard are slow and dreamlike, struggling to perceive the living world without a seer to guide them. On the ruin of Lu'Nasad they are found corrupted, their souls screaming.
+tactics: Wraithguard advance steadily on the nearest enemy and fire point-blank. Without an Aeldari psyker in sight they may stall: each turn roll a d6, and on a 1 they do nothing.
+look: A tall, slender Aeldari wraithguard construct of smooth bone-white wraithbone with a blank featureless crested helm and a glowing spirit stone in the forehead, levelling a bulky wraithcannon crackling with warp energy.
+trait Wraithsight | If no friendly Aeldari psyker within 120 feet can see the Wraithguard at the start of its turn, roll a d6. On a 1, it can't take actions or move this turn.
+act Multiattack | The Wraithguard makes two Wraithbone Fist attacks, or one Wraithcannon attack and one Fist attack.
+atk Wraithbone Fist | M +8 | 5 ft | 2d8+5 bludgeoning |
+atk Wraithcannon | R +5 | 60 ft | 6d8 force | On a critical hit, or if the target is reduced to 0 Hit Points, the target is torn into the warp: it is gone (a Medium or smaller creature dies outright).
+
+@eldar-wraithlord
+name: Wraithlord
+faction: eldar
+group: Wraith Constructs
+type: Huge construct (aeldari)
+cr: 12
+ac: 19 (wraithbone)
+hp: 230 (20d12+100)
+speed: 30 ft.
+abil: 26 10 21 3 14 6
+saves: Str +12, Con +9, Wis +6
+res: Necrotic; Bludgeoning, Piercing, Slashing
+imm: Poison, Psychic
+cimm: Charmed, Exhaustion, Frightened, Paralyzed, Poisoned
+senses: darkvision 60 ft., passive Perception 12
+lang: understands Aeldari but can't speak
+src: Koronus Bestiary p58
+desc: A wraithbone giant twice the height of a man, carrying the soul of an ancient hero.
+lore: Wraithlords are the greatest of the wraith constructs regularly fielded by the Aeldari: walking monuments of wraithbone housing the soul of a legendary warrior. They carry a ghostglaive or heavy weapons on their shoulders and stride through gunfire that would stop a tank. Their souls are old and slow to rage, but once roused they are relentless.
+tactics: The Wraithlord walks through the enemy line, crushing heavy infantry with its fists and pinning the rest with its flamers and shuriken cannon.
+look: A towering Huge Aeldari Wraithlord walker of smooth bone-white wraithbone with a tall crested head and glowing spirit stone, wielding a giant glowing ghostglaive sword, a shuriken cannon on one shoulder.
+trait Wraithsight | If no friendly Aeldari psyker within 120 feet can see the Wraithlord at the start of its turn, roll a d6. On a 1, it can take only one action this turn and can't move.
+trait Siege Monster | The Wraithlord deals double damage to objects and structures.
+lres 1
+act Multiattack | The Wraithlord makes two Ghostglaive or Fist attacks and one Shuriken Cannon attack, or uses Flamers.
+atk Ghostglaive | M +12 | 15 ft | 3d10+8 slashing + 2d6 force |
+atk Wraithbone Fist | M +12 | 10 ft | 3d8+8 bludgeoning | The target makes a DC 20 Strength save or is knocked Prone.
+atk Shuriken Cannon | R +6 | 120/360 ft | 3d10 slashing |
+save Flamers (Recharge 5-6) | DC 17 Dex | 6d6 fire | half | 30-foot cone.
+legendary 2 | Legendary Action Uses: 2. Immediately after another creature's turn, the Wraithlord can expend a use to take one of the following actions. It regains all expended uses at the start of each of its turns.
+leg Stride | The Wraithlord moves up to half its Speed.
+leg Cannon | The Wraithlord makes one Shuriken Cannon attack.
+
+@eldar-harlequin
+name: Harlequin Player
+faction: eldar
+group: Harlequins & Heralds
+type: Medium humanoid (aeldari)
+cr: 7
+ac: 17 (holo-suit)
+hp: 99 (18d8+18)
+speed: 40 ft.
+abil: 12 22 12 14 16 18
+saves: Dex +10, Wis +7, Cha +8
+skills: Acrobatics +10, Performance +12, Deception +8
+cimm: Frightened
+senses: darkvision 60 ft., passive Perception 13
+lang: Aeldari, Low Gothic
+src: Fallen Suns p65
+desc: A dancing warrior of the Laughing God whose body dissolves into glittering light.
+lore: Harlequins are Aeldari devoted to Cegorach, the Laughing God, travelling the webway as troupes of warrior-performers. They dance the great myths of their race and fight as if the battle were the final act of a play, their holo-suits breaking their bodies into a whirl of light and colour. They answer to no craftworld and sometimes appear where no one expects, for reasons no one understands.
+tactics: Harlequins somersault into the middle of the enemy, making flurries of strikes, and never stand still to be targeted.
+look: A lithe Aeldari Harlequin player in a vivid diamond-patterned red, yellow and green costume dissolving into shards of light, a blank smooth mirrored mask, mid-somersault with a harlequin's kiss blade gauntlet and shuriken pistol.
+trait Holo-suit | Attack rolls against the Harlequin have Disadvantage if it moved at least 20 feet this turn.
+trait Flip Belt | The Harlequin doesn't provoke Opportunity Attacks and can move through hostile creatures' spaces.
+act Multiattack | The Harlequin makes three attacks, using Harlequin's Kiss, Blade or Shuriken Pistol in any combination.
+atk Harlequin's Kiss | M +10 | 5 ft | 3d8+6 piercing | Once per turn. On a hit, a Medium or smaller target makes a DC 16 Constitution save or drops to 0 Hit Points if it has 30 or fewer left.
+atk Harlequin Blade | M +10 | 5 ft | 1d8+6 slashing |
+atk Shuriken Pistol | R +10 | 40/120 ft | 1d8+6 slashing |
+react Mirror Dance | When a creature the Harlequin can see misses it with a melee attack, the Harlequin makes one Blade attack against it.
+
+@eldar-avatar
+name: Avatar of Khaine
+faction: eldar
+group: Harlequins & Heralds
+type: Huge celestial (aeldari, daemon-god shard)
+cr: 20
+ac: 21 (molten iron armour)
+hp: 348 (24d12+192)
+speed: 40 ft.
+abil: 28 16 26 12 18 22
+saves: Str +15, Con +14, Wis +10, Cha +12
+skills: Intimidation +12, Perception +10
+res: Cold, Lightning; Bludgeoning, Piercing, Slashing
+imm: Fire, Poison
+cimm: Charmed, Exhaustion, Frightened, Paralyzed, Poisoned, Stunned
+senses: truesight 60 ft., passive Perception 20
+lang: understands Aeldari; speaks only in war-cries
+src: Koronus Bestiary p64
+desc: A shard of the Aeldari war god, a burning iron giant with a bleeding hand.
+lore: At the heart of every craftworld sits a smouldering iron throne, and in it sleeps a fragment of Kaela Mensha Khaine, the Bloody-Handed God. When war comes, a Young King gives himself to awaken it, and the Avatar rises: a towering figure of molten metal, its hand forever dripping blood, carrying the Wailing Doom. Every Aeldari warrior who sees it is filled with battle-fury. To face the Avatar is to face a god's rage made iron.
+tactics: The Avatar walks into the thickest fighting and kills the mightiest foe it can reach. Its legendary actions drive the warhost forward. It is an end-of-campaign threat; avoid it unless the party has a plan.
+look: A colossal Huge Aeldari Avatar of Khaine, a giant war-god figure of black iron and glowing molten metal cracks, flames streaming from its head like hair, a hand dripping blood, wielding an enormous burning spear-sword, the Wailing Doom.
+trait Molten Body | A creature that touches the Avatar or hits it with a melee attack while within 5 feet takes {2d10 fire} damage.
+trait Khaine Awakened | Aeldari allies within 120 feet that can see the Avatar are immune to the Frightened condition and deal an extra {1d6 fire} damage with weapon attacks.
+lres 3
+act Multiattack | The Avatar makes three Wailing Doom attacks.
+atk Wailing Doom | M +15 | 15 ft | 4d12+9 slashing + 3d6 fire |
+save Wailing Doom Unleashed (Recharge 5-6) | DC 22 Dex | 12d8 fire | half | A 60-foot line 10 feet wide.
+legendary 3 | Legendary Action Uses: 3. Immediately after another creature's turn, the Avatar can expend a use to take one of the following actions. It regains all expended uses at the start of each of its turns.
+leg Advance | The Avatar moves up to half its Speed, setting the ground it walks through on fire.
+leg-atk Wailing Doom (Costs 2) | M +15 | 15 ft | 4d12+9 slashing |
+leg Battle Cry (Costs 3) | Each enemy within 60 feet makes a DC 20 Wisdom save or has the Frightened condition until the end of its next turn.

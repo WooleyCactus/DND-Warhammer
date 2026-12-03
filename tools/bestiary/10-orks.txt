@@ -1,0 +1,405 @@
+@snotling-mob
+name: Snotling Mob
+faction: ork
+group: Grots & Snotlings
+type: Large swarm of Tiny humanoids (ork)
+cr: 1/2
+ac: 11
+hp: 27 (6d10-6)
+speed: 20 ft., climb 20 ft.
+abil: 9 13 8 3 8 5
+res: Bludgeoning, Piercing, Slashing
+cimm: Charmed, Frightened, Grappled, Paralyzed, Petrified, Prone, Restrained, Stunned
+senses: darkvision 60 ft., passive Perception 9
+lang: understands Orkish but can't speak
+src: Koronus Bestiary (Orks)
+desc: A tide of giggling, biting greenskin vermin that gets into everything.
+lore: Snotlings are the smallest of the greenskin kind, knee-high and barely smarter than a squig. Alone they are a joke; in their hundreds they are a ship-wide infestation. They sprout from the spores every ork sheds, so any vessel that has ever carried orks may have a colony breeding in its ducts, chewing cables, stealing anything shiny and nesting in the warmth of plasma conduits. Explorers laugh at the first one they see and stop laughing when the Gellar field flickers.
+tactics: A mob pours over the nearest target and keeps biting until it is scattered. It flees from fire. Use several mobs to swarm vents and machinery rather than as a straight fight.
+look: A heaving knee-high tide of dozens of tiny green big-eared snotlings with mushroom-cap hats, scraps of rag and stolen bolts, climbing over each other with manic grins.
+trait Swarm | The mob can occupy another creature's space and move through any opening large enough for a Tiny creature. It can't regain Hit Points or gain Temporary Hit Points.
+trait Vermin in the Works | If the mob ends its turn in a space with machinery (a console, cogitator or conduit), the GM may say a system fails until someone spends an action to clear the snotlings out.
+atk Bites | M +3 | 5 ft | 2d6 piercing | Deals only 1d6 Piercing damage if the mob has half its Hit Points or fewer.
+
+@gretchin
+name: Gretchin
+faction: ork
+group: Grots & Snotlings
+type: Small humanoid (ork)
+cr: 1/4
+ac: 13 (scrap jerkin)
+hp: 10 (3d6)
+speed: 30 ft.
+abil: 8 15 10 9 9 7
+skills: Stealth +6, Sleight of Hand +4
+senses: darkvision 60 ft., passive Perception 9
+lang: Orkish, a little Low Gothic
+src: Koronus Bestiary p82, Core Rulebook (Orks)
+desc: Small, cowardly greenskin with a blasta and a grudge.
+lore: Gretchin, or grots, are the downtrodden runts of ork society: loaders, gunners, ammo-carriers, mine-detectors and the occasional snack. They are cunning in the way that only the constantly bullied can be, and nurse a lifelong grudge against everything bigger than them, which is everything. A grot alone will run. A grot with a blasta, cover, and a target looking the other way will shoot it in the back and then loudly take credit.
+tactics: Grots stay behind cover and at range, shooting whoever is already wounded. They flee when their Runtherd falls or when half the mob is gone, and they always target the smallest enemy in melee.
+look: A scrawny, hunched green gretchin with huge pointed ears, sharp teeth and a sly grin, wearing a too-big tin helmet and clutching an oversized crude blunderbuss-like grot blasta.
+trait Nimble Escape | The gretchin can take the Disengage or Hide action as a Bonus Action on each of its turns.
+trait Sneaky Git | The gretchin has Advantage on attack rolls against a creature that is within 5 feet of one of the gretchin's allies that isn't Incapacitated.
+atk Grot Blasta | R +4 | 30/90 ft | 1d10+2 piercing | On a natural 1 the blasta jams and can't fire again until the gretchin uses an action to bang it on something.
+atk Sneaky Boot Knife | M +4 | 5 ft | 1d4+2 piercing |
+
+@ork-boy
+name: Ork Boy
+faction: ork
+group: Boyz
+type: Medium humanoid (ork)
+cr: 1
+ac: 13 (scrap plates)
+hp: 32 (5d8+10)
+speed: 30 ft.
+abil: 17 11 15 7 9 9
+saves: Con +4
+skills: Athletics +5, Intimidation +3
+senses: darkvision 60 ft., passive Perception 9
+lang: Orkish
+src: Koronus Bestiary p80, Core Rulebook p379 (Ork Freebooter)
+desc: Green, loud, and very keen on a fight.
+lore: The Ork Boy is the backbone of every greenskin warband: a slab of green muscle with a skull like a bulkhead, a cleaver called a choppa and a gun that works most of the time. Orks are born for war; they heal from wounds that would kill a man, feel little pain and grow bigger the more they win. In the Koronus Expanse most Boyz serve in Freebooter crews, fighting for loot and teef (ork currency) aboard ramshackle roks and kroozers.
+tactics: Boyz charge. They fire their shootas on the way in, then hack at whatever is closest. A mob of Boyz near a Nob fights to the last; a leaderless mob that loses half its number starts arguing about whose fault it was.
+look: A hulking muscular green-skinned ork boy with a jutting jaw full of tusks, red eyes, crude riveted scrap-metal armour plates, a cleaver-like choppa in one fist and a chunky rusted shoota in the other, mid-roar.
+trait Ere We Go! | When the ork moves at least 20 feet straight toward a creature and then hits it with a Choppa attack on the same turn, the target takes an extra {1d6 slashing} damage.
+trait 'Ard as Nails (1/Day) | When the ork would be reduced to 0 Hit Points by damage that isn't a critical hit, it drops to 1 Hit Point instead.
+act Multiattack | The ork makes two attacks, using Choppa or Shoota in any combination.
+atk Choppa | M +5 | 5 ft | 1d10+3 slashing |
+atk Shoota | R +2 | 60/180 ft | 1d10 piercing | Burst: instead of one attack, the ork can spray a 10-foot cube within 60 feet; each creature there makes a DC 12 Dexterity save or takes 5 (1d10) Piercing damage.
+
+@ork-burna-boy
+name: Burna Boy
+faction: ork
+group: Boyz
+type: Medium humanoid (ork)
+cr: 2
+ac: 14 (scrap plates)
+hp: 45 (6d8+18)
+speed: 30 ft.
+abil: 16 11 16 7 9 9
+saves: Con +5
+skills: Intimidation +3
+res: Fire
+senses: darkvision 60 ft., passive Perception 9
+lang: Orkish
+src: Converted from Ork lore (Into the Storm Ork gear)
+desc: A pyromaniac ork with a burna strapped to his back, happiest when things are on fire.
+lore: Burnas are orks who discovered fire and never got over it. Their weapons double as cutting torches, so they are prized aboard roks for slicing open hulls, and as boarding troops for clearing corridors in a single gout of promethium. They are half-mad with the smell of smoke and usually missing their eyebrows.
+tactics: Burnas push into corridors and doorways where a cone catches the most enemies, using cover until the flamer recharges. They will happily torch other orks in the way.
+look: A scorched, grinning ork with soot-blackened green skin, goggles, a heavy promethium tank on his back and a crude flame-spitting burna nozzle trailing fire, wearing riveted scrap plates.
+trait Ere We Go! | When the ork moves at least 20 feet straight toward a creature and then hits it with a melee attack on the same turn, the target takes an extra {1d6 slashing} damage.
+trait Leaky Tank | If the Burna Boy takes a critical hit or 15 or more Fire damage in one turn, its tank bursts: each creature within 10 feet makes a DC 13 Dexterity save, taking {3d6 fire} damage on a failure or half on a success.
+save Burna (Recharge 5-6) | DC 13 Dex | 5d6 fire | half | 15-foot cone. Flammable objects in the cone that aren't worn or carried catch fire.
+atk Burna Cutter | M +5 | 5 ft | 1d8+3 slashing + 1d6 fire |
+
+@ork-kommando
+name: Ork Kommando
+faction: ork
+group: Boyz
+type: Medium humanoid (ork)
+cr: 2
+ac: 14 (studded hides)
+hp: 39 (6d8+12)
+speed: 30 ft.
+abil: 16 15 14 9 12 8
+skills: Stealth +6, Perception +3, Survival +3
+senses: darkvision 60 ft., passive Perception 13
+lang: Orkish
+src: Koronus Bestiary p75
+desc: A sneaky ork who strangely prefers not to be seen until he is stabbing you.
+lore: Kommandos are orks with the odd, almost un-orky idea that sneaking up on the enemy is more fun than shouting at them. They daub themselves in camouflage, carry knives and wire and slip aboard enemy vessels to open hatches for the Boyz. Other orks find them a bit weird, but nobody argues with the results.
+tactics: Kommandos start hidden, open with a surprise strike on the most isolated target and fade back into cover. They work in small teams that cut off the escape route.
+look: A lean, wiry ork in mottled camouflage paint and rags, a bandana, knife clenched in tusks, crouched low with a slugga and a long serrated knife, eyes glinting.
+trait Ambusher | In the first round of combat, the kommando has Advantage on attack rolls against any creature that hasn't had a turn yet.
+trait Sneak Attack (1/Turn) | The kommando deals an extra {2d6} damage when it hits with Advantage, or when an ally is within 5 feet of the target.
+act Multiattack | The kommando makes two attacks with its Choppa or Slugga.
+atk Choppa | M +5 | 5 ft | 1d10+3 slashing |
+atk Slugga | R +4 | 40/120 ft | 1d8+2 piercing |
+bonus Melt Away | The kommando takes the Hide action, even when only lightly obscured.
+
+@ork-speed-freak
+name: Speed Freak
+faction: ork
+group: Boyz
+type: Medium humanoid (ork)
+cr: 2
+ac: 14 (flight leathers, goggles)
+hp: 39 (6d8+12)
+speed: 30 ft. (wartrakk or warbike 60 ft.)
+abil: 16 14 15 7 9 9
+skills: Athletics +5, Vehicles +4
+senses: darkvision 60 ft., passive Perception 9
+lang: Orkish
+src: Koronus Bestiary p78
+desc: An ork addicted to speed, usually astride something loud and on fire.
+lore: Speed Freaks live for the roar of an engine and the wind on their face. On the ground they ride warbikes and wartrakks; in the void they crew the tiny fighta-bommerz that orks launch in clouds. They are reckless, brave and very short-lived, which suits them fine.
+tactics: Mounted, the speed freak makes strafing runs: it moves, shoots, and keeps moving without stopping in melee. Dismounted it fights like a Boy with a bad temper.
+look: An ork biker in leather flight cap and goggles, red-painted scrap armour with flame decals, astride a smoking, spiked, red-painted ork warbike with twin guns.
+trait Mounted | While riding its warbike, the speed freak's speed is 60 feet, and it doesn't provoke Opportunity Attacks when it moves.
+trait Red Wunz Go Fasta | The speed freak has Advantage on Dexterity saving throws while mounted.
+act Multiattack | The speed freak makes two Choppa attacks, or fires its Twin Dakkagun once.
+atk Choppa | M +5 | 5 ft | 1d10+3 slashing |
+atk Twin Dakkagun | R +4 | 80/240 ft | 3d8 piercing | Mounted only.
+save Ramming Run (Recharge 5-6) | DC 13 Dex | 3d10 bludgeoning | half | Mounted only. The speed freak moves up to 60 feet in a straight line through creatures' spaces; each creature it passes through makes the save and is knocked Prone on a failure.
+
+@ork-runtherd
+name: Runtherd
+faction: ork
+group: Oddboyz
+type: Medium humanoid (ork)
+cr: 2
+ac: 14 (scrap plates)
+hp: 45 (6d8+18)
+speed: 30 ft.
+abil: 16 12 16 8 11 10
+skills: Intimidation +4, Animal Handling +2
+senses: darkvision 60 ft., passive Perception 10
+lang: Orkish
+src: Koronus Bestiary p82
+desc: The ork who keeps the grots in line, with a grabba-stik and a temper.
+lore: Runtherds are the overseers of gretchin and squigs. They drive grot mobs ahead of the Boyz with whips, prods and the threat of being fed to a squig, and they take a professional pride in a mob that does what it is told. Grots near a runtherd are braver, if only because the alternative is the runtherd.
+tactics: The runtherd stays a step behind its grots, grabbing enemies who close in and dragging them into the mob. It will throw a grot into a minefield without a second thought.
+look: A burly ork with a squig-hound on a chain, a long grabba-stik with snapping pincers, a whip on his belt and a wicked grin, surrounded by implied cowering grot energy.
+trait Grot Wrangler | Gretchin and Snotling Mobs within 30 feet of the runtherd that can see it are immune to the Frightened condition and have Advantage on attack rolls while the runtherd isn't Incapacitated.
+act Multiattack | The runtherd makes two attacks with its Grabba-Stik or Slugga.
+atk Grabba-Stik | M +5 | 10 ft | 1d8+3 bludgeoning | If the target is Medium or smaller, it has the Grappled condition (escape DC 13). The runtherd can grapple one creature at a time this way.
+atk Slugga | R +3 | 40/120 ft | 1d8+1 piercing |
+react Grot Shield | When the runtherd is hit by an attack while a gretchin is within 5 feet of it, the gretchin becomes the target instead.
+
+@ork-mekboy
+name: Mekboy
+faction: ork
+group: Oddboyz
+type: Medium humanoid (ork)
+cr: 4
+ac: 15 (kustom plates)
+hp: 76 (9d8+36)
+speed: 30 ft.
+abil: 17 11 18 12 10 9
+saves: Con +6
+skills: Intimidation +3, Mechanics +5
+senses: darkvision 60 ft., passive Perception 10
+lang: Orkish
+src: Koronus Bestiary p77
+desc: A grease-stained ork genius whose inventions work because he believes they will.
+lore: Meks are oddboyz born with an instinctive knowledge of engineering. They build guns, engines and shield generators out of scrap, and as long as enough orks believe the contraption works, it usually does. A Mek's workshop aboard a kroozer is a fortune in salvage and a deathtrap of half-finished weapons. Most Meks carry a kustom force field: a crackling bubble that turns shots aside from the Mek and his mates.
+tactics: The Mek keeps its force field over the biggest cluster of Boyz, fires its kustom mega-blasta at the most armoured target, and runs away if the field fails.
+look: A goggled ork mechanic covered in grease, wrenches and wires, wearing a backpack force-field generator crackling with green energy, holding an oversized crackling kustom mega-blasta and a huge spanner.
+trait Kustom Force Field | While the Mek isn't Incapacitated, it and each ally within 10 feet of it have Half Cover against ranged attacks. If the Mek takes 20 or more Lightning or Force damage in one turn, the field shuts off until it spends an action to bash it back on.
+act Multiattack | The Mek makes two attacks with its Big Spanner, or one with its Kustom Mega-Blasta.
+atk Big Spanner | M +5 | 5 ft | 2d6+3 bludgeoning |
+atk Kustom Mega-Blasta | R +5 | 60/180 ft | 4d10 fire | Roll a d6 after each shot. On a 1 it overheats: the Mek takes 2d6 Fire damage and can't fire again until the end of its next turn.
+act Fix It Proper | The Mek touches a vehicle, construct or bit of ork machinery and restores {2d8+4} Hit Points to it.
+
+@ork-mad-dok
+name: Mad Dok
+faction: ork
+group: Oddboyz
+type: Medium humanoid (ork)
+cr: 3
+ac: 13 (blood-soaked apron and plates)
+hp: 66 (7d8+35)
+speed: 30 ft.
+abil: 17 12 20 11 13 8
+saves: Con +7
+skills: Medicine +5, Intimidation +3
+senses: darkvision 60 ft., passive Perception 11
+lang: Orkish
+src: Koronus Bestiary p76
+desc: An ork surgeon whose cure for everything is more bionics and fewer brains.
+lore: Painboyz, or Doks, are ork surgeons with a love of experimentation. They swap limbs, bolt on bionics and stitch heads onto new bodies, sometimes even the right head. Explorers captured by orks may wake on a Dok's slab with an extra arm. Orks trust Doks because the wounded ones usually come back, bigger and angrier.
+tactics: The Dok stays behind the Boyz, patching up wounded orks and lashing out with its urty syringe at anyone who gets close. It loves to take prisoners for its experiments.
+look: A grinning mad ork surgeon in a blood-splattered leather apron and goggles, one arm a whirring bionic saw-claw, the other holding a huge dripping syringe, tools and bone saws strapped all over.
+trait Dok's Tools | Ork allies within 10 feet of the Mad Dok at the start of their turns regain 5 Hit Points if they have at least 1 Hit Point.
+act Multiattack | The Dok makes two attacks: one with its Dok's Tools and one with its Urty Syringe.
+atk Dok's Tools | M +5 | 5 ft | 2d8+3 slashing |
+atk Urty Syringe | M +5 | 5 ft | 1d4+3 piercing + 3d6 poison | The target makes a DC 14 Constitution save or has the Poisoned condition until the end of its next turn.
+bonus Patch 'Im Up (3/Day) | One ork ally within 5 feet regains {3d8+5} Hit Points.
+
+@ork-weirdboy
+name: Weirdboy
+faction: ork
+group: Oddboyz
+type: Medium humanoid (ork, psyker)
+cr: 5
+ac: 13 (scrap plates)
+hp: 90 (12d8+36)
+speed: 30 ft.
+abil: 15 10 16 9 12 16
+saves: Con +6, Wis +4
+skills: Intimidation +6
+senses: darkvision 60 ft., passive Perception 11
+lang: Orkish
+src: Navis Primer p48-64, p137
+desc: An ork psyker who soaks up the Waaagh! energy of nearby orks until his head pops.
+lore: Weirdboyz are ork psykers, and they are not well. Every ork constantly gives off a little psychic noise, and a weirdboy soaks it all up whether he wants to or not. Near a big mob of fighting orks the energy builds until he has to let it out, as a gout of green lightning, a giant green foot or a teleport into the middle of the enemy. Other orks keep them chained up and prod them with copper staves to ground the excess.
+tactics: The weirdboy hides inside the biggest mob of Boyz. The more orks near him, the worse it gets: he lets fly with Waaagh! energy each turn and teleports the Boyz forward when the fight stalls.
+look: A twitching, wild-eyed ork psyker with crackling green lightning around his head and eyes, wearing a tattered robe hung with charms, holding a copper-topped staff, veins bulging, smoke curling from his ears.
+trait Waaagh! Energy | The weirdboy's spell save DC is 14 + 1 for every two orks (other than itself) within 30 feet of it, to a maximum of DC 18.
+trait Brainpop | When the weirdboy rolls a 1 on a d20 for a saving throw or uses Da Jump, roll a d6. On a 1 its head bursts: it dies, and each creature within 10 feet takes {3d8 force} damage.
+act Multiattack | The weirdboy uses Zzap twice, or Zzap and its Kopper Staff.
+atk Kopper Staff | M +4 | 5 ft | 1d8+2 bludgeoning + 1d8 lightning |
+atk Zzap | R +6 | 120 ft | 3d10 lightning |
+save Da Big Green Foot (Recharge 5-6) | DC 14 Dex | 6d8 force | half | A spectral ork boot stamps down on a 20-foot radius circle within 90 feet. Creatures that fail are also knocked Prone.
+bonus Da Jump (1/Day) | The weirdboy and up to six willing orks within 30 feet teleport up to 120 feet to unoccupied spaces it can see.
+
+@ork-nob
+name: Ork Nob
+faction: ork
+group: Nobz & Bosses
+type: Large humanoid (ork)
+cr: 4
+ac: 15 (heavy scrap plate)
+hp: 85 (10d10+30)
+speed: 30 ft.
+abil: 20 10 17 8 10 12
+saves: Str +7, Con +5
+skills: Athletics +7, Intimidation +5
+senses: darkvision 60 ft., passive Perception 10
+lang: Orkish
+src: Koronus Bestiary p72
+desc: The biggest ork in the mob, and he knows it.
+lore: Nobz are the orks who won more fights than their mates and grew accordingly. They are bigger, meaner and better armed, with the best loot, the best squigs and a habit of settling arguments by bashing heads together. Every Freebooter crew has a pecking order of Nobz under its Kaptin. Some go fully berserk in battle and are known as Krushas, launched in ram-ships straight into enemy hulls.
+tactics: The Nob leads from the front, heading straight for whichever enemy looks toughest. It bellows to rally Boyz who are losing heart, and it will knock down an ally to reach a better target.
+look: A huge, scarred ork nob with a massive underbite and golden teeth, heavy riveted armour plates painted with glyphs, a trophy pole on his back, swinging a crackling power klaw and a big choppa.
+trait Might Makes Right | Ork allies within 30 feet of the Nob that can see it have Advantage on saving throws against the Frightened condition.
+trait 'Ard as Nails (1/Day) | When the Nob would be reduced to 0 Hit Points by damage that isn't a critical hit, it drops to 1 Hit Point instead.
+act Multiattack | The Nob makes two Big Choppa attacks, or one Power Klaw attack and one Big Choppa attack.
+atk Big Choppa | M +7 | 5 ft | 2d6+5 slashing |
+atk Power Klaw | M +7 | 5 ft | 2d10+5 bludgeoning + 1d8 force | If the target is Large or smaller it has the Grappled condition (escape DC 15).
+atk Kombi-Shoota | R +3 | 60/180 ft | 2d10 piercing |
+bonus Oi! Get Stuck In! | One ork ally within 30 feet that can hear the Nob can use its Reaction to move up to its Speed and make one melee attack.
+
+@ork-kaptin
+name: Freebooter Kaptin
+faction: ork
+group: Nobz & Bosses
+type: Large humanoid (ork)
+cr: 8
+ac: 17 (mega-armour plates and a big hat)
+hp: 157 (15d10+75)
+speed: 30 ft.
+abil: 22 11 20 10 12 16
+saves: Str +10, Con +9, Wis +5
+skills: Athletics +10, Intimidation +7, Vehicles +5
+cimm: Frightened
+senses: darkvision 60 ft., passive Perception 11
+lang: Orkish, broken Low Gothic
+src: Koronus Bestiary p74; Stars of Inequity p134 (Kaptin Graffletz)
+desc: A Freebooter warlord with a fleet, a big hat and a bigger klaw.
+lore: An Ork Kaptin is a warboss who has taken to the void, commanding a crew of Freebooterz and a ship (or several) bristling with guns. Kaptins love loot, trophies, and above all a good fight. They dress like the pirates they have seen in human holo-picts, with huge hats, epaulettes and stolen medals, and they keep a captive human or two around to read star charts. A Kaptin's word is law aboard his rok until someone bigger disagrees.
+tactics: The Kaptin opens with Waaagh! to send the whole crew in, then wades into melee with its klaw. When wounded it calls for its Nobz to bodyguard it. It respects strength: a party that beats its champion in single combat may be able to bargain.
+look: A colossal ork pirate warlord in battered mega-armour plating with a huge plumed pirate kaptin's hat, epaulettes and stolen Imperial medals, a massive power klaw on one arm and a smoking kustom shoota in the other, golden tusks.
+trait 'Ard Boss | The Kaptin can't be knocked Prone or pushed by creatures of Large size or smaller.
+lres 1
+act Multiattack | The Kaptin makes three attacks, using Power Klaw or Kustom Shoota in any combination.
+atk Power Klaw | M +10 | 5 ft | 2d12+6 bludgeoning + 2d6 force | If the target is Large or smaller it has the Grappled condition (escape DC 18). While grappling, the Kaptin can't use its klaw on another target.
+atk Kustom Shoota | R +5 | 60/180 ft | 2d10+2 piercing |
+act Waaagh! (1/Day) | Every ork that can hear the Kaptin gains 10 Temporary Hit Points, and until the end of the Kaptin's next turn each of them deals an extra {1d6} damage with melee attacks.
+bonus Krump | The Kaptin crushes a creature it is grappling: {2d12+6 bludgeoning} damage, no roll needed.
+legendary 3 | The Kaptin can take 3 legendary actions, choosing from the options below. Only one can be used at a time and only at the end of another creature's turn.
+leg Oi, You! | One ork ally within 30 feet moves up to half its Speed and makes one attack.
+leg-atk Klaw Swipe (Costs 2) | M +10 | 5 ft | 2d12+6 bludgeoning |
+leg Dakka Dakka | The Kaptin makes one Kustom Shoota attack.
+
+@ork-warboss
+name: Ork Warboss
+faction: ork
+group: Nobz & Bosses
+type: Large humanoid (ork)
+cr: 11
+ac: 18 (mega armour)
+hp: 207 (18d10+108)
+speed: 30 ft.
+abil: 24 10 22 11 13 18
+saves: Str +11, Con +10, Wis +5
+skills: Athletics +11, Intimidation +8
+res: Bludgeoning, Piercing, Slashing from nonmagical weapons while wearing mega armour
+cimm: Frightened
+senses: darkvision 60 ft., passive Perception 11
+lang: Orkish, broken Low Gothic
+src: Frozen Reaches p62 (Warboss Snokgritz)
+desc: The biggest, meanest ork on the planet, in a walking tank of a suit.
+lore: A Warboss is what an ork becomes after a lifetime of winning: enormous, cunning in a brutal way and surrounded by an aura of Waaagh! that makes every ork nearby fight harder. Warbosses like Snokgritz lead the land invasions that follow the Freebooter raids, and a world that sees one has a short time to evacuate or a long war ahead. Kill the boss and the horde may splinter into warring mobs; fail and it rolls on.
+tactics: The Warboss bellows, charges the enemy leader and uses legendary actions to keep its Nobz fighting. It refuses to retreat, and it will issue a personal challenge to any warrior who wounds it badly.
+look: A gigantic ork warboss in towering spiked red mega armour belching exhaust from back stacks, a huge mechanical power klaw, glowing red eyes, trophy banners of skulls rising from his back, bellowing a war cry.
+trait Waaagh! Aura | Ork allies within 30 feet of the Warboss have Advantage on melee attack rolls and can't be Frightened.
+trait Boss Pole | The first time each round an ork ally within 30 feet would flee or be Frightened, the Warboss can bash it instead, dealing 5 damage; it stops fleeing.
+lres 3
+act Multiattack | The Warboss makes three attacks: two with its Power Klaw and one with its Twin Big Shoota, or three Power Klaw attacks.
+atk Power Klaw | M +11 | 10 ft | 2d12+7 bludgeoning + 2d8 force |
+atk Twin Big Shoota | R +7 | 90/360 ft | 4d8 piercing |
+save Ere We Go! (Recharge 5-6) | DC 19 Str | 4d10+7 bludgeoning | half | The Warboss moves up to 40 feet in a straight line. Each creature in its path makes the save; on a failure it is also knocked Prone.
+legendary 3 | Legendary Action Uses: 3 (4 if it fights among its own horde). Immediately after another creature's turn, the Warboss can expend a use to take one of the following actions. It regains all expended uses at the start of each of its turns.
+leg Stomp Forward | The Warboss moves up to half its Speed without provoking Opportunity Attacks.
+leg-atk Klaw (Costs 2) | M +11 | 10 ft | 2d12+7 bludgeoning |
+leg Waaagh! (Costs 3) | Each ork ally within 60 feet can use its Reaction to move up to its Speed and make one melee attack.
+
+@squig-attack
+name: Attack Squig
+faction: ork
+group: Squigs & Beasts
+type: Small beast
+cr: 1/4
+ac: 12
+hp: 13 (3d6+3)
+speed: 40 ft.
+abil: 14 14 12 2 10 4
+skills: Perception +2
+senses: darkvision 60 ft., passive Perception 12
+lang: -
+src: Koronus Bestiary p83, Frozen Reaches p61
+desc: A round, bouncing mouth full of teeth on two stubby legs.
+lore: Squigs are the fungal livestock of ork society: food, pets, weapons, hair-pieces. An attack squig is bred for one thing, which is biting, and they are kept in packs by runtherds and launched at enemies like living missiles. Their meat is tough, their temper is worse and their teeth regrow every week.
+tactics: Squigs rush the nearest moving thing and latch on. They don't retreat unless their handler calls them off with a squig-whistle.
+look: A round, red-orange, bouncing squig creature that is mostly an enormous fang-filled mouth on two stubby clawed legs, beady eyes, a spiked iron collar.
+trait Pack Tactics | The squig has Advantage on attack rolls against a creature if at least one ally is within 5 feet of the creature and isn't Incapacitated.
+atk Chomp | M +4 | 5 ft | 2d4+2 piercing | If the target is Medium or smaller, the squig latches on: the target has the Grappled condition (escape DC 12) and the squig can't chomp anyone else.
+
+@squig-bomb
+name: Bomb Squig
+faction: ork
+group: Squigs & Beasts
+type: Small beast
+cr: 1/2
+ac: 12
+hp: 13 (3d6+3)
+speed: 40 ft.
+abil: 14 14 12 2 10 4
+senses: darkvision 60 ft., passive Perception 10
+lang: -
+src: Koronus Bestiary p83
+desc: An attack squig with a satchel of explosives strapped to its back. Bad day.
+lore: Some ork with a sense of humour once strapped a mine to a squig, and a tradition was born. Bomb squigs are trained to run at enemy vehicles and blow up when the handler presses the button. Training is optional. They are as likely to run back to the orks as at the enemy, which the orks find very funny right up until it isn't.
+tactics: The bomb squig sprints at the biggest target or vehicle. Its handler detonates it as soon as it is adjacent. Shoot it before it gets there.
+look: A round red squig with a huge toothy mouth running on stubby legs, a crude bundle of red stikkbombs and a blinking detonator strapped to its back with rope, a lit fuse.
+trait Unpredictable | At the start of the bomb squig's turn, roll a d6. On a 1, it runs toward the nearest creature, friend or foe.
+atk Chomp | M +4 | 5 ft | 2d4+2 piercing |
+save Kaboom | DC 13 Dex | 5d6 fire | half | Triggered by the squig's handler as a Bonus Action, or automatically when the squig drops to 0 Hit Points. The squig explodes and dies; each creature within 15 feet makes the save.
+
+@squiggoth
+name: Squiggoth
+faction: ork
+group: Squigs & Beasts
+type: Huge monstrosity
+cr: 9
+ac: 15 (natural armour)
+hp: 189 (14d12+98)
+speed: 40 ft.
+abil: 25 7 24 3 10 6
+saves: Con +11
+senses: darkvision 60 ft., passive Perception 10
+lang: -
+src: Converted from Ork lore
+desc: A squig the size of a hab-block, carrying a howdah of shooting orks.
+lore: When orks let a squig keep growing, eventually they get a squiggoth: a hill of tusks and leathery hide that tramples everything in its path. Orks use them as living transports and siege engines, building wobbling towers on their backs full of shootas and grots. A stampeding squiggoth is a natural disaster with a fan club.
+tactics: The squiggoth tramples toward the densest group of enemies while the orks on its back shoot. If the howdah is destroyed, it panics and runs wild, attacking anything nearby.
+look: A colossal tusked squiggoth beast with leathery orange hide, a gaping maw of tusks, carrying a ramshackle wooden-and-scrap howdah tower crewed by tiny shooting orks with banners.
+trait Howdah | Up to six Medium or smaller creatures can ride on the squiggoth. They have Half Cover. While the howdah is crewed, the squiggoth can use its Howdah Dakka action.
+trait Trampling Charge | If the squiggoth moves at least 20 feet straight toward a creature and hits it with a Tusks attack on the same turn, the target makes a DC 19 Strength save or is knocked Prone; the squiggoth can make one Stomp attack against it as a Bonus Action.
+act Multiattack | The squiggoth makes two Tusks attacks, or one Tusks attack and uses Howdah Dakka.
+atk Tusks | M +11 | 10 ft | 3d10+7 piercing |
+atk Stomp | M +11 | 5 ft | 3d8+7 bludgeoning | Prone targets only.
+save Howdah Dakka | DC 15 Dex | 4d8 piercing | half | The crew sprays a 20-foot cube within 120 feet.

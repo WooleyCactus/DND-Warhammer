@@ -1,0 +1,346 @@
+@mutant
+name: Mutant Outcast
+faction: mutant
+group: Mutants
+type: Medium humanoid (mutant)
+cr: 1/2
+ac: 12 (scrap and rags)
+hp: 22 (4d8+4)
+speed: 30 ft.
+abil: 14 12 13 7 9 6
+skills: Stealth +3, Survival +1
+senses: darkvision 60 ft., passive Perception 9
+lang: Low Gothic
+src: Core Rulebook p375 (Mutant Outcast); Shedding Light p12 (Mutant Scavenger)
+desc: Underhive outcast, twisted by warp-taint or toxic sludge.
+lore: Mutants are hated throughout the Imperium, hunted, enslaved or simply shot. Many in the Expanse are the children of colonies built on poisoned worlds or ships that drifted too long near warp storms. They gather in the bilges of stations and the ruins of failed settlements, scavenging what they can. Some are just desperate. Others have found new gods who promise to make them strong.
+tactics: Mutants ambush from cover in numbers and flee when the fight turns. Roll on the Mutation trait to make each one different.
+look: A hunched, ragged human mutant with blotched grey-green skin, one oversized arm, mismatched eyes and patchy hair, wrapped in rags and scrap, holding a rusty cleaver and a crude stub gun.
+trait Mutation | Roll a d6. 1: Extra Arm (one extra Cleaver attack). 2: Tough Hide (+2 AC). 3: Claws (Cleaver deals {1d6} extra). 4: Toxic Blood (a creature that hits it in melee takes {1d4 poison}). 5: Bulging Eyes (darkvision 120 ft., +2 Perception). 6: Wings or Spring Legs (jump 20 feet as part of its move).
+atk Rusty Cleaver | M +4 | 5 ft | 1d8+2 slashing |
+atk Stub Gun | R +3 | 50/150 ft | 1d6+1 piercing |
+
+@mutant-brute
+name: Mutant Brute
+faction: mutant
+group: Mutants
+type: Large humanoid (mutant)
+cr: 3
+ac: 13 (thick hide)
+hp: 76 (8d10+32)
+speed: 30 ft.
+abil: 20 8 18 5 8 6
+saves: Con +6
+skills: Athletics +7
+senses: darkvision 60 ft., passive Perception 9
+lang: Low Gothic (badly)
+src: Converted from Core Rulebook mutant traits (Brute, Hulking)
+desc: A hulking, slab-muscled mutant, often a cult's enforcer or a gang's pet.
+lore: Some mutations make a man bigger: swollen muscle, overgrown bone, a skull like a cargo crate. These hulks are prized by gangs, cults and slave-masters as enforcers and pit fighters. Most are pumped with stimms and treated like animals, and most act accordingly.
+tactics: The brute charges the nearest armoured target and pounds it. It throws allies or furniture if it can't reach anyone.
+look: A Large hulking mutant brute with grotesquely swollen grey-green muscles, a tiny head sunk into massive shoulders, chains and a slave collar, crude stimm tubes in its back, swinging a huge iron pipe.
+trait Stimm-Rage (1/Day) | When the brute first drops below half its Hit Points, it gains 15 Temporary Hit Points and has Advantage on Strength checks and saves for 1 minute.
+act Multiattack | The brute makes two Smash attacks.
+atk Smash | M +7 | 5 ft | 2d8+5 bludgeoning | If the target is Medium or smaller, it makes a DC 15 Strength save or is pushed 10 feet and knocked Prone.
+atk Thrown Debris | R +7 | 30/60 ft | 2d10+5 bludgeoning |
+
+@shadowkith
+name: Shadowkith
+faction: mutant
+group: Scum & Scavengers
+type: Medium humanoid (human)
+cr: 1/2
+ac: 12 (thick rags)
+hp: 19 (3d8+6)
+speed: 30 ft., climb 20 ft.
+abil: 12 14 14 9 12 8
+skills: Stealth +6, Perception +3, Survival +3
+senses: darkvision 60 ft., passive Perception 13
+lang: Low Gothic, High Gothic
+src: Koronus Bestiary p26
+desc: Degenerate hulk-dwellers who hunt Rogue Trader crews for food and hide what they are.
+lore: The Shadowkith are the descendants of a crew abandoned in a lost hulk, who survived by eating whatever came aboard, and then each other. They live in the dark depths of drifting wrecks and derelict stations, barely human, with a burning hatred for the Rogue Traders who left them there. They will do almost anything to keep their cannibalism secret, including murder.
+tactics: Shadowkith ambush from darkness, snatch a straggler and drag it into the ducts. They flee if they are outnumbered.
+look: A pale, emaciated human scavenger in layers of filthy rags and patched void-suit pieces, glassy dark-adapted eyes, filed teeth, a crude bone-handled club and a salvaged lasgun.
+trait Wretch | The shadowkith flees as soon as its side is outnumbered, and it has Advantage on checks to hide its secrets.
+trait Hatred (Rogue Traders) | The shadowkith deals an extra {1d6} damage against anyone it knows serves a Rogue Trader.
+atk Bone Club | M +3 | 5 ft | 1d8+1 bludgeoning |
+atk Salvaged Lasgun | R +4 | 120/360 ft | 1d8+2 radiant |
+
+@underhive-ganger
+name: Underhive Ganger
+faction: mutant
+group: Scum & Scavengers
+type: Medium humanoid (human)
+cr: 1/4
+ac: 13 (padded flak)
+hp: 16 (3d8+3)
+speed: 30 ft.
+abil: 12 14 12 10 10 10
+skills: Intimidation +2, Stealth +4
+senses: passive Perception 10
+lang: Low Gothic, hive cant
+src: Core Rulebook p375 (Renegade); Lure of the Expanse (Footfall gangs)
+desc: A knife-and-stubber thug from Footfall's lower decks.
+lore: Every station and hive has its gangs, and Footfall has dozens, from the Black Brotherhood to the cutthroats of the Downs. Gangers are young, armed and desperate, loyal to their crew and their territory. They make good hired muscle and terrible enemies.
+tactics: Gangers fight from cover, gang up on one target and scatter when two of them drop.
+look: A wiry human underhive ganger with a mohawk, gang tattoos and facial piercings, mismatched padded flak and leather, a stub automatic pistol and a long knife, swaggering.
+trait Gang Up | The ganger has Advantage on melee attacks against a creature if two of its allies are within 5 feet of that creature.
+atk Shiv | M +4 | 5 ft | 1d4+2 piercing |
+atk Stubber | R +4 | 50/150 ft | 1d6+2 piercing |
+
+@void-pirate
+name: Void Pirate
+faction: imperium
+group: Pirates & Gangers
+type: Medium humanoid (human)
+cr: 1/2
+ac: 13 (flak vest)
+hp: 22 (4d8+4)
+speed: 30 ft.
+abil: 13 14 12 10 10 10
+skills: Athletics +3, Acrobatics +4
+senses: passive Perception 10
+lang: Low Gothic, ship cant
+src: Core Rulebook p378 (Void Pirate); Lure of the Expanse (Wrath's Carrion)
+desc: A cutthroat of the shipping lanes with a boarding shotgun and nothing to lose.
+lore: Pirates prey on every trade route in the Expanse: deserters, mutineers, escaped convicts and the crews of ruined Rogue Trader houses. They board in void suits and grav-harnesses, fight dirty in the corridors and strip a ship to the bone in hours. Captured pirates rarely see a court.
+tactics: Pirates board fast, fire a shotgun blast into the first group they see and fall back to a defensible corridor.
+look: A scarred human void pirate in a battered rebreather mask and patched void-suit armour, bandolier of shells, a sawn-off boarding shotgun and a cutlass, a tattooed skull on the shoulder.
+atk Cutlass | M +3 | 5 ft | 1d6+1 slashing |
+atk Boarding Shotgun | R +4 | 30/90 ft | 2d6+2 piercing | Within 10 feet, the target is also pushed 5 feet.
+
+@void-pirate-captain
+name: Pirate Captain
+faction: imperium
+group: Pirates & Gangers
+type: Medium humanoid (human)
+cr: 5
+ac: 16 (carapace coat)
+hp: 97 (15d8+30)
+speed: 30 ft.
+abil: 14 18 14 13 12 16
+saves: Dex +7, Wis +4
+skills: Deception +6, Intimidation +6, Perception +4
+senses: passive Perception 14
+lang: Low Gothic, ship cant, a few xenos trade-tongues
+src: Core Rulebook p378 (Void Pirate Captain); Lure of the Expanse p124
+desc: A flamboyant raider-captain with a relic pistol, a fast ship and a price on their head.
+lore: A pirate captain holds a crew together through charisma, terror and shares of the loot. The successful ones in the Expanse are wealthy, well-armed and well-informed, with contacts in Footfall who warn them about Navy patrols. Many dream of a Warrant of Trade of their own; some once held one.
+tactics: The captain fights with a bodyguard of pirates, using Rally to keep them in the fight and parrying the strongest blow. Captains surrender when the fight is lost and offer information or loot for their life.
+look: A dashing human pirate captain in a long armoured carapace greatcoat with gold braid and a tricorne-like hat, a mechanical eye, an ornate plasma pistol in one hand and a power sabre in the other.
+act Multiattack | The captain makes three attacks, using Power Sabre or Relic Plasma Pistol in any combination.
+atk Power Sabre | M +7 | 5 ft | 1d8+4 slashing + 1d6 force |
+atk Relic Plasma Pistol | R +7 | 40/120 ft | 2d6+4 fire | If the captain rolls a 1 on the attack, the pistol overheats: it takes {1d6 fire} and can't fire it until the end of its next turn.
+bonus Rally the Crew | Each pirate within 30 feet that can hear the captain gains 5 Temporary Hit Points.
+react Parry | The captain adds 3 to its AC against one melee attack that would hit it.
+
+@household-trooper
+name: House Trooper
+faction: imperium
+group: Household & Armsmen
+type: Medium humanoid (human)
+cr: 1/2
+ac: 15 (flak armour, helmet)
+hp: 22 (4d8+4)
+speed: 30 ft.
+abil: 12 13 12 10 11 10
+skills: Perception +2
+senses: passive Perception 12
+lang: Low Gothic
+src: Frozen Reaches p63 (House Trooper); Core Rulebook p377
+desc: A uniformed lasgun-armed soldier of a rival Rogue Trader house or colony PDF.
+lore: Rogue Trader houses, colony governors and Footfall's power brokers all keep their own soldiers: drilled household troops in house colours with lasguns and flak. They are not heroes, but they hold a line, follow orders and are paid on time, which in the Expanse counts for a lot.
+tactics: Troopers fight in fire teams from cover, volleying on one target. They fall back in good order.
+look: A human household trooper in neat flak armour and a peaked helmet in a noble house's colours with a crest, aiming a lasgun with bayonet, a rebreather hanging from the neck.
+trait Volley Fire | When the trooper attacks a creature that another trooper hit since the end of its last turn, it has Advantage.
+atk Lasgun | R +3 | 120/360 ft | 1d8+1 radiant |
+atk Bayonet | M +3 | 5 ft | 1d6+1 piercing |
+
+@armsman
+name: Armsman
+faction: imperium
+group: Household & Armsmen
+type: Medium humanoid (human)
+cr: 1
+ac: 16 (carapace, shield)
+hp: 33 (6d8+6)
+speed: 30 ft.
+abil: 15 12 13 10 11 10
+skills: Athletics +4, Intimidation +2
+senses: passive Perception 10
+lang: Low Gothic
+src: Core Rulebook p377 (Navy and ship armsmen); Battlefleet Koronus
+desc: A voidship's corridor enforcer with a shotgun, a shock maul and no patience.
+lore: Armsmen keep order aboard voidships: they guard the armouries, quell mutinies and repel boarders. They are chosen from the toughest ratings, issued carapace armour and shotguns, and loyal to the captain above all. In a mutiny they are the first thing between the rioters and the bridge.
+tactics: Armsmen hold doorways and chokepoints behind boarding shields, stunning the first enemy through.
+look: A burly human voidship armsman in carapace armour with a full-face helm and boarding shield, a pump shotgun and a crackling shock maul, Imperial aquila on the shield.
+act Multiattack | The armsman makes two Shock Maul attacks or two Combat Shotgun attacks.
+atk Shock Maul | M +4 | 5 ft | 1d8+2 bludgeoning + 1d4 lightning | The target makes a DC 12 Constitution save or can't take Reactions until the start of its next turn.
+atk Combat Shotgun | R +3 | 30/90 ft | 2d6+1 piercing |
+
+@bounty-hunter
+name: Bounty Hunter
+faction: imperium
+group: Agents & Assassins
+type: Medium humanoid (human)
+cr: 3
+ac: 15 (mesh armour)
+hp: 58 (9d8+18)
+speed: 30 ft.
+abil: 13 17 14 12 14 10
+saves: Dex +5, Wis +4
+skills: Investigation +3, Perception +6, Stealth +5, Survival +4
+senses: passive Perception 16
+lang: Low Gothic, two others
+src: Converted from Core Rulebook NPC templates
+desc: A professional hunter of people, with a net, a needle and a very good memory for faces.
+lore: There is always a price on someone's head in the Expanse, and always someone willing to collect. Bounty hunters work for houses, cartels, the Kasballica and the Inquisition alike, and the best take their targets alive for the bigger fee.
+tactics: The hunter studies its prey before striking, opens with a snare and a sedative dart, then grapples.
+look: A grizzled human bounty hunter in a long weathered coat over mesh armour, a hood and auspex visor, a needle pistol and a weighted shock net, wanted-posters tucked in a belt.
+trait Marked Prey | The hunter has Advantage on Perception and Survival checks to find a creature it has studied for an hour, and deals an extra {1d6} damage to it.
+act Multiattack | The hunter makes two attacks, using Needle Pistol or Shock Baton.
+atk Needle Pistol | R +5 | 30/90 ft | 1d4+3 piercing + 2d6 poison | The target makes a DC 13 Constitution save or has the Poisoned condition for 1 minute; while Poisoned this way, it also has the Incapacitated condition until it takes damage.
+atk Shock Baton | M +5 | 5 ft | 1d6+3 bludgeoning + 1d6 lightning |
+save Shock Net (Recharge 5-6) | DC 13 Dex | 1d6 lightning | - | One creature within 20 feet; on a failure it takes the damage and has the Restrained condition (escape DC 13).
+
+@death-cult-assassin
+name: Death Cult Assassin
+faction: imperium
+group: Agents & Assassins
+type: Medium humanoid (human)
+cr: 6
+ac: 17 (bodyglove)
+hp: 91 (14d8+28)
+speed: 40 ft.
+abil: 14 22 14 12 15 11
+saves: Dex +9, Wis +5
+skills: Acrobatics +9, Stealth +9, Perception +5
+senses: passive Perception 15
+lang: Low Gothic
+src: Stars of Inequity p78
+desc: A fanatic of a blade-cult of the Emperor, a whirling knife-dancer who kills as prayer.
+lore: The Death Cults worship the Emperor through murder: each kill is an offering, each blade a holy relic. Their members are the deadliest close-range killers in the Imperium and are hired by Inquisitors, nobles and Rogue Traders alike. One with a contract on a party member will not stop until one of them is dead.
+tactics: The assassin closes fast, avoids the strongest fighter and strikes the target it was hired to kill. It retreats if the odds are poor and returns later.
+look: A lithe human Death Cult assassin in a skin-tight black bodyglove with red ritual sashes, a blank silver mask, twin curved power blades crossed, poised mid-spin, holy aquila tattoos.
+trait Evasion | When the assassin makes a Dexterity save to take half damage, it takes none on a success and half on a failure.
+trait Sneak Attack (1/Turn) | The assassin deals an extra {4d6} damage when it hits with Advantage or when an ally is within 5 feet of the target.
+act Multiattack | The assassin makes three Power Blade attacks.
+atk Power Blade | M +9 | 5 ft | 1d6+6 slashing + 1d6 force |
+bonus Blade Dance | The assassin takes the Dash or Disengage action.
+react Uncanny Dodge | The assassin halves the damage of one attack that hits it.
+
+@culexus-assassin
+name: Culexus Assassin
+faction: imperium
+group: Agents & Assassins
+type: Medium humanoid (human, pariah)
+cr: 10
+ac: 18 (etherium bodyglove)
+hp: 150 (20d8+60)
+speed: 40 ft.
+abil: 16 22 16 14 16 1
+saves: Dex +10, Con +7, Wis +7
+skills: Stealth +14, Perception +7, Acrobatics +10
+imm: Psychic
+cimm: Charmed, Frightened
+senses: blindsight 30 ft., passive Perception 17
+lang: Low Gothic (never speaks)
+src: Navis Primer p123
+desc: A soulless pariah of the Officio Assassinorum, sent to kill psykers.
+lore: The Culexus Temple trains pariahs: rare humans born without a presence in the warp. To psykers they are a howling void; to everyone else they are simply wrong, a presence the eye avoids and the skin crawls at. Clad in an etherium suit and an animus speculum helm that turns stolen psychic energy into blasts of power, a Culexus is the Imperium's answer to witches and daemons. Its arrival means someone very important wants a psyker dead.
+tactics: The Culexus hunts psykers first. Its Soulless Void ruins any psychic power used nearby, and it feeds on what it absorbs.
+look: A sinister Culexus assassin in a black bodyglove with silver bone-like etherium plates, a skull-shaped animus speculum helm with a single glowing eye socket, psychic energy being drawn into it, a sleek psyk-out grenade belt.
+trait Soulless Void | Psychic powers, warp spells and daemonic abilities can't be used within 30 feet of the Culexus; a psyker that tries loses the action. Psykers within 30 feet have Disadvantage on all saves and attack rolls.
+trait Etherium | Attack rolls against the Culexus have Disadvantage unless the attacker is within 10 feet.
+lres 2
+act Multiattack | The Culexus makes three attacks, using Animus Blast or Life-Drain Strike.
+atk Animus Blast | R +10 | 60 ft | 3d8+6 force | Against a psyker or daemon, it deals an extra {3d8 force} damage.
+atk Life-Drain Strike | M +10 | 5 ft | 2d6+6 bludgeoning + 2d8 necrotic |
+save Psyk-out Grenade (1/Day) | DC 18 Con | 6d8 force | half | 20-foot radius within 60 feet; only psykers and daemons take damage, and daemons that fail are banished.
+legendary 2 | Legendary Action Uses: 2. Immediately after another creature's turn, the Culexus can expend a use to take one of the following actions. It regains all expended uses at the start of each of its turns.
+leg Unseen | The Culexus moves up to half its Speed and takes the Hide action.
+leg Strike | The Culexus makes one Animus Blast or Life-Drain Strike.
+
+@witch-hunter
+name: Witch Hunter
+faction: imperium
+group: Psykers & Witches
+type: Medium humanoid (human)
+cr: 5
+ac: 17 (carapace, rosarius)
+hp: 104 (16d8+32)
+speed: 30 ft.
+abil: 15 14 14 13 16 15
+saves: Wis +6, Cha +5
+skills: Insight +6, Intimidation +5, Religion +4
+cimm: Charmed, Frightened
+senses: passive Perception 13
+lang: Low Gothic, High Gothic
+src: Navis Primer p114-122 (witch hunters)
+desc: A zealot who burns witches for the Emperor, with a flamer and absolute certainty.
+lore: Witch hunters serve the Ecclesiarchy, the Inquisition or simply their own fervour, tracking down unsanctioned psykers and burning them. In the Expanse, where wild psykers flee the Black Ships, they are busy. Some are Inquisitorial agents; many are self-appointed fanatics with a flamer and a list.
+tactics: The hunter targets psykers first, burns clustered enemies and refuses to bargain.
+look: A grim human witch hunter in a wide-brimmed hat and long leather coat over carapace, a rosarius amulet, a purity-sealed hand flamer and a holy silver sword, prayer scrolls fluttering.
+trait Faith Unshaken | The hunter has Advantage on saving throws against psychic powers and spells.
+act Multiattack | The hunter makes two Blessed Blade attacks, or one and uses Hand Flamer.
+atk Blessed Blade | M +5 | 5 ft | 1d8+2 slashing + 2d6 radiant | Against a psyker or daemon, add another {2d6 radiant}.
+save Hand Flamer | DC 13 Dex | 3d6 fire | half | A 15-foot cone.
+react Rosarius (1/Day) | When hit, the hunter reduces the damage to 0.
+
+@space-marine
+name: Space Marine
+faction: imperium
+group: Adeptus Astartes
+type: Medium humanoid (astartes)
+cr: 9
+ac: 19 (power armour)
+hp: 152 (16d8+80)
+speed: 30 ft.
+abil: 21 14 20 12 14 13
+saves: Str +9, Con +9, Wis +6
+skills: Athletics +9, Perception +6, Intimidation +5
+cimm: Frightened
+senses: darkvision 60 ft., passive Perception 16
+lang: Low Gothic, High Gothic, battle-cant
+src: Wider 40k lore (no Rogue Trader stat block); fits the Ninth Tithe marines of the Beyond the Maw draft
+desc: Transhuman Angel of Death in power armour. A boss fight on two legs.
+lore: The Adeptus Astartes are the Emperor's chosen: gene-forged super-soldiers taller than any man, with two hearts, an armoured ribcage and centuries of training. In their power armour they shrug off lasfire and tear through hordes with boltguns and chainswords. In the Expanse they appear only rarely, on Deathwatch missions or crusades, and usually because something is about to die. Fighting them is a terrible idea. Players will try anyway.
+tactics: The marine closes with methodical bolter fire, then fights in melee where it is strongest. It focuses on whoever is the greatest threat and never panics.
+look: A towering Space Marine in pristine blue-and-gold Mk VII power armour with shoulder pauldrons and Chapter heraldry, a helmet with glowing green eye lenses, aiming a heavy boltgun with a chainsword at the hip, purity seals fluttering.
+trait Superhuman Physiology | The marine has Advantage on saving throws against being Poisoned, Stunned or knocked Prone, and it can't be Exhausted by travel or lack of sleep.
+trait And They Shall Know No Fear | The marine can't be Frightened, and allies within 30 feet have Advantage on saves against the Frightened condition.
+act Multiattack | The marine makes two Chainsword attacks and one Boltgun attack, or three Boltgun attacks.
+atk Chainsword | M +9 | 5 ft | 1d8+5 slashing + 1d6 slashing |
+atk Boltgun | R +6 | 120/360 ft | 2d6+2 piercing + 1d8 fire |
+save Frag Grenade (1/Day) | DC 16 Dex | 4d6 piercing | half | 15-foot radius sphere within 60 feet.
+
+@astartes-sergeant
+name: Space Marine Sergeant
+faction: imperium
+group: Adeptus Astartes
+type: Medium humanoid (astartes)
+cr: 12
+ac: 20 (artificer power armour)
+hp: 195 (17d8+119)
+speed: 30 ft.
+abil: 22 14 24 13 15 16
+saves: Str +10, Con +11, Wis +6
+skills: Athletics +10, Perception +6, Intimidation +7
+cimm: Frightened
+senses: darkvision 60 ft., passive Perception 16
+lang: Low Gothic, High Gothic, battle-cant
+src: Wider 40k lore
+desc: Transhuman Angel of Death in power armour, leading a squad with a power sword.
+lore: Veteran Space Marines lead squads and kill teams, each one a century-old warrior with a power sword or fist and a lifetime of battle honours. A sergeant directs his brothers with clipped battle-cant, and his presence makes the squad nearly unbreakable.
+tactics: The sergeant leads from the front, using legendary actions to direct its squad and duel the party's strongest fighter.
+look: A veteran Space Marine sergeant in ornate artificer power armour with a laurel-wreathed helm and a red-crested helmet, a glowing power sword raised and a bolt pistol, battle-scarred blue armour with purity seals.
+trait Superhuman Physiology | The sergeant has Advantage on saving throws against being Poisoned, Stunned or knocked Prone.
+trait And They Shall Know No Fear | The sergeant can't be Frightened, and allies within 30 feet can't be Frightened.
+lres 1
+act Multiattack | The sergeant makes three Power Sword attacks, or two and one Bolt Pistol attack.
+atk Power Sword | M +10 | 5 ft | 1d8+6 slashing + 2d6 force |
+atk Bolt Pistol | R +6 | 40/120 ft | 2d4+2 piercing + 1d8 fire |
+legendary 2 | Legendary Action Uses: 2. Immediately after another creature's turn, the sergeant can expend a use to take one of the following actions. It regains all expended uses at the start of each of its turns.
+leg Squad Orders | One ally within 60 feet makes one attack using its Reaction.
+leg Strike | The sergeant makes one Power Sword attack.
