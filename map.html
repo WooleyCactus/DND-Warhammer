@@ -245,7 +245,8 @@ function setStatus(s){S.status=s;const d=$('#dot');d.className='dot '+(s==='live
 /* ---------- writes ---------- */
 function fail(e){toast((e&&e.message)||'Couldn\'t save that.');loadMap();}
 function stats(t){if(t.kind==='pc'&&t.charId&&S.chars[t.charId]){const c=S.chars[t.charId];return{name:c.name,hp:c.hp,maxHp:c.maxHp,ac:c.ac,speed:c.speed};}
- return{name:t.name||'?',hp:t.hp,maxHp:t.maxHp,ac:t.ac,speed:+t.speed||30};}
+ return{name:t.name||'?',type:t.type&&t.type!==(t.name||'').replace(/\s*\d+$/,'')?t.type:'',hp:t.hp,maxHp:t.maxHp,ac:t.ac,speed:+t.speed||30};}
+const fullName=st=>st.type?st.name+' \u00b7 '+st.type:st.name;
 const canMove=t=>S.gm||!!t.free||(t.kind==='pc'&&!!S.role&&t.charId===S.role);
 const canEdit=t=>S.gm||(t.kind==='pc'&&!!S.role&&t.charId===S.role);
 // Would players see this token right now? (hidden tokens, and enemies while the map is veiled, stay private)
@@ -275,7 +276,7 @@ function sheetUse(t,i){const ab=t.sheet.abilities.map(x=>Object.assign({},x));co
  saveToken(Object.assign({},t,{sheet:Object.assign({},t.sheet,{abilities:ab})}));}
 function sheetReset(t){const ab=t.sheet.abilities.map(x=>Object.assign({},x,{used:0}));saveToken(Object.assign({},t,{sheet:Object.assign({},t.sheet,{abilities:ab})}));}
 function statCard(){const t=S.gm&&S.sel&&S.tokens[S.sel];if(!t||!(t.stat||t.sheet))return'';const st=stats(t);
- const head=`<b style="font:700 15px var(--f-display);color:var(--gold)">${esc(st.name)}</b>
+ const head=`<b style="font:700 15px var(--f-display);color:var(--gold)">${esc(st.name)}</b>${st.type?`<span class="muted"> \u00b7 ${esc(st.type)}</span>`:''}
  <div class="muted" style="font-size:13px">AC ${esc(st.ac)} · HP ${esc(st.hp)}/${esc(st.maxHp)} · Speed ${esc(st.speed)} ft</div>`;
  const box=c=>`<div style="background:var(--sunk);border:1px solid var(--gold-dk);padding:8px 10px;margin-bottom:10px">${head}${c}</div>`;
  if(!t.sheet)return box(String(t.stat).split('\n').map(l=>{const m=l.match(/^([^:]{1,40}):(.*)$/);return`<p style="margin:5px 0 0;font-size:14px;line-height:1.35">${m?`<b>${esc(m[1])}.</b>${esc(m[2])}`:esc(l)}</p>`;}).join(''));
@@ -444,7 +445,7 @@ function paint(){
   if(t.cond&&t.cond.length){ctx.fillStyle='#8E5BC4';ctx.beginPath();ctx.arc(x0+sz-cs*.16,y0+cs*.16,cs*.12,0,7);ctx.fill();ctx.fillStyle='#fff';ctx.font=`700 ${cs*.16}px sans-serif`;ctx.fillText(t.cond.length,x0+sz-cs*.16,y0+cs*.17);}
   ctx.globalAlpha=1;
   if(t.id===S.sel){ctx.strokeStyle='#fff';ctx.lineWidth=1.5*dpr;ctx.setLineDash([5*dpr,4*dpr]);ctx.strokeRect(x0+1,y0+1,sz-2,sz-2);ctx.setLineDash([]);
-   const n=st.name+(t.hidden?' (hidden)':'');ctx.font=`600 ${12*dpr}px 'Alegreya Sans',sans-serif`;const tw=ctx.measureText(n).width;
+   const n=fullName(st)+(t.hidden?' (hidden)':'');ctx.font=`600 ${12*dpr}px 'Alegreya Sans',sans-serif`;const tw=ctx.measureText(n).width;
    if(!(S.drag&&S.drag.moved)){ctx.fillStyle='rgba(13,12,10,.9)';ctx.fillRect(cx-tw/2-5*dpr,y0+sz+3*dpr,tw+10*dpr,17*dpr);ctx.fillStyle='#E8DEC6';ctx.fillText(n,cx,y0+sz+12*dpr);}}
  }
  // pings
@@ -569,7 +570,7 @@ function portrait(t,cur,setup){const st=stats(t),pc=t.kind==='pc';const dead=isD
  const showHp=+st.maxHp>0&&(pc||S.gm);const f=showHp?Math.max(0,Math.min(1,(+st.hp||0)/st.maxHp)):0;const conds=t.cond||[];
  const ini=t.init==null?'':String(t.init);const drag=S.gm&&!setup;
  const col=String(t.color||'#555');
- const tip=[st.name,showHp?`HP ${st.hp}/${st.maxHp}`:'',conds.join(', '),t.hidden?'hidden from players':'',drag?'drag to change the order':''].filter(Boolean).join(' · ');
+ const tip=[fullName(st),showHp?`HP ${st.hp}/${st.maxHp}`:'',conds.join(', '),t.hidden?'hidden from players':'',drag?'drag to change the order':''].filter(Boolean).join(' · ');
  return`<div class="po${cur?' cur':''}${t.id===S.sel?' sel':''}${pc?'':' foe'}${dead?' dead':''}" data-pick="${esc(t.id)}" title="${esc(tip)}"${drag?' draggable="true"':''}>
  <div class="face" style="background:linear-gradient(160deg,${esc(col)} 0%,${esc(col)} 45%,#0d0c0a 130%)">${esc(label(t))}${conds.length?'<span class="cd"></span>':''}${t.hidden?'<span class="hid">👁</span>':''}${showHp?`<span class="hb"><i style="width:${f*100}%;background:${f>.5?'var(--ok)':f>.25?'var(--warn)':'var(--blood)'}"></i></span>`:''}</div>
  ${setup?(canEdit(t)?`<input type="number" inputmode="numeric" data-init="${esc(t.id)}" value="${esc(ini)}" placeholder="init" aria-label="Initiative for ${esc(st.name)}">`:`<span class="iv">${esc(ini===''?'–':ini)}</span>`):(pc||cur?`<span class="car">${cur?'▲':'△'}</span>`:'')}</div>`;}
@@ -603,7 +604,7 @@ function renderOrder(){const el=$('#order');const I=(S.meta&&S.meta.init)||{on:f
 function renderCard(){const el=$('#tcard');const t=S.gm&&S.cardOn&&S.sel&&S.tokens[S.sel];
  if(!t){el.hidden=true;if(el.innerHTML)el.innerHTML='',el._h='';return;}
  const st=stats(t),pc=t.kind==='pc';el.hidden=false;
- const html=`<div class="row" style="flex-wrap:nowrap"><span class="sw" style="background:${esc(t.color)};width:22px;height:22px"></span><b class="qn">${esc(st.name)}</b>
+ const html=`<div class="row" style="flex-wrap:nowrap"><span class="sw" style="background:${esc(t.color)};width:22px;height:22px"></span><b class="qn">${esc(st.name)}${st.type?`<span class="muted" style="font-weight:400"> \u00b7 ${esc(st.type)}</span>`:''}</b>
   <label class="ck" style="font-size:13px;color:var(--muted)">Init<input type="number" inputmode="numeric" data-init="${esc(t.id)}" value="${esc(t.init==null?'':t.init)}" style="width:54px"></label>
   <button data-act="center" title="Find on the map">◎</button><button data-act="cardx" aria-label="Close" title="Close">✕</button></div>
  <div class="muted">HP <b style="color:var(--ink)">${esc(st.hp??'?')} / ${esc(st.maxHp||'?')}</b> · AC ${esc(st.ac==null||st.ac===''?'–':st.ac)} · Speed ${esc(st.speed)} ft${pc?'<br>HP comes from their sheet.':''}</div>
@@ -624,9 +625,9 @@ const legend=()=>`<h3>Terrain</h3><div class="legend">
 function tokenPanel(){
  const t=S.sel&&S.tokens[S.sel];
  if(!S.meta)return`<p class="muted" style="margin:0">${S.veiled?'The GM hasn\'t revealed the map yet.':S.gm?'Make a map on the GM tab first.':'Waiting for the GM to set up a map.'}</p>${S.role?'':'<p class="muted" style="margin:0">Pick your character at the top so you can move your token.</p>'}`;
- if(!t){const toks=Object.values(S.tokens);return`<p class="muted" style="margin:0">Tap a token to see it here. The turn order runs across the top of the map.</p><div class="list">${toks.map(t=>`<div class="it" data-pick="${esc(t.id)}"><span class="sw" style="background:${esc(t.color)}"></span><span class="nm">${esc(stats(t).name)}${t.hidden?' 👁':''}</span></div>`).join('')}</div>`;}
+ if(!t){const toks=Object.values(S.tokens);return`<p class="muted" style="margin:0">Tap a token to see it here. The turn order runs across the top of the map.</p><div class="list">${toks.map(t=>`<div class="it" data-pick="${esc(t.id)}"><span class="sw" style="background:${esc(t.color)}"></span><span class="nm">${esc(fullName(stats(t)))}${t.hidden?' 👁':''}</span></div>`).join('')}</div>`;}
  const st=stats(t),ed=canEdit(t),gm=S.gm,pc=t.kind==='pc';
- let h=`<div class="row"><span class="sw" style="background:${esc(t.color)};width:26px;height:26px"></span><b style="font:700 16px var(--f-display);flex:1">${esc(st.name)}${t.type&&t.type!==baseName({name:st.name})?`<span class="muted" style="display:block;font:12px var(--f-body,inherit)">${esc(t.type)}</span>`:''}</b><button data-act="center">Find</button></div>`;
+ let h=`<div class="row"><span class="sw" style="background:${esc(t.color)};width:26px;height:26px"></span><b style="font:700 16px var(--f-display);flex:1">${esc(st.name)}${st.type?`<span class="muted" style="font:600 13px var(--f-body,inherit)"> \u00b7 ${esc(st.type)}</span>`:''}</b><button data-act="center">Find</button></div>`;
  if(st.maxHp&&(pc||gm))h+=`<div class="muted">HP <b style="color:var(--ink)">${st.hp} / ${st.maxHp}</b> · AC ${esc(st.ac==null?'–':st.ac)} · Speed ${st.speed} ft${pc?' · from the character sheet':''}</div>`;
  else h+=`<div class="muted">Speed ${st.speed} ft</div>`;
  if(!pc&&gm){

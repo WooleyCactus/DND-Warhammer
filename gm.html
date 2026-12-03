@@ -342,6 +342,7 @@ async function setNpcAway(n,away){if(away)n.away=true;else delete n.away;dirty()
  if(away)await dropTok(npcToken(n));render();}
 function npcToken(n){return Object.values(mapToks()).find(t=>t.npcRef===n.id)||null;}
 // One card for anything with HP that the GM runs: quick damage/heal, conditions, initiative.
+const tokType=t=>t&&t.type&&t.type!==(t.name||'').replace(/\s*\d+$/,'')?t.type:'';
 function combatCard(t,o){const cur=curTurn()===t.id;const dead=t.maxHp&&t.hp<=0;
  return`<div class="pc" data-act="${o.act}" data-id="${esc(o.id)}" style="${cur?'border-color:var(--gold);background:#2a2216;':''}${dead||o.away?'opacity:.6;':''}">
   <div class="top"><b>${esc(o.name)}</b>${o.away?'<span class="tag" title="Out of the party for combat">On ship</span>':''}${t.hidden?'<span title="Hidden from players">👁</span>':''}${cur?'<span class="tag main">Turn</span>':''}${dead?'<span class="tag bad">Down</span>':''}</div>
@@ -363,7 +364,7 @@ function vParty(){
  const I=G.map&&G.map.meta&&G.map.meta.init;const order=I&&I.on?I.order||[]:[];
  const foes=Object.values(mapToks()).filter(t=>t.kind!=='pc'&&!(t.npcRef&&(G.data.npcs.find(n=>n.id===t.npcRef)||{}).companion))
   .sort((a,b)=>order.length?((order.indexOf(a.id)+1||999)-(order.indexOf(b.id)+1||999)):String(a.name).localeCompare(String(b.name),undefined,{numeric:true}));
- const foeHtml=foes.map(t=>combatCard(t,{act:'dtok',id:t.id,name:t.name||'?',kind:'t'})).join('');
+ const foeHtml=foes.map(t=>combatCard(t,{act:'dtok',id:t.id,name:t.name||'?',sub:tokType(t),kind:'t'})).join('');
  return`<h2>Party<span class="sp"></span><span class="n">${G.chars.length}</span></h2>${G.chars.length?`<div class="pcs lst">${pcs}</div>`:`<p class="empty">No characters in ${esc(G.code)} yet. Send the invite link from the Party page.</p>`}
   <h2 style="margin-top:6px">Companions<span class="sp"></span><span class="n">${G.data.npcs.filter(n=>n.companion).length}</span></h2>${comps?`<div class="pcs lst">${comps}</div>`:'<p class="empty">NPCs travelling with the party show here. Mark one as a companion in the NPC list.</p>'}
   <h2 style="margin-top:6px">On the map<span class="sp"></span><span class="n">${foes.length}</span></h2>${foeHtml?`<div class="pcs lst">${foeHtml}</div>`:`<p class="empty">${G.map&&G.map.meta&&G.map.meta.cells?'No enemies or NPCs on the map. Add them from the NPC list or the map’s GM tab.':'No battle map yet.'}</p>`}`;
@@ -423,7 +424,7 @@ function drawerTitle(){const d=G.drawer;if(!d)return'';
  if(d.type==='arc'){const a=G.data.story.arcs.find(x=>x.id===d.id);return a?a.title:'Arc';}
  if(d.type==='npc'){const n=G.data.npcs.find(x=>x.id===d.id);return n?n.name||'NPC':'NPC';}
  if(d.type==='pc')return charName(d.id);
- if(d.type==='tok'){const t=mapToks()[d.id];return t?t.name||'Token':'Token';}
+ if(d.type==='tok'){const t=mapToks()[d.id];return t?(t.name||'Token')+(tokType(t)?' \u00b7 '+tokType(t):''):'Token';}
  return{codex:'Codex · every weapon, armour and item',items:'Give items',vox:'Vox transmissions',poll:'Polls',factions:'Factions',import:'Import / export story',sessions:'All sessions',newmap:'New battle map'}[d.type]||'';}
 const LORE_L=[['tagline','In one line'],['look','Look'],['personality','Personality & voice'],['background','Background'],['wants','Wants'],['lever','Secret / lever'],['howto','How to run them'],['attacked','If attacked'],['stats','Stat block (5e 2024)'],['loot','Loot']];
 function loreFmt(t){return esc(t).split('\n').map(l=>{l=l.replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\*(.+?)\*/g,'<i>$1</i>');return /^- /.test(l)?`<div class="lb">• ${l.slice(2)}</div>`:`<div>${l}</div>`;}).join('');}
