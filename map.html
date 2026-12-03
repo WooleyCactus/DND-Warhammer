@@ -57,71 +57,49 @@ main{position:relative;display:grid;grid-template-columns:1fr 340px;min-height:0
 #order .menu{position:absolute;top:100%;right:0;margin-top:4px;display:flex;flex-direction:column;gap:3px;background:rgba(27,24,21,.97);border:1px solid var(--gold-dk);padding:6px;z-index:4;min-width:150px}
 #order .menu button{text-align:left}
 #order .mini{pointer-events:auto;margin-top:6px;padding:4px 10px;font:700 12px var(--f-display);letter-spacing:.06em;background:rgba(13,12,10,.75);border-color:var(--gold-dk);color:var(--gold-hi)}
-/* Turn-bar cards, grimdark: blackened iron frames with tarnished-gold trim, muted fills, dried-blood for foes, parchment purity seals for titles */
-.po{flex:none;position:relative;display:flex;flex-direction:column;align-items:center;cursor:pointer;--fr:#4f5a60}
-.po.foe{--fr:#6e1a1c}
-.po .face{position:relative;width:44px;height:56px;display:grid;place-items:center;font:700 15px var(--f-display);color:#e8dec6;text-shadow:0 1px 2px #000,0 0 6px #000;border:1px solid #0a0908;outline:2px solid #2a241c;outline-offset:0;box-shadow:inset 0 0 0 1px var(--fr),inset 0 0 14px rgba(0,0,0,.85),inset 0 -20px 18px rgba(0,0,0,.6);overflow:hidden;transition:transform .12s;margin:2px}
-.po .face::after{content:'';position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(115deg,rgba(255,255,255,.025) 0 2px,transparent 2px 5px),radial-gradient(ellipse at 50% 40%,transparent 35%,rgba(0,0,0,.55) 100%)}
-.po .face .ln{max-width:42px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:10.5px;letter-spacing:-.2px;position:relative;z-index:1}
-.po .face.img{place-items:end center;padding-bottom:1px;font-size:12px}
-.po:hover .face{transform:translateY(1px);filter:brightness(1.2)}
-.po.cur .face{outline-color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold-hi),inset 0 0 14px rgba(0,0,0,.8),inset 0 -20px 18px rgba(0,0,0,.6),0 0 12px rgba(200,162,74,.45);transform:translateY(3px)}
-.po.sel:not(.cur) .face{outline-style:dashed;outline-color:var(--gold-dk)}
-.po.dead .face{filter:grayscale(1) brightness(.45) contrast(1.1)}
-.po .car{position:absolute;bottom:-12px;font-size:9px;line-height:1;color:var(--gold-dk);text-shadow:0 1px 2px #000}
-.po.cur .car{color:var(--gold-hi);font-size:11px;bottom:-14px}
-.po .hb{position:absolute;left:0;right:0;bottom:0;height:3px;background:rgba(0,0,0,.8);z-index:1}
+/* Turn-bar cards: square portraits in forged frames (iron, bronze, silver, gold, blood-and-gold) with ornaments that build up: rivets, corner spikes, a skull, laurels, horns and wings; class pennants behind players. All loops are slow. */
+.po{flex:none;position:relative;display:flex;flex-direction:column;align-items:center;cursor:pointer;margin:0 9px}
+.po .fr{position:relative;width:44px;height:56px;margin:12px 0 0}
+.po .face{position:absolute;inset:0;display:grid;place-items:center;font:700 14px var(--f-display);color:#e8dec6;text-shadow:0 1px 2px #000,0 0 6px #000;overflow:hidden;z-index:1;box-shadow:inset 0 0 12px rgba(0,0,0,.9),inset 0 -18px 16px rgba(0,0,0,.55)}
+.po .face::after{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at 28% 22%,rgba(255,255,255,.07),transparent 45%),radial-gradient(ellipse at 50% 50%,transparent 45%,rgba(0,0,0,.55) 100%)}
+.po .face .ln{max-width:42px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:10px;letter-spacing:-.2px;position:relative;z-index:1}
+.po .face.img{place-items:end center;padding-bottom:2px;font-size:11px}
+.po .frs{position:absolute;left:-14px;top:-14px;width:calc(100% + 28px);height:calc(100% + 44px);z-index:2;pointer-events:none;overflow:visible;filter:drop-shadow(0 2px 2px rgba(0,0,0,.8))}
+.po .frs.bk{z-index:0}
+.po:hover .fr{filter:brightness(1.15)}
+.po.cur .frs:not(.bk){filter:drop-shadow(0 0 4px rgba(235,203,122,.9)) drop-shadow(0 2px 2px #000)}
+.po.cur .fr{transform:translateY(2px)}
+.po.sel:not(.cur) .frs:not(.bk){filter:drop-shadow(0 0 2px #e8dec6) drop-shadow(0 2px 2px #000)}
+.po.dead .fr{filter:grayscale(1) brightness(.45)}
+.po .car{position:absolute;bottom:-40px;font-size:11px;line-height:1;color:var(--gold-hi);text-shadow:0 1px 2px #000}
+.po .hb{position:absolute;left:3px;right:3px;bottom:2px;height:3px;background:rgba(0,0,0,.85);z-index:1;box-shadow:0 0 0 1px #0a0908}
 .po .hb i{display:block;height:100%;filter:saturate(.7) brightness(.85)}
-.po .cd{position:absolute;right:3px;top:3px;width:6px;height:6px;transform:rotate(45deg);background:#8a1a1c;box-shadow:0 0 0 1px #000;z-index:1}
-.po .hid{position:absolute;left:1px;top:0;font-size:10px;text-shadow:none;z-index:1;filter:grayscale(1)}
-.po.drop-l .face{box-shadow:-4px 0 0 var(--gold-hi)}
-.po.drop-r .face{box-shadow:4px 0 0 var(--gold-hi)}
+.po .cd{position:absolute;right:4px;top:4px;width:6px;height:6px;transform:rotate(45deg);background:#8a1a1c;box-shadow:0 0 0 1px #000;z-index:2}
+.po .hid{position:absolute;left:3px;top:2px;font-size:10px;text-shadow:none;z-index:2;filter:grayscale(1)}
+.po .cg{position:absolute;left:3px;top:2px;font:700 10px var(--f-display);color:#c8b48a;text-shadow:0 0 2px #000,0 0 3px #000;line-height:1;pointer-events:none;z-index:2}
+.po .fac{position:absolute;left:0;right:0;top:0;height:2px;opacity:.7;z-index:2}
+.po.drop-l .fr{box-shadow:-8px 0 0 -4px var(--gold-hi)}
+.po.drop-r .fr{box-shadow:8px 0 0 -4px var(--gold-hi)}
 .po.dragging{opacity:.4}
-.po input{width:44px;margin-top:3px;padding:1px 2px;text-align:center;font-size:12px;background:rgba(10,9,8,.9)}
-.po .iv{font:11px var(--f-mono);color:var(--muted);margin-top:3px;text-shadow:0 1px 2px #000}
-/* Enemy threat tiers */
-.po .fac{position:absolute;left:0;right:0;top:0;height:2px;pointer-events:none;opacity:.75;z-index:1}
-.po.t-fod .face{width:38px;height:48px;margin-top:8px;outline-width:1px;filter:saturate(.5) brightness(.75)}
-.po.t-fod.cur .face{filter:none}
-#order .rail.boss{padding-top:18px}
-.po.t-eli .face{outline:2px solid #3a2e1c;box-shadow:inset 0 0 0 1px #7a5c1e,inset 0 0 0 2px #0a0908,inset 0 0 0 3px #6e1a1c,inset 0 0 14px rgba(0,0,0,.85),inset 0 -20px 18px rgba(0,0,0,.6)}
-.po.t-eli::before,.po.t-eli::after{content:'';position:absolute;top:0;width:6px;height:6px;background:radial-gradient(circle at 35% 35%,#b08a3c,#4a3510);border-radius:50%;box-shadow:0 0 0 1px #000;z-index:1}
-.po.t-eli::before{left:0}.po.t-eli::after{right:0}
-.po.t-boss{margin:0 5px}
-.po.t-boss .face{width:52px;height:66px;outline:3px solid #1c1712;box-shadow:inset 0 0 0 1px #9c7a33,inset 0 0 0 2px #0a0908,inset 0 0 0 4px #5E0F12,inset 0 0 16px rgba(0,0,0,.85),inset 0 -22px 20px rgba(0,0,0,.6),0 0 10px rgba(120,15,18,.6)}
-.po .crest{position:absolute;top:-17px;left:50%;transform:translateX(-50%);width:62px;height:24px;z-index:2;pointer-events:none;filter:drop-shadow(0 2px 2px #000)}
-.po.t-boss:not(.dead) .face{animation:bossPulse 2.6s ease-in-out infinite}
-@keyframes bossPulse{0%,100%{filter:brightness(1)}50%{filter:brightness(1.15);box-shadow:inset 0 0 0 1px #c8a24a,inset 0 0 0 2px #0a0908,inset 0 0 0 4px #8a1a1c,inset 0 0 16px rgba(0,0,0,.85),inset 0 -22px 20px rgba(0,0,0,.6),0 0 18px 3px rgba(150,20,24,.75)}}
-/* Player frames: class trim, level, Corruption, Insanity, titles */
-.po.pc .face{box-shadow:inset 0 0 0 1px var(--pcc,#4f5a60),inset 0 0 0 2px #0a0908,inset 0 0 0 3px var(--pcc2,transparent),inset 0 0 14px rgba(0,0,0,.85),inset 0 -20px 18px rgba(0,0,0,.6)}
-.po.pc.cur .face{box-shadow:inset 0 0 0 1px var(--gold-hi),inset 0 0 0 2px #0a0908,inset 0 0 0 3px var(--pcc,#4f5a60),inset 0 0 14px rgba(0,0,0,.8),inset 0 -20px 18px rgba(0,0,0,.6),0 0 12px rgba(200,162,74,.45)}
-.po .cg{position:absolute;left:3px;top:2px;font:700 10px var(--f-display);color:var(--pcc,#a0957d);text-shadow:0 0 2px #000,0 0 3px #000;line-height:1;pointer-events:none;z-index:1}
-.po .ov{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
-.po .face{z-index:1}
-/* Corruption: warp-fire licking up the frame (violet-black), stronger and taller as it rises. Insanity: the frame won't hold still: a pale after-image drifts off it and the edge shivers. Both loop gently. */
-.po .wf{position:absolute;left:calc(-3px - 7px * var(--cw));right:calc(-3px - 7px * var(--cw));top:calc(66px - (26px + 52px * var(--cw)));height:calc(26px + 52px * var(--cw));z-index:0;pointer-events:none;opacity:calc(.55 + .45 * var(--cw));mix-blend-mode:screen;
- background:radial-gradient(ellipse 16% 70% at 8% 100%,rgba(170,80,230,1),transparent 72%),radial-gradient(ellipse 14% 90% at 30% 100%,rgba(120,40,190,.95),transparent 72%),radial-gradient(ellipse 18% 100% at 50% 100%,rgba(150,60,220,.9),transparent 72%),radial-gradient(ellipse 14% 85% at 70% 100%,rgba(120,40,190,.95),transparent 72%),radial-gradient(ellipse 16% 70% at 92% 100%,rgba(170,80,230,1),transparent 72%),radial-gradient(ellipse 70% 30% at 50% 100%,rgba(60,140,90,.35),transparent 80%);
- filter:blur(1.5px);transform-origin:50% 100%;animation:warpFlame 1.7s ease-in-out infinite alternate}
-.po .wf::before,.po .wf::after{content:'';position:absolute;inset:0;background:inherit;animation:warpFlame 1.3s ease-in-out infinite alternate-reverse;opacity:.7}
-.po .wf::after{animation-duration:2.1s;transform:scaleX(-1);opacity:.6}
-@keyframes warpFlame{0%{transform:scale(1,.75) translateY(2px) skewX(2deg);filter:blur(1.5px) brightness(.85)}35%{transform:scale(1.06,1.05) translateY(0) skewX(-3deg);filter:blur(2px) brightness(1.3)}70%{transform:scale(.96,.9) skewX(2deg);filter:blur(1.5px) brightness(1.05)}100%{transform:scale(1.02,1.18) translateY(-2px) skewX(-1deg);filter:blur(2px) brightness(1.2)}}
-.po.cw{z-index:1}
-#order .rail.warp{padding-top:16px}
-.po.cw .face{box-shadow:inset 0 0 0 1px var(--pcc,#4f5a60),inset 0 0 0 2px #0a0908,inset 0 0 0 3px var(--pcc2,transparent),inset 0 -6px 10px rgba(110,40,160,calc(.5 * var(--cw))),inset 0 0 14px rgba(0,0,0,.85),inset 0 -20px 18px rgba(0,0,0,.6)}
-.po .ig{position:absolute;top:2px;left:50%;width:46px;height:58px;margin-left:-23px;z-index:2;pointer-events:none;border:1px solid rgba(207,196,168,calc(.25 + .55 * var(--ci)));box-shadow:0 0 calc(4px * var(--ci)) rgba(207,196,168,calc(.3 * var(--ci)));animation:mindDrift calc(5s - 2s * var(--ci)) ease-in-out infinite}
-.po.ttl .ig,.po.cur .ig{top:2px}
-.po .ig::after{content:'';position:absolute;inset:-1px;border:1px solid rgba(140,30,40,calc(.1 + .4 * var(--ci)));animation:mindDrift calc(3.7s - 1.5s * var(--ci)) ease-in-out infinite reverse}
-@keyframes mindDrift{0%,100%{transform:translate(0,0) skewX(0);opacity:.2}30%{transform:translate(calc(-4px * var(--ci) - 1px),calc(2px * var(--ci))) skewX(calc(-3deg * var(--ci)));opacity:1}55%{transform:translate(calc(4px * var(--ci) + 1px),calc(-2px * var(--ci))) scale(calc(1 + .04 * var(--ci)));opacity:.55}80%{transform:translate(0,calc(3px * var(--ci))) skewX(calc(2deg * var(--ci)));opacity:.9}}
-.po.ih .face{animation:shiver 6s steps(1) infinite}
-@keyframes shiver{0%,94%,100%{transform:none}95%{transform:translateX(-1px)}96%{transform:translateX(1px) skewX(-1deg)}97%{transform:none}}
-.po.ih.cur .face{animation:none}
-.po .ps{position:absolute;bottom:-17px;left:50%;transform:translateX(-50%);width:26px;height:24px;pointer-events:none;z-index:2;filter:drop-shadow(0 1px 1px #000)}
-.po .rib{position:absolute;top:-10px;left:50%;transform:translateX(-50%) rotate(-2deg);height:12px;padding:0 6px;background:linear-gradient(180deg,#cdbb90,#a8936a);color:#2a1a10;font:700 7.5px var(--f-display);letter-spacing:.05em;white-space:nowrap;max-width:66px;overflow:hidden;text-overflow:ellipsis;line-height:12px;box-shadow:0 1px 3px #000;z-index:2;pointer-events:none;clip-path:polygon(0 0,100% 0,96% 50%,100% 100%,0 100%,4% 50%)}
-.po.pc.ttl:not(.cur) .car{display:none}
-.po.pc.ttl.cur .car{bottom:-28px}
-#order .rail.ribbon{padding-top:12px}
-#order .rail{padding-bottom:30px}
-@media (prefers-reduced-motion:reduce){.po .face,.po .wf,.po .wf::before,.po .wf::after,.po .ig,.po .ig::after{animation:none!important}}
+.po input{width:44px;margin-top:20px;padding:1px 2px;text-align:center;font-size:12px;background:rgba(10,9,8,.9);position:relative;z-index:3}
+.po .iv{font:11px var(--f-mono);color:var(--muted);margin-top:20px;text-shadow:0 1px 2px #000}
+.po.foe input,.po.foe .iv{margin-top:8px}
+#order .rail{gap:0;padding:6px 6px 44px}
+/* sizes by threat */
+.po.t-fod .fr{width:38px;height:48px;margin-top:18px}
+.po.t-boss .fr{width:52px;height:66px;margin-top:10px}
+.po.t-boss:not(.dead) .fr{animation:ember 4.5s ease-in-out infinite}
+@keyframes ember{0%,100%{filter:drop-shadow(0 0 3px rgba(120,10,14,.5))}50%{filter:drop-shadow(0 0 10px rgba(170,20,24,.85))}}
+/* Corruption tints the portrait (grey stone > warp purple > blood > burning) with a slow inner breath; Insanity lets a pale after-image of the frame drift off it */
+.po .face.cp{animation:warpBreath 6s ease-in-out infinite}
+@keyframes warpBreath{0%,100%{box-shadow:inset 0 0 12px rgba(0,0,0,.9),inset 0 -18px 16px rgba(0,0,0,.55)}50%{box-shadow:inset 0 0 16px rgba(0,0,0,.7),inset 0 0 14px var(--glow,rgba(140,60,200,.6)),inset 0 -18px 16px rgba(0,0,0,.5)}}
+.po .face.burn{background-size:100% 100%,100% 100%,100% 220%!important;animation:warpBreath 6s ease-in-out infinite,burn 7s ease-in-out infinite alternate}
+@keyframes burn{0%{background-position:0 0,0 0,0 100%}100%{background-position:0 0,0 0,0 60%}}
+.po .frs.ig{z-index:3;opacity:calc(.25 + .45 * var(--ci));filter:grayscale(1) brightness(1.6) blur(.3px);mix-blend-mode:screen;animation:mindDrift calc(11s - 4s * var(--ci)) ease-in-out infinite}
+@keyframes mindDrift{0%,100%{transform:translate(0,0);opacity:0}30%{transform:translate(calc(-2px - 4px * var(--ci)),calc(1px + 2px * var(--ci))) rotate(calc(-1.5deg * var(--ci)));opacity:calc(.25 + .45 * var(--ci))}60%{transform:translate(calc(2px + 4px * var(--ci)),calc(-1px - 2px * var(--ci))) rotate(calc(1.2deg * var(--ci))) scale(calc(1 + .04 * var(--ci)));opacity:calc(.15 + .35 * var(--ci))}85%{transform:translate(0,calc(2px * var(--ci)));opacity:.1}}
+.po.ih .face{animation:warpBreath 6s ease-in-out infinite,lurch 12s ease-in-out infinite}
+@keyframes lurch{0%,88%,100%{transform:none}91%{transform:scale(1.04) skewX(-1.5deg)}94%{transform:scale(.98) skewX(1deg)}97%{transform:none}}
+@media (prefers-reduced-motion:reduce){.po .fr,.po .face,.po .frs.ig{animation:none!important}.po .frs.ig{display:none}}
 #tcard{position:absolute;right:10px;top:104px;width:310px;max-width:calc(100% - 20px);max-height:calc(100% - 120px);overflow:auto;z-index:3;background:rgba(27,24,21,.94);border:1px solid var(--gold-dk);box-shadow:0 8px 28px rgba(0,0,0,.6);padding:10px;display:flex;flex-direction:column;gap:8px}
 #tcard .qn{font:700 15px var(--f-display);color:var(--gold-hi);flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #tcard .row button{padding:4px 8px}
@@ -670,31 +648,52 @@ function partyLvl(){const L=Object.values(S.chars).filter(c=>!c.test&&!c.away&&c
 function threat(t){if(!t||t.kind==='pc')return'';if(['fod','std','eli','boss'].includes(t.tier))return t.tier;const b=beastOf(t);if(!b)return'std';
  if(b.legendary)return'boss';const cr=crNum(b.cr),L=partyLvl();if(isNaN(cr))return'std';return cr>=L+3?'boss':cr>=L-1?'eli':cr<Math.max(1,L/4)?'fod':'std';}
 const TIER_NAME={fod:'Fodder',std:'',eli:'Elite',boss:'Boss'};
-const CREST=`<svg class="crest" viewBox="0 0 62 24" aria-hidden="true"><path d="M3 23 L8 9 L12 17 L17 4 L22 15 L26 7 L31 0 L36 7 L40 15 L45 4 L50 17 L54 9 L59 23 Z" fill="#1c1712" stroke="#7A5C1E" stroke-width="1.1" stroke-linejoin="miter"/><path d="M14 23 L48 23" stroke="#5E0F12" stroke-width="2"/><g transform="translate(31 15)"><path d="M-5 -1 C-5 -5 5 -5 5 -1 C5 2 3 3 3 4.5 L-3 4.5 C-3 3 -5 2 -5 -1Z" fill="#cfc4a8" stroke="#0a0908" stroke-width=".7"/><ellipse cx="-2" cy="-.6" rx="1.3" ry="1.5" fill="#0a0908"/><ellipse cx="2" cy="-.6" rx="1.3" ry="1.5" fill="#0a0908"/><path d="M-1.6 4.5 V3 M0 4.5 V3 M1.6 4.5 V3" stroke="#0a0908" stroke-width=".6"/></g></svg>`;
 // Player frames that evolve: class sets the colour and glyph; level adds trim; Corruption and Insanity (0-100) add taint; GM-granted titles add laurels, a seal and a ribbon.
 const CLASS_FRAME={fighter:['#7d868c','⚔'],paladin:['#a8873a','✠'],ranger:['#4f6b3a','➶'],rogue:['#4a4650','†'],wizard:['#3f5577','✦'],cleric:['#b8ab88','☩'],warlock:['#5b3d78','⛧'],sorcerer:['#8a4428','✹'],bard:['#7a3a5a','♪'],druid:['#3f6650','❦'],barbarian:['#7a3426','Ψ'],monk:['#8a6a2a','☯'],artificer:['#7a5232','⚙']};
-function pcFrame(c){if(!c)return{cls:'',style:'',inner:'',after:''};const cf=CLASS_FRAME[c.cls]||['#4f5a60',''];const lv=c.lvl||1;
- const cs=Math.min(10,Math.floor((c.corr||0)/10)),is=Math.min(10,Math.floor((c.ins||0)/10)),T=c.titles||[];
- const k=['pc',cs>=1?'cw':'',is>=8?'ih':'',T.length?'ttl':''].filter(Boolean).join(' ');
- const trim=lv>=11?'#9c7a33':lv>=5?'#5a4520':'transparent';
- // Titles: a purity seal (wax with parchment strips, one per title up to 3; gold-rimmed at 3+) and at 5+ a parchment scroll naming the newest.
- const n=Math.min(3,T.length);const strips=[[0,0],[-6,2],[6,2]].slice(0,n);
- const seal=T.length?`<svg class="ps" viewBox="0 0 26 24" aria-hidden="true">${strips.map(([x,r],i)=>`<path d="M${13+x-2.4} 8 h4.8 l-.4 ${13-i%2*2} l-2 -1.5 l-2 1.5 z" fill="#b8a57c" stroke="#5a4a30" stroke-width=".4" transform="rotate(${x*1.8} ${13+x} 8)"/><path d="M${13+x-1.4} 11 h2.8 M${13+x-1.4} 13 h2.2" stroke="#5a4a30" stroke-width=".4" transform="rotate(${x*1.8} ${13+x} 8)"/>`).join('')}<circle cx="13" cy="7" r="6" fill="#5E0F12" stroke="${T.length>=3?'#9c7a33':'#3a0a0c'}" stroke-width="${T.length>=3?1.2:.8}"/><circle cx="13" cy="7" r="3.6" fill="none" stroke="#8a1a1c" stroke-width=".7"/><path d="M13 4.2 v5.6 M10.6 6.2 h4.8" stroke="#2a0507" stroke-width=".9"/></svg>`:'';
- const rib=T.length>=5?`<span class="rib">${esc(T[T.length-1])}</span>`:'';
- return{cls:k,style:`--pcc:${cf[0]};--pcc2:${trim};`,inner:cf[1]?`<span class="cg">${cf[1]}</span>`:'',before:cs>=1?`<span class="wf" style="--cw:${(cs/10).toFixed(2)}"></span>`:'',after:(is>=1?`<span class="ig" style="--ci:${(is/10).toFixed(2)}"></span>`:'')+seal+rib,cs,is,T};}
+// Forged metal gradients shared by every frame (one hidden <svg> of defs).
+function frameDefs(){if(document.getElementById('frDefs'))return;const d=document.createElement('div');d.style.cssText='position:absolute;width:0;height:0;overflow:hidden';
+ const g=(id,st)=>`<linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1">${st.map(([o,c])=>`<stop offset="${o}" stop-color="${c}"/>`).join('')}</linearGradient>`;
+ d.innerHTML=`<svg id="frDefs" width="0" height="0"><defs>${g('mIron',[[0,'#5a544c'],[.35,'#2a2622'],[.55,'#4a443c'],[1,'#14120f']])}${g('mBronze',[[0,'#d8a55a'],[.3,'#6a4518'],[.55,'#b07a36'],[.8,'#4a2e10'],[1,'#8a5a24']])}${g('mSilver',[[0,'#eef1f4'],[.3,'#6a7078'],[.55,'#c4cad2'],[.8,'#3a3e44'],[1,'#9aa0a8']])}${g('mGold',[[0,'#fbe6a0'],[.3,'#8a6420'],[.55,'#e8c060'],[.8,'#5a4010'],[1,'#c89a3a']])}${g('mBlood',[[0,'#7a1a1c'],[.4,'#2a0507'],[.7,'#5e0f12'],[1,'#140203']])}${g('mBone',[[0,'#f0e8d4'],[1,'#9a8e74']])}
+ <linearGradient id="bnCloth" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#000" stop-opacity=".1"/><stop offset="1" stop-color="#000" stop-opacity=".65"/></linearGradient></defs></svg>`;document.body.appendChild(d);}
+const METAL={iron:'mIron',bronze:'mBronze',silver:'mSilver',gold:'mGold',blood:'mBlood'};
+// One frame. W×H = portrait size; ornaments are drawn around it in the same units. o: {metal, rim, studs, spikes, skull, demon, laurel, horns, wings, banner:{col,glyph}|'boss'}
+function frameSVG(W,H,o){const M=`url(#${METAL[o.metal]||'mIron'})`,E='#0a0908',P=14;let back='',f='';
+ const R=(x,y,w,h,s,sw,fl)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${fl||'none'}" stroke="${s}" stroke-width="${sw}"/>`;
+ if(o.banner==='boss')back+=`<path d="M${W/2-12} ${H-8} H${W/2+12} V${H+22} L${W/2+8} ${H+18} L${W/2+5} ${H+25} L${W/2+1} ${H+19} L${W/2-3} ${H+26} L${W/2-6} ${H+18} L${W/2-12} ${H+23} Z" fill="#5e0f12" stroke="#2a0507" stroke-width="1"/><path d="M${W/2-12} ${H-8} H${W/2+12} V${H+22} L${W/2-12} ${H+23}Z" fill="url(#bnCloth)"/>`;
+ else if(o.banner){const bp=`M${W/2-10} ${H-6} H${W/2+10} V${H+27} L${W/2} ${H+20} L${W/2-10} ${H+27} Z`;back+=`<path d="${bp}" fill="${o.banner.col}"/><path d="${bp}" fill="url(#bnCloth)" stroke="#7A5C1E" stroke-width=".9"/><path d="M${W/2-8} ${H+9} H${W/2+8}" stroke="#7A5C1E" stroke-width=".6"/>${o.banner.glyph?`<text x="${W/2}" y="${H+18}" text-anchor="middle" font-size="8" font-family="Cinzel,serif" fill="#c8b48a">${o.banner.glyph}</text>`:''}`;}
+ if(o.wings){const wing=s=>`<path transform="translate(${s<0?0:W} 0) scale(${-s} 1)" d="M-3 22 C-7 16 -12 8 -14 -10 L-11.5 -4 L-11 -12 L-8.5 -3 L-7 -13 L-5 -4 L-3 -12 L-2 -2 Z" fill="#1c1712" stroke="url(#mGold)" stroke-width=".9" stroke-linejoin="round"/><path transform="translate(${s<0?0:W} 0) scale(${-s} 1)" d="M-3 20 L-11.5 -4 M-4 12 L-8.5 -3 M-3.5 6 L-5 -4" stroke="#7A5C1E" stroke-width=".5"/>`;back+=wing(-1)+wing(1);}
+ if(o.laurel){const side=s=>{let l='';for(let i=0;i<6;i++){const y=H*0.3+i*(H*0.13),x=-9.5+(i>3?(i-3)*1.6:0);l+=`<ellipse cx="${x}" cy="${y}" rx="1.6" ry="3.6" transform="rotate(${-28+i*6} ${x} ${y})" fill="${M}" stroke="${E}" stroke-width=".4"/>`;}return`<g transform="translate(${s<0?0:W} 0) scale(${-s} 1)">${l}<path d="M-8 ${H*0.28} Q-11 ${H*0.75} -3 ${H+6}" fill="none" stroke="${M}" stroke-width=".9"/></g>`;};o._lau=side(-1)+side(1);}
+ if(o.spikes){const sp=(x,y,sx,sy)=>`<path d="M${x} ${y+sy*4} L${x+sx*9} ${y+sy*9} L${x+sx*4} ${y}Z" fill="${M}" stroke="${E}" stroke-width=".6"/>`;f+=sp(-3,-3,-1,-1)+sp(W+3,-3,1,-1)+sp(-3,H+3,-1,1)+sp(W+3,H+3,1,1);}
+ f+=(o._lau||'')+R(-5.5,-5.5,W+11,H+11,E,1.2)+R(-3,-3,W+6,H+6,M,o.rim||4)+R(-.8,-.8,W+1.6,H+1.6,E,1)+`<path d="M-4.6 ${H+4} V-4.6 H${W+4}" fill="none" stroke="rgba(255,255,255,.22)" stroke-width=".7"/>`;
+ if(o.metal==='blood')f+=R(-1.6,-1.6,W+3.2,H+3.2,'url(#mGold)',.8)+R(-4.6,-4.6,W+9.2,H+9.2,'url(#mGold)',.7);
+ if(o.horns){const horn=s=>`<path transform="translate(${s<0?-3:W+3} -3) scale(${-s} 1)" d="M0 6 C-3 2 -5 -3 -4 -9 C-6 -6 -9 -3 -9 2 C-8 -2 -5 -3 -3 -2 C-2 1 -1 3 0 6Z" fill="${M}" stroke="${E}" stroke-width=".6"/>`;f+=horn(-1)+horn(1);}
+ if(o.studs)[[-3,-3],[W+3,-3],[-3,H+3],[W+3,H+3]].forEach(([x,y])=>f+=`<circle cx="${x}" cy="${y}" r="2.3" fill="${M}" stroke="${E}" stroke-width=".7"/><circle cx="${x-.6}" cy="${y-.6}" r=".7" fill="rgba(255,255,255,.35)"/>`);
+ if(o.skull||o.demon){const x=W/2,y=H+3.5,s=o.demon?1.25:1;f+=`<g transform="translate(${x} ${y}) scale(${s})">${o.demon?`<path d="M-4 -3 C-8 -5 -9 -9 -8 -13 C-6 -9 -4 -8 -2 -7Z M4 -3 C8 -5 9 -9 8 -13 C6 -9 4 -8 2 -7Z" fill="url(#mGold)" stroke="${E}" stroke-width=".5"/>`:''}<path d="M-5 -1.5 C-5 -6.5 5 -6.5 5 -1.5 C5 1.5 3.2 2.5 3.2 4 L-3.2 4 C-3.2 2.5 -5 1.5 -5 -1.5Z" fill="url(#mBone)" stroke="${E}" stroke-width=".7"/><ellipse cx="-2" cy="-1.2" rx="1.4" ry="1.6" fill="${o.demon?'#a01a1e':E}"/><ellipse cx="2" cy="-1.2" rx="1.4" ry="1.6" fill="${o.demon?'#a01a1e':E}"/><path d="M-1.7 4 V2.6 M0 4 V2.6 M1.7 4 V2.6" stroke="${E}" stroke-width=".6"/></g>`;}
+ const vb=`${-P} ${-P} ${W+2*P} ${H+P+30}`;
+ return{back:back?`<svg class="frs bk" viewBox="${vb}" preserveAspectRatio="none" aria-hidden="true">${back}</svg>`:'',front:`<svg class="frs" viewBox="${vb}" preserveAspectRatio="none" aria-hidden="true">${f}</svg>`};}
+// Players: metal by level, ornaments by GM-granted titles, class pennant behind, portrait tint by Corruption, drifting after-image by Insanity.
+function pcFrame(c){if(!c)return null;const cf=CLASS_FRAME[c.cls]||['#4f5a60',''];const lv=c.lvl||1,T=c.titles||[];
+ const cs=Math.min(10,Math.floor((c.corr||0)/10)),is=Math.min(10,Math.floor((c.ins||0)/10));
+ const o={metal:lv>=11?'gold':lv>=5?'silver':'bronze',studs:true,skull:T.length>=1,spikes:T.length>=2,laurel:T.length>=3,horns:T.length>=5,banner:{col:cf[0],glyph:cf[1]}};
+ const fill=c.corr>=90?['burn','linear-gradient(180deg,#1a0304 0%,#5e0f12 30%,#b8401a 60%,#f0a030 85%,#ffd27a 100%)','rgba(255,140,40,.55)']:c.corr>=60?['cp','linear-gradient(170deg,#7a1a1e,#2a0507)','rgba(200,30,40,.5)']:c.corr>=30?['cp','linear-gradient(170deg,#4a2a66,#160a22)','rgba(150,70,210,.55)']:null;
+ return{o,fill,is,cs,T,ih:is>=8};}
 // Picture for a combatant: a PC/companion portrait (portraits.js) or a monster-type portrait (bestiary.js).
 const pcOf=t=>{const c=t&&S.chars[t.charId];return{id:t&&t.charId,name:c?c.name:t&&t.name};};
 const npcFace=t=>t&&t.npcRef?RTM_PORTRAITS.url({id:t.npcRef,name:t.name}):null;
 const faceUrl=t=>!t?null:t.kind==='pc'?RTM_PORTRAITS.url(pcOf(t)):npcFace(t)||RTM_BESTIARY.img(t.typeId);
-function portrait(t,cur,setup){const st=stats(t),pc=t.kind==='pc';const dead=isDead(t)||(pc&&+st.maxHp>0&&+st.hp<=0);
+function portrait(t,cur,setup){const st=stats(t),pc=t.kind==='pc';const dead=isDead(t)||(pc&&+st.maxHp>0&&+st.hp<=0);frameDefs();
  const showHp=+st.maxHp>0&&(pc||S.gm);const f=showHp?Math.max(0,Math.min(1,(+st.hp||0)/st.maxHp)):0;const conds=t.cond||[];
- const ini=t.init==null?'':String(t.init);const drag=S.gm&&!setup;
- const col=String(t.color||'#555');
- const tier=threat(t),b=beastOf(t),fc=b&&FAC_COL[b.faction];const pf=pc?pcFrame(S.chars[t.charId]):null;const pu=faceUrl(t);
- const tip=[fullName(st),pf&&pf.T.length?'“'+pf.T.join('”, “')+'”':'',pf&&pf.cs?'Corruption '+S.chars[t.charId].corr:'',pf&&pf.is?'Insanity '+S.chars[t.charId].ins:'',TIER_NAME[tier]&&(t.tier?TIER_NAME[tier]:TIER_NAME[tier]+(b?` (CR ${b.cr})`:'')),b&&RTM_BESTIARY.faction(b.faction)&&RTM_BESTIARY.faction(b.faction).name,showHp?`HP ${st.hp}/${st.maxHp}`:'',conds.join(', '),t.hidden?'hidden from players':'',drag?'drag to change the order':''].filter(Boolean).join(' · ');
- return`<div class="po${cur?' cur':''}${t.id===S.sel?' sel':''}${pc?' '+pf.cls:' foe t-'+tier}${dead?' dead':''}" data-pick="${esc(t.id)}" title="${esc(tip)}"${drag?' draggable="true"':''}>${pf?pf.before:''}
- <div class="face${pu?' img':''}" style="${pf?pf.style:''}background:${pu?`url('${esc(pu)}') 50% 30%/130% auto no-repeat,`:''}linear-gradient(170deg,color-mix(in srgb,${esc(col)} 50%,#1a1612) 0%,color-mix(in srgb,${esc(col)} 28%,#0d0c0a) 100%)">${label(t).length>3?`<span class="ln">${esc(label(t))}</span>`:esc(label(t))}${fc?`<span class="fac" style="background:${fc}"></span>`:''}${pf?pf.inner:''}${conds.length?'<span class="cd"></span>':''}${t.hidden?'<span class="hid" title="Hidden from players">🕶</span>':''}${showHp?`<span class="hb"><i style="width:${f*100}%;background:${f>.5?'var(--ok)':f>.25?'var(--warn)':'var(--blood)'}"></i></span>`:''}</div>
- ${setup?(canEdit(t)?`<input type="number" inputmode="numeric" data-init="${esc(t.id)}" value="${esc(ini)}" placeholder="init" aria-label="Initiative for ${esc(st.name)}">`:`<span class="iv">${esc(ini===''?'–':ini)}</span>`):(pc||cur?`<span class="car">${cur?'▲':'△'}</span>`:'')}${tier==='boss'&&!dead?CREST:''}${pf?pf.after:''}</div>`;}
+ const ini=t.init==null?'':String(t.init);const drag=S.gm&&!setup;const col=String(t.color||'#555');
+ const tier=threat(t),b=beastOf(t),fc=b&&FAC_COL[b.faction];const ch=pc&&S.chars[t.charId];const pf=pc?pcFrame(ch):null;
+ const W=tier==='fod'?38:tier==='boss'?52:44,H=tier==='fod'?48:tier==='boss'?66:56;
+ const o=pc?(pf?pf.o:{metal:'bronze',studs:true,banner:{col:'#4f5a60',glyph:''}}):tier==='boss'?{metal:'blood',rim:4.5,studs:true,spikes:true,demon:true,wings:true,banner:'boss'}:tier==='eli'?{metal:'bronze',studs:true,spikes:true,skull:true}:tier==='fod'?{metal:'iron',rim:2.5}:{metal:'iron',studs:true};
+ const fr=frameSVG(W,H,o);const img=faceUrl(t);
+ const bg=pf&&pf.fill?pf.fill[1]:`linear-gradient(170deg,color-mix(in srgb,${esc(col)} 45%,#1a1612) 0%,color-mix(in srgb,${esc(col)} 25%,#0d0c0a) 100%)`;
+ const tip=[fullName(st),pf&&pf.T.length?'“'+pf.T.join('”, “')+'”':'',ch&&ch.corr?'Corruption '+ch.corr:'',ch&&ch.ins?'Insanity '+ch.ins:'',TIER_NAME[tier]&&(t.tier?TIER_NAME[tier]:TIER_NAME[tier]+(b?` (CR ${b.cr})`:'')),b&&RTM_BESTIARY.faction(b.faction)&&RTM_BESTIARY.faction(b.faction).name,showHp?`HP ${st.hp}/${st.maxHp}`:'',conds.join(', '),t.hidden?'hidden from players':'',drag?'drag to change the order':''].filter(Boolean).join(' · ');
+ const lab=label(t);
+ return`<div class="po${cur?' cur':''}${t.id===S.sel?' sel':''}${pc?' pc':' foe t-'+tier}${pf&&pf.ih?' ih':''}${dead?' dead':''}" data-pick="${esc(t.id)}" title="${esc(tip)}"${drag?' draggable="true"':''}>
+ <div class="fr" style="width:${W}px;height:${H}px">${fr.back}<div class="face${img?' img':''}${pf&&pf.fill?' '+pf.fill[0]:''}" style="${pf&&pf.fill?`--glow:${pf.fill[2]};`:''}background:${img?`url('${esc(img)}') 50% 30%/130% auto no-repeat,`:''}${bg}">${lab.length>3?`<span class="ln">${esc(lab)}</span>`:esc(lab)}${fc?`<span class="fac" style="background:${fc}"></span>`:''}${pc&&!pf?'':pc&&CLASS_FRAME[ch.cls]?'':''}${conds.length?'<span class="cd"></span>':''}${t.hidden?'<span class="hid" title="Hidden from players">🕶</span>':''}${showHp?`<span class="hb"><i style="width:${f*100}%;background:${f>.5?'var(--ok)':f>.25?'var(--warn)':'var(--blood)'}"></i></span>`:''}</div>${fr.front}${pf&&pf.is?fr.front.replace('class="frs"',`class="frs ig" style="--ci:${(pf.is/10).toFixed(2)}"`):''}</div>
+ ${setup?(canEdit(t)?`<input type="number" inputmode="numeric" data-init="${esc(t.id)}" value="${esc(ini)}" placeholder="init" aria-label="Initiative for ${esc(st.name)}">`:`<span class="iv">${esc(ini===''?'–':ini)}</span>`):(cur?'<span class="car">▲</span>':'')}</div>`;}
 function renderOrder(){const el=$('#order');const I=(S.meta&&S.meta.init)||{on:false,order:[],turn:0,round:1};
  const html=(()=>{if(!S.meta)return'';
   if(I.on){const cur=curTurnId();const ids=(I.order||[]).filter(id=>orderVis(S.tokens[id]));
