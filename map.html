@@ -37,7 +37,7 @@ button.on{border-color:var(--gold);background:#3a2f1c;color:var(--gold-hi)}
 button:disabled{opacity:.45;cursor:default}
 #role{max-width:44vw}
 main{position:relative;display:grid;grid-template-columns:1fr 340px;min-height:0}
-#stage{position:relative;min-height:0;overflow:hidden;touch-action:none;background:#08070a}
+#stage{position:relative;min-height:0;overflow:hidden;touch-action:none;background:#08070a;user-select:none;-webkit-user-select:none}
 #cv{display:block;width:100%;height:100%;cursor:grab}
 #cv.paint{cursor:crosshair}
 .hud{position:absolute;left:10px;bottom:10px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
@@ -92,7 +92,7 @@ aside{border-left:1px solid var(--gold-dk);background:var(--plate);display:flex;
 .tabs button{flex:1;border:0;border-radius:0;background:transparent;padding:10px 6px;font:700 12px var(--f-display);letter-spacing:.08em;color:var(--muted);border-bottom:2px solid transparent}
 .tabs button.on{color:var(--gold-hi);border-bottom-color:var(--gold)}
 .tabs .grip{flex:0 0 44px;display:none}
-.body{overflow:auto;padding:12px;padding-bottom:max(14px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px}
+.body{overflow:auto;overflow-anchor:none;padding:12px;padding-bottom:max(14px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px}
 h3{font:700 12px var(--f-display);letter-spacing:.1em;color:var(--gold);margin:4px 0 0;text-transform:uppercase}
 .row{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
 .row>input,.row>select{flex:1}
@@ -278,6 +278,13 @@ function openBeast(id,t){const b=RTM_BESTIARY.byId[id];const u=RTM_BESTIARY.img(
   const r=e.target.closest('[data-act="broll"]');if(r&&b){const x=RTM_BESTIARY.rollRule(RTM_BESTIARY.ruleAt(b,r.dataset.s,r.dataset.i));
    const o=d.querySelector('#bRoll');if(o)o.innerHTML=`<div style="position:sticky;bottom:0;margin-top:8px;padding:6px 8px;background:#2b1214;border:1px solid var(--blood);font:600 14px 'Share Tech Mono',monospace">\u{1F3B2} ${esc(x)}</div>`;}});
  document.body.appendChild(d);}
+// Inside the GM Command Center (map.html?embed=1 in an iframe) the GM's token panel lives in the Command Center, not in this sidebar:
+// clicking a token or a turn-order portrait tells the host page, which opens its right-hand panel.
+const EMBED=!!new URLSearchParams(location.search).get('embed')&&window.parent!==window;
+const hostPanel=()=>EMBED&&S.gm;
+function tellHost(id){if(!hostPanel())return;try{window.parent.postMessage({rtm:'pick',id:id||null},location.origin);}catch(e){}}
+window.addEventListener('message',e=>{if(e.source!==window.parent||e.origin!==location.origin)return;const d=e.data||{};
+ if(d.rtm==='sel'){const id=d.id&&S.tokens[d.id]?d.id:null;if(S.sel===id)return;S.sel=id;S.cardOn=false;if(id&&d.center)centerOn(S.tokens[id]);changed();}});
 const canMove=t=>S.gm||!!t.free||(t.kind==='pc'&&!!S.role&&t.charId===S.role);
 const canEdit=t=>S.gm||(t.kind==='pc'&&!!S.role&&t.charId===S.role);
 // Would players see this token right now? (hidden tokens, and enemies while the map is veiled, stay private)
@@ -512,6 +519,7 @@ function revertDrag(){const d=S.drag;S.drag=null;if(!d)return;const t=S.tokens[d
 function paintCell(c){const m=S.meta;if(!m||c.x<0||c.y<0||c.x>=m.w||c.y>=m.h)return;const i=c.y*m.w+c.x;if(m.cells[i]===S.brush)return;
  m.cells=m.cells.slice(0,i)+S.brush+m.cells.slice(i+1);terrainDirty();S.painted=true;draw();}
 let dragSent=0;
+cv.addEventListener('mousedown',e=>e.preventDefault()); // no text selection or focus jump from fast repeated clicks on a token
 cv.addEventListener('pointerdown',e=>{
  try{cv.setPointerCapture(e.pointerId);}catch(err){}ptrs.set(e.pointerId,{x:e.offsetX,y:e.offsetY});
  if(ptrs.size===2){revertDrag();S.painting=false;S.press=null;clearTimeout(lpT);const[a,b]=[...ptrs.values()];
@@ -544,12 +552,12 @@ function endPtr(e){
  if(S.painting){S.painting=false;if(S.painted){S.painted=false;saveMeta();}return;}
  const pr=S.press;S.press=null;S.pan=null;
  if(S.drag){const d=S.drag;const t=S.tokens[d.id];
-  if(!d.moved||!t){S.drag=null;if(pr&&!pr.pinged){S.sel=d.id;changed();}return;}
+  if(!d.moved||!t){S.drag=null;if(pr&&!pr.pinged){S.sel=d.id;changed();tellHost(d.id);}return;}
   const ok=rangeFor(t,d.ox,d.oy)[d.y*S.meta.w+d.x]>=0&&!occupied(d.x,d.y,t.size||1,t.id);
   if((ok||S.gm&&walkable(S.meta,d.x,d.y,t.size||1)&&!occupied(d.x,d.y,t.size||1,t.id))&&(d.x!==d.ox||d.y!==d.oy)){S.drag=null;moveToken(t,d.x,d.y);}
   else{if(d.x!==d.ox||d.y!==d.oy)toast('Can\'t end there.');revertDrag();}
   return;}
- if(pr&&!pr.moved&&!pr.pinged){const t=hit(pr.cell);S.sel=t?t.id:null;if(t&&window.innerWidth<=760&&S.tab!=='token'){S.tab='token';}changed();}
+ if(pr&&!pr.moved&&!pr.pinged){const t=hit(pr.cell);S.sel=t?t.id:null;if(t&&window.innerWidth<=760&&S.tab!=='token'&&!hostPanel()){S.tab='token';}changed();tellHost(S.sel);}
 }
 cv.addEventListener('pointerup',endPtr);cv.addEventListener('pointercancel',endPtr);
 cv.addEventListener('dblclick',e=>doPing(cellAt(e.offsetX,e.offsetY)));
@@ -562,7 +570,7 @@ $('#zMe').onclick=()=>{const t=(S.role&&S.tokens['pc-'+S.role])||S.tokens[curTur
 window.addEventListener('resize',resize);
 if(window.ResizeObserver)new ResizeObserver(()=>resize()).observe($('#stage'));
 document.addEventListener('keydown',e=>{if(e.target.matches('input,select,textarea'))return;const t=S.sel&&S.tokens[S.sel];
- if(e.key==='Escape'){S.sel=null;S.cardOn=false;changed();}
+ if(e.key==='Escape'){S.sel=null;S.cardOn=false;changed();tellHost(null);}
  if(t&&canMove(t)&&S.meta){const k={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[e.key];if(k){e.preventDefault();const x=t.x+k[0],y=t.y+k[1];
   if(walkable(S.meta,x,y,t.size||1)&&!occupied(x,y,t.size||1,t.id))moveToken(t,x,y);}}
  if(e.key==='Delete'&&t&&S.gm&&confirm(`Remove ${stats(t).name} from the map?`))delToken(t.id);});
@@ -593,14 +601,16 @@ async function claimGM(pin){
 /* ---------- panel ---------- */
 let panelPending=false;
 function renderPanel(force){
- const side=$('#side');
+ const side=$('#side');const pn=$('#panel');const keep=pn.scrollTop,was=S.tab;
  if(!force&&typing()){panelPending=true;renderBanner();return;}
  panelPending=false;
  if(S.tab==='turn')S.tab='token';
- const tabs=[['token','Token'],['gm','GM']];
+ if(hostPanel())S.tab='gm';
+ const tabs=hostPanel()?[['gm','GM tools']]:[['token','Token'],['gm','GM']];
  $('#tabs').innerHTML=tabs.map(([k,n])=>`<button data-tab="${k}" class="${S.tab===k?'on':''}">${n}</button>`).join('')+`<button class="grip" data-act="min" title="Show or hide panel">${S.min?'▴':'▾'}</button>`;
  side.classList.toggle('min',S.min);
- $('#panel').innerHTML=S.tab==='token'?tokenPanel()+statCard()+(S.meta?legend():''):gmPanel();
+ const html=S.tab==='token'?tokenPanel()+statCard()+(S.meta?legend():''):gmPanel();
+ if(pn._h!==html){pn._h=html;pn.innerHTML=html;}if(S.tab===was&&pn.scrollTop!==keep)pn.scrollTop=keep;
  filterPick();
  cv.classList.toggle('paint',S.mode==='paint'&&S.gm);
  renderOrder();renderCard();renderBanner();
@@ -745,8 +755,8 @@ function onPanelClick(e){
  const b=e.target.closest('button,[data-pick]');if(!b)return;
  if(b.dataset.tab){S.tab=b.dataset.tab;S.min=false;renderPanel(true);return;}
  if(b.dataset.pick){const id=b.dataset.pick,fromStrip=e.currentTarget.id==='order';
-  if(fromStrip&&S.gm)S.cardOn=!(S.sel===id&&S.cardOn);else if(fromStrip)S.tab='token';
-  if(S.sel!==id)S.dmgDraft='';S.sel=id;const t=S.tokens[id];if(t)centerOn(t);changed();return;}
+  if(fromStrip&&hostPanel())S.cardOn=false;else if(fromStrip&&S.gm)S.cardOn=!(S.sel===id&&S.cardOn);else if(fromStrip)S.tab='token';
+  if(S.sel!==id)S.dmgDraft='';S.sel=id;const t=S.tokens[id];if(t)centerOn(t);changed();tellHost(id);return;}
  const t=S.sel&&S.tokens[S.sel];
  if(b.dataset.cond&&t){const c=new Set(t.cond||[]);c.has(b.dataset.cond)?c.delete(b.dataset.cond):c.add(b.dataset.cond);saveToken(Object.assign({},t,{cond:[...c]}));return;}
  if(b.dataset.color&&t){saveToken(Object.assign({},t,{color:b.dataset.color}));return;}
