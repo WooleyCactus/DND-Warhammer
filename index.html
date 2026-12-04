@@ -2965,16 +2965,16 @@ const RARITY={common:['Common','#b4ae9f'],uncommon:['Uncommon','#6fcf8e'],rare:[
 const RAR_BY_BONUS=['common','uncommon','rare','veryrare'];
 const TIER_NAME=['','Mastercrafted ','Archeotech ','Relic '];
 const ATTACH={
- reddot:{n:'Red-dot sight',for:'ranged',atk:1,t:'+1 to attack rolls.',ov:'dot'},
- scope:{n:'Telescopic sight',for:'rifle',t:'No disadvantage at long range.',ov:'scope'},
- supp:{n:'Suppressor',for:'pistol',t:'Shots are silent; firing from hiding doesn\'t give away your position.',ov:'supp'},
- extmag:{n:'Extended magazine',for:'clip',clip:1.5,t:'Clip size +50%.',ov:'mag'},
- hotshot:{n:'Hot-shot cells',for:'las',dmg:2,clip:0.5,t:'+2 damage; clip size halved.',ov:'hot'},
- bayonet:{n:'Bayonet',for:'rifle',t:'Can make melee attacks: 1d4 + Str piercing.',ov:'bayo'},
- launcher:{n:'Underslung grenade launcher',for:'rifle',t:'Fire a grenade from your gear at 60/180 ft instead of throwing it.',ov:'gl'},
- mono:{n:'Monomolecular edge',for:'blade',dmg:1,t:'+1 damage.',ov:'mono'},
- shock:{n:'Shock coil',for:'melee',t:'On a hit, the target can\'t take reactions until its next turn.',ov:'shock'},
- grip:{n:'Duelling grip',for:'melee',atk:1,t:'+1 to attack rolls.',ov:'grip'}
+ reddot:{n:'Red-dot sight',for:'ranged',atk:1,t:'+1 to attack rolls with this weapon. Attachments add at most +1 to hit in total.',f:'A crimson aiming dot thrown by a power cell no bigger than a thumbnail. Guard sergeants swear it has saved more lives than the medicae, though they never say whose.',ov:'dot'},
+ scope:{n:'Telescopic sight',for:'rifle',t:'No disadvantage on attack rolls at long range.',f:'Ground lenses in a brass-capped tube, each blessed by an enginseer against fogging. Through it a spire marksman can count the buttons on a heretic\'s coat at half a kilometre.',ov:'scope'},
+ supp:{n:'Suppressor',for:'pistol',t:'Shots are silent; firing from hiding doesn\'t give away your position.',f:'Baffled steel that swallows the muzzle\'s roar and leaves only a cough. Favoured by Arbites kill-teams, Inquisitorial acolytes and anyone who would rather not explain themselves.',ov:'supp'},
+ extmag:{n:'Extended magazine',for:'clip',clip:1.5,t:'Clip size +50% (rounded).',f:'A longer feed, crudely welded in a hive workshop or stamped true on a forge world. More rounds between reloads means fewer heartbeats spent fumbling a clip while something with claws closes the distance.',ov:'mag'},
+ hotshot:{n:'Hot-shot cells',for:'las',dmg:2,clip:0.5,t:'+2 damage on a hit; clip size halved. Attachments add at most +2 damage in total.',f:'Overcharged packs that drive a las weapon far past its rated tolerance. The beam punches through flak like wet parchment, the cell drains in a handful of shots, and the barrel glows for minutes after.',ov:'hot'},
+ bayonet:{n:'Bayonet',for:'rifle',t:'This weapon can make melee attacks: 1d4 + Str piercing.',f:'A length of sharpened steel locked beneath the barrel. The Imperial Guard\'s oldest argument, and in the trenches, often its last.',ov:'bayo'},
+ launcher:{n:'Underslung grenade launcher',for:'rifle',t:'Fire a grenade from your gear at 60/180 ft instead of throwing it.',f:'A single-shot tube clamped under the barrel, its breech anointed with sacred unguents. It turns one rifleman into a breaching team.',ov:'gl'},
+ mono:{n:'Monomolecular edge',for:'blade',dmg:1,t:'+1 damage on a hit. Attachments add at most +2 damage in total.',f:'An edge honed by forge-world artisans to the width of a single molecule. It parts flesh, cloth and lesser armour as if they were not there. Mind your fingers.',ov:'mono'},
+ shock:{n:'Shock coil',for:'melee',t:'On a hit, the target can\'t take reactions until its next turn.',f:'A copper coil and capacitor that wreathes the weapon in a crackling field. Enforcers call it the persuader: one touch locks every muscle and fills the mouth with the taste of burnt metal.',ov:'shock'},
+ grip:{n:'Duelling grip',for:'melee',atk:1,t:'+1 to attack rolls with this weapon. Attachments add at most +1 to hit in total.',f:'A counterweighted hilt wrapped in grox-leather and fitted to its owner\'s hand. Spire-born duellists will not draw steel without one, and they rarely lose an argument that ends in steel.',ov:'grip'}
 };
 function weaponKind(w){const k=iconFor(w.to+' '+w.from);const ranged=w.kind==='ranged';const two=(w.props||[]).includes('Two-handed');
  return {ranged,melee:w.kind==='melee',rifle:ranged&&two,pistol:ranged&&!two,las:k==='las',clip:!!w.baseClip,blade:['blade','power','chain'].includes(k)};}
@@ -3138,7 +3138,7 @@ const STD_ITEMS=[
  I('Thrones','money','common','Imperial currency.')
 ];
 const FIT_LABEL={ranged:'any ranged weapon',rifle:'two-handed ranged weapons',pistol:'one-handed ranged weapons',clip:'any weapon with a clip',las:'las weapons',blade:'blades',melee:'melee weapons',any:'any weapon'};
-Object.entries(ATTACH).forEach(([k,A])=>STD_ITEMS.push(I(A.n,'attachment',['reddot','supp','extmag','bayonet','grip'].includes(k)?'common':'uncommon',A.t+' Fits '+FIT_LABEL[A.for]+'.',{att:k})));
+Object.entries(ATTACH).forEach(([k,A])=>STD_ITEMS.push(I(A.n,'attachment',['reddot','supp','extmag','bayonet','grip'].includes(k)?'common':'uncommon',A.t+' Fits '+FIT_LABEL[A.for]+'.',{att:k,flavor:A.f})));
 function niceKey(k){if(typeof WEAPONS!=='undefined'&&WEAPONS[k]&&WEAPONS[k].lbl)return WEAPONS[k].lbl;return k.replace(/(hand|light|heavy|short|long|great|battle|war|quarter|morning)(?=[a-z])/,'$1 ').replace(/^./,c=>c.toUpperCase());}
 /* ARMOURY40K-START: expanded 40k armoury, generated by tools/armoury40k.py (do not edit by hand) */
 (function(){
