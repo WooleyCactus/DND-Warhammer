@@ -172,12 +172,39 @@ body.embed .hud .chip{display:none}
  #order .bar{zoom:1}
  main{grid-template-columns:1fr;grid-template-rows:1fr auto}
  aside{border-left:0;border-top:1px solid var(--gold-dk);max-height:48dvh}
+ body.player main{grid-template-columns:1fr}
+ body.player #party{display:none}
  aside.min{max-height:none}
  aside.min .body{display:none}
  .tabs .grip{display:block}
  h1 .long{display:none}
  .code{display:none}
 }
+/* Players: no Token/GM sidebar; the party sits on the left instead. The Vox log button moves to the bottom right so it never covers the zoom buttons. */
+#party{display:none}
+body.player main{grid-template-columns:270px 1fr}
+body.player aside{display:none}
+body.player #party{display:flex;flex-direction:column;gap:8px;min-height:0;overflow:auto;padding:12px 10px;background:linear-gradient(180deg,#1d1915,var(--plate));border-right:1px solid var(--gold-dk)}
+body.player #rtm-voxfab{left:auto;right:14px}
+body:not(.player) #rtm-voxfab{--rtm-fab-lift:50px}
+#party h2{display:flex;align-items:baseline;gap:6px;font:700 12px var(--f-display);letter-spacing:.14em;text-transform:uppercase;color:var(--gold);margin:2px 2px 0;padding-bottom:4px;border-bottom:1px solid var(--line)}
+#party h2 .n{margin-left:auto;font:12px var(--f-mono);color:var(--muted);letter-spacing:0}
+.pm{display:flex;flex-direction:column;gap:5px;padding:8px 9px;background:var(--sunk);border:1px solid var(--line);cursor:pointer}
+.pm:hover{border-color:var(--gold-dk)}
+.pm.cur{border-color:var(--gold);background:#2a2216}
+.pm.me{box-shadow:inset 3px 0 0 var(--gold-dk)}
+.pm.down{opacity:.6}
+.pm .top{display:flex;gap:9px;align-items:center;min-width:0}
+.pm .av{width:40px;height:40px;flex:none;border-radius:50%;border:1px solid var(--gold-dk);background:#0d0c0a 50% 22%/cover no-repeat;display:grid;place-items:center;font:700 15px var(--f-display);color:var(--muted);box-shadow:0 0 0 2px #000}
+.pm .id{flex:1;min-width:0}
+.pm .id b{display:block;font:700 14px var(--f-display);color:var(--gold-hi);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pm .id small{display:block;font:400 10px var(--f-display);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pm .id span{display:block;text-transform:capitalize;font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pm .hpb{height:6px;background:#2a241e;position:relative;box-shadow:0 0 0 1px #0a0908}
+.pm .hpb i{position:absolute;inset:0 auto 0 0}
+.pm .st{display:flex;gap:10px;font-size:12px;color:var(--muted)}.pm .st b{color:var(--ink);font-weight:700}
+.pm .cn{display:flex;flex-wrap:wrap;gap:3px}.pm .cn span{font-size:11px;padding:0 6px;border:1px solid var(--blood-dk);color:#f0b8b8;background:#2b1214}
+#party .empty{color:var(--muted);font-size:13px;margin:0 2px}
 @media (min-width:540px){body.embed main{grid-template-columns:1fr 290px;grid-template-rows:minmax(0,1fr)}
  body.embed aside{max-height:none;border-top:0;border-left:1px solid var(--gold-dk)}
  body.embed aside.min .body{display:flex}
@@ -197,6 +224,7 @@ body.embed .hud .chip{display:none}
   <a href="./" id="sheetLink" title="Character sheets">Sheets</a>
  </header>
  <main>
+  <nav id="party" aria-label="Party"></nav>
   <div id="stage">
    <canvas id="cv"></canvas>
    <div class="hud">
@@ -227,6 +255,7 @@ body.embed .hud .chip{display:none}
 <script src="bestiary-data.js"></script>
 <script src="bestiary.js"></script>
 <script src="portraits.js"></script>
+<script src="knowledge.js"></script>
 <script>
 const SUPA_URL='https://xpljuyatduvrbhiwfbwn.supabase.co';
 const SUPA_KEY='sb_publishable_zU8au39xaYFxmL3cZH09gQ_w95iJkD5';
@@ -256,6 +285,7 @@ async function connect(code){
  S.client=window.supabase.createClient(SUPA_URL,SUPA_KEY,{auth:{persistSession:false}});
  RTM_BESTIARY.onReady=()=>changed();RTM_BESTIARY.loadImages(S.client,SUPA_URL).then(()=>changed());
  RTM_PORTRAITS.onReady=()=>changed();RTM_PORTRAITS.load(S.client,SUPA_URL).then(()=>changed());
+ RTM_KNOW.onChange=()=>RTM_KNOW.refresh();
  const room=code.replace('-','');
  S.mchan=S.client.channel('map-'+room,{config:{broadcast:{self:false}}});
  S.mchan.on('broadcast',{event:'tok'},({payload})=>{const t=payload&&payload.t;if(!t)return;S.tokens[t.id]=t;changed();})
@@ -264,6 +294,7 @@ async function connect(code){
   .on('broadcast',{event:'drag'},({payload})=>{const t=S.tokens[payload.id];if(t&&!(S.drag&&S.drag.id===t.id)){t.x=payload.x;t.y=payload.y;changed(true);}})
   .on('broadcast',{event:'meta'},({payload})=>{if(!S.gm&&payload.meta&&payload.meta.live===false){loadMap();return;}S.meta=payload.meta;terrainDirty();changed();})
   .on('broadcast',{event:'reload'},()=>loadMap())
+  .on('broadcast',{event:'know'},()=>RTM_KNOW.load(S.client,S.code))
   .on('broadcast',{event:'ping'},({payload})=>addPing(payload.x,payload.y,payload.c))
   .subscribe(st=>{setStatus(st==='SUBSCRIBED'?'live':st==='CHANNEL_ERROR'||st==='TIMED_OUT'?'off':'connecting');if(st==='SUBSCRIBED')loadAll();});
  S.client.channel('party-'+room,{config:{broadcast:{self:false}}}).on('broadcast',{event:'changed'},()=>loadChars()).subscribe();
@@ -271,13 +302,14 @@ async function connect(code){
  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')loadAll();});
  await loadAll();
 }
-async function loadAll(){await Promise.all([loadChars(),loadMap()]);}
+async function loadAll(){await Promise.all([loadChars(),loadMap(),RTM_KNOW.load(S.client,S.code)]);}
 async function loadChars(){
  try{const rows=await rpc('party_list',{p_party:S.code});const out={};
   const test=new Set();
   (rows||[]).forEach(r=>{const d=r.data||{},src=d.src||{},st=d.state||{};const max=+src.maxHp||0;
    if(d.gmTest){test.add(r.id);if(!S.pin)return;}
-   out[r.id]={id:r.id,name:src.name||'Unnamed',maxHp:max,hp:st.hp==null?max:+st.hp,ac:src.ac,speed:+src.speed||30,test:!!d.gmTest,away:!!d.away,lvl:(src.classes||[]).reduce((a,c)=>a+(+c.level||1),0),cls:String(((src.classes||[]).slice().sort((a,b)=>(+b.level||1)-(+a.level||1))[0]||{}).cls||'').toLowerCase(),corr:+st.corruption||0,ins:+st.insanity||0,titles:Array.isArray(st.titles)?st.titles.filter(x=>typeof x==='string'&&x):[]};});
+   out[r.id]={id:r.id,name:src.name||'Unnamed',maxHp:max,hp:st.hp==null?max:+st.hp,ac:src.ac,speed:+src.speed||30,test:!!d.gmTest,away:!!d.away,lvl:(src.classes||[]).reduce((a,c)=>a+(+c.level||1),0),cls:String(((src.classes||[]).slice().sort((a,b)=>(+b.level||1)-(+a.level||1))[0]||{}).cls||'').toLowerCase(),corr:+st.corruption||0,ins:+st.insanity||0,titles:Array.isArray(st.titles)?st.titles.filter(x=>typeof x==='string'&&x):[],
+    title:src.title||'',clsTxt:(src.classes||[]).map(c=>[c.cls,c.level].filter(Boolean).join(' ')).join(' / '),temp:+st.temp||0,cond:Array.isArray(st.cond)?st.cond.filter(x=>typeof x==='string'&&x):[]};});
   S.chars=out;S.testIds=test;
   if(S.wantRole){const w=S.wantRole;S.wantRole=null;const c=out[w];
    if(c&&w!==S.role&&(lsGet('rtm.key.'+S.code+'.'+w)||c.test&&S.pin)){S.role=w;lsSet('rtm.map.role.'+S.code,w);S.gm=false;if(S.tab==='gm')S.tab='token';loadMap();}}renderRole();ensureMyToken();ensurePartyTokens();changed();
@@ -617,7 +649,7 @@ function endPtr(e){
   if((ok||S.gm&&walkable(S.meta,d.x,d.y,t.size||1)&&!occupied(d.x,d.y,t.size||1,t.id))&&(d.x!==d.ox||d.y!==d.oy)){S.drag=null;moveToken(t,d.x,d.y);}
   else{if(d.x!==d.ox||d.y!==d.oy)toast('Can\'t end there.');revertDrag();}
   return;}
- if(pr&&!pr.moved&&!pr.pinged){const t=hit(pr.cell);S.sel=t?t.id:null;if(t&&window.innerWidth<=760&&S.tab!=='token'&&!hostPanel()){S.tab='token';}changed();tellHost(S.sel);}
+ if(pr&&!pr.moved&&!pr.pinged){const t=hit(pr.cell);if(t&&isFoe(t)&&!S.gm)openFoe(t);S.sel=t?t.id:null;if(t&&window.innerWidth<=760&&S.tab!=='token'&&!hostPanel()){S.tab='token';}changed();tellHost(S.sel);}
 }
 cv.addEventListener('pointerup',endPtr);cv.addEventListener('pointercancel',endPtr);
 cv.addEventListener('dblclick',e=>doPing(cellAt(e.offsetX,e.offsetY)));
@@ -662,8 +694,9 @@ async function claimGM(pin){
 let panelPending=false;
 function renderPanel(force){
  const side=$('#side');const pn=$('#panel');const keep=pn.scrollTop,was=S.tab;
+ document.body.classList.toggle('player',isPlayerView());
  if(!force&&typing()){panelPending=true;renderBanner();return;}
- panelPending=false;
+ panelPending=false;renderParty();
  if(S.tab==='turn')S.tab='token';
  if(hostPanel())S.tab='gm';
  const tabs=hostPanel()?[['gm','GM tools']]:[['token','Token'],['gm','GM']];
@@ -675,6 +708,26 @@ function renderPanel(force){
  cv.classList.toggle('paint',S.mode==='paint'&&S.gm);
  renderOrder();renderCard();renderBanner();
 }
+/* ---------- player view: party list on the left, enemy window on click ---------- */
+const isPlayerView=()=>!EMBED&&S.role!=='gm';
+// An enemy (not a party member, companion or other token players are allowed to move).
+const isFoe=t=>!!t&&t.kind!=='pc'&&!t.free;
+// The big enemy window (knowledge.js): portrait, name, lore and whatever the GM has revealed. Never stats, attacks or rolls.
+function openFoe(t){const st=stats(t);RTM_KNOW.open({typeId:t.typeId||'',name:st.name,type:st.type||t.type||'',pic:faceUrl(t),color:t.color});}
+// Who is actively in the party right now: characters not left on the ship (the test character only for its own player) and companions on the map.
+function renderParty(){const el=$('#party');if(!isPlayerView()){if(el._h){el._h='';el.innerHTML='';}return;}
+ const I=S.meta&&S.meta.init;const cur=I&&I.on?curTurnId():null;
+ const hpRow=(hp,max,temp)=>{if(!max)return'';const f=Math.max(0,Math.min(1,hp/max));return`<div class="hpb"><i style="width:${f*100}%;background:${f>.5?'var(--ok)':f>.25?'var(--warn)':'var(--blood)'}"></i></div>`;};
+ const card=o=>`<div class="pm${o.cur?' cur':''}${o.me?' me':''}${o.down?' down':''}" data-pick="${esc(o.tok||'')}" title="${o.tok?'Find on the map':'Not on the map'}">
+  <div class="top"><span class="av" style="${o.pic?`background-image:url('${esc(o.pic)}')`:''}">${o.pic?'':esc((o.name||'?').charAt(0))}</span><div class="id"><b>${esc(o.name)}</b>${o.title?`<small>${esc(o.title)}</small>`:''}${o.sub?`<span>${esc(o.sub)}</span>`:''}</div></div>
+  ${hpRow(o.hp,o.max)}${o.max||o.ac!=null?`<div class="st">${o.max?`<span>HP <b>${esc(o.hp)}/${esc(o.max)}${o.temp?' +'+esc(o.temp):''}</b></span>`:''}${o.ac!=null&&o.ac!==''?`<span>AC <b>${esc(o.ac)}</b></span>`:''}</div>`:''}
+  ${o.cond&&o.cond.length?`<div class="cn">${o.cond.map(c=>`<span>${esc(c)}</span>`).join('')}</div>`:''}</div>`;
+ const pcs=Object.values(S.chars).filter(c=>!c.away&&(!c.test||c.id===S.role)).sort((a,b)=>(b.id===S.role)-(a.id===S.role)||a.name.localeCompare(b.name)).map(c=>{const t=S.tokens['pc-'+c.id];
+  return card({name:c.name,title:c.title,sub:c.clsTxt,pic:RTM_PORTRAITS.url({id:c.id,name:c.name}),hp:c.hp,max:c.maxHp,temp:c.temp,ac:c.ac,cond:[...new Set([...(c.cond||[]),...((t&&t.cond)||[])])],tok:t&&t.id,cur:t&&t.id===cur,me:c.id===S.role,down:c.maxHp>0&&c.hp<=0});});
+ const comps=Object.values(S.tokens).filter(t=>t.kind!=='pc'&&t.free&&shown(t)).sort((a,b)=>String(a.name).localeCompare(String(b.name))).map(t=>
+  card({name:t.name||'Ally',sub:t.type||'',pic:faceUrl(t),hp:+t.hp||0,max:+t.maxHp||0,ac:t.ac,cond:t.cond||[],tok:t.id,cur:t.id===cur,down:+t.maxHp>0&&+t.hp<=0}));
+ const html=`<h2>Party<span class="n">${pcs.length}</span></h2>${pcs.join('')||'<p class="empty">No one in the party yet.</p>'}${comps.length?`<h2 style="margin-top:6px">With you<span class="n">${comps.length}</span></h2>${comps.join('')}`:''}`;
+ if(el._h!==html){el._h=html;el.innerHTML=html;}}
 // True while someone is typing in the side panel, the turn strip or the quick card (re-rendering would eat their input).
 function typing(){const ae=document.activeElement;return!!(ae&&ae.matches&&ae.matches('input,select')&&ae.closest('#side,#order,#tcard'));}
 document.addEventListener('focusout',()=>setTimeout(()=>{if(panelPending&&!typing())renderPanel(true);},0));
@@ -882,7 +935,7 @@ function onPanelClick(e){
  const b=e.target.closest('button,[data-pick]');if(!b)return;
  if(b.dataset.tab){S.tab=b.dataset.tab;S.min=false;renderPanel(true);return;}
  if(b.dataset.pick){const id=b.dataset.pick,fromStrip=e.currentTarget.id==='order';
-  if(fromStrip&&hostPanel())S.cardOn=false;else if(fromStrip&&S.gm)S.cardOn=!(S.sel===id&&S.cardOn);else if(fromStrip)S.tab='token';
+  if(fromStrip&&hostPanel())S.cardOn=false;else if(fromStrip&&S.gm)S.cardOn=!(S.sel===id&&S.cardOn);else if(!S.gm&&isFoe(S.tokens[id])){openFoe(S.tokens[id]);return;}
   if(S.sel!==id)S.dmgDraft='';S.sel=id;const t=S.tokens[id];if(t)centerOn(t);changed();tellHost(id);return;}
  const t=S.sel&&S.tokens[S.sel];
  if(b.dataset.cond&&t){const c=new Set(t.cond||[]);c.has(b.dataset.cond)?c.delete(b.dataset.cond):c.add(b.dataset.cond);saveToken(Object.assign({},t,{cond:[...c]}));return;}
@@ -957,7 +1010,7 @@ function onPanelClick(e){
   case'endcombat':if(!confirm('End combat for everyone?'))return;S.meta.init={on:false,order:[],turn:0,round:1};saveMeta(true);changed();break;
  }
 }
-['#side','#order','#tcard'].forEach(s=>$(s).addEventListener('click',onPanelClick));
+['#side','#order','#tcard','#party'].forEach(s=>$(s).addEventListener('click',onPanelClick));
 $('#side').addEventListener('input',e=>{if(e.target.id==='ffQ'&&$('#ffRes'))$('#ffRes').innerHTML=ffResults(e.target.value,'ffload');});
 // Bestiary picker: filter the monster chips as the GM types (every word must match name, faction, group, CR or type).
 function filterPick(){const box=$('#nPick');if(!box)return;const w=String(S.npcFind||'').toLowerCase().split(/\s+/).filter(Boolean);

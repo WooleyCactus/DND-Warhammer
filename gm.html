@@ -56,7 +56,7 @@ h2 .n{font:12px var(--f-mono);color:var(--muted);letter-spacing:0;text-transform
 #tokBtn.on{border-color:var(--gold);color:var(--gold-hi)}
 /* Enemy panel: laid out like the player sheet (big HP with Heal / Damage, stat tiles, ability row) */
 .tk-hero{display:flex;gap:12px;align-items:center}
-.tk-pic{width:64px;height:64px;flex:none;border-radius:50%;border:2px solid var(--gold-dk);background:var(--sunk) center/cover;display:grid;place-items:center;font-size:28px;box-shadow:0 0 0 3px #0008}
+.tk-pic{width:104px;height:104px;flex:none;border-radius:50%;border:2px solid var(--gold-dk);background:var(--sunk) 50% 16%/135% auto no-repeat;display:grid;place-items:center;font-size:28px;box-shadow:0 0 0 3px #0008}
 .tk-id{flex:1;min-width:0}
 .tk-nm{display:flex;align-items:center;gap:6px;margin:0;font:700 22px/1.15 var(--f-display);color:var(--gold-hi);min-width:0}
 .tk-nm span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -311,6 +311,7 @@ table.st s{color:var(--muted)}
 <script src="bestiary-data.js"></script>
 <script src="bestiary.js"></script>
 <script src="portraits.js"></script>
+<script src="knowledge.js"></script>
 <script src="ai.js"></script>
 <script>
 const SUPA_URL='https://xpljuyatduvrbhiwfbwn.supabase.co',SUPA_KEY='sb_publishable_zU8au39xaYFxmL3cZH09gQ_w95iJkD5',
@@ -343,6 +344,8 @@ async function unlock(code,pin){
  G.client=G.client||window.supabase.createClient(SUPA_URL,SUPA_KEY,{auth:{persistSession:false}});
  if(!RTM_BESTIARY.img.loaded){RTM_BESTIARY.img.loaded=1;RTM_BESTIARY.loadImages(G.client,SUPA_URL).then(()=>{try{render();}catch(e){}});}
  RTM_PORTRAITS.load(G.client,SUPA_URL).then(()=>{try{render();}catch(e){}});
+ if(!G.knowBound){G.knowBound=1;RTM_KNOW.bindGM({client:()=>G.client,party:()=>G.code,pin:()=>G.pin,toast:m=>toast(m),rerender:()=>{try{render();}catch(e){}},
+  send:()=>{try{G.mchan.send({type:'broadcast',event:'know',payload:{}});}catch(e){}}});}
  try{const ok=await rpc('map_claim_gm',{p_party:code,p_pin:pin});if(!ok){$('#lErr').textContent='That PIN doesn’t match this party.';return;}}
  catch(e){$('#lErr').textContent=e.message||'Couldn’t check the PIN.';return;}
  G.code=code;G.pin=pin;lsSet('rtm.party.code',code);lsSet('rtm.map.pin.'+code,pin);lsSet('rtm.map.role.'+code,'gm');
@@ -360,7 +363,7 @@ function subscribe(){
  setInterval(()=>{if(document.visibilityState==='visible'){loadChars();loadMap();loadPolls();loadVox();}},25000);
 }
 function setStatus(st){G.status=st==='SUBSCRIBED'?'live':st==='CHANNEL_ERROR'||st==='TIMED_OUT'?'off':'connecting';$('#dot').className='dot '+(G.status==='live'?'live':G.status==='off'?'off':'');}
-async function loadAll(){await Promise.all([loadData(),loadChars(),loadMap(),loadPolls(),loadVox()]);render();}
+async function loadAll(){await Promise.all([loadData(),loadChars(),loadMap(),loadPolls(),loadVox(),RTM_KNOW.load(G.client,G.code)]);render();}
 async function loadData(){try{const r=await rpc('gm_get',{p_party:G.code,p_pin:G.pin});G.data=norm(r.data);if(seedLore(G.data))dirty();}catch(e){toast(e.message);if(/PIN/.test(e.message||''))relock();}}
 function filterChars(){G.chars=G.allChars.filter(r=>G.showTest||!(r.data&&r.data.gmTest));const b=$('#testBtn');if(b){b.textContent='Test character: '+(G.showTest?'shown':'hidden');b.classList.toggle('on',G.showTest);}}
 async function loadChars(){try{G.allChars=(await rpc('party_list',{p_party:G.code}))||[];applyPending();filterChars();try{G.claims=(await rpc('char_claims',{p_party:G.code}))||[];}catch(e){}render();}catch(e){}}
@@ -659,6 +662,7 @@ function vTok(id){const t=mapToks()[id];if(!t){G.drawer=null;return'';}const ref
   <div class="tk-tile"><span class="tk-k">Size</span><span class="tk-big" style="font-size:22px;padding-top:3px">${(t.size||1)}×${(t.size||1)}</span><small>${['','Medium','Large','Huge','Gargantuan'][t.size||1]||''}</small></div></div>
  ${b&&b.abil?`<div class="tk-ab">${['STR','DEX','CON','INT','WIS','CHA'].map((k,i)=>`<div><b>${k}</b><span>${sgnAb(b.abil[i])}</span><small>${esc(b.abil[i])}</small></div>`).join('')}</div>`:''}
  <h2>Conditions</h2><div class="row">${CONDS.map(c=>`<button class="sm ${(t.cond||[]).includes(c)?'on':''}" data-act="tcond" data-id="${esc(id)}" data-c="${c}">${c}</button>`).join('')}</div>
+ ${t.typeId&&RTM_BESTIARY.byId[t.typeId]?RTM_KNOW.gmHTML(t.typeId):''}
  ${vTokSheet(t)}
  <div class="row" style="gap:14px"><label class="ck"><input type="checkbox" data-tf="hidden" ${t.hidden?'checked':''}> Hidden from players</label><label class="ck"><input type="checkbox" data-tf="free" ${t.free?'checked':''}> Players can move it</label></div>
  <div class="tk-foot">${ref?`<button class="sm" data-act="dnpc" data-id="${esc(ref.id)}">Open ${esc(ref.name)} in NPC list</button>`:`<button class="sm" data-act="tok2npc" data-id="${esc(id)}">Save to NPC list</button>`}<button class="sm" data-act="tokmenu" data-id="${esc(id)}" title="Colour, size, duplicate">🎨 Token options</button><span style="flex:1"></span><button class="sm bad" data-act="tdel" data-id="${esc(id)}">Remove from map</button></div>`;}
@@ -937,6 +941,7 @@ function vBeast(id){const b=RTM_BESTIARY.byId[id];if(!b)return '<p class="empty"
  return `<div class="bx-top">${bxPic(b,'bx-pic')}<div><div class="muted" style="font-size:12px;text-transform:uppercase;letter-spacing:.06em">${esc(f.name||'')} · ${esc(b.group)}</div>
    <p class="bx-desc">${esc(b.desc)}</p><div class="row"><button class="sm" data-act="binit" data-b="${esc(b.id)}">🎲 Roll initiative</button></div>
    <div class="muted" style="font-size:12px;margin-top:6px">Source: ${esc(b.src||'')}</div>${RTM_BESTIARY.img(b.id)?'':`<div class="muted" style="font-size:12px">No portrait yet: upload <b>${esc(b.id)}.png</b> to the monster-images bucket.</div>`}</div></div>
+  ${RTM_KNOW.gmHTML(b.id)}
   <h3 class="lore-h">Lore</h3><p class="bx-p">${esc(b.lore)}</p>
   <h3 class="lore-h">Behaviour &amp; tactics</h3><p class="bx-p">${esc(b.tactics)}</p>
   <div class="bx-sb">${RTM_BESTIARY.statBlock(b,{esc,roll:true})}</div><div id="bxRoll">${bxRollHtml()}</div>`;}
@@ -1175,7 +1180,7 @@ function openDrawer(type,id,fromMap){
  $('#dBody')._h='';render();setTimeout(()=>{$('#dBody').scrollTop=0;if(type==='newmap'&&$('#ffQ'))$('#ffQ').focus();},0);return true;}
 function closeDrawer(fromMap){const d=G.drawer;G.drawer=null;G.tkRen=null;if(!fromMap&&d&&(d.type==='tok'||d.type==='pc'))mapSel(null);render();}
 // The token panel lets clicks through to the page, so a click on empty page space (not a button, card or field) closes it.
-document.addEventListener('mousedown',e=>{const d=G.drawer;if(!d||(d.type!=='tok'&&d.type!=='pc'))return;if(e.target.closest('.dp,#tokMenu,[data-act],input,select,textarea,label,a,iframe,#lock'))return;closeDrawer();});
+document.addEventListener('mousedown',e=>{const d=G.drawer;if(!d||(d.type!=='tok'&&d.type!=='pc'))return;if(e.target.closest('.dp,#tokMenu,[data-act],[data-kw],.kw-ov,input,select,textarea,label,a,iframe,#lock'))return;closeDrawer();});
 document.addEventListener('mousedown',e=>{if(G.tokMenu&&!e.target.closest('#tokMenu,#tokBtn,[data-act="tokmenu"]')){G.tokMenu=false;render();}});
 root.addEventListener('click',async e=>{
  if(e.target.matches('input,select,textarea,label'))return;
