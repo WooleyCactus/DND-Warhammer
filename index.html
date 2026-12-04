@@ -735,6 +735,9 @@ details.mc summary{cursor:pointer;font-family:var(--f-caps);font-weight:700;lett
 .vx{border:1px solid #2d5a33;border-left:3px solid #3f8f4a;background:#07110a;padding:8px 12px;border-radius:var(--r)}
 .vx-h{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;font-family:var(--f-mono);font-size:12px;color:#5fae6b}.vx-h b{color:#C8FFD0;font-weight:400;letter-spacing:.06em}.vx.new{border-left-color:#5fd06e;box-shadow:0 0 0 1px #3f8f4a}.vx-new{font-style:normal;background:#B3262A;color:#fff;border-radius:9px;padding:0 6px;margin-right:4px}
 .vx p{margin:4px 0 0;color:#9BF0A6;font-family:var(--f-mono);font-size:13.5px;white-space:pre-wrap}
+.vx{display:flex;gap:12px;align-items:flex-start;cursor:pointer}.vx:hover{border-color:#3f8f4a}.vx>div{flex:1;min-width:0}
+.vx-pic{width:56px;height:56px;flex:none;object-fit:cover;border:1px solid #2d5a33;filter:sepia(1) hue-rotate(70deg) saturate(2) brightness(.9) contrast(1.1)}
+.vx-play{font-family:var(--f-mono);font-size:11px;letter-spacing:.12em;color:#5fae6b;margin-top:6px;text-transform:uppercase}
 .sh-main{display:grid;grid-template-columns:300px minmax(0,1fr);gap:12px;align-items:start}
 .sh-skills{position:sticky;top:calc(64px + env(safe-area-inset-top,0px));max-height:calc(100vh - 76px);overflow:auto;padding:10px 10px 6px;background:var(--rivets),var(--plate-bg);border:1px solid var(--line);border-top:2px solid var(--gold-dk);border-radius:var(--r)}
 .skl-h,.skl-r{display:grid;grid-template-columns:22px 34px minmax(0,1fr) 44px;gap:6px;align-items:center}
@@ -4376,7 +4379,7 @@ function tabVox(ch){
  const L=V.list||[];const STY={clear:'Clear channel',static:'Heavy interference',cipher:'Encrypted'};
  const when=t=>{try{return new Date(t).toLocaleString([],{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});}catch(e){return '';}};
  return `<section class="sec"><h2 class="sec-h">Vox log<small>${L.length} transmission${L.length===1?'':'s'} · newest first</small><button class="btn sm ghost" data-act="voxref" style="margin-left:auto">Refresh</button></h2>
-  ${L.length?`<div class="vx-list">${L.map(x=>{const d=x.data||{};return `<article class="vx${x.fresh?' new':''}"><div class="vx-h"><b>${esc(d.from||'Unknown source')}</b><span>${x.fresh?'<i class="vx-new">New</i> ':''}${esc(when(x.created_at))}${x.private?' · only to you':''}${d.style&&d.style!=='clear'?' · '+esc(STY[d.style]||d.style):''}</span></div><p>${esc(d.text||'')}</p></article>`;}).join('')}</div>`:'<p class="muted">No transmissions yet.</p>'}</section>`;}
+  ${L.length?`<div class="vx-list">${L.map(x=>{const d=x.data||{};const pic=window.RTMVox&&RTMVox.pict?RTMVox.pict(d.from):null;return `<article class="vx${x.fresh?' new':''}" data-act="voxplay" data-v="${esc(x.id)}" title="Replay this transmission">${pic?`<img class="vx-pic" src="${esc(pic)}" alt="">`:''}<div><div class="vx-h"><b>${esc(d.from||'Unknown source')}</b><span>${x.fresh?'<i class="vx-new">New</i> ':''}${esc(when(x.created_at))}${x.private?' · only to you':''}${d.style&&d.style!=='clear'?' · '+esc(STY[d.style]||d.style):''}</span></div><p>${esc(d.style==='cipher'&&x.fresh?'[Encrypted. Open to decrypt.]':d.text||'')}</p><div class="vx-play">▸ Replay</div></div></article>`;}).join('')}</div>`:'<p class="muted">No transmissions yet.</p>'}</section>`;}
 async function loadVox(ch){if(S.voxBusy)return;S.voxBusy=true;const id=ch.id;
  try{let list;const code=DB.code;const gmPin=(()=>{try{return localStorage.getItem('rtm.map.pin.'+code);}catch(e){return null;}})();
   if(gmPin){const {data,error}=await DB.client.rpc('vox_list',{p_party:code,p_pin:gmPin});if(error)throw error;list=(data||[]).filter(v=>!v.chars||!v.chars.length||v.chars.includes(id)).map(v=>({...v,private:!!(v.chars&&v.chars.length)}));}
@@ -4715,6 +4718,7 @@ document.addEventListener('click',e=>{
   case 'respool':{const k=b.dataset.k;const r=resources(ch,d).find(x=>x.k===k);st.res=st.res||{};st.res[k]=Math.max(0,Math.min(r.max,(st.res[k]||0)+(+b.dataset.d)));persist(ch);render();break;}
   case 'condadd':case 'condput':case 'conddel':case 'defadd':case 'defsave':case 'defdel':condClick(a,b,ch);break;
   case 'voxref':S.vox=null;render();break;
+  case 'voxplay':{const m=S.vox&&S.vox.list&&S.vox.list.find(x=>x.id===b.dataset.v);if(m&&window.RTMVox)RTMVox.show({id:m.id,data:m.data,created_at:m.created_at,private:m.private});break;}
   case 'restask':case 'restx':case 'restdo':case 'hdspend':case 'hpadj':case 'insp':restClick(a,b,ch,d);break;
   case 'perils':{const wis=d.mods.wis+(d.saves.find(x=>x.a==='wis').prof?d.pb:0);const pd=corrPerilsD10(ch)?10:20;const r=die(pd);const tot=r+wis;
    if(r!==1&&tot>=10){S.perils=`<b>Resisted.</b> Wis save ${r} ${sgn(wis)} = ${tot} against DC 10${pd===10?' (d10: the warp is watching)':''}.`;pushRoll({label:'Perils save: resisted',total:tot,detail:`d${pd}[${r}] ${sgn(wis)}`});}
@@ -4768,6 +4772,10 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(S.how){S.how=nul
 /* the Skills tab only exists on narrow screens: re-render when the window crosses that width */
 let shNarrow=narrowSheet();addEventListener('resize',()=>{const n=narrowSheet();if(n!==shNarrow){shNarrow=n;if(S.view==='sheet')render();}});
 render();initStore();
+/* vox.js listens for the sheet that's open: a player's own private vox ring on their sheet, and the GM gets the
+   incoming-vox takeover for a GM-run companion or the test character while he has that sheet open. */
+window.RTMVoxFocus=()=>S.view==='sheet'&&S.store==='party'&&S.cur?S.cur:null;
+addEventListener('rtm-vox-picts',()=>{if(S.view==='sheet'&&S.shTab==='vox')render();});
 
 </script>
 

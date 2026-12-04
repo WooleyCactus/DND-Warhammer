@@ -41,6 +41,9 @@ h2{font:700 12px var(--f-display);letter-spacing:.12em;color:var(--gold);margin:
 h2 .sp{flex:1}
 h2 .n{font:12px var(--f-mono);color:var(--muted);letter-spacing:0;text-transform:none}
 .mapbox{position:relative}
+/* The Battle map title row sits over the top strip of the map iframe, which holds the turn-order bar between the title/Token button and Bigger/Full screen. */
+.mapbox>h2{position:absolute;left:20px;right:20px;top:12px;height:42px;z-index:2;pointer-events:none}
+.mapbox>h2>*{pointer-events:auto}
 #tokMenu{position:absolute;left:12px;top:40px;z-index:8;width:340px;max-width:calc(100% - 24px);max-height:calc(100% - 52px);overflow:auto;background:rgba(27,24,21,.98);border:1px solid var(--gold-dk);box-shadow:0 10px 30px rgba(0,0,0,.65);padding:10px 12px;display:flex;flex-direction:column;gap:9px}
 #tokMenu .tm-h{display:flex;align-items:center;gap:8px}#tokMenu .tm-h b{font:700 13px var(--f-display);letter-spacing:.1em;text-transform:uppercase;color:var(--gold);flex:1}
 #tokMenu .tm-l{font:700 10.5px var(--f-mono);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
@@ -1089,7 +1092,7 @@ const VSTY={static:'Static (garbled, then clears)',clear:'Clear channel',cipher:
 function voxTo(to){return !to||!to.length?'Whole party':to.map(charName).join(', ');}
 function vVoxTab(){const D=G.voxDraft;const chars=G.chars.map(charInfo);const R=G.data.voxReady||[];
  return`<div class="voxw"><section class="box"><h2>${D.editing?'Edit ready message':'Write a vox'}<span class="sp"></span>${D.editing||D.text?'<button class="sm ghost" data-act="vnew">Clear</button>':''}</h2>
-  <p class="muted" style="margin:0">Players get an “Incoming vox” alert on their sheet or map, then it stays in their Vox log. Save one as <b>ready</b> to pre-write it before the session: it gets a one-tap Send button here.</p>
+  <p class="muted" style="margin:0">Players get a full-screen “Incoming vox” that rings until they accept it, then it stays in their Vox log. For a companion you run, open their sheet to receive it. A green vox pict shows if the sender has one in the <b>vox-portraits</b> bucket (named like <i>gaius.png</i>). Save one as <b>ready</b> to pre-write it before the session: it gets a one-tap Send button here.</p>
   <label>From (what the players see)<input id="vFrom" list="vFromList" value="${esc(D.from||'')}" placeholder="Unknown source"></label>
   <datalist id="vFromList"><option value="Unknown source"><option value="Ship's vox">${G.data.npcs.map(n=>`<option value="${esc(n.name)}">`).join('')}</datalist>
   <label>Message<textarea id="vText" style="min-height:220px" placeholder="Brother? Is it done?">${esc(D.text||'')}</textarea></label>
