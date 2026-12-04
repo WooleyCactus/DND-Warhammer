@@ -18,7 +18,7 @@
 [hidden]{display:none!important}
 html,body{height:100%;margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 var(--f-body);overflow:hidden}
 #app{display:grid;grid-template-rows:auto 1fr;height:100vh;height:100dvh}
-header{display:flex;gap:10px;align-items:center;padding:8px 12px;padding-top:max(8px,env(safe-area-inset-top));padding-left:max(12px,env(safe-area-inset-left));padding-right:max(12px,env(safe-area-inset-right));background:linear-gradient(180deg,#221d18,var(--plate));border-bottom:1px solid var(--gold-dk);min-width:0}
+header{position:relative;z-index:3;display:flex;gap:10px;align-items:center;padding:8px 12px;padding-top:max(8px,env(safe-area-inset-top));padding-left:max(12px,env(safe-area-inset-left));padding-right:max(12px,env(safe-area-inset-right));background:linear-gradient(180deg,#221d18,var(--plate));border-bottom:1px solid var(--gold-dk);min-width:0}
 h1{font:700 15px var(--f-display);letter-spacing:.08em;color:var(--gold-hi);margin:0;white-space:nowrap}
 header .sp{flex:1}
 .code{font:13px var(--f-mono);color:var(--muted);white-space:nowrap}
@@ -43,10 +43,13 @@ main{position:relative;display:grid;grid-template-columns:1fr 340px;min-height:0
 .hud{position:absolute;left:10px;bottom:10px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
 .hud button{width:36px;height:36px;padding:0;background:rgba(27,24,21,.92);font-size:18px;line-height:1}
 .chip{font:12px var(--f-mono);color:var(--muted);background:rgba(13,12,10,.85);border:1px solid var(--line);padding:4px 8px;border-radius:2px}
-#banner{position:absolute;left:50%;top:104px;transform:translateX(-50%);background:linear-gradient(180deg,var(--gold-hi),var(--gold));color:#140F06;font:700 14px var(--f-display);letter-spacing:.06em;padding:8px 16px;border:1px solid var(--gold-dk);box-shadow:0 4px 18px rgba(0,0,0,.6);pointer-events:none;white-space:nowrap}
+#banner{position:absolute;left:50%;top:12px;transform:translateX(-50%);background:linear-gradient(180deg,var(--gold-hi),var(--gold));color:#140F06;font:700 14px var(--f-display);letter-spacing:.06em;padding:8px 16px;border:1px solid var(--gold-dk);box-shadow:0 4px 18px rgba(0,0,0,.6);pointer-events:none;white-space:nowrap}
 /* turn order strip (BG3 style) across the top of the map, and the GM's quick card for the clicked combatant */
-#order{position:absolute;left:0;right:0;top:0;display:flex;justify-content:center;pointer-events:none;z-index:2}
-#order .bar{pointer-events:auto;display:flex;align-items:flex-start;max-width:calc(100% - 16px);filter:drop-shadow(0 4px 10px rgba(0,0,0,.7))}
+#order{flex:1;min-width:0;display:flex;justify-content:center;align-self:stretch;align-items:flex-start;z-index:2;margin:-4px 0 -46px}
+header #order:not([hidden])+.sp{display:none}
+/* Bigger cards so the monster portraits read; zoom scales the frames and ornaments together. */
+#order .bar{zoom:1.35}
+#order .bar{pointer-events:auto;display:flex;align-items:flex-start;max-width:100%;min-width:0;filter:drop-shadow(0 4px 10px rgba(0,0,0,.7))}
 #order .cap{flex:none;width:30px;height:46px;margin-top:2px;color:var(--gold)}
 #order .cap.r{transform:scaleX(-1)}
 #order .rail{position:relative;display:flex;gap:2px;align-items:flex-start;overflow-x:auto;min-width:0;padding:4px 2px 16px;scrollbar-width:thin}
@@ -84,7 +87,7 @@ main{position:relative;display:grid;grid-template-columns:1fr 340px;min-height:0
 .po input{width:44px;margin-top:20px;padding:1px 2px;text-align:center;font-size:12px;background:rgba(10,9,8,.9);position:relative;z-index:3}
 .po .iv{font:11px var(--f-mono);color:var(--muted);margin-top:20px;text-shadow:0 1px 2px #000}
 .po.foe input,.po.foe .iv{margin-top:8px}
-#order .rail{gap:0;padding:6px 6px 44px}
+#order .rail{gap:0;padding:6px 6px 40px}
 /* sizes by threat */
 .po.t-fod .fr{width:38px;height:48px;margin-top:18px}
 .po.t-boss .fr{width:52px;height:66px;margin-top:10px}
@@ -100,7 +103,7 @@ main{position:relative;display:grid;grid-template-columns:1fr 340px;min-height:0
 .po.ih .face{animation:warpBreath 6s ease-in-out infinite,lurch 12s ease-in-out infinite}
 @keyframes lurch{0%,88%,100%{transform:none}91%{transform:scale(1.04) skewX(-1.5deg)}94%{transform:scale(.98) skewX(1deg)}97%{transform:none}}
 @media (prefers-reduced-motion:reduce){.po .fr,.po .face,.po .frs.ig{animation:none!important}.po .frs.ig{display:none}}
-#tcard{position:absolute;right:10px;top:104px;width:310px;max-width:calc(100% - 20px);max-height:calc(100% - 120px);overflow:auto;z-index:3;background:rgba(27,24,21,.94);border:1px solid var(--gold-dk);box-shadow:0 8px 28px rgba(0,0,0,.6);padding:10px;display:flex;flex-direction:column;gap:8px}
+#tcard{position:absolute;right:10px;top:12px;width:310px;max-width:calc(100% - 20px);max-height:calc(100% - 120px);overflow:auto;z-index:3;background:rgba(27,24,21,.94);border:1px solid var(--gold-dk);box-shadow:0 8px 28px rgba(0,0,0,.6);padding:10px;display:flex;flex-direction:column;gap:8px}
 #tcard .qn{font:700 15px var(--f-display);color:var(--gold-hi);flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #tcard .row button{padding:4px 8px}
 #toast{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);background:#2b1214;border:1px solid var(--blood);padding:8px 14px;max-width:90%;font-size:14px;pointer-events:none}
@@ -141,9 +144,16 @@ label.ck{flex-direction:row;align-items:center;gap:6px;color:var(--ink);font-siz
 #join{position:fixed;inset:0;background:rgba(8,7,10,.92);display:grid;place-items:center;padding:20px;z-index:5}
 #join .box{background:var(--plate);border:1px solid var(--gold-dk);padding:20px;max-width:360px;width:100%;display:flex;flex-direction:column;gap:12px}
 #join h2{font:700 18px var(--f-display);color:var(--gold-hi);margin:0}
-body.embed header{display:none}
+body.embed header{min-height:40px;padding:4px 185px 4px 215px}
+/* a narrow Command Center column: the bar drops under the title row and gets the full width */
+@media (max-width:999px){body.embed header{padding:42px 6px 4px}}
+body.embed header>:not(#order){display:none}
+body.embed header #order:not([hidden])+.sp{display:none}
 body.embed .hud .chip{display:none}
 @media (max-width:760px){
+ header{flex-wrap:wrap}
+ #order{order:9;flex-basis:100%;margin:0 0 -40px}
+ #order .bar{zoom:1}
  main{grid-template-columns:1fr;grid-template-rows:1fr auto}
  aside{border-left:0;border-top:1px solid var(--gold-dk);max-height:48dvh}
  aside.min{max-height:none}
@@ -164,6 +174,7 @@ body.embed .hud .chip{display:none}
   <h1>⚔ <span class="long">Battle </span>Map</h1>
   <span class="dot" id="dot" title="Connecting"></span>
   <span class="code" id="codeLbl"></span>
+  <div id="order" hidden></div>
   <span class="sp"></span>
   <select id="role" aria-label="Who are you?"></select>
   <a href="gm.html" id="gmLink" title="GM screen" hidden>GM screen</a>
@@ -176,7 +187,6 @@ body.embed .hud .chip{display:none}
     <button id="zIn" title="Zoom in">+</button><button id="zOut" title="Zoom out">−</button><button id="zFit" title="Fit map">⤢</button><button id="zMe" title="Find my token">◎</button>
     <span class="chip">1 square = 5 ft</span>
    </div>
-   <div id="order" hidden></div>
    <div id="tcard" hidden></div>
    <div id="banner" hidden></div>
    <div id="toast" hidden></div>
@@ -406,11 +416,11 @@ const cv=$('#cv'),ctx=cv.getContext('2d');let dpr=1,terr=null,terrStale=true,ran
 function terrainDirty(){terrStale=true;rangeCache=null;}
 function buildTerrain(){
  terrStale=false;const m=S.meta;if(!m){terr=null;return;}
- terr=terr||document.createElement('canvas');terr.width=m.w*TP;terr.height=m.h*TP;const c=terr.getContext('2d');
+ terr=terr||document.createElement('canvas');const tk=Math.max(1,Math.min(2,Math.sqrt(16e6/(m.w*m.h*TP*TP))));terr.width=Math.round(m.w*TP*tk);terr.height=Math.round(m.h*TP*tk);const c=terr.getContext('2d');c.setTransform(tk,0,0,tk,0,0);
  const at=(x,y)=>cellAtM(m,x,y),P=TP;
- c.fillStyle='#08070a';c.fillRect(0,0,terr.width,terr.height);
+ const TW=m.w*TP,TH=m.h*TP;c.fillStyle='#08070a';c.fillRect(0,0,TW,TH);
  const R=rng(m.seed+'paint');
- for(let i=0;i<220;i++){c.fillStyle=`rgba(232,222,198,${.05+R()*.2})`;c.fillRect(R()*terr.width,R()*terr.height,1.4,1.4);}
+ for(let i=0;i<220;i++){c.fillStyle=`rgba(232,222,198,${.05+R()*.2})`;c.fillRect(R()*TW,R()*TH,1.4,1.4);}
  for(let y=0;y<m.h;y++)for(let x=0;x<m.w;x++){
   const ch=at(x,y),X=x*P,Y=y*P,hsh=hashStr(x+','+y);
   if(ch===' '||!cellVisible(x,y))continue;
@@ -446,11 +456,11 @@ function resize(){const r=$('#stage').getBoundingClientRect();
  lastSize={w:r.width,h:r.height};dpr=Math.min(2,window.devicePixelRatio||1);cv.width=Math.max(1,r.width*dpr|0);cv.height=Math.max(1,r.height*dpr|0);draw();}
 function fit(){if(!S.meta)return;const r=$('#stage').getBoundingClientRect();const s=Math.max(.2,Math.min(3,Math.min(r.width/(S.meta.w*CELL),r.height/(S.meta.h*CELL))*.96));
  S.view={s,x:(r.width-S.meta.w*CELL*s)/2,y:(r.height-S.meta.h*CELL*s)/2};draw();}
-// Fit the whole map, unless that makes squares too small to drag (phones): then zoom in on your token or the start.
-function firstView(){fit();if(CELL*S.view.s>=22)return;S.view.s=36/CELL;
+// Fit the whole map, unless that makes squares too small: desktop opens at 64 px squares so token portraits can be seen (⤢ still fits the whole map); phones at 36.
+function firstView(){fit();const want=window.innerWidth>760?64:36;if(CELL*S.view.s>=want)return;S.view.s=want/CELL;
  const t=(S.role&&S.tokens['pc-'+S.role])||S.tokens[curTurnId()]||Object.values(S.tokens).find(x=>x.kind==='pc');
  centerOn(t||{x:S.meta.start.x,y:S.meta.start.y,size:1});}
-function zoomAt(f,px,py){const v=S.view,ns=Math.max(.2,Math.min(4,v.s*f));v.x=px-(px-v.x)*ns/v.s;v.y=py-(py-v.y)*ns/v.s;v.s=ns;draw();}
+function zoomAt(f,px,py){const v=S.view,ns=Math.max(.2,Math.min(9,v.s*f));v.x=px-(px-v.x)*ns/v.s;v.y=py-(py-v.y)*ns/v.s;v.s=ns;draw();}
 function centerOn(t){const r=$('#stage').getBoundingClientRect(),cs=CELL*S.view.s;S.view.x=r.width/2-(t.x+(t.size||1)/2)*cs;S.view.y=r.height/2-(t.y+(t.size||1)/2)*cs;draw();}
 function rangeFor(t,ox,oy){const key=[t.id,ox,oy,t.size||1,S.metaVer,S.meta&&S.meta.cells.length].join(':');
  if(!rangeCache||rangeCache.key!==key)rangeCache={key,d:flood(S.meta,ox,oy,t.size||1)};return rangeCache.d;}
@@ -493,21 +503,21 @@ function paint(){
  const cur=curTurnId(),now=performance.now();
  const list=Object.values(S.tokens).sort((p,q)=>(p.id===S.sel)-(q.id===S.sel)||(p.kind==='pc')-(q.kind==='pc'));
  drawRoomLabels(ox,oy,cs);
- for(const t of list){if(!S.gm&&t.kind!=='pc'&&!cellVisible(t.x,t.y))continue;const s=t.size||1,st=stats(t);const x0=ox+t.x*cs,y0=oy+t.y*cs,sz=s*cs,cx=x0+sz/2,cy=y0+sz/2,r=sz*.4;
+ for(const t of list){if(!S.gm&&t.kind!=='pc'&&!cellVisible(t.x,t.y))continue;const s=t.size||1,st=stats(t);const x0=ox+t.x*cs,y0=oy+t.y*cs,sz=s*cs,cx=x0+sz/2,cy=y0+sz/2;
+  const pic=t.kind!=='pc'&&t.typeId&&RTM_BESTIARY.image(t.typeId);const r=sz*(pic?.47:.4);
   const dead=st.maxHp&&st.hp<=0;ctx.globalAlpha=t.hidden?.5:dead?.55:1;
   if(t.id===cur){const p=(Math.sin(now/260)+1)/2;ctx.strokeStyle=`rgba(235,203,122,${.5+p*.5})`;ctx.lineWidth=(3+p*3)*dpr;ctx.beginPath();ctx.arc(cx,cy,r+6*dpr+p*3*dpr,0,7);ctx.stroke();}
   ctx.fillStyle='rgba(0,0,0,.5)';ctx.beginPath();ctx.arc(cx+2*dpr,cy+3*dpr,r,0,7);ctx.fill();
-  ctx.fillStyle=t.color||(t.kind==='pc'?'#C8A24A':'#B3262A');ctx.beginPath();ctx.arc(cx,cy,r,0,7);ctx.fill();
-  const pic=t.kind!=='pc'&&t.typeId&&RTM_BESTIARY.image(t.typeId);
-  if(pic){ctx.save();ctx.beginPath();ctx.arc(cx,cy,r,0,7);ctx.clip();const k=1.3*Math.max(2*r/pic.width,2*r/pic.height);ctx.drawImage(pic,cx-pic.width*k/2,cy-pic.height*k*0.38,pic.width*k,pic.height*k);ctx.restore();
-   ctx.beginPath();ctx.arc(cx,cy,r,0,7);ctx.lineWidth=Math.max(3,sz*.09);ctx.strokeStyle=t.color||'#B3262A';if(t.hidden)ctx.setLineDash([4*dpr,4*dpr]);ctx.stroke();ctx.setLineDash([]);}
-  else{ctx.lineWidth=Math.max(2,sz*.06);ctx.strokeStyle=t.kind==='pc'?'#EBCB7A':'#1a0a0a';if(t.hidden)ctx.setLineDash([4*dpr,4*dpr]);ctx.stroke();ctx.setLineDash([]);}
+  if(pic){drawFace(pic,cx,cy,r,t.color||'#B3262A');
+   ctx.beginPath();ctx.arc(cx,cy,r,0,7);ctx.lineWidth=Math.max(1.5*dpr,sz*.035);ctx.strokeStyle=t.color||'#B3262A';if(t.hidden)ctx.setLineDash([4*dpr,4*dpr]);ctx.stroke();ctx.setLineDash([]);}
+  else{ctx.fillStyle=t.color||(t.kind==='pc'?'#C8A24A':'#B3262A');ctx.beginPath();ctx.arc(cx,cy,r,0,7);ctx.fill();
+   ctx.lineWidth=Math.max(2,sz*.06);ctx.strokeStyle=t.kind==='pc'?'#EBCB7A':'#1a0a0a';if(t.hidden)ctx.setLineDash([4*dpr,4*dpr]);ctx.stroke();ctx.setLineDash([]);}
   if(st.maxHp&&st.hp>0&&st.hp<=st.maxHp/2&&t.kind!=='pc'&&!S.gm){ctx.strokeStyle='#ff4040';ctx.lineWidth=2*dpr;ctx.beginPath();ctx.arc(cx,cy,r+3*dpr,0,7);ctx.stroke();}
   ctx.fillStyle='#fff';ctx.textAlign='center';ctx.textBaseline='middle';ctx.shadowColor='rgba(0,0,0,.95)';ctx.shadowBlur=(pic?5:3)*dpr;
-  {let lb=label(t),fs=Math.max(8,pic?r*.5:r*.8);const maxW=sz*.98,minF=Math.max(6.5*dpr,r*.3);ctx.font=`700 ${fs}px 'Alegreya Sans',sans-serif`;
+  {let lb=label(t),fs=Math.max(8,pic?r*.34:r*.8);const maxW=sz*.98,minF=Math.max(6.5*dpr,r*.3);ctx.font=`700 ${fs}px 'Alegreya Sans',sans-serif`;
    let w=ctx.measureText(lb).width;if(w>maxW){fs=Math.max(minF,fs*maxW/w);ctx.font=`700 ${fs}px 'Alegreya Sans',sans-serif`;}
    while(lb.length>2&&ctx.measureText(lb).width>maxW)lb=lb.slice(0,-2)+'\u2026';
-   ctx.fillText(lb,cx,pic?cy+r*.62:cy+1);}ctx.shadowBlur=0;
+   ctx.fillText(lb,cx,pic?cy+r*.6:cy+1);}ctx.shadowBlur=0;
   if(dead){ctx.strokeStyle='#E8DEC6';ctx.lineWidth=3*dpr;ctx.beginPath();ctx.moveTo(cx-r*.6,cy-r*.6);ctx.lineTo(cx+r*.6,cy+r*.6);ctx.moveTo(cx+r*.6,cy-r*.6);ctx.lineTo(cx-r*.6,cy+r*.6);ctx.stroke();}
   if(st.maxHp&&(t.kind==='pc'||S.gm)){const bw=sz*.78,bh=Math.max(3,cs*.09),bx=cx-bw/2,by=y0+sz-bh-1;ctx.fillStyle='rgba(0,0,0,.75)';ctx.fillRect(bx-1,by-1,bw+2,bh+2);
    const f=Math.max(0,Math.min(1,st.hp/st.maxHp));ctx.fillStyle=f>.5?'#7FA36A':f>.25?'#D08A2E':'#B3262A';ctx.fillRect(bx,by,bw*f,bh);}
@@ -523,6 +533,19 @@ function paint(){
   for(const o of[0,.33]){const kk=(k+o)%1;ctx.beginPath();ctx.arc(cx,cy,cs*(.3+kk*1.6),0,7);ctx.stroke();}ctx.globalAlpha=1;}
  if(S.pings.length||cur)draw();
 }
+// A monster portrait inside its token: a dark disc with only a faint wash of the token colour, the picture drawn from a
+// pre-shrunk copy (halving steps, high-quality smoothing) so a 1024 px portrait doesn't alias into pixel mush at 60 px,
+// and a soft shade along the bottom so the label reads.
+const SHRUNK=new WeakMap();
+function shrunk(img,dw){let L=SHRUNK.get(img);if(!L){L=[img];SHRUNK.set(img,L);}const W=c=>c.naturalWidth||c.width;let i=0;
+ while(W(L[i])/2>=dw&&W(L[i])>2){if(!L[i+1]){const c=L[i],n=document.createElement('canvas');n.width=Math.max(1,W(c)>>1);n.height=Math.max(1,(c.naturalHeight||c.height)>>1);
+  const g=n.getContext('2d');g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.drawImage(c,0,0,n.width,n.height);L[i+1]=n;}i++;}return L[i];}
+function drawFace(pic,cx,cy,r,col){ctx.save();ctx.beginPath();ctx.arc(cx,cy,r,0,7);ctx.clip();
+ ctx.fillStyle='#12100d';ctx.fillRect(cx-r,cy-r,2*r,2*r);ctx.globalAlpha*=.16;ctx.fillStyle=col;ctx.fillRect(cx-r,cy-r,2*r,2*r);ctx.globalAlpha/=.16;
+ const pw=pic.naturalWidth||pic.width,ph=pic.naturalHeight||pic.height,k=1.3*Math.max(2*r/pw,2*r/ph),dw=pw*k,dh=ph*k;
+ ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.drawImage(shrunk(pic,dw),cx-dw/2,cy-dh*0.38,dw,dh);
+ const g=ctx.createLinearGradient(0,cy+r*.35,0,cy+r);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.7)');ctx.fillStyle=g;ctx.fillRect(cx-r,cy,2*r,r);
+ ctx.restore();}
 function addPing(x,y,c){S.pings.push({x,y,c,t:performance.now()});draw();}
 
 /* ---------- input ---------- */
@@ -730,7 +753,7 @@ function renderCard(){const el=$('#tcard');const t=S.gm&&S.cardOn&&S.sel&&S.toke
  <div class="row"><label class="ck"><input type="checkbox" data-flag="hidden" ${t.hidden?'checked':''}> Hidden from players</label><span style="flex:1"></span><button data-act="tokentab" title="Name, size, colour and more in the Token tab">More…</button></div>`;
  if(el._h!==html){el._h=html;el.innerHTML=html;}}
 function renderBanner(){const b=$('#banner');const id=curTurnId();const t=id&&S.tokens[id];const I=(S.meta||S.pmeta||{}).init;
- const o=$('#order');const top=o.hidden?12:o.offsetHeight+10;b.style.top=top+'px';$('#tcard').style.top=top+'px';$('#tcard').style.maxHeight=`calc(100% - ${top+60}px)`;
+ $('#tcard').style.maxHeight='calc(100% - 72px)';
  if(t&&S.role&&t.charId===S.role){b.hidden=false;b.textContent='Your turn · Round '+I.round;}
  else b.hidden=true;}
 const legend=()=>`<h3>Terrain</h3><div class="legend">

@@ -41,6 +41,9 @@ h2{font:700 12px var(--f-display);letter-spacing:.12em;color:var(--gold);margin:
 h2 .sp{flex:1}
 h2 .n{font:12px var(--f-mono);color:var(--muted);letter-spacing:0;text-transform:none}
 .mapbox{position:relative}
+/* The Battle map title row sits over the top strip of the map iframe, which holds the turn-order bar between the title/Token button and Bigger/Full screen. */
+.mapbox>h2{position:absolute;left:20px;right:20px;top:12px;height:42px;z-index:2;pointer-events:none}
+.mapbox>h2>*{pointer-events:auto}
 #tokMenu{position:absolute;left:12px;top:40px;z-index:8;width:340px;max-width:calc(100% - 24px);max-height:calc(100% - 52px);overflow:auto;background:rgba(27,24,21,.98);border:1px solid var(--gold-dk);box-shadow:0 10px 30px rgba(0,0,0,.65);padding:10px 12px;display:flex;flex-direction:column;gap:9px}
 #tokMenu .tm-h{display:flex;align-items:center;gap:8px}#tokMenu .tm-h b{font:700 13px var(--f-display);letter-spacing:.1em;text-transform:uppercase;color:var(--gold);flex:1}
 #tokMenu .tm-l{font:700 10.5px var(--f-mono);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
