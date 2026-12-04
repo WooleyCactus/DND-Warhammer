@@ -790,7 +790,7 @@ details.mc summary{cursor:pointer;font-family:var(--f-caps);font-weight:700;lett
 .eq-doll{display:grid;grid-template-columns:minmax(0,1fr) 8px repeat(3,minmax(0,1fr)) 8px minmax(0,1fr);grid-template-areas:"lh . pau helm brc . rh" "lh . glv chest cu1 . rh" "lh . r1 chest cu2 . rh" "gl . r2 belt cu3 . gr" "gl . r3 pants bd . gr" "gl . ac boots bd . gr";gap:6px 4px;max-width:640px;margin:0 auto 10px}
 .eq-s.wp .eq-pic{max-width:none;width:100%}
 .eq-s{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:0;min-height:74px;padding:5px 4px;border:1px solid var(--line,#3a3328);border-radius:8px;background:radial-gradient(circle at 50% 45%,color-mix(in srgb,var(--rc) 16%,transparent),transparent 70%),rgba(255,255,255,.03);color:inherit;font:inherit;cursor:pointer;box-shadow:inset 0 0 0 1px var(--rc);overflow:hidden}
-.eq-s.full{background-color:rgba(255,255,255,.06)}.eq-s.sel{outline:2px solid var(--gold,#d8b25a)}.eq-s.pa .eq-i{color:#e8c46a}
+.eq-s.full{background-color:rgba(255,255,255,.06)}.eq-s.ghost{border-style:dashed}.eq-s.sel{outline:2px solid var(--gold,#d8b25a)}.eq-s.pa .eq-i{color:#e8c46a}
 .eq-s.wp{border-color:var(--gold-dk,#7a5c1e)}.eq-s.two{opacity:.5}.eq-s.big{min-height:100%}
 .eq-pic{display:block;width:100%;max-width:150px;aspect-ratio:3/2;object-fit:contain;filter:drop-shadow(0 0 6px color-mix(in srgb,var(--rc) 45%,transparent))}
 .eq-s.big .eq-pic{max-width:170px;flex:1;min-height:0}
@@ -842,6 +842,28 @@ details.mc summary{cursor:pointer;font-family:var(--f-caps);font-weight:700;lett
 .bd-ask{border:1px solid #e07a5f;border-radius:8px;padding:10px;margin:0 0 10px;font-size:13.5px}
 .bd-stow{margin-top:10px}.bd-offs{display:flex;flex-direction:column;gap:6px;margin-top:8px}
 .bd-off{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 8px;border-left:3px solid var(--rc);background:rgba(255,255,255,.03);border-radius:6px}.bd-off small{display:block;color:var(--muted)}
+.eq-stage{position:relative}
+.eq-ov{position:absolute;inset:-6px;z-index:4;display:flex;align-items:flex-start;justify-content:center;padding:10px;overflow:auto;background:radial-gradient(circle at 50% 35%,rgba(20,14,8,.72),rgba(4,3,2,.9));backdrop-filter:blur(3px);border-radius:10px;cursor:zoom-out;animation:eqOvIn .14s ease-out}
+@keyframes eqOvIn{from{opacity:0}to{opacity:1}}
+.eq-card{position:relative;width:min(100%,400px);margin:auto 0;cursor:default;background:linear-gradient(180deg,#15120e,#0a0908);border:1px solid var(--gold-dk,#7a5c1e);border-top:3px solid var(--rc);box-shadow:0 0 0 1px #000,0 14px 44px rgba(0,0,0,.75),0 0 34px color-mix(in srgb,var(--rc) 22%,transparent);padding:0 14px 12px;display:flex;flex-direction:column;gap:7px;animation:eqCardIn .16s ease-out}
+@keyframes eqCardIn{from{transform:translateY(6px) scale(.98);opacity:0}to{transform:none;opacity:1}}
+.eq-card::before,.eq-card::after{content:"";position:absolute;width:14px;height:14px;border:2px solid var(--gold,#c8a24a);pointer-events:none}
+.eq-card::before{left:-4px;bottom:-4px;border-right:0;border-top:0}.eq-card::after{right:-4px;bottom:-4px;border-left:0;border-top:0}
+.eq-card-x{position:absolute;top:6px;right:6px;z-index:2;width:30px;height:30px;border:1px solid var(--line,#3a3328);border-radius:50%;background:rgba(0,0,0,.6);color:var(--muted);font:600 17px/1 var(--f-body);cursor:pointer}.eq-card-x:hover{color:var(--gold-hi);border-color:var(--gold-dk)}
+.eq-card-img{height:150px;position:relative;display:grid;place-items:center;margin:0 -14px 2px;background:radial-gradient(circle at 50% 42%,color-mix(in srgb,var(--rc) 20%,transparent),transparent 68%),#0e0c0a;border-bottom:1px solid var(--line,#3a3328);overflow:hidden}
+.eq-card-img img{position:absolute;inset:8px;width:calc(100% - 16px);height:calc(100% - 16px);object-fit:contain;filter:drop-shadow(0 0 10px color-mix(in srgb,var(--rc) 45%,transparent))}
+.eq-card-img .eq-i,.eq-card-img .eq-wic{font-size:54px;width:84px;height:84px;opacity:.5}
+.eq-card-slot{position:absolute;left:10px;top:8px;font:11px var(--f-mono);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);background:rgba(0,0,0,.55);padding:1px 6px;border-radius:3px}
+.eq-card-h{display:flex;align-items:baseline;gap:8px}.eq-card-h b{flex:1;font:700 18px/1.2 var(--f-display);letter-spacing:.03em;color:var(--gold-hi,#ebcb7a)}
+.eq-card-r{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--rc);white-space:nowrap}
+.eq-card-st{font:600 15px var(--f-mono);color:var(--gold-hi,#ebcb7a)}
+.eq-card-tags{display:flex;flex-wrap:wrap;gap:4px}.eq-card-tags span{font-size:11.5px;border:1px solid var(--line,#3a3328);padding:0 6px;border-radius:3px;color:var(--muted)}
+.eq-card-tags span.q{color:var(--qc);border-color:var(--qc)}.eq-card-tags span.bad{color:#e07a5f;border-color:#e07a5f}.eq-card-tags span.good{color:#8fc7a0;border-color:#8fc7a0}
+.eq-card-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(70px,1fr));gap:5px}
+.eq-card-stats div{border:1px solid var(--line,#3a3328);background:rgba(255,255,255,.03);padding:4px 6px;text-align:center}.eq-card-stats .k{display:block;font:10px var(--f-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}.eq-card-stats .v{font:600 15px var(--f-mono);color:var(--ink)}
+.eq-card-ds{font-size:14px;line-height:1.45;color:var(--ink);margin:0}.eq-card-ds.fl{color:var(--muted);font-style:italic}
+.eq-card-pl{margin:0;padding:0;list-style:none;font-size:12.5px;color:var(--muted);display:flex;flex-direction:column;gap:2px}.eq-card-pl b{color:var(--ink);font-weight:600}
+.eq-card-f{display:flex;align-items:center;gap:8px;padding-top:7px;border-top:1px solid var(--line,#3a3328);font-size:12px;color:var(--muted)}.eq-card-f .grow{flex:1}
 /* EQUIP-CSS-END */
 </style>
 </head>
@@ -3300,11 +3322,13 @@ function armourCeilHit(ch){const inv=invOf(ch);const body=inSlot(inv,'chest');if
 function chestQPen(it){const q=qOf(it);return q==='broken'?-2:q==='shoddy'?-1:0;}
 function eqThumb(it){return picOr(itImg(it),'','eq-th');}
 function vEquip(ch,d){const inv=invOf(ch);const ex=!!ch.example;const gm=gmNow();const pa=paInfo(ch);const pc=pieceAC(ch);const bs=bondState(ch,d);const WP=wPlace(ch,d,bs);
- const cell=([id,l])=>{const it=inSlot(inv,id);const t=slotType(id);const on=S.eqOpen===id;const f=it&&itImg(it);
-  return `<button class="eq-s${it?' full':''}${f?' pic':''}${on?' sel':''}${it&&it.pa?' pa':''}${id==='chest'?' big':''}" data-act="eqopen" data-s="${id}" style="grid-area:${EQ_AREA[id]};--rc:${it?rarColor(it.rarity):'transparent'}"${ex?' disabled':''}><span class="eq-l">${esc(l)}</span>${f?picOr(f,`<span class="eq-i">${EQ_ICON[t]}</span>`,'eq-pic'):`<span class="eq-i">${EQ_ICON[t]}</span>`}${it?`<span class="eq-n">${esc(qPrefix(it)+it.name)}</span>`:''}</button>`;};
- const wcell=id=>{const p=WP[id];const on=S.eqOpen===id;const area=id.slice(2);
-  if(p&&p.sh){const it=p.sh;const f=itImg(it);return `<button class="eq-s wp full${f?' pic':''}${on?' sel':''}" data-act="eqopen" data-s="${id}" style="grid-area:${area};--rc:${rarColor(it.rarity)}"${ex?' disabled':''}><span class="eq-l">Shield</span>${picOr(f,`<span class="eq-i">${EQ_ICON.shield}</span>`,'eq-pic')}<span class="eq-n">${esc(qPrefix(it)+it.name)}</span></button>`;}
-  if(p){const w=d.weapons[p.i];const f=wImg(w);return `<button class="eq-s wp full${f?' pic':''}${on?' sel':''}${p.two?' two':''}" data-act="eqopen" data-s="${id}" style="grid-area:${area};--rc:${RARITY[w.rarity][1]}"${ex?' disabled':''}><span class="eq-l">${p.two?'Two-handed':esc(WSLOT[id])}</span>${picOr(f,bigIcon(w).replace('class="lo-ic"','class="eq-wic"'),'eq-pic')}<span class="eq-n">${esc(titleCase(w.to))}</span></button>`;}
+ const cardOn=id=>S.eqCard&&S.eqCard.ch===ch.id&&S.eqCard.id===id;
+ const cell=([id,l])=>{const it=inSlot(inv,id);const t=slotType(id);const on=S.eqOpen===id||cardOn(id);const f=it&&itImg(it);
+  if(!it&&id==='chest'&&d.armor){const g=imgFile(d.armor.to);return `<button class="eq-s full ghost${g?' pic':''}${on?' sel':''} big" data-act="eqopen" data-full="1" data-s="chest" style="grid-area:chest;--rc:${rarColor('common')}" title="From your imported sheet"><span class="eq-l">Chest</span>${g?picOr(g,`<span class="eq-i">${EQ_ICON.chest}</span>`,'eq-pic'):`<span class="eq-i">${EQ_ICON.chest}</span>`}<span class="eq-n">${esc(d.armor.to)}</span></button>`;}
+  return `<button class="eq-s${it?' full':''}${f?' pic':''}${on?' sel':''}${it&&it.pa?' pa':''}${id==='chest'?' big':''}" data-act="eqopen"${it?' data-full="1"':''} data-s="${id}" style="grid-area:${EQ_AREA[id]};--rc:${it?rarColor(it.rarity):'transparent'}"${ex?' disabled':''}><span class="eq-l">${esc(l)}</span>${f?picOr(f,`<span class="eq-i">${EQ_ICON[t]}</span>`,'eq-pic'):`<span class="eq-i">${EQ_ICON[t]}</span>`}${it?`<span class="eq-n">${esc(qPrefix(it)+it.name)}</span>`:''}</button>`;};
+ const wcell=id=>{const p=WP[id];const on=S.eqOpen===id||cardOn(id);const area=id.slice(2);
+  if(p&&p.sh){const it=p.sh;const f=itImg(it);return `<button class="eq-s wp full${f?' pic':''}${on?' sel':''}" data-act="eqopen" data-full="1" data-s="${id}" style="grid-area:${area};--rc:${rarColor(it.rarity)}"${ex?' disabled':''}><span class="eq-l">Shield</span>${picOr(f,`<span class="eq-i">${EQ_ICON.shield}</span>`,'eq-pic')}<span class="eq-n">${esc(qPrefix(it)+it.name)}</span></button>`;}
+  if(p){const w=d.weapons[p.i];const f=wImg(w);return `<button class="eq-s wp full${f?' pic':''}${on?' sel':''}${p.two?' two':''}" data-act="eqopen" data-full="1" data-s="${id}" style="grid-area:${area};--rc:${RARITY[w.rarity][1]}"${ex?' disabled':''}><span class="eq-l">${p.two?'Two-handed':esc(WSLOT[id])}</span>${picOr(f,bigIcon(w).replace('class="lo-ic"','class="eq-wic"'),'eq-pic')}<span class="eq-n">${esc(titleCase(w.to))}</span></button>`;}
   return `<button class="eq-s wp${on?' sel':''}" data-act="eqopen" data-s="${id}" style="grid-area:${area};--rc:transparent"${ex?' disabled':''}><span class="eq-l">${esc(WSLOT[id])}</span><span class="eq-i">${id==='w_rh'?'⛉':id.startsWith('w_g')?'⌐':'†'}</span><span class="eq-n muted">empty</span></button>`;};
  const wpicker=id=>{const p=WP[id];const shields=id==='w_rh'?inv.filter(x=>itemSlot(x)==='shield'&&!(p&&p.sh===x)):[];
   const curW=p&&!p.sh?d.weapons[p.i]:null;const ranged=id.startsWith('w_g');
@@ -3325,16 +3349,68 @@ function vEquip(ch,d){const inv=invOf(ch);const ex=!!ch.example;const gm=gmNow()
   return `<div class="eq-fx${dead?' dead':''}"><b>${esc(qPrefix(x)+x.name)}</b>${x.acb?` <span class="mono">+${x.acb} AC</span>`:''}${dead?` <small class="bad">${qOf(x)==='broken'?'broken, not working':'unpowered: needs a working power-armour chest'}</small>`:''}<small>${esc(x.desc||'')}</small></div>`;}).join('');
  const curios=eqWorn(ch).filter(x=>slotType(wornSlot(x))==='curio').length;
  const slots=EQ_COLS.flat().filter(([id])=>id!=='shield');
- return `<section class="sec eq"><h2 class="sec-h">Equipment<small>tap a slot to equip</small></h2>
-  <div class="eq-doll">${['w_lh','w_rh','w_gl','w_gr'].map(wcell).join('')}${slots.map(cell).join('')}
+ return `<section class="sec eq"><h2 class="sec-h">Equipment<small>click gear for its card</small></h2>
+  <div class="eq-stage"><div class="eq-doll">${['w_lh','w_rh','w_gl','w_gr'].map(wcell).join('')}${slots.map(cell).join('')}
    <div class="eq-badge" style="grid-area:ac"><span>AC</span><b>${d.ac}</b></div>
-   <div class="eq-badge${bs.used>BOND_MAX?' bad':''}" style="grid-area:bd"><span>Weapons</span><b>${bs.used}/${BOND_MAX}</b></div></div>
+   <div class="eq-badge${bs.used>BOND_MAX?' bad':''}" style="grid-area:bd"><span>Weapons</span><b>${bs.used}/${BOND_MAX}</b></div></div>${vEqCard(ch,d,inv,WP)}</div>
   ${picker()}
   <div class="eq-sum">${d.ac&&eqWorn(ch).some(x=>wornSlot(x)==='chest')&&armourCeilHit(ch)?'<span class="bad">Armour ceiling 21 reached</span>':''}<span class="${pc.raw>PIECE_AC_CAP?'bad':''}">Pieces <b class="mono">+${pc.used}</b> of +${PIECE_AC_CAP}${pc.raw>PIECE_AC_CAP?` (${pc.raw-PIECE_AC_CAP} wasted)`:''}</span><span>Curios ${curios}/3</span>${pa.chest||pa.n?`<span class="${pa.sealed?'good':''}">Power armour: ${pa.sealed?'sealed ✓ (vacuum/toxin immune, advantage on Str checks)':!pa.core?(pa.chest?'core broken, unpowered':'no power-armour chest'):`${pa.n}/3 pieces to seal`}</span>`:''}</div>
   ${fx?`<details class="eq-fxs"><summary>What your pieces do</summary>${fx}</details>`:''}
  </section>`;}
+/* ---- gear stat card: click a filled slot to see the Codex card for what's in it, over the doll ---- */
+let EQ_CAT=null,eqCatBusy=false;
+function loadEqCat(){if(EQ_CAT||eqCatBusy||typeof fetch!=='function')return;eqCatBusy=true;
+ fetch('catalog.json',{cache:'no-cache'}).then(r=>r.ok?r.json():{}).then(c=>{const m={};((c&&c.items)||[]).forEach(x=>{m[x.id]=x;const k=N(x.name);if(!m[k])m[k]=x;});EQ_CAT={m,pt:(c&&c.propText)||{}};})
+  .catch(()=>{EQ_CAT={m:{},pt:{}};}).then(()=>{eqCatBusy=false;if(S.eqCard){const a=document.activeElement;if(a&&a.matches&&a.matches('input,select,textarea'))S.pending=true;else render();}});}
+function eqCat(...keys){if(!EQ_CAT){loadEqCat();return null;}for(const k of keys.filter(Boolean)){const x=EQ_CAT.m[k]||EQ_CAT.m[N(k)];if(x)return x;}return null;}
+const stripQ=t=>String(t||'').replace(/^(Broken|Shoddy|Good|Fine|Mastercrafted|Archeotech|Relic) /,'').replace(/\s*\+\d$/,'');
+function eqSlotOf(ch,d,inv,WP,id){
+ if(WSLOT[id]){const p=WP[id];if(p&&p.sh)return {it:p.sh,slot:'Shield'};if(p)return {wi:p.i,slot:bondCost(d.weapons[p.i])>1?'Two-handed':WSLOT[id]};return null;}
+ const it=inSlot(inv,id);if(it)return {it,slot:EQ_LABEL[id]};
+ if(id==='chest'&&d.armor)return {ghost:d.armor,slot:'Chest'};return null;}
+function armourLine(spec){const [a,cap]=spec;return `AC ${a}${cap>=99?' + Dex':cap>0?` + Dex (max ${cap})`:''}`;}
+function armourKind(spec){return spec[1]>=99?'Light armour':spec[1]>0?'Medium armour':'Heavy armour';}
+function vEqCard(ch,d,inv,WP){const E=S.eqCard;if(!E||E.ch!==ch.id)return '';const x=eqSlotOf(ch,d,inv,WP,E.id);if(!x)return '';
+ const pa=paInfo(ch);let rc,name,rar,img,st='',tags=[],stats='',ds='',fl='',pl='',cost=null,foot='';
+ if(x.wi!=null){const w=d.weapons[x.wi];const wc=weaponCalc(ch,d)[x.wi];const k=wKeyOf(w);const c=eqCat(N(stripQ(w.to)),k&&WEAPONS[k]&&N(WEAPONS[k].to),N(stripQ(w.from)));
+  rc=RARITY[w.rarity][1];name=titleCase(w.to);rar=RARITY[w.rarity][0];img=picOr(wImg(w),bigIcon(w).replace('class="lo-ic"','class="eq-wic"'),'');
+  stats=`<div class="eq-card-stats"><div><span class="k">Hit</span><span class="v">${esc(wc.atkText)}</span></div><div><span class="k">Damage</span><span class="v">${esc(wc.dmgText)}</span></div><div><span class="k">Range</span><span class="v">${esc(w.range?w.range+' ft':'Melee')}</span></div>${w.clip?`<div><span class="k">Clip</span><span class="v">${w.clip}</span></div>`:''}</div>`;
+  if(qOf(w.wx||w)!=='standard')tags.push(`<span class="q" style="--qc:${QUAL[qOf(w.wx||w)][2]||'var(--muted)'}">${QUAL[qOf(w.wx||w)][0]}</span>`);
+  tags.push(`<span>${w.kind==='ranged'?'Ranged':'Melee'}</span>`,`<span>${bondCost(w)>1?'Two-handed · 2 of 4 weapon slots':'One-handed · 1 of 4 weapon slots'}</span>`);
+  const pt=Object.assign({},(EQ_CAT||{}).pt||{},PROP_TEXT);
+  pl=(w.props||[]).map(p=>`<li><b>${esc(p)}.</b> ${esc(pt[p]||'')}</li>`).concat((w.att||[]).map(a=>{const D=attDef(a,w.wx);return D?`<li><b>🔒 ${esc(D.n)}.</b> ${esc(D.t||'')}</li>`:'';})).join('');
+  ds=w.desc||'';fl=c&&(c.flavor||(c.cat!=='weapon'&&c.desc))||'';if(fl===ds)fl='';cost=c&&c.cost;
+  if(qOf(w.wx||w)!=='standard'&&QUAL_TXT[qOf(w.wx||w)])ds=(ds?ds+' ':'')+QUAL_TXT[qOf(w.wx||w)];
+  foot=w.from&&N(w.from)!==N(w.to)?`5e: ${esc(w.from)}`:'';}
+ else if(x.ghost){const g=x.ghost;const c=eqCat(N(g.to));rc=rarColor(c&&c.rarity);name=g.to;rar=RARITY[(c&&c.rarity)||'common'][0];img=picOr(imgFile(g.to),`<span class="eq-i">${EQ_ICON.chest}</span>`,'');
+  st=`AC ${esc(g.ac)}`;tags.push(`<span>${esc(c&&Array.isArray(c.armour)?armourKind(c.armour):'Body armour')}</span>`);ds=(c&&c.desc||'').replace(/\s*Tap Wear in your gear to put it on\.?/,'');cost=c&&c.cost;
+  foot=`From your imported sheet (${esc(ch.src.armor)}), not in your gear list yet.`;}
+ else{const it=x.it;const c=eqCat(it.cid,N(it.name),N(stripQ(it.name)));const spec=armourSpec(it);const q=qOf(it);
+  rc=rarColor(it.rarity||(c&&c.rarity));name=qPrefix(it)+it.name;rar=RARITY[it.rarity||(c&&c.rarity)||'common'][0];img=picOr(itImg(it),`<span class="eq-i">${EQ_ICON[slotType(wornSlot(it)||'curio')]||'✦'}</span>`,'');
+  st=spec?armourLine(spec)+(chestQPen(it)?` <span class="bad">${chestQPen(it)} (${QUAL[q][0].toLowerCase()})</span>`:''):isShield(it)?'+2 AC':it.acb?`+${it.acb} AC`:'';
+  if(q!=='standard')tags.push(`<span class="q" style="--qc:${QUAL[q][2]||'var(--muted)'}">${QUAL[q][0]}</span>`);
+  if(spec)tags.push(`<span>${armourKind(spec)}</span>`);else if(isShield(it))tags.push('<span>Shield · 1 weapon slot</span>');
+  if(it.pa){const off=wornSlot(it)!=='chest'&&!pa.core;tags.push(`<span class="${off?'bad':pa.sealed?'good':''}">Power armour${off?' · unpowered':pa.sealed?' · sealed':''}</span>`);}
+  if(it.acb&&!spec&&wornSlot(it)!=='chest'){const pc=pieceAC(ch);if(pc.raw>PIECE_AC_CAP)tags.push(`<span class="bad">Pieces cap +${PIECE_AC_CAP} AC</span>`);}
+  ds=String(it.desc||(c&&c.desc)||'').replace(/\s*Tap Wear in your gear to put it on\.?/,'');if(q!=='standard'&&QUAL_TXT[q])ds+=(ds?' ':'')+QUAL_TXT[q];cost=c&&c.cost;
+  if(it.hb)foot='Homebrew';}
+ const price=cost!=null?`₮ ${Number(cost).toLocaleString()}`:'';
+ return `<div class="eq-ov" data-act="eqcardx" title="Click outside the card to close"><article class="eq-card" data-act="eqnoop" style="--rc:${rc}" role="dialog" aria-label="${esc(name)}">
+  <button class="eq-card-x" data-act="eqcardx" aria-label="Close">×</button>
+  <div class="eq-card-img"><span class="eq-card-slot">${esc(x.slot)}</span>${img}</div>
+  <div class="eq-card-h"><b>${esc(name)}</b><span class="eq-card-r">${esc(rar)}</span></div>
+  ${st?`<div class="eq-card-st">${st}</div>`:''}${stats}
+  ${tags.length?`<div class="eq-card-tags">${tags.join('')}</div>`:''}
+  ${ds?`<p class="eq-card-ds">${esc(ds)}</p>`:''}${fl?`<p class="eq-card-ds fl">${esc(fl)}</p>`:''}
+  ${pl?`<ul class="eq-card-pl">${pl}</ul>`:''}
+  <div class="eq-card-f"><span class="grow">${[foot,price].filter(Boolean).join(' · ')}</span>${ch.example?'':`<button class="btn sm" data-act="eqswap">${x.ghost?'Pick chest armour':x.wi!=null?'Swap or unbond':'Swap or take off'}</button>`}<button class="btn sm ghost" data-act="eqcardx">Close</button></div>
+ </article></div>`;}
 function eqClick(a,b,ch){const inv=invOf(ch);
- if(a==='eqopen'){S.eqOpen=b.dataset.s&&S.eqOpen!==b.dataset.s?b.dataset.s:null;if(S.bondAskFrom==='eq')S.bondAsk=null;render();return true;}
+ if(a==='eqopen'&&b.dataset.full&&!(S.eqCard&&S.eqCard.id===b.dataset.s)){S.eqCard={id:b.dataset.s,ch:ch.id};S.eqOpen=null;if(S.bondAskFrom==='eq')S.bondAsk=null;render();return true;}
+ if(a==='eqcardx'||(a==='eqopen'&&S.eqCard&&S.eqCard.id===b.dataset.s)){S.eqCard=null;render();return true;}
+ if(a==='eqnoop')return true;
+ if(a==='eqswap'){S.eqOpen=S.eqCard&&S.eqCard.id;S.eqCard=null;render();return true;}
+ if(a==='eqopen'){S.eqCard=null;S.eqOpen=b.dataset.s&&S.eqOpen!==b.dataset.s?b.dataset.s:null;if(S.bondAskFrom==='eq')S.bondAsk=null;render();return true;}
  if(a==='eqput'){const it=inv.find(x=>x.id===b.dataset.id);if(!it)return true;const id=b.dataset.s;if(eqDupe(ch,it,id)){toastMsg(`You already wear a ${it.name}. Copies of the same item don't stack.`);return true;}
   if(slotType(id)==='shield'&&!it.worn){const d=derive(ch);const bs=bondState(ch,d);if(bs.used+1>BOND_MAX)toastMsg('A shield takes a bond slot: unbond a weapon in the Loadout.');}
   const w=eqEquip(ch,it,id);recalcAC(ch);persist(ch,true);S.eqOpen=null;render();toastMsg(`${w.name} on (${EQ_LABEL[id]}). AC is now ${ch.src.ac}.`);return true;}
@@ -4710,7 +4786,7 @@ document.addEventListener('click',e=>{
   case 'reload':{const i=+b.dataset.i;const w=d.weapons[i];const sp=spareOf(ch,i,w);if(sp<=0){toastMsg(w.to+': no spare clips left.');break;}st.ammo=st.ammo||{};if((st.ammo[i]==null?w.clip:st.ammo[i])>=w.clip){toastMsg('Clip is already full.');break;}st.spare=st.spare||{};st.spare[i]=sp-1;st.ammo[i]=w.clip;persist(ch);render();toastMsg(`${w.to} reloaded. ${sp-1} spare clip${sp-1===1?'':'s'} left.`);break;}
   case 'loedit':case 'lopend':case 'lopendx':case 'loinst':case 'lorem':loClick(a,b,ch);break;
   case 'bdon':case 'bdoff':case 'bdswap':case 'bdcancel':bondClick(a,b,ch);break;
-  case 'eqopen':case 'eqput':case 'eqoff':eqClick(a,b,ch);break;
+  case 'eqopen':case 'eqput':case 'eqoff':case 'eqcardx':case 'eqnoop':case 'eqswap':eqClick(a,b,ch);break;
   case 'sptab':case 'spcast':spClick(a,b,ch);break;
   case 'dice3d':Dice3D.set(!Dice3D.on());if(Dice3D.on())Dice3D.preload();render();break;
   case 'dice3dsnd':Dice3D.setSound(!Dice3D.sound());render();break;
@@ -4775,7 +4851,7 @@ document.addEventListener('dragover',e=>{const dz=e.target.closest&&e.target.clo
 document.addEventListener('dragleave',e=>{const dz=e.target.closest&&e.target.closest('#drop');if(dz)dz.classList.remove('over');});
 document.addEventListener('drop',e=>{const dz=e.target.closest&&e.target.closest('#drop');if(!dz)return;e.preventDefault();dz.classList.remove('over');const f=e.dataTransfer&&e.dataTransfer.files[0];if(f)handleFile(f);});
 
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(S.how){S.how=null;drawHow();}else if(S.view==='sheet'&&(S.rest||S.spOpen)){S.rest=null;S.spOpen=null;render();}}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(S.how){S.how=null;drawHow();}else if(S.view==='sheet'&&S.eqCard){S.eqCard=null;render();}else if(S.view==='sheet'&&(S.rest||S.spOpen)){S.rest=null;S.spOpen=null;render();}}
  if((e.key==='Enter'||e.key===' ')&&e.target&&e.target.matches&&e.target.matches('[role="button"][data-act]')){e.preventDefault();e.target.click();}});
 /* the Skills tab only exists on narrow screens: re-render when the window crosses that width */
 let shNarrow=narrowSheet();addEventListener('resize',()=>{const n=narrowSheet();if(n!==shNarrow){shNarrow=n;if(S.view==='sheet')render();}});
