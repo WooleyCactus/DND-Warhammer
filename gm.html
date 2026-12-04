@@ -294,6 +294,7 @@ table.st s{color:var(--muted)}
 <script src="insanity.js"></script>
 <script src="bestiary-data.js"></script>
 <script src="bestiary.js"></script>
+<script src="portraits.js"></script>
 <script src="ai.js"></script>
 <script>
 const SUPA_URL='https://xpljuyatduvrbhiwfbwn.supabase.co',SUPA_KEY='sb_publishable_zU8au39xaYFxmL3cZH09gQ_w95iJkD5',
@@ -325,6 +326,7 @@ async function unlock(code,pin){
  try{await loadScript(SUPA_LIB);}catch(e){$('#lErr').textContent='Couldn’t reach the server. Check your connection.';return;}
  G.client=G.client||window.supabase.createClient(SUPA_URL,SUPA_KEY,{auth:{persistSession:false}});
  if(!RTM_BESTIARY.img.loaded){RTM_BESTIARY.img.loaded=1;RTM_BESTIARY.loadImages(G.client,SUPA_URL).then(()=>{try{render();}catch(e){}});}
+ RTM_PORTRAITS.load(G.client,SUPA_URL).then(()=>{try{render();}catch(e){}});
  try{const ok=await rpc('map_claim_gm',{p_party:code,p_pin:pin});if(!ok){$('#lErr').textContent='That PIN doesn’t match this party.';return;}}
  catch(e){$('#lErr').textContent=e.message||'Couldn’t check the PIN.';return;}
  G.code=code;G.pin=pin;lsSet('rtm.party.code',code);lsSet('rtm.map.pin.'+code,pin);lsSet('rtm.map.role.'+code,'gm');
@@ -452,9 +454,11 @@ function foeQuick(t){const sh=tokSheet(t);if(!sh)return'';const A=sh.abilities;c
  const pool=li>=0?A[li]:null;const left=pool?(+pool.uses||0)-(+pool.used||0):0;
  return`<div class="row fq">${atk.map(([a,i])=>`<button class="sm" data-act="troll" data-id="${esc(t.id)}" data-i="${i}" title="${esc(a.text||'')}">🎲 ${esc(a.n.replace(/\s*\(.*\)$/,''))}</button>`).join('')}${pool?`<span class="tag ${left?'main':''}" title="Legendary actions left">★ ${left}/${pool.uses}</span>`:''}</div>
   ${G.tokRoll&&G.tokRoll.id===t.id?`<div class="bx-roll" style="position:static;font-size:13px;padding:4px 6px;margin-top:0">🎲 ${esc(G.tokRoll.txt)}</div>`:''}`;}
+// Small round portrait for a party / companion / enemy card.
+const avatar=u=>u?`<img src="${esc(u)}" alt="" style="width:28px;height:28px;border-radius:50%;object-fit:cover;object-position:50% 25%;flex:none;border:1px solid var(--line)">`:'';
 function combatCard(t,o){const cur=curTurn()===t.id;const dead=t.maxHp&&t.hp<=0;
  return`<div class="pc" data-act="${o.act}" data-id="${esc(o.id)}" style="${cur?'border-color:var(--gold);background:#2a2216;':''}${dead||o.away?'opacity:.6;':''}">
-  <div class="top">${o.pic?`<img src="${esc(o.pic)}" alt="" style="width:28px;height:28px;border-radius:50%;object-fit:cover;flex:none;border:1px solid var(--line)">`:''}<b>${esc(o.name)}</b>${o.away?'<span class="tag" title="Out of the party for combat">On ship</span>':''}${t.hidden?'<span title="Hidden from players">👁</span>':''}${cur?'<span class="tag main">Turn</span>':''}${dead?'<span class="tag bad">Down</span>':''}</div>
+  <div class="top">${avatar(o.pic)}<b>${esc(o.name)}</b>${o.away?'<span class="tag" title="Out of the party for combat">On ship</span>':''}${t.hidden?'<span title="Hidden from players">👁</span>':''}${cur?'<span class="tag main">Turn</span>':''}${dead?'<span class="tag bad">Down</span>':''}</div>
   ${o.npcId?`<div class="muted sub2"><span>${esc(o.sub||'')}</span>${awayBtn('npcaway',o.npcId,o.away)}</div>`:o.sub?`<div class="muted" style="margin-top:-3px">${esc(o.sub)}</div>`:''}
   ${t.maxHp?hpBar(+t.hp||0,+t.maxHp):''}
   <div class="stats">${t.maxHp?`<span>HP <b>${t.hp??'?'}/${t.maxHp}</b></span>`:''}${t.ac!=null&&t.ac!==''?`<span>AC <b>${esc(t.ac)}</b></span>`:''}${t.init!=null&&t.init!==''?`<span>Init <b>${esc(t.init)}</b></span>`:''}${o.onMap===false?'<span>not on map</span>':''}</div>
@@ -463,14 +467,14 @@ function combatCard(t,o){const cur=curTurn()===t.id;const dead=t.maxHp&&t.hp<=0;
   ${t.maxHp?`<div class="row"><input type="number" inputmode="numeric" class="qd" placeholder="amt" style="width:64px" aria-label="Amount"><button class="sm bad" data-act="${o.kind}dmg" data-id="${esc(o.id)}">− Damage</button><button class="sm" data-act="${o.kind}heal" data-id="${esc(o.id)}">+ Heal</button></div>`:''}</div>`;}
 function vParty(){
  const pcs=[...G.chars].sort((a,b)=>isAway(a)-isAway(b)).map(r=>{const c=charInfo(r);const t=tokenFor(c.id);const cur=t&&curTurn()===t.id;const away=isAway(r);
-  return`<div class="pc" data-act="dpc" data-id="${esc(c.id)}" style="${cur?'border-color:var(--gold);background:#2a2216;':''}${away?'opacity:.55;':''}"><div class="top"><b>${esc(c.name)}</b>${away?'<span class="tag" title="Out of the party for combat">On ship</span>':''}${((r.data||{}).state||{}).insp?'<span title="Has Heroic Inspiration" style="color:var(--gold-hi)">★</span>':''}${(r.data||{}).gmTest?'<span class="tag">test</span>':''}${cur?'<span class="tag main">Turn</span>':''}${G.claims.includes(c.id)?'<span title="Player PIN set">🔒</span>':'<span class="tag" title="No player PIN yet">unclaimed</span>'}</div>
+  return`<div class="pc" data-act="dpc" data-id="${esc(c.id)}" style="${cur?'border-color:var(--gold);background:#2a2216;':''}${away?'opacity:.55;':''}"><div class="top">${avatar(RTM_PORTRAITS.url({id:c.id,name:c.name}))}<b>${esc(c.name)}</b>${away?'<span class="tag" title="Out of the party for combat">On ship</span>':''}${((r.data||{}).state||{}).insp?'<span title="Has Heroic Inspiration" style="color:var(--gold-hi)">★</span>':''}${(r.data||{}).gmTest?'<span class="tag">test</span>':''}${cur?'<span class="tag main">Turn</span>':''}${G.claims.includes(c.id)?'<span title="Player PIN set">🔒</span>':'<span class="tag" title="No player PIN yet">unclaimed</span>'}</div>
    <div class="muted sub2"><span>${esc(c.player?c.player+' · ':'')}${esc(c.cls)}</span>${awayBtn('away',c.id,away)}</div>
    ${hpBar(c.hp,c.max)}
    <div class="stats"><span>HP <b>${c.hp}/${c.max}${c.temp?' +'+c.temp:''}</b></span><span>AC <b>${esc(c.ac==null?'–':c.ac)}</b></span><span>PP <b>${c.pp}</b></span>${t&&t.init!=null&&t.init!==''?`<span>Init <b>${esc(t.init)}</b></span>`:''}${c.corruption?`<span>Corr <b style="${c.corruption>=25?'color:#ff8487':''}">${c.corruption}</b></span>`:''}${c.insanity?`<span>Ins <b>${c.insanity}</b></span>`:''}${c.thrones!=null?`<span>₮ <b style="${c.thrones<0?'color:#ff8487':''}">${c.thrones.toLocaleString()}</b></span>`:''}</div>
    ${(()=>{const cs=[...new Set([...pcConds(r),...((t&&t.cond)||[])])];return cs.length?`<div class="row">${cs.map(x=>`<span class="tag bad">${esc(x)}</span>`).join('')}</div>`:'';})()}
    ${G.data.pcNotes[c.id]?`<div class="muted" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">📝 ${esc(G.data.pcNotes[c.id])}</div>`:''}</div>`;}).join('');
  const comps=G.data.npcs.filter(n=>n.companion).sort((a,b)=>npcAway(a)-npcAway(b)).map(n=>{const t=npcToken(n);const st=t||n;
-  return combatCard(st,{act:t?'dtok':'dnpc',id:t?t.id:n.id,name:n.name||'Unnamed',sub:[n.role,n.faction].filter(Boolean).join(' · '),kind:t?'t':'n',onMap:!!t,away:npcAway(n),npcId:n.id});}).join('');
+  return combatCard(st,{act:t?'dtok':'dnpc',id:t?t.id:n.id,name:n.name||'Unnamed',sub:[n.role,n.faction].filter(Boolean).join(' · '),kind:t?'t':'n',onMap:!!t,away:npcAway(n),npcId:n.id,pic:RTM_PORTRAITS.url({id:n.id,name:n.name})});}).join('');
  const I=G.map&&G.map.meta&&G.map.meta.init;const order=I&&I.on?I.order||[]:[];
  const foes=Object.values(mapToks()).filter(t=>t.kind!=='pc'&&!(t.npcRef&&(G.data.npcs.find(n=>n.id===t.npcRef)||{}).companion))
   .sort((a,b)=>order.length?((order.indexOf(a.id)+1||999)-(order.indexOf(b.id)+1||999)):String(a.name).localeCompare(String(b.name),undefined,{numeric:true}));
@@ -706,8 +710,8 @@ function vRes(r,c){const g=r.data&&r.data.gmv;
   <div class="muted" style="font-size:12px">From their sheet, ${ago(g.at)}.</div>`;}
 function vRolls(r){const L=((r.data&&r.data.state)||{}).rollLog||[];
  return L.length?`<div class="lst">${L.map(x=>`<div class="groll${x.c>0?' crit':x.c<0?' fail':''}"><b class="mono">${esc(x.t)}</b><span class="t">${esc(x.l)}<small>${esc(x.d)}</small></span><span class="muted">${ago(x.at)}</span></div>`).join('')}</div>`:'<p class="empty">No rolls in the app yet.</p>';}
-function vPc(id){const r=G.chars.find(x=>x.id===id);if(!r){G.drawer=null;return'';}const c=charInfo(r);const st=(r.data&&r.data.state)||{};const cs=pcConds(r);
- return`<div class="muted" style="margin-top:-4px">${esc(c.player?c.player+' · ':'')}${esc(c.cls)}</div>
+function vPc(id){const r=G.chars.find(x=>x.id===id);if(!r){G.drawer=null;return'';}const c=charInfo(r);const st=(r.data&&r.data.state)||{};const cs=pcConds(r);const pu=RTM_PORTRAITS.url({id:c.id,name:c.name});
+ return`${pu?`<img src="${esc(pu)}" alt="" style="float:right;width:84px;height:84px;border-radius:8px;object-fit:cover;object-position:50% 25%;border:1px solid var(--line);margin:0 0 6px 8px">`:''}<div class="muted" style="margin-top:-4px">${esc(c.player?c.player+' · ':'')}${esc(c.cls)}</div>
   <div class="row" style="align-items:center">${isAway(r)?'<span class="tag">On the ship · not in combat</span>':'<span class="tag ok">In the party</span>'}<span class="sp" style="flex:1"></span>${awayBtn('away',c.id,isAway(r))}</div>
   <div class="ghp">${hpBar(c.hp,c.max)}<div class="row"><span class="ghpn mono">${c.hp}<small>/${c.max}</small>${c.temp?` <span style="color:#8fc7e8">+${c.temp} temp</span>`:''}</span><span class="sp" style="flex:1"></span>
    <span class="stats"><span>AC <b>${esc(c.ac==null?'–':c.ac)}</b></span><span>Speed <b>${c.speed}</b></span><span>PP <b>${c.pp}</b></span></span>

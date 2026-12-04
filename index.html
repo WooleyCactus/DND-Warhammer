@@ -638,6 +638,7 @@ details.mc summary{cursor:pointer;font-family:var(--f-caps);font-weight:700;lett
 .shh{display:flex;flex-wrap:wrap;align-items:flex-start;gap:10px 16px;margin-bottom:14px}
 .shh .purity.sm{transform:scale(.72);transform-origin:top center;margin:0 -8px -22px -6px}
 .shh-id{flex:1 1 320px;min-width:0}
+.shh-pic{flex:none;width:104px;height:104px;border-radius:50%;object-fit:cover;object-position:50% 25%;border:2px solid var(--gold);box-shadow:0 0 0 3px #000,0 4px 14px rgba(0,0,0,.6)}
 .shh-id h1{font-family:var(--f-display);font-weight:700;font-size:clamp(26px,4vw,38px);line-height:1.05;letter-spacing:.03em;color:var(--gold-hi);text-shadow:0 2px 0 #000,0 0 30px rgba(200,162,74,.18)}
 .shh-id .who{font-size:15.5px;margin-top:4px;color:var(--parch)}.shh-id .who b{font-family:var(--f-caps);font-weight:700;letter-spacing:.06em;color:var(--ink)}
 .shh-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;align-items:center}.shh-tags .chip{font-size:12px;padding:1px 8px}.shh-tags select{font-size:12.5px}
@@ -852,6 +853,7 @@ details.mc summary{cursor:pointer;font-family:var(--f-caps);font-weight:700;lett
 <div class="dice" id="dice" aria-live="polite"></div>
 <script src="corruption.js"></script>
 <script src="insanity.js"></script>
+<script src="portraits.js"></script>
 
 <script>
 /* ===== Rogue Trader Manifest — conversion engine (pure, no DOM) ===== */
@@ -4043,6 +4045,7 @@ async function joinParty(code){
  S.loading=true;S.store='connecting';render();
  try{await loadScript(SUPA_LIB);const client=window.supabase.createClient(SUPA_URL,SUPA_KEY,{auth:{persistSession:false}});
   setCode(code);attach(supaDB(client,code),'party');
+  RTM_PORTRAITS.load(client,SUPA_URL).then(f=>{if(f&&Object.keys(f).length)render();});
  }catch(e){S.loading=false;S.store='local';S.storeErr='Couldn\'t reach the party server. Check your connection and try again.';S.party=lsLoad();render();}
 }
 async function initStore(){
@@ -4403,6 +4406,7 @@ function sheetHead(ch,d){const s=ch.src;const ex=!!ch.example;const gm=gmNow();c
  const pick=gm&&!ex;
  return `<div class="shh">
   ${ex?'':'<span class="purity sm" aria-hidden="true"><span class="wax">✠</span><span class="slip"></span></span>'}
+  ${(()=>{const u=!ex&&RTM_PORTRAITS.url({id:ch.id,name:s.name});return u?`<img class="shh-pic" src="${esc(u)}" alt="">`:'';})()}
   <div class="shh-id"><h1>${esc(s.name)}</h1>
    <div class="who"><b>${esc(d.origin.name)}</b> · ${d.careers.map(c=>`${esc(c.career)} ${c.level}${c.sub40?` (${esc(c.sub40)})`:''}`).join(' / ')}</div>
    <div class="shh-tags">${ex?'<span class="chip ex">Example character</span>':''}${d.origin.xenos?'<span class="chip xenos" title="Disadvantage on Persuasion with Imperial authorities">Xenos</span>':''}${d.bg40?`<span class="chip">${esc(d.bg40)}</span>`:''}
