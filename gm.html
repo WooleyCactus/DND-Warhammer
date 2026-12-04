@@ -135,6 +135,21 @@ label.ck input{width:18px;height:18px;flex:none}
 .li .t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .li .sub{display:block;font-size:12px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .lst{display:flex;flex-direction:column;gap:5px}
+/* foldable Party / Companions sections */
+.fold{cursor:pointer;user-select:none}
+.fold .chev{width:0;height:0;border-left:4px solid transparent;border-right:4px solid transparent;border-top:6px solid var(--gold-dk);transition:transform .15s;flex:none}
+.fold.shut .chev{transform:rotate(-90deg)}
+.fold:hover .chev{border-top-color:var(--gold-hi)}
+h2.fold:hover{color:var(--gold-hi)}
+.subh{display:flex;align-items:center;gap:8px;margin:4px 0 0;padding:4px 2px 2px;border-top:1px solid var(--line);font:700 11px var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.subh:hover{color:var(--gold)}
+.subh .n{font:12px var(--f-mono);letter-spacing:0;text-transform:none}
+.fchips{display:flex;flex-wrap:wrap;gap:4px}
+.fchip{display:inline-flex;align-items:center;gap:5px;padding:2px 7px 2px 2px;background:var(--sunk);border:1px solid var(--line);font:13px var(--f-body);color:var(--ink);cursor:pointer;max-width:100%}
+.fchip:hover{border-color:var(--gold-dk)}.fchip.cur{border-color:var(--gold);background:#2a2216}
+.fchip img,.fchip i{width:20px;height:20px;border-radius:50%;object-fit:cover;object-position:50% 25%;flex:none;border:1px solid var(--line)}
+.fchip i{display:grid;place-items:center;font:700 11px var(--f-display);font-style:normal;color:var(--gold);background:#15120f}
+.fchip b{font:12px var(--f-mono)}
 .ck-row{display:flex;gap:6px;align-items:center}
 .ck-row input[type=text]{flex:1;min-width:0}
 .ck-row input[type=checkbox]{width:18px;height:18px;flex:none}
@@ -465,22 +480,35 @@ function combatCard(t,o){const cur=curTurn()===t.id;const dead=t.maxHp&&t.hp<=0;
   ${t.cond&&t.cond.length?`<div class="row">${t.cond.map(x=>`<span class="tag bad">${esc(x)}</span>`).join('')}</div>`:''}
   ${o.kind==='t'?foeQuick(t):''}
   ${t.maxHp?`<div class="row"><input type="number" inputmode="numeric" class="qd" placeholder="amt" style="width:64px" aria-label="Amount"><button class="sm bad" data-act="${o.kind}dmg" data-id="${esc(o.id)}">− Damage</button><button class="sm" data-act="${o.kind}heal" data-id="${esc(o.id)}">+ Heal</button></div>`:''}</div>`;}
+// Party and Companions fold up (with the "On ship" group inside each folding on its own), so the enemies below stay in view.
+// Folded, a section keeps one line of small chips (portrait, first name, HP) that still open the panel. Fold state is per device.
+const FOLD=(()=>{try{return JSON.parse(lsGet('rtm.gm.fold')||'{}')||{};}catch(e){return{};}})();
+const folded=k=>k in FOLD?!!FOLD[k]:/Ship$/.test(k);
+function toggleFold(k){FOLD[k]=!folded(k);lsSet('rtm.gm.fold',JSON.stringify(FOLD));render();}
+function foldChip(act,id,name,pic,hp,max,cur){const f=+max>0?Math.max(0,Math.min(1,(+hp||0)/max)):null;
+ return`<button class="fchip${cur?' cur':''}" data-act="${act}" data-id="${esc(id)}" title="${esc(name)}${f!=null?` · HP ${hp}/${max}`:''}">${pic?`<img src="${esc(pic)}" alt="">`:`<i>${esc(String(name||'?').charAt(0))}</i>`}<span>${esc(String(name||'?').split(/\s+/)[0])}</span>${f!=null?`<b style="color:${f>.5?'var(--ok)':f>.25?'var(--warn)':'#ff8487'}">${esc(hp)}</b>`:''}</button>`;}
+function foldGroup(k,title,list,empty){const here=list.filter(x=>!x.away),ship=list.filter(x=>x.away);const f=folded(k),fs=folded(k+'Ship');
+ const head=`<h2 class="fold${f?' shut':''}" data-act="fold" data-k="${k}" title="${f?'Show':'Fold up'} ${esc(title)}" style="${k==='party'?'':'margin-top:6px'}"><span class="chev"></span>${esc(title)}<span class="sp"></span><span class="n">${here.length}${ship.length?` + ${ship.length} on ship`:''}</span></h2>`;
+ if(!list.length)return head+(f?'':empty);
+ if(f)return head+(here.length?`<div class="fchips">${here.map(x=>x.chip).join('')}</div>`:'');
+ return head+(here.length?`<div class="pcs lst">${here.map(x=>x.html).join('')}</div>`:'')
+  +(ship.length?`<div class="subh fold${fs?' shut':''}" data-act="fold" data-k="${k}Ship" title="${fs?'Show':'Fold up'} who is on the ship"><span class="chev"></span>On ship<span class="sp"></span><span class="n">${ship.length}</span></div>${fs?'':`<div class="pcs lst">${ship.map(x=>x.html).join('')}</div>`}`:'');}
 function vParty(){
- const pcs=[...G.chars].sort((a,b)=>isAway(a)-isAway(b)).map(r=>{const c=charInfo(r);const t=tokenFor(c.id);const cur=t&&curTurn()===t.id;const away=isAway(r);
-  return`<div class="pc" data-act="dpc" data-id="${esc(c.id)}" style="${cur?'border-color:var(--gold);background:#2a2216;':''}${away?'opacity:.55;':''}"><div class="top">${avatar(RTM_PORTRAITS.url({id:c.id,name:c.name}))}<b>${esc(c.name)}</b>${away?'<span class="tag" title="Out of the party for combat">On ship</span>':''}${((r.data||{}).state||{}).insp?'<span title="Has Heroic Inspiration" style="color:var(--gold-hi)">★</span>':''}${(r.data||{}).gmTest?'<span class="tag">test</span>':''}${cur?'<span class="tag main">Turn</span>':''}${G.claims.includes(c.id)?'<span title="Player PIN set">🔒</span>':'<span class="tag" title="No player PIN yet">unclaimed</span>'}</div>
+ const pcList=[...G.chars].map(r=>{const c=charInfo(r);const t=tokenFor(c.id);const cur=t&&curTurn()===t.id;const away=isAway(r);
+  return{away,chip:foldChip('dpc',c.id,c.name,RTM_PORTRAITS.url({id:c.id,name:c.name}),c.hp,c.max,cur),html:`<div class="pc" data-act="dpc" data-id="${esc(c.id)}" style="${cur?'border-color:var(--gold);background:#2a2216;':''}${away?'opacity:.55;':''}"><div class="top">${avatar(RTM_PORTRAITS.url({id:c.id,name:c.name}))}<b>${esc(c.name)}</b>${away?'<span class="tag" title="Out of the party for combat">On ship</span>':''}${((r.data||{}).state||{}).insp?'<span title="Has Heroic Inspiration" style="color:var(--gold-hi)">★</span>':''}${(r.data||{}).gmTest?'<span class="tag">test</span>':''}${cur?'<span class="tag main">Turn</span>':''}${G.claims.includes(c.id)?'<span title="Player PIN set">🔒</span>':'<span class="tag" title="No player PIN yet">unclaimed</span>'}</div>
    <div class="muted sub2"><span>${esc(c.player?c.player+' · ':'')}${esc(c.cls)}</span>${awayBtn('away',c.id,away)}</div>
    ${hpBar(c.hp,c.max)}
    <div class="stats"><span>HP <b>${c.hp}/${c.max}${c.temp?' +'+c.temp:''}</b></span><span>AC <b>${esc(c.ac==null?'–':c.ac)}</b></span><span>PP <b>${c.pp}</b></span>${t&&t.init!=null&&t.init!==''?`<span>Init <b>${esc(t.init)}</b></span>`:''}${c.corruption?`<span>Corr <b style="${c.corruption>=25?'color:#ff8487':''}">${c.corruption}</b></span>`:''}${c.insanity?`<span>Ins <b>${c.insanity}</b></span>`:''}${c.thrones!=null?`<span>₮ <b style="${c.thrones<0?'color:#ff8487':''}">${c.thrones.toLocaleString()}</b></span>`:''}</div>
    ${(()=>{const cs=[...new Set([...pcConds(r),...((t&&t.cond)||[])])];return cs.length?`<div class="row">${cs.map(x=>`<span class="tag bad">${esc(x)}</span>`).join('')}</div>`:'';})()}
-   ${G.data.pcNotes[c.id]?`<div class="muted" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">📝 ${esc(G.data.pcNotes[c.id])}</div>`:''}</div>`;}).join('');
- const comps=G.data.npcs.filter(n=>n.companion).sort((a,b)=>npcAway(a)-npcAway(b)).map(n=>{const t=npcToken(n);const st=t||n;
-  return combatCard(st,{act:t?'dtok':'dnpc',id:t?t.id:n.id,name:n.name||'Unnamed',sub:[n.role,n.faction].filter(Boolean).join(' · '),kind:t?'t':'n',onMap:!!t,away:npcAway(n),npcId:n.id,pic:RTM_PORTRAITS.url({id:n.id,name:n.name})});}).join('');
+   ${G.data.pcNotes[c.id]?`<div class="muted" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">📝 ${esc(G.data.pcNotes[c.id])}</div>`:''}</div>`};});
+ const compList=G.data.npcs.filter(n=>n.companion).map(n=>{const t=npcToken(n);const st=t||n;const o={act:t?'dtok':'dnpc',id:t?t.id:n.id,name:n.name||'Unnamed',sub:[n.role,n.faction].filter(Boolean).join(' · '),kind:t?'t':'n',onMap:!!t,away:npcAway(n),npcId:n.id,pic:RTM_PORTRAITS.url({id:n.id,name:n.name})};
+  return{away:o.away,chip:foldChip(o.act,o.id,o.name,o.pic,st.hp,st.maxHp,t&&curTurn()===t.id),html:combatCard(st,o)};});
  const I=G.map&&G.map.meta&&G.map.meta.init;const order=I&&I.on?I.order||[]:[];
  const foes=Object.values(mapToks()).filter(t=>t.kind!=='pc'&&!(t.npcRef&&(G.data.npcs.find(n=>n.id===t.npcRef)||{}).companion))
   .sort((a,b)=>order.length?((order.indexOf(a.id)+1||999)-(order.indexOf(b.id)+1||999)):String(a.name).localeCompare(String(b.name),undefined,{numeric:true}));
  const foeHtml=foes.map(t=>combatCard(t,{act:'dtok',id:t.id,name:t.name||'?',sub:tokType(t),pic:RTM_BESTIARY.img(t.typeId),kind:'t'})).join('');
- return`<h2>Party<span class="sp"></span><span class="n">${G.chars.length}</span></h2>${G.chars.length?`<div class="pcs lst">${pcs}</div>`:`<p class="empty">No characters in ${esc(G.code)} yet. Send the invite link from the Party page.</p>`}
-  <h2 style="margin-top:6px">Companions<span class="sp"></span><span class="n">${G.data.npcs.filter(n=>n.companion).length}</span></h2>${comps?`<div class="pcs lst">${comps}</div>`:'<p class="empty">NPCs travelling with the party show here. Mark one as a companion in the NPC list.</p>'}
+ return`${foldGroup('party','Party',pcList,`<p class="empty">No characters in ${esc(G.code)} yet. Send the invite link from the Party page.</p>`)}
+  ${foldGroup('comp','Companions',compList,'<p class="empty">NPCs travelling with the party show here. Mark one as a companion in the NPC list.</p>')}
   <h2 style="margin-top:6px">Enemies on Map<span class="sp"></span><span class="n">${foes.length}</span></h2>${foeHtml?`<div class="pcs lst">${foeHtml}</div>`:`<p class="empty">${G.map&&G.map.meta&&G.map.meta.cells?'No enemies or NPCs on the map. Add them from the NPC list or the map’s GM tab.':'No battle map yet.'}</p>`}`;
 }
 function curSession(){return G.data.sessions[0]||null;}
@@ -1154,6 +1182,7 @@ root.addEventListener('click',async e=>{
  const val=id=>{const el=document.getElementById(id);const v=el?el.value.trim():'';if(el)el.value='';return v;};
  switch(a){
   case'dclose':closeDrawer();break;
+  case'fold':toggleFold(b.dataset.k);break;
   case'dpc':openDrawer('pc',b.dataset.id);break;
   case'away':{const r=G.allChars.find(x=>x.id===b.dataset.id);if(!r)return;await setCharAway(r.id,!isAway(r));const n=D.npcs.find(x=>x.companion&&sameName(x.name,charInfo(r).name));if(n){if(isAway(r))n.away=true;else delete n.away;dirty();}render();break;}
   case'npcaway':{const n=D.npcs.find(x=>x.id===b.dataset.id);if(n)await setNpcAway(n,!npcAway(n));break;}
