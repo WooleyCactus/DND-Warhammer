@@ -9,6 +9,9 @@
  *   never stats, attacks or rolls). The map calls it when a player clicks an enemy token or turn-bar card.
  * GM: RTM_KNOW.gmHTML(typeId) is the reveal control (gm.html token and Bestiary drawers); RTM_KNOW.bindGM(ctx) wires its buttons.
  * After a GM write the map channel gets a broadcast 'know' event, and maps reload the codex.
+ * NPCs the party has met (GM ticks "met" in gm.html's NPC drawer) are copied here as PUBLIC info only:
+ *   data.npcs = {<gm npc id>:{n (name), role, fac, look, know ("What the players know")}}. Never the GM secret or lore sheet.
+ *   RTM_KNOW.setNpcs(obj) (GM) writes it when it changed; the player sheet's Codex tab reads it.
  */
 (function(){
  const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -17,9 +20,14 @@
  let data={types:{}};let onChange=null;
  const B=()=>window.RTM_BESTIARY||{byId:{},faction:()=>null,img:()=>null,glyph:()=>'☠'};
  const of=id=>(id&&data.types&&data.types[id])||null;
- function norm(d){d=d&&typeof d==='object'?d:{};if(!d.types||typeof d.types!=='object')d.types={};
+ function norm(d){d=d&&typeof d==='object'?d:{};if(!d.types||typeof d.types!=='object')d.types={};if(!d.npcs||typeof d.npcs!=='object'||Array.isArray(d.npcs))d.npcs={};
   Object.keys(d.types).forEach(k=>{const v=d.types[k]||{};v.e=Array.isArray(v.e)?v.e.filter(x=>x&&x.t&&KN[x.k]):[];v.fought=!!v.fought;d.types[k]=v;});return d;}
- async function load(client,party){try{const{data:r,error}=await client.rpc('codex_known_get',{p_party:party});if(error)throw error;data=norm(r);onChange&&onChange();}catch(e){}return data;}
+ let loaded=false,gctx=null;
+ async function load(client,party){try{const{data:r,error}=await client.rpc('codex_known_get',{p_party:party});if(error)throw error;data=norm(r);loaded=true;onChange&&onChange();}catch(e){}return data;}
+ async function saveGM(){const ctx=gctx;if(!ctx)return;try{const{error}=await ctx.client().rpc('codex_known_set',{p_party:ctx.party(),p_pin:ctx.pin(),p_data:data});if(error)throw error;ctx.send&&ctx.send();}
+  catch(e){ctx.toast&&ctx.toast('Codex: '+(e.message||'couldn’t save'));await load(ctx.client(),ctx.party());}ctx.rerender&&ctx.rerender();}
+ // GM: replace the met-NPC list (public fields only). Saves only when the codex has loaded and something changed.
+ function setNpcs(obj){if(!loaded||!gctx)return false;obj=obj||{};if(JSON.stringify(obj)===JSON.stringify(data.npcs||{}))return false;data.npcs=obj;saveGM();return true;}
 
  /* What the GM can reveal for a Bestiary entry: type tags, weaknesses, resistances, tactics sentences, ability names. */
  function suggestions(id){const b=B().byId[id];if(!b)return[];const out=[];const add=(k,t)=>{t=String(t||'').trim().replace(/\.$/,'');if(t&&!out.some(x=>x.k===k&&x.t.toLowerCase()===t.toLowerCase()))out.push({k,t});};
@@ -122,9 +130,8 @@
     <div style="display:flex;flex-direction:column;gap:4px;margin-top:6px">${sugH}
     <div class="kw-row" style="margin-top:6px"><select data-kwk="${esc(id)}">${KINDS.map(([kk,n])=>`<option value="${kk}"${kk==='note'?' selected':''}>${esc(n)}</option>`).join('')}</select><input data-kwin="${esc(id)}" placeholder="e.g. Flees when its leader falls" maxlength="300"><button data-kw="custom" data-type="${esc(id)}">Reveal</button></div></div></details></div>`;}
  // ctx: {client, party(), pin(), send(event,payload), rerender()}
- function bindGM(ctx){css();
-  const save=async()=>{try{const{error}=await ctx.client().rpc('codex_known_set',{p_party:ctx.party(),p_pin:ctx.pin(),p_data:data});if(error)throw error;ctx.send&&ctx.send();}
-   catch(e){ctx.toast&&ctx.toast('Codex: '+(e.message||'couldn’t save'));await load(ctx.client(),ctx.party());}ctx.rerender&&ctx.rerender();};
+ function bindGM(ctx){css();gctx=ctx;
+  const save=saveGM;
   const T=id=>{const v=data.types[id]||(data.types[id]={fought:false,e:[]});return v;};
   document.addEventListener('toggle',e=>{const d=e.target;if(d&&d.dataset&&d.dataset.kwdet)ui.open[d.dataset.kwdet]=d.open;},true);
   document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset&&e.target.dataset.kwin){e.preventDefault();const b=e.target.parentElement.querySelector('[data-kw=custom]');if(b)b.click();}});
@@ -140,6 +147,6 @@
    const v=data.types[id];if(v&&!v.fought&&!v.e.length)delete data.types[id];
    ctx.rerender&&ctx.rerender();save();});}
 
- window.RTM_KNOW={KINDS,load,of,suggestions,open,close,show,refresh:refreshOpen,playerHTML,gmHTML,bindGM,css,
-  get data(){return data;},set onChange(f){onChange=f;}};
+ window.RTM_KNOW={KINDS,load,of,suggestions,open,close,show,refresh:refreshOpen,playerHTML,gmHTML,bindGM,css,setNpcs,
+  get data(){return data;},get loaded(){return loaded;},set onChange(f){onChange=f;}};
 })();

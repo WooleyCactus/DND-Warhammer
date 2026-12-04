@@ -363,7 +363,11 @@ function subscribe(){
  setInterval(()=>{if(document.visibilityState==='visible'){loadChars();loadMap();loadPolls();loadVox();}},25000);
 }
 function setStatus(st){G.status=st==='SUBSCRIBED'?'live':st==='CHANNEL_ERROR'||st==='TIMED_OUT'?'off':'connecting';$('#dot').className='dot '+(G.status==='live'?'live':G.status==='off'?'off':'');}
-async function loadAll(){await Promise.all([loadData(),loadChars(),loadMap(),loadPolls(),loadVox(),RTM_KNOW.load(G.client,G.code)]);render();}
+async function loadAll(){await Promise.all([loadData(),loadChars(),loadMap(),loadPolls(),loadVox(),RTM_KNOW.load(G.client,G.code)]);syncMetNpcs();render();}
+/* NPCs ticked "met" go to the players' Codex (codex_known.data.npcs, via knowledge.js) as public info only: never secret, lore sheet or stats. */
+function metNpcs(){const o={};((G.data&&G.data.npcs)||[]).filter(n=>n.met&&n.name).forEach(n=>{const x={n:String(n.name).trim()};
+  [['role','role'],['fac','faction'],['look','look'],['know','notes']].forEach(([k,f])=>{const v=String(n[f]||'').trim();if(v)x[k]=v;});o[n.id]=x;});return o;}
+function syncMetNpcs(){try{if(G.data)RTM_KNOW.setNpcs(metNpcs());}catch(e){}}
 async function loadData(){try{const r=await rpc('gm_get',{p_party:G.code,p_pin:G.pin});G.data=norm(r.data);if(seedLore(G.data))dirty();}catch(e){toast(e.message);if(/PIN/.test(e.message||''))relock();}}
 function filterChars(){G.chars=G.allChars.filter(r=>G.showTest||!(r.data&&r.data.gmTest));const b=$('#testBtn');if(b){b.textContent='Test character: '+(G.showTest?'shown':'hidden');b.classList.toggle('on',G.showTest);}}
 async function loadChars(){try{G.allChars=(await rpc('party_list',{p_party:G.code}))||[];applyPending();filterChars();try{G.claims=(await rpc('char_claims',{p_party:G.code}))||[];}catch(e){}render();}catch(e){}}
@@ -378,7 +382,7 @@ let saveT=0,saving=false,again=false;
 function dirty(){$('#save').textContent='Unsaved…';clearTimeout(saveT);saveT=setTimeout(save,700);}
 async function save(){
  if(saving){again=true;return;}saving=true;$('#save').textContent='Saving…';
- try{await rpc('gm_save',{p_party:G.code,p_pin:G.pin,p_data:G.data});$('#save').textContent='Saved';}
+ try{await rpc('gm_save',{p_party:G.code,p_pin:G.pin,p_data:G.data});$('#save').textContent='Saved';syncMetNpcs();}
  catch(e){$('#save').textContent='Not saved';toast('Couldn’t save: '+(e.message||'unknown error'));}
  saving=false;if(again){again=false;save();}
 }
@@ -551,7 +555,7 @@ function seedLore(D){if(typeof FOOTFALL_NPCS==='undefined')return false;let ch=f
  return ch;}
 // The Footfall location the battle map shows now (shown to players or not), or null.
 function mapLoc(){const t=G.map&&G.map.meta&&G.map.meta.cells&&G.map.meta.title;if(!t||typeof FOOTFALL_MAPS==='undefined')return null;return FOOTFALL_MAPS.find(f=>f.name===t)||null;}
-function npcRow(n,here){const att=ATT.find(a=>+a[0]===+n.attitude)||ATT[2];return`<div class="li${here?' here':''}" data-act="dnpc" data-id="${n.id}"><span class="t">${esc(n.name||'Unnamed')}<span class="sub">${esc([n.role,n.faction,n.where&&('seen: '+n.where)].filter(Boolean).join(' · '))}</span></span><span class="tag ${+n.attitude<0?'bad':+n.attitude>0?'ok':''}">${att[1]}</span>${n.status&&n.status!=='alive'?`<span class="tag bad">${esc(NPCSTAT[n.status]||n.status)}</span>`:''}</div>`;}
+function npcRow(n,here){const att=ATT.find(a=>+a[0]===+n.attitude)||ATT[2];return`<div class="li${here?' here':''}" data-act="dnpc" data-id="${n.id}"><span class="t">${esc(n.name||'Unnamed')}<span class="sub">${esc([n.role,n.faction,n.where&&('seen: '+n.where)].filter(Boolean).join(' · '))}</span></span>${n.met?'<span class="tag" title="The party has met them: they are in the players\' Codex">Met</span>':''}<span class="tag ${+n.attitude<0?'bad':+n.attitude>0?'ok':''}">${att[1]}</span>${n.status&&n.status!=='alive'?`<span class="tag bad">${esc(NPCSTAT[n.status]||n.status)}</span>`:''}</div>`;}
 function vNpcs(){const q=G.npcq.toLowerCase();const list=G.data.npcs.filter(n=>!q||[n.name,n.faction,n.where,n.role].join(' ').toLowerCase().includes(q));
  const loc=mapLoc();const isHere=n=>loc&&(n.maps||[]).includes(loc.key);
  // Generic stat blocks go last within the location group.
@@ -598,6 +602,7 @@ function vDrawer(){const d=G.drawer;
    <label>Status<select data-ch="npcs.${i}.status">${Object.entries(NPCSTAT).map(([k,v])=>`<option value="${k}" ${(n.status||'alive')===k?'selected':''}>${v}</option>`).join('')}</select></label>
    <label>Last seen<input data-k="npcs.${i}.where" value="${esc(n.where||'')}"></label></div>
    <label class="ck"><input type="checkbox" data-ck="npcs.${i}.companion" ${n.companion?'checked':''}> Travels with the party (shows under Companions)</label>
+   <label class="ck" title="Players see this NPC in the Codex tab of their sheets: picture, name, role, faction, look and 'What the players know'. Never the secret or the roleplay sheet."><input type="checkbox" data-ck="npcs.${i}.met" ${n.met?'checked':''}> The party has met them (shows in the players' Codex)</label>
    <div class="grid"><label>HP<input type="number" data-n="hp" data-i="${i}" value="${esc(n.hp??'')}"></label><label>Max HP<input type="number" data-n="maxHp" data-i="${i}" value="${esc(n.maxHp??'')}"></label>
     <label>AC<input type="number" data-n="ac" data-i="${i}" value="${esc(n.ac??'')}"></label><label>Speed (ft)<input type="number" step="5" data-n="speed" data-i="${i}" value="${esc(n.speed??30)}"></label></div>
    ${(()=>{const t=npcToken(n);if(t)return`<div class="row"><span class="tag ok">On the battle map</span><button class="sm" data-act="dtok" data-id="${esc(t.id)}">Combat controls</button></div>`;
