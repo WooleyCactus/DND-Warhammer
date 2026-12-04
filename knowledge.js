@@ -5,7 +5,7 @@
  * party code) and written with codex_known_set (GM PIN). Only REVEALED knowledge is stored, so nothing secret leaks.
  *   data = {types:{<bestiary id>:{fought:true|false, e:[{id, k, t}]}}}
  *   k: 'tag' (psyker, daemon...), 'weak', 'res', 'tactic', 'abil' (ability they've seen, name only), 'note'.
- * Players: RTM_KNOW.open({typeId,name,type,color}) shows the big enemy window (portrait, name, lore, revealed records;
+ * Players: RTM_KNOW.show(el,{typeId,name,type,pic}) fills the map's right-hand enemy panel; RTM_KNOW.open(o) shows the same as a window (GM preview) (portrait, name, lore, revealed records;
  *   never stats, attacks or rolls). The map calls it when a player clicks an enemy token or turn-bar card.
  * GM: RTM_KNOW.gmHTML(typeId) is the reveal control (gm.html token and Bestiary drawers); RTM_KNOW.bindGM(ctx) wires its buttons.
  * After a GM write the map channel gets a broadcast 'know' event, and maps reload the codex.
@@ -38,15 +38,17 @@
  const CSS=`
  .kw-ov{position:fixed;inset:0;z-index:55;background:rgba(5,4,3,.72);display:grid;place-items:center;padding:24px;animation:kwIn .18s ease-out}
  @keyframes kwIn{from{opacity:0}to{opacity:1}}
- .kw-box{position:relative;display:grid;grid-template-columns:minmax(0,500px) minmax(320px,440px);max-width:96vw;max-height:min(820px,92vh);background:linear-gradient(180deg,#211c17,#16130f);border:1px solid #7A5C1E;box-shadow:0 0 0 1px #000,0 0 0 4px #1b1612,0 0 0 5px #4a3a1a,0 20px 60px rgba(0,0,0,.8);color:#E8DEC6;font:15px/1.5 'Alegreya Sans',system-ui,sans-serif}
- .kw-pic{position:relative;width:100%;height:100%;min-height:min(500px,80vh);max-height:min(820px,92vh);background:radial-gradient(circle at 50% 42%,rgba(120,26,22,.35),transparent 68%),#0b0a08;border-right:1px solid #3B3229;overflow:hidden;display:grid;place-items:center}
+ .kw-box{position:relative;display:flex;flex-direction:column;width:460px;max-width:96vw;max-height:92vh;overflow:auto;background:linear-gradient(180deg,#211c17,#16130f);border:1px solid #7A5C1E;box-shadow:0 0 0 1px #000,0 0 0 4px #1b1612,0 0 0 5px #4a3a1a,0 20px 60px rgba(0,0,0,.8);color:#E8DEC6;font:15px/1.5 'Alegreya Sans',system-ui,sans-serif}
+ /* In a side panel (player battle map): fills the panel, the panel scrolls */
+ .kw-side .kw-box{width:auto;max-width:none;max-height:none;overflow:visible;border:0;box-shadow:none;background:none}
+ .kw-pic{position:relative;flex:none;width:100%;aspect-ratio:1/1;max-height:62vh;background:radial-gradient(circle at 50% 42%,rgba(120,26,22,.35),transparent 68%),#0b0a08;border-bottom:1px solid #3B3229;overflow:hidden;display:grid;place-items:center}
  .kw-pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;image-rendering:auto}
  .kw-pic .ph{font-size:110px;opacity:.35;filter:grayscale(1)}
  .kw-pic::after{content:'';position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 60px rgba(0,0,0,.85);background:linear-gradient(180deg,transparent 70%,rgba(11,10,8,.7))}
- .kw-txt{overflow:auto;padding:22px 22px 20px;display:flex;flex-direction:column;gap:10px;min-height:0}
+ .kw-txt{padding:16px 18px 18px;display:flex;flex-direction:column;gap:10px}
  .kw-x{position:absolute;right:8px;top:8px;z-index:2;background:rgba(13,12,10,.85);border:1px solid #3B3229;color:#A0957D;width:32px;height:32px;padding:0;font-size:16px;cursor:pointer}
  .kw-x:hover{border-color:#7A5C1E;color:#EBCB7A}
- .kw-nm{font:700 26px/1.15 Cinzel,Georgia,serif;color:#EBCB7A;letter-spacing:.03em;margin:0;padding-right:30px;text-shadow:0 2px 6px #000}
+ .kw-nm{text-transform:none;font:700 24px/1.15 Cinzel,Georgia,serif;color:#EBCB7A;letter-spacing:.03em;margin:0;padding-right:30px;text-shadow:0 2px 6px #000}
  .kw-sub{font:600 12px Cinzel,Georgia,serif;letter-spacing:.12em;text-transform:uppercase;color:#A0957D}
  .kw-lore{margin:0;color:#d8cdb2}
  .kw-desc{margin:0;font-style:italic;color:#A0957D}
@@ -61,7 +63,7 @@
  .kw-ul.weak li::marker{color:#c23a30}.kw-ul.res li::marker{color:#7a8a96}
  .kw-none{margin:0;color:#8a8070;font-style:italic}
  .kw-foot{margin-top:auto;padding-top:8px;font-size:12px;color:#6f6656}
- @media (max-width:760px){.kw-ov{padding:8px}.kw-box{grid-template-columns:1fr;max-height:94vh;overflow:auto}.kw-pic{max-height:44vh;aspect-ratio:auto;height:44vh;border-right:0;border-bottom:1px solid #3B3229}.kw-txt{overflow:visible}}
+ @media (max-width:760px){.kw-ov{padding:8px}.kw-pic{max-height:44vh}}
  /* GM reveal control */
  .kw-gm{display:flex;flex-direction:column;gap:8px;border:1px solid #3B3229;background:rgba(10,9,8,.5);padding:10px}
  .kw-gm .kw-row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
@@ -99,7 +101,10 @@
  function open(o){css();close();const d=document.createElement('div');d.className='kw-ov';d.id='kwOv';d._o=o;d.innerHTML=playerHTML(o);
   d.addEventListener('click',e=>{if(e.target===d||e.target.closest('[data-kwx]'))close();});document.body.appendChild(d);}
  function close(){const d=document.getElementById('kwOv');if(d)d.remove();}
- function refreshOpen(){const d=document.getElementById('kwOv');if(d&&d._o)d.innerHTML=playerHTML(d._o);}
+ // Render into a side panel (the player battle map's right-hand panel). o=null empties it.
+ function show(el,o){css();if(!el)return;el._o=o||null;el.classList.add('kw-side');const h=o?playerHTML(o):'';if(el._h!==h){el._h=h;el.innerHTML=h;el.scrollTop=0;}}
+ function refreshOpen(){const d=document.getElementById('kwOv');if(d&&d._o)d.innerHTML=playerHTML(d._o);
+  document.querySelectorAll('.kw-side').forEach(el=>{if(el._o){const h=playerHTML(el._o);if(el._h!==h){el._h=h;el.innerHTML=h;}}});}
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.getElementById('kwOv')){close();e.stopPropagation();}},true);
 
  /* ---------- GM reveal control ---------- */
@@ -135,6 +140,6 @@
    const v=data.types[id];if(v&&!v.fought&&!v.e.length)delete data.types[id];
    ctx.rerender&&ctx.rerender();save();});}
 
- window.RTM_KNOW={KINDS,load,of,suggestions,open,close,refresh:refreshOpen,playerHTML,gmHTML,bindGM,css,
+ window.RTM_KNOW={KINDS,load,of,suggestions,open,close,show,refresh:refreshOpen,playerHTML,gmHTML,bindGM,css,
   get data(){return data;},set onChange(f){onChange=f;}};
 })();
