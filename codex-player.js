@@ -33,7 +33,11 @@
  function iSnap(it){const o={k:'i',n:it.name,cid:it.cid||'',r:it.rarity||'common',desc:it.desc||'',cat:it.cat||'',slot:slotType(wornSlot(it)||'')||''};
   if(Array.isArray(it.armour))o.armour=it.armour.slice();if(it.acb)o.acb=+it.acb;if(it.pa)o.pa=1;if(qOf(it)!=='standard')o.q=qOf(it);return o;}
  function inUse(ch){if(!ch||!ch.src)return [];const d=derive(ch);const bs=bondState(ch,d);const out=[];
-  d.weapons.forEach((w,i)=>{if(bs.on[i]&&w.to)out.push(wSnap(w));});eqWorn(ch).forEach(it=>{if(it.name)out.push(iSnap(it));});return out;}
+  d.weapons.forEach((w,i)=>{if(bs.on[i]&&w.to)out.push(wSnap(w));});const worn=eqWorn(ch);worn.forEach(it=>{if(it.name)out.push(iSnap(it));});
+  // armour that only exists in the imported sheet (src.armor, shown as a ghost on the paper doll) counts as worn
+  if(d.armor&&d.armor.to&&!worn.some(it=>wornSlot(it)==='chest')){const c=typeof eqCat==='function'?eqCat(N(d.armor.to)):null;
+   const o={k:'i',n:d.armor.to,cid:(c&&c.id)||'',r:(c&&c.rarity)||'common',desc:(c&&c.desc)||'',cat:'armour',slot:'chest'};if(c&&Array.isArray(c.armour))o.armour=c.armour.slice();out.push(o);}
+  return out;}
  // Adds bonded weapons and worn items to state.gearSeen (and refreshes their snapshot). Returns true when something changed.
  function codexTrack(ch){if(!ch||ch.example||!ch.src)return false;let now;try{now=inUse(ch);}catch(e){return false;}
   const st=ch.state=ch.state||{};const L=Array.isArray(st.gearSeen)?st.gearSeen:(st.gearSeen=[]);let changed=false;const t=Date.now();
