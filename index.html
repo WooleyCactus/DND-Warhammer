@@ -92,6 +92,9 @@ main{padding-block:28px 110px}
 .card:hover{border-color:var(--gold-dk);border-top-color:var(--gold)}
 .card h3{font-family:var(--f-display);font-weight:700;font-size:22px;line-height:1.15;letter-spacing:.03em;color:var(--gold-hi)}
 .card .sub{color:var(--muted);font-size:14px}
+/* Optional title (src.title) shown small under a character's name, so long styles don't stretch the name. */
+.ntitle{display:block;font-family:var(--f-display);font-weight:400;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-top:2px;line-height:1.2}
+.shh-id .ntitle{font-size:14px;margin-top:4px}
 .card.example{border-style:dashed}
 .bars{display:grid;grid-template-columns:auto 1fr auto;gap:5px 10px;align-items:center;font-size:12px;font-family:var(--f-mono);letter-spacing:.06em;text-transform:uppercase}
 .bar{height:6px;background:var(--sunk);overflow:hidden;box-shadow:inset 0 0 0 1px #000}
@@ -863,6 +866,7 @@ const N=s=>String(s??'').toLowerCase().replace(/[^a-z0-9]/g,'');
 const num=s=>{if(s==null)return null;const m=String(s).match(/[+\-−]?\s*\d+/);return m?parseInt(m[0].replace(/\s/g,'').replace('−','-'),10):null};
 const modOf=sc=>Math.floor((sc-10)/2);
 const sgn=n=>(n>=0?'+':'')+n;
+const ntitle=s=>s&&s.title?`<span class="ntitle">${esc(s.title)}</span>`:'';
 const profFor=l=>Math.ceil(Math.max(1,l)/4)+1;
 
 const SKILLS=[
@@ -4151,7 +4155,7 @@ function partyPanel(){
 function gmTable(list){
  if(list.length<2&&S.store==='local')return '';
  const rows=list.map(ch=>{const d=derive(ch);const st=ch.state||{};const hp=hpOf(ch,d);const per=d.skills.find(k=>k.key==='perception');const used=Object.values(st.slots||{}).reduce((a,b)=>a+b,0);const tot=d.cast.slots.reduce((a,b)=>a+b,0);
-  return `<tr><td><button class="linkish" data-act="open" data-id="${esc(ch.id)}">${esc(ch.src.name)}</button><small>${esc(ch.src.player||'')}</small></td><td>${esc(d.careers.map(c=>c.career+' '+c.level).join(' / '))}</td><td class="mono">${d.ac}</td><td class="mono" style="color:${hp<=d.maxHp/4?'var(--blood)':hp<=d.maxHp/2?'var(--warn)':'var(--ok)'}">${hp}/${d.maxHp}${st.temp?` +${st.temp}`:''}</td><td class="mono">${10+per.total}</td><td class="mono">${tot?`${tot-used}/${tot}`:'—'}</td><td class="mono" style="color:${(st.corruption||0)>=25?'#ff8487':'inherit'}">${st.corruption||0}</td><td class="mono" style="color:${(st.insanity||0)>=25?'#c7a3f0':'inherit'}">${st.insanity||0}</td></tr>`;}).join('');
+  return `<tr><td><button class="linkish" data-act="open" data-id="${esc(ch.id)}">${esc(ch.src.name)}</button>${ntitle(ch.src)}<small>${esc(ch.src.player||'')}</small></td><td>${esc(d.careers.map(c=>c.career+' '+c.level).join(' / '))}</td><td class="mono">${d.ac}</td><td class="mono" style="color:${hp<=d.maxHp/4?'var(--blood)':hp<=d.maxHp/2?'var(--warn)':'var(--ok)'}">${hp}/${d.maxHp}${st.temp?` +${st.temp}`:''}</td><td class="mono">${10+per.total}</td><td class="mono">${tot?`${tot-used}/${tot}`:'—'}</td><td class="mono" style="color:${(st.corruption||0)>=25?'#ff8487':'inherit'}">${st.corruption||0}</td><td class="mono" style="color:${(st.insanity||0)>=25?'#c7a3f0':'inherit'}">${st.insanity||0}</td></tr>`;}).join('');
  return `<section class="sec" style="margin-top:28px"><h2 class="sec-h">At a glance<small>GM view</small></h2><div class="tscroll"><table class="wtable"><thead><tr><th>Character</th><th>Career</th><th>AC</th><th>HP</th><th>Passive Awareness</th><th>Slots left</th><th>Corruption</th><th>Insanity</th></tr></thead><tbody>${rows}</tbody></table></div></section>`;
 }
 
@@ -4169,7 +4173,7 @@ function card(ch){
  const d=derive(ch);const st=ch.state||{};const hp=hpOf(ch,d);
  const careers=d.careers.map(c=>`${c.career} ${c.level}`).join(' / ')||'No career';
  return `<button class="card${ch.example?' example':''}" data-act="open" data-id="${esc(ch.id)}">
-  <div class="row" style="justify-content:space-between;width:100%"><h3>${esc(ch.src.name)}</h3>${ch.example?'<span class="chip ex">Example</span>':d.origin.xenos?'<span class="chip xenos">Xenos</span>':''}</div>
+  <div class="row" style="justify-content:space-between;width:100%;align-items:flex-start"><div><h3>${esc(ch.src.name)}</h3>${ntitle(ch.src)}</div>${ch.example?'<span class="chip ex">Example</span>':d.origin.xenos?'<span class="chip xenos">Xenos</span>':''}</div>
   <div class="sub">${esc(d.origin.name)} · ${esc(careers)}${ch.src.player&&!ch.example?` · played by ${esc(ch.src.player)}`:''}</div>
   <div class="bars"><span>HP</span><div class="bar"><span style="width:${Math.max(0,Math.min(100,hp/d.maxHp*100))}%"></span></div><span class="mono">${hp}/${d.maxHp}</span>
   <span>Corruption</span><div class="bar c"><span style="width:${st.corruption||0}%"></span></div><span class="mono">${st.corruption||0}</span>
@@ -4202,6 +4206,7 @@ function vReview(){
  <div class="form-grid"><div>
  <fieldset class="fs"><legend>Identity</legend><div class="fields">
   <label class="f">Character name<input data-f="name" value="${esc(s.name)}" data-live></label>
+  <label class="f">Title (optional)<input data-f="title" value="${esc(s.title||'')}" data-live placeholder="e.g. Lord Captain"></label>
   <label class="f">Player<input data-f="player" value="${esc(s.player)}" data-live></label>
   <label class="f">Species (5e)<input data-f="race" value="${esc(s.race)}" data-live placeholder="e.g. Wood Elf"></label>
   <label class="f">Background (5e)<input data-f="background" value="${esc(s.background)}" data-live></label>
@@ -4407,7 +4412,7 @@ function sheetHead(ch,d){const s=ch.src;const ex=!!ch.example;const gm=gmNow();c
  return `<div class="shh">
   ${ex?'':'<span class="purity sm" aria-hidden="true"><span class="wax">✠</span><span class="slip"></span></span>'}
   ${(()=>{const u=!ex&&RTM_PORTRAITS.url({id:ch.id,name:s.name});return u?`<img class="shh-pic" src="${esc(u)}" alt="">`:'';})()}
-  <div class="shh-id"><h1>${esc(s.name)}</h1>
+  <div class="shh-id"><h1>${esc(s.name)}</h1>${ntitle(s)}
    <div class="who"><b>${esc(d.origin.name)}</b> · ${d.careers.map(c=>`${esc(c.career)} ${c.level}${c.sub40?` (${esc(c.sub40)})`:''}`).join(' / ')}</div>
    <div class="shh-tags">${ex?'<span class="chip ex">Example character</span>':''}${d.origin.xenos?'<span class="chip xenos" title="Disadvantage on Persuasion with Imperial authorities">Xenos</span>':''}${d.bg40?`<span class="chip">${esc(d.bg40)}</span>`:''}
     ${pick?`<select class="sel-inline" data-c="crewRole" aria-label="Crew role (GM)">${Object.entries(CREW_ROLES).map(([k,v])=>opt(k,v[0],(ch.choices||{}).crewRole||'trader')).join('')}</select>`:`<span class="chip" title="Crew role: set by the GM">${esc(d.crew[0])}</span>`}
@@ -4598,7 +4603,7 @@ function printSheet(ch){
  const hw=d.homeworld?d.homeworld[0]:'';
  const slots=(cast.slots||[]).map((n,i)=>`L${i+1}: ${'○'.repeat(n)}`).join('  ')+(cast.pact?`  Pact L${cast.pact[1]}: ${'○'.repeat(cast.pact[0])}`:'');
  const html=`<div class="pr">
- <header class="pr-h"><div><div class="pr-eyebrow">Rogue Trader Manifest</div><h1>${esc(s.name||'Unnamed')}</h1>
+ <header class="pr-h"><div><div class="pr-eyebrow">Rogue Trader Manifest</div><h1>${esc(s.name||'Unnamed')}</h1>${s.title?`<div class="pr-eyebrow">${esc(s.title)}</div>`:''}
   <div>${esc(d.origin.name)} · ${d.careers.map(c=>`${esc(c.career)} ${c.level}${c.sub40?` (${esc(c.sub40)})`:''}`).join(' / ')}</div>
   <div class="pr-sub">${[d.bg40,roleName&&('Crew role: '+roleName),hw&&('Homeworld: '+hw),s.player&&('Player: '+s.player)].filter(Boolean).map(esc).join(' · ')}</div>
   <div class="pr-sub">5e: ${esc(s.race||'')} ${(s.classes||[]).map(c=>`${esc(CLASSES[c.cls]?CLASSES[c.cls].name:c.cls)} ${c.level}${c.sub?` (${esc(c.sub)})`:''}`).join(' / ')}</div></div>
