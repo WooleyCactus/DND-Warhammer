@@ -785,6 +785,33 @@ details.mc summary{cursor:pointer;font-family:var(--f-caps);font-weight:700;lett
  .spd{top:auto;max-height:82vh;width:100vw;border-left:0;border-top:2px solid var(--gold-dk);border-radius:10px 10px 0 0;padding-bottom:calc(28px + env(safe-area-inset-bottom,0px))}
 }
 @media (max-width:420px){.hpb{grid-template-columns:auto auto auto auto;grid-template-areas:"adj cur sl max" "adj tmp tmp tmp" "lab lab lab lab"}.hpb-t{flex-direction:row;gap:8px}.hpb-c input,.hpb-c b{font-size:26px}}
+/* PANEL-CSS: index.html?panel=<id> inside the battle map (map.html #act): Loadout + Spells only, and the "Target on map" bar */
+html.panel body{background:linear-gradient(180deg,#1d1915,#14110e)}
+html.panel header.top,html.panel footer.srd-note,html.panel #dtray{display:none!important}
+html.panel #app{padding:0;max-width:none;margin:0}
+html.panel .sh-tabs{top:0}
+html.panel .sh-body{padding:10px 10px 4px}
+html.panel .lo-grid{grid-template-columns:minmax(0,1fr)}
+html.panel .spd{position:fixed;inset:0;top:0;width:auto;max-height:none;z-index:20;border:0;border-radius:0}
+html.panel .spd-scrim{display:none}
+html.panel #how .how-card.hw{left:8px;right:8px;top:auto;bottom:8px;width:auto;max-height:78vh}
+html.panel .dice{left:8px;right:8px;max-width:none}
+.pn-h{display:flex;gap:10px;align-items:center;padding:10px 10px 8px;border-bottom:1px solid var(--gold-dk);background:linear-gradient(180deg,#221d18,#16130f);position:sticky;top:0;z-index:4}
+.pn-h img{width:44px;height:44px;border-radius:50%;object-fit:cover;object-position:50% 20%;border:1px solid var(--gold-dk);box-shadow:0 0 0 2px #000}
+.pn-id{flex:1;min-width:0}.pn-id b{display:block;font:700 16px var(--f-caps);color:var(--gold-hi);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pn-id small{color:var(--muted);font-size:12.5px}
+html.panel .sh-tabs{top:63px}
+.aim-b{border-color:var(--blood-dk,#5E0F12)!important;color:#f0c9a0}
+.aim-b:hover{border-color:var(--blood,#B3262A)!important}
+.aimbar{margin:8px 10px 0;padding:9px 10px 10px;border:1px solid var(--blood,#B3262A);border-left-width:3px;background:linear-gradient(180deg,#2b1214,#1a0d0e);box-shadow:inset 0 0 18px rgba(0,0,0,.6)}
+.aimbar .ab-h{display:flex;gap:8px;align-items:center}.aimbar .ab-h b{flex:1;font:700 15px var(--f-caps);color:var(--gold-hi);letter-spacing:.03em}
+.aimbar .ab-k{font:11px var(--f-caps,serif);letter-spacing:.14em;text-transform:uppercase;color:#d98a8c}
+.aimbar .ab-t{font-size:13px;color:var(--muted);margin:5px 0 8px;line-height:1.35}
+.aimbar .ab-tg{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0 8px}
+.aimbar .ab-tg span{font-size:12.5px;padding:1px 7px;border:1px solid var(--gold-dk);background:#120f0d;color:var(--parch,#E8DEC6)}
+.aimbar .ab-tg span.far{border-style:dashed;color:#e0b070}.aimbar .ab-tg span.ally{border-color:#3b5a33;color:#a8c79b}
+.aimbar .ab-tg span small{color:var(--muted);font-family:var(--f-mono,monospace);margin-left:4px}
+.aimbar .row{display:flex;flex-wrap:wrap;gap:6px}
+/* PANEL-CSS-END */
 /* SHEET-LAYOUT-CSS-END */
 /* EQUIP-CSS */
 .eq-doll{display:grid;grid-template-columns:minmax(0,1fr) 8px repeat(3,minmax(0,1fr)) 8px minmax(0,1fr);grid-template-areas:"lh . pau helm brc . rh" "lh . glv chest cu1 . rh" "lh . r1 chest cu2 . rh" "gl . r2 belt cu3 . gr" "gl . r3 pants bd . gr" "gl . ac boots bd . gr";gap:6px 4px;max-width:640px;margin:0 auto 10px}
@@ -3049,7 +3076,7 @@ function vKit(ch,kind){const inv=invOf(ch);const ex=!!ch.example;const want=kind
    <div class="lo-head"><div><b>${esc(it.name)}</b><small>${esc(u.a||'')}${u.a?' · ':''}${it.qty} left</small></div></div>
    <div class="lo-stats">${useBoxes(u,dice?`kitroll" data-id="${it.id}`:'')}</div>
    ${u.eff?`<div class="kit-eff">⚡ ${esc(u.eff)}</div>`:''}
-   <div class="lo-ammo"><button class="btn sm primary" data-act="kituse" data-id="${it.id}"${ex?' disabled':''}>${verb}${dice?' & roll':''}</button><span class="muted" style="font-size:12.5px">uses one</span></div></div></article>`;}).join('');
+   <div class="lo-ammo">${PANEL&&kitAim(u)?aimBtn('k',it.id):''}<button class="btn sm primary" data-act="kituse" data-id="${it.id}"${ex?' disabled':''}>${verb}${dice?' & roll':''}</button><span class="muted" style="font-size:12.5px">uses one</span></div></div></article>`;}).join('');
  return `<section class="sec loadout"><h2 class="sec-h">${kind==='stim'?'Stims &amp; medicae':'Grenades &amp; explosives'}<small>tap ${kind==='stim'?'Heals':'Damage'} to roll without using one</small></h2><div class="lo-grid">${cards}</div></section>`;}
 /* KIT-END */
 function vLoadout(ch,d){
@@ -3068,6 +3095,7 @@ function vLoadout(ch,d){
      ${wc.dmgDice?`<button class="lo-stat" data-act="how" data-kind="dmg" data-k="${i}"><span class="k">Damage</span><span class="v">${esc(wc.dmgText.replace(/\s+\S+$/,''))}</span><small>${esc(wc.dmgType)}</small></button>`:''}
      <div class="lo-stat st"><span class="k">Range</span><span class="v">${esc(w.range||'Melee')}</span>${w.range?'<small>ft</small>':''}</div>
     </div>
+    ${PANEL?`<div class="row" style="margin:6px 0 2px">${aimBtn('w',i)}</div>`:''}
     ${w.clip?`<div class="lo-ammo"><div class="gw-bar"><span style="width:${pct}%"${pct<=25?' class="low"':''}></span></div><span class="mono">${left}/${w.clip}</span>
      <button class="btn sm" data-act="shot" data-i="${i}"${ex||!left?' disabled':''}>Fire</button>${(w.props||[]).includes('Burst')?`<button class="btn sm" data-act="shot3" data-i="${i}"${ex||left<3?' disabled':''}>Burst</button>`:''}<button class="btn sm" data-act="reload" data-i="${i}"${ex?' disabled':''}>Reload</button>
      <span class="gw-spare" title="Spare clips">${gIcon('ammo','sm')}<button class="step" data-act="spare" data-i="${i}" data-d="-1" aria-label="Remove a spare clip"${ex?' disabled':''}>−</button><span class="mono">${sp}</span><button class="step" data-act="spare" data-i="${i}" data-d="1" aria-label="Add a spare clip"${ex?' disabled':''}>+</button></span></div>`:''}
@@ -4208,7 +4236,7 @@ function render(){
  else if(S.view==='levelup'&&S.lu){app.innerHTML=vLevelUp();}
  else if(S.view==='powers'&&S.pm){app.innerHTML=vPowers();}
  else if(S.view==='chart'){app.innerHTML=vChart();setTimeout(()=>{if(S.view==='chart'){drawChart();drawPanel();}},0);}
- else if(S.view==='sheet'){const ch=S.cur==='example'?exampleChar():cur();app.innerHTML=ch?vSheet(ch):vParty();}
+ else if(S.view==='sheet'){const ch=S.cur==='example'?exampleChar():cur();app.innerHTML=PANEL?(ch?vPanel(ch):`<p class="muted" style="padding:16px">${S.store==='party'?'This character isn\'t in the party.':'Loading…'}</p>`):ch?vSheet(ch):vParty();}
 }
 function exampleChar(){return {id:'example',example:true,src:sampleSrc(),choices:{homeworld:'void',crewRole:'voidmaster'},state:{}};}
 function hpOf(ch,d){const st=ch.state||{};return st.hp==null?d.maxHp:st.hp;}
@@ -4600,7 +4628,7 @@ function spDrawer(ch,d){const o=S.spOpen;if(!o)return '';const x=d.spells.find(z
  const pa=powerAttacks(ch,d).map((p,i)=>({p,i})).find(z=>z.p.src===x.src);
  return `<div class="spd-scrim" data-act="spclose"></div><aside class="spd" role="dialog" aria-label="${esc(x.name40k)}">
   <div class="spd-h"><div><div class="eyebrow">${esc(x.discipline||TRAD[trad].name)}</div><h3>${esc(x.name40k)}${x.perils?' <span class="perils">PERILS</span>':''}</h3><div class="muted" style="font-size:13px">${esc(x.src)}${info?` · ${lv===0?'Cantrip':ORD[lv]+' level'}${info.conc?' · Concentration':''}${info.ritual?' · Ritual':''}`:''}</div></div><button class="step" data-act="spclose" aria-label="Close">×</button></div>
-  <div class="spd-act">${lv===0?'<span class="spb-will">At will</span>':casts||'<span class="muted" style="font-size:13px">No slots of this level.</span>'}
+  <div class="spd-act">${PANEL&&spellAim(x.src)?aimBtn('s',x.src):''}${lv===0?'<span class="spb-will">At will</span>':casts||'<span class="muted" style="font-size:13px">No slots of this level.</span>'}
    ${pa?`${pa.p.atk!=null?`<button class="roll" data-act="how" data-kind="patk" data-k="${pa.i}">Hit ${sgn(pa.p.atk)}</button>`:pa.p.save?`<span class="mono" style="font-size:13px">${esc(pa.p.save.slice(0,3).toUpperCase())} save DC ${pa.p.dc}</span>`:''}<button class="roll" data-act="how" data-kind="pdmg" data-k="${pa.i}">${esc(pa.p.dice)}${pa.p.flat?' '+sgn(pa.p.flat):''} ${esc(pa.p.type.toLowerCase())}</button>`:''}</div>
   <div class="spd-b sp-body">${powerBody(x.src,trad)}</div></aside>`;}
 function vSheet(ch){
@@ -4723,9 +4751,92 @@ function printSheet(ch){
  setTimeout(()=>window.print(),50);
 }
 /* EXPORT-END */
+/*PANEL-START*/
+/* Battle-map actions panel. map.html opens index.html?panel=<charId> in a frame over the left of the map when you click your own token:
+   only Loadout and Spells, and a "Target on map" button on every weapon, grenade and power. The map draws its range, reach, cone, line or
+   blast, the player places it, and the map sends back who is in it. Rolls go through the normal roll card and roll log (the GM sees them). */
+const PANEL=(()=>{try{const p=new URLSearchParams(location.search).get('panel');return p&&window.parent!==window?p:'';}catch(e){return '';}})();
+if(PANEL){document.documentElement.classList.add('panel');S.view='sheet';S.cur=PANEL;S.shTab=null;}
+function toMap(msg){try{window.parent.postMessage(Object.assign({rtm:'',from:PANEL},msg),location.origin);}catch(e){}}
+function ftOf(s){s=String(s||'');if(/mile/i.test(s))return 5280*(+(s.match(/\d+/)||[1])[0]);const m=s.match(/(\d[\d,]*)/);return m?+m[1].replace(/,/g,''):0;}
+// Area of a power from its rules text: "15-foot Cone", "20-foot-radius Sphere", "100-foot-long, 5-foot-wide Line", "30-foot Emanation"...
+function areaOf(t){t=String(t||'');let m;
+ if((m=t.match(/(\d+)-foot-long,\s*(\d+)-foot-wide Line/i)))return {k:'line',size:+m[1],w:+m[2]};
+ if((m=t.match(/\bLine\b[^.]{0,40}?(\d+) feet long and (\d+) feet wide/i)))return {k:'line',size:+m[1],w:+m[2]};
+ if((m=t.match(/(\d+)-foot-long Line/i)))return {k:'line',size:+m[1],w:5};
+ if((m=t.match(/(\d+)-?foot Cone/i)))return {k:'cone',size:+m[1]};
+ if((m=t.match(/(\d+)-?foot Emanation/i)))return {k:'aura',size:+m[1]};
+ if((m=t.match(/(\d+)-?foot-radius(?:,[^.]{0,30}?)?\s*(?:Sphere|Cylinder)/i)))return {k:'sphere',size:+m[1]};
+ if((m=t.match(/(\d+)-foot-diameter sphere/i)))return {k:'sphere',size:Math.max(5,+m[1]/2)};
+ if((m=t.match(/(\d+)-?foot (?:Cube|square)/i)))return {k:'cube',size:+m[1]};
+ return null;}
+function spellAim(src){const i=SPELL_INFO[N(src)];if(!i)return null;const R=String(i.range||'');const self=/^self/i.test(R),touch=/^touch/i.test(R);
+ const r=self?0:touch?5:ftOf(R);const ar=areaOf(i.desc);
+ if(ar){if(self&&ar.k==='sphere')ar.k='aura';if(touch&&ar.k!=='sphere')ar.r=0;else ar.r=r;return ar;}
+ if(touch)return {k:'reach',r:5};if(r)return {k:'target',r};return null;}
+function weaponAim(w){const m=String(w.range||'').match(/(\d+)\s*\/\s*(\d+)/);if(m)return {k:'target',r:+m[1],long:+m[2]};
+ const reach=(w.props||[]).some(p=>/reach/i.test(p));return {k:'reach',r:reach?10:5};}
+function kitAim(u){const R=String(u.r||''),A=String(u.area||'');let r=0,long=0,m;
+ if(/melee|touch/i.test(R))return {k:'reach',r:5};if(/launcher/i.test(R)){r=60;long=180;}else if((m=R.match(/(\d+)(?:\s*\/\s*(\d+))?/))){r=+m[1];long=+(m[2]||0);}
+ if((m=A.match(/(\d+)-ft (?:radius|cloud)/i)))return {k:'sphere',size:+m[1],r};
+ if((m=A.match(/(\d+)-ft line/i)))return {k:'line',size:+m[1],w:5};
+ if(/blast/i.test(A))return {k:'sphere',size:5,r};
+ if(/self/i.test(R)&&!r)return null;return r?{k:'target',r,long}:null;}
+const aimBtn=(t,v)=>PANEL?`<button class="btn sm aim-b" data-act="aim" data-t="${t}" data-v="${esc(String(v))}" title="Show it on the map and pick your targets">⌖ Target on map</button>`:'';
+function aimStart(ch,t,v){const d=derive(ch);let a=null;
+ if(t==='w'){const i=+v;const wc=weaponCalc(ch,d)[i];if(!wc)return;a={label:wc.w.to,spec:weaponAim(wc.w),atk:wc.atkParts?['atk',i]:null,dmg:wc.dmgDice?['dmg',i]:null};}
+ else if(t==='s'){const x=d.spells.find(z=>z.src===v);if(!x)return;const spec=spellAim(x.src);if(!spec){toastMsg(`${x.name40k} has no range or area to show.`);return;}
+  const P=powerAttacks(ch,d);const pi=P.findIndex(p=>p.src===x.src);const pa=P[pi];
+  a={label:x.name40k,spec,atk:pa&&pa.atk!=null?['patk',pi]:null,dmg:pa?['pdmg',pi]:null,save:pa&&pa.save?`${pa.save} save DC ${pa.dc}`:''};}
+ else if(t==='k'){const it=invOf(ch).find(z=>z.id===v);const u=useOf(it);const spec=u&&kitAim(u);if(!spec){toastMsg(`${it?it.name:'That'} has nothing to aim.`);return;}
+  a={label:it.name,spec,kit:it.id,save:u.save?`${u.save} save${u.half?', half on a success':''}`:''};}
+ if(!a||!a.spec)return;a.targets=null;S.aim=a;S.spOpen=null;
+ toMap({rtm:'aim',spec:Object.assign({label:a.label},a.spec)});render();window.scrollTo(0,0);}
+function aimDesc(sp){const ft=n=>`${n} ft`;return sp.k==='target'?`Range ${ft(sp.r)}${sp.long?` / ${ft(sp.long)} long`:''}`:sp.k==='reach'?`Reach ${ft(sp.r)}`:
+ sp.k==='cone'?`${ft(sp.size)} cone`:sp.k==='line'?`${ft(sp.size)} line, ${ft(sp.w||5)} wide`:sp.k==='aura'?`${ft(sp.size)} around you`:sp.k==='cube'?`${ft(sp.size)} cube${sp.r?`, within ${ft(sp.r)}`:''}`:`${ft(sp.size)} radius${sp.r?`, within ${ft(sp.r)}`:''}`;}
+function aimBar(){const a=S.aim;if(!a)return '';const pick=a.spec.k==='target'||a.spec.k==='reach';const T=a.targets;
+ const tg=T&&T.length?`<div class="ab-tg">${T.map(x=>`<span class="${x.far?'far':''}${x.ally?' ally':''}">${esc(x.n)}<small>${x.ft} ft${x.far?' · long range':''}</small></span>`).join('')}</div>`:'';
+ const help=!T?(pick?'Click who you\'re aiming at on the map (click again to drop one). Lit squares are in range.':'Move the mouse over the map to aim, then click to place it. Right-click or Esc cancels.')
+  :!T.length?(pick?'No target picked yet.':'Nobody is caught in it. Click the map to move it.'):(pick?'':'Caught in it. Click the map again to move it.');
+ const far=T&&T.some(x=>x.far);
+ const B=[a.atk?`<button class="btn sm primary" data-act="aimroll" data-k="atk">Roll to hit${far?' (disadvantage)':''}</button>`:'',
+  a.dmg?`<button class="btn sm${a.atk?'':' primary'}" data-act="aimroll" data-k="dmg">Roll damage</button>`:'',
+  a.kit?`<button class="btn sm primary" data-act="kituse" data-id="${esc(a.kit)}">Use one &amp; roll</button>`:''].join('');
+ return `<div class="aimbar"><div class="ab-h"><span class="ab-k">⌖ Target</span><b>${esc(a.label)}</b><button class="step" data-act="aimx" aria-label="Stop targeting">×</button></div>
+  <div class="ab-t">${esc(aimDesc(a.spec))}${a.save?` · ${esc(a.save)}`:''}${help?`<br>${esc(help)}`:''}</div>${tg}<div class="row">${B}</div></div>`;}
+function drawAim(){const el=document.getElementById('aimbar');if(el)el.innerHTML=aimBar();}
+function aimNames(){const T=S.aim&&S.aim.targets;return T&&T.length?T.map(x=>x.n).join(', '):'';}
+function aimRoll(ch,which){const a=S.aim;const r=a&&a[which];if(!r)return;openHow(ch,r[0],r[1]);const h=S.how;if(!h)return;const n=aimNames();
+ if(n)h.sub=(h.sub?h.sub+' · ':'')+'→ '+n;
+ if(r[0]==='atk'&&(a.targets||[]).some(x=>x.far)){const d=h.addons.find(x=>x.k==='dis');if(d){d.on=true;d.why=(d.why?d.why+', ':'')+'Long range';}}
+ drawHow();}
+function vPanel(ch){const d=derive(ch);const T=[['loadout','Loadout']];if(canSpell(d))T.push(['spells','Spells']);
+ let tab=S.shTab;if(!T.some(x=>x[0]===tab))tab=!d.weapons.length&&canSpell(d)?'spells':'loadout';S.shTab=tab;
+ const u=RTM_PORTRAITS.url({id:ch.id,name:ch.src.name});
+ return `<div class="pn-h">${u?`<img src="${esc(u)}" alt="">`:''}<div class="pn-id"><b>${esc(ch.src.name)}</b><small>HP ${hpOf(ch,d)}/${d.maxHp} · AC ${d.ac} · Speed ${speedOf(ch,d).v} ft</small></div><button class="step" data-act="pnclose" aria-label="Close" title="Close">×</button></div>
+ <div id="aimbar">${aimBar()}</div>
+ <div class="sh-tabs" role="tablist">${T.map(([k,l])=>`<button class="sh-tab${k===tab?' on':''}" role="tab" aria-selected="${k===tab}" data-act="shtab" data-v="${k}">${l}</button>`).join('')}</div>
+ <div class="sh-body">${tab==='spells'?vSpellbook(ch,d):(vLoadout(ch,d)+vKit(ch,'grenade'))||'<p class="muted">No weapons bonded. Bond them on your sheet.</p>'}</div>
+ ${tab==='spells'?spDrawer(ch,d):''}`;}
+function panelClick(a,b){if(!PANEL)return false;const ch=cur();
+ if(a==='pnclose'){if(S.aim){S.aim=null;toMap({rtm:'aimx'});}toMap({rtm:'actclose'});return true;}
+ if(a==='aim'){if(ch)aimStart(ch,b.dataset.t,b.dataset.v);return true;}
+ if(a==='aimx'){S.aim=null;toMap({rtm:'aimx'});drawAim();return true;}
+ if(a==='aimroll'){if(ch)aimRoll(ch,b.dataset.k);return true;}
+ return false;}
+if(PANEL){
+ window.addEventListener('message',e=>{if(e.source!==window.parent||e.origin!==location.origin)return;const m=e.data||{};
+  if(m.rtm==='aimed'&&S.aim){S.aim.targets=Array.isArray(m.targets)?m.targets:[];drawAim();}
+  if(m.rtm==='aimoff'&&S.aim){S.aim=null;drawAim();}});
+ // Rolls made while a target is set name it in the roll log ("Lasgun attack → Ork Boy 2").
+ const _push=pushRoll;pushRoll=function(r){const n=aimNames();if(n&&r&&r.total!==''&&r.total!=null&&!/→/.test(r.label||''))r.label=`${r.label} → ${n}`;return _push(r);};
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&S.aim&&!S.how&&!S.spOpen){S.aim=null;toMap({rtm:'aimx'});drawAim();}});
+}
+/*PANEL-END*/
 /* ---------- events ---------- */
 document.addEventListener('click',e=>{
  const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;
+ if(panelClick(a,b))return;
  if(a==='newbuild'){S.build=newBuild();go('build');return;}
  if(gmClick(a))return;
  if(S.view==='chart'&&chartClick(a,b.dataset.v,b))return;
@@ -4863,10 +4974,9 @@ addEventListener('rtm-vox-picts',()=>{if(S.view==='sheet'&&S.shTab==='vox')rende
 
 </script>
 
-<script src="polls.js"></script>
-<script src="vox.js"></script>
-<script src="codex-player.js"></script>
+<script>/* inside the battle map's actions panel the map already runs the vox, polls and shops: load them only on the full sheet */
+if(!PANEL)document.write('<script src="polls.js"><\/script><script src="vox.js"><\/script><script src="codex-player.js"><\/script>');</script>
 <script src="dice3d.js"></script>
-<script src="shopfront.js"></script>
+<script>if(!PANEL)document.write('<script src="shopfront.js"><\/script>');</script>
 </body>
 </html>
