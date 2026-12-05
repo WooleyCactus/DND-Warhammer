@@ -523,6 +523,7 @@ details.mc summary{cursor:pointer;font-family:var(--f-caps);font-weight:700;lett
 .g-sec{scroll-margin-top:80px;margin-bottom:40px}
 .g-lead{max-width:70ch;color:var(--parch);margin:0 0 14px}
 .g-steps{margin:0;padding-left:20px;display:grid;gap:8px;max-width:72ch}
+.g-list{margin:0 0 6px;padding-left:20px;display:grid;gap:6px;max-width:78ch}
 .g-subs{display:flex;flex-direction:column;gap:2px;font-size:14px}
 .g-subs small,.g-swaps small{color:var(--muted);font-size:12px}
 .g-swaps{margin-top:6px;display:grid;gap:3px;font-size:14px;color:var(--parch)}
@@ -2370,8 +2371,39 @@ parts.push(sec('start','How it works','Your character keeps every 5e number: lev
 `<ol class="g-steps"><li><b>New character:</b> open the app and choose <b>Create</b>. It follows D&amp;D Beyond's 2024 order: Career, Background, Origin, Characteristics, Skills, Wargear, Powers.</li>
 <li><b>Existing character:</b> choose <b>Import</b> and upload your D&amp;D Beyond PDF (Export to PDF on your character page) or a spreadsheet. Check what was read, fix anything missed, then convert.</li>
 <li><b>Star Chart:</b> a 3D hololith of known systems, starports and Warp routes. Drag to rotate, pinch or scroll to zoom, tap a location for details, and plot a course from the ship. The GM unlocks GM mode with a PIN to add places and reveal them as you discover them.</li>
-<li><b>At the table:</b> tap any bonus to see exactly what to roll, with tick boxes for situational extras (raging, Killing Strike, a marked target, Bless, critical hits). Roll your own dice, or tap Roll for me. The <b>Your turn</b> panel lists what you can do with your action, bonus action and reaction, and tracks limited uses.</li></ol>
-<p class="note">Characters on the public site are saved in your own browser. Use the same device each session.</p>`));
+<li><b>At the table:</b> tap any bonus to see exactly what to roll, with tick boxes for situational extras (raging, Killing Strike, a marked target, Bless, critical hits). Roll your own dice, or tap <b>Roll</b>. The <b>Your turn</b> panel lists what you can do with your action, bonus action and reaction, and tracks limited uses.</li></ol>
+<p class="note">Join the party with the code your GM gives you (Party page) and your sheet is saved online, so it follows you to any device. A character made without a party code is saved only in that browser.</p>`));
+
+parts.push(sec('app','Using the app','A tour of the sheet, the battle map and the extras your GM uses at the table.',
+`<h3 class="sub-h">Your sheet</h3><ul class="g-list">
+<li><b>Name and title.</b> Your name stays short; an optional title (Lord Captain, Sister Superior…) shows small underneath on your sheet, the party cards and the GM screen.</li>
+<li><b>Tabs:</b> Loadout, Spells (casters), Powers, Stims, Features, Gear, Vox, Codex and Notes. Short Rest and Long Rest are in the header; Heal, Damage and Temp HP are by your hit points.</li>
+<li><b>Conditions and meters.</b> Corruption and Insanity sit in the second row. You and the GM can both add or clear conditions such as Exhaustion.</li></ul>
+<h3 class="sub-h">Loadout and the paper doll</h3><ul class="g-list">
+<li>The <b>Loadout</b> tab shows your weapon cards on the left and your equipment paper doll on the right.</li>
+<li>Click an <b>empty slot</b> on the doll to pick something to wear or bond. Click a <b>filled slot</b> to open its stat card, the same card the Codex uses, with its picture, stats, flavour text and price. Swap or take it off from the card.</li>
+<li>Weapons sit at the doll's outer edges. The bond bar shows how many of your four bond slots are used (see Armoury).</li>
+<li>Tap <b>Hit</b> or <b>Damage</b> on a weapon card for exactly what to roll.</li></ul>
+<h3 class="sub-h">Dice</h3><ul class="g-list">
+<li>Every roll has a <b>Roll</b> button, or roll real dice and use the numbers it shows.</li>
+<li>The dice tray at the bottom left rolls any free dice: tap dice to add them, then Roll.</li>
+<li>3D dice and dice sound can be turned on or off for your device with the links at the top of your sheet. They work on iPhone too.</li></ul>
+<h3 class="sub-h">The battle map</h3><ul class="g-list">
+<li>Open <b>Map</b> from the top bar while your sheet is open. The panel on the left lists the party and any companions with you.</li>
+<li><b>Click your own token</b> to open your Loadout and Spells over the map, without leaving it.</li>
+<li><b>Target on map:</b> every weapon, grenade and area spell has a Target on map button. It draws your range or reach, or the cone, line or blast of the effect, and lists who is inside. Others at the table see the shape too. A target at long range ticks Disadvantage for you.</li>
+<li><b>Click an enemy</b> to open its panel on the right: portrait, name, type, faction and what your crew knows about it. You never see its stats; the GM reveals weaknesses, resistances and tactics one at a time as you learn them.</li>
+<li>The GM calls turns at the table; follow the GM, not the turn bar.</li></ul>
+<h3 class="sub-h">The Codex tab</h3><ul class="g-list">
+<li><b>Bestiary:</b> every kind of foe your crew has fought, with whatever the GM has revealed. Foes you haven't fought don't appear.</li>
+<li><b>People met:</b> NPCs the GM marks as met, with their role, faction, look and what you know of them.</li>
+<li><b>Arms &amp; gear:</b> every weapon you have bonded and every piece you have worn, kept even after you sell or lose it.</li></ul>
+<h3 class="sub-h">Vox, shops and private questions</h3><ul class="g-list">
+<li><b>Vox:</b> when the GM sends a transmission, your screen rings with the sender's green pict. Accept it to read it, or choose Later and it waits in the banner at the top. The Vox tab keeps every transmission; click one to replay it.</li>
+<li><b>Shops:</b> when the GM shows a shop's wares, a shop window opens with list prices. Ask the GM to buy.</li>
+<li><b>Private questions:</b> the GM can send a question to just you. It pops up on your sheet or map, shown only to you; answer it there.</li></ul>`));
+
+
 
 parts.push(sec('careers','Careers','Every class keeps its mechanics. The career is its name in the Imperium, and it decides how the character draws power.',
 T(['5e class','Career','Hit die','Powers','Subclasses (40k · 5e)'],Object.values(CLASSES).map(c=>[esc(c.name),`<b>${esc(c.career)}</b>`,`<span class="mono">d${c.hd}</span>`,c.trad?`${esc(TRAD[c.trad].name)}${c.trad==='psyker'?' <span class="perils">PERILS</span>':''}`:'<span class="muted">None</span>',
@@ -2420,14 +2452,14 @@ T(['Tradition','Careers','Source','Risk'],[[`<b>Psyker</b>`,'Bard, Druid, Sorcer
 T(['d20','Result'],PERILS.map(p=>[`<span class="mono">${p[0]===p[1]?p[0]:p[0]+'–'+p[1]}</span>`,esc(p[2])]))+
 `<h3 class="sub-h">Power names <small class="muted">search any 5e or 40k name</small></h3><label class="f" style="max-width:360px"><span>Search</span><input id="gq" placeholder="e.g. Fireball or Warp Flame"></label><div id="gspells"></div>`));
 
-parts.push(sec('corruption','Corruption &amp; Insanity','Two tracks from 0 to 100. Effects stack as you cross each threshold.',
+parts.push(sec('corruption','Corruption &amp; Insanity','Two tracks from 0 to 100, in ten steps of 10. Every time you cross a step, the app draws one of that step\'s ten effects at random. Nothing is fixed, and what each step can bring is kept secret until it happens to you.',
 `<div class="g-two"><div><h3 class="sub-h">Gaining Corruption</h3>${T(['Cause','Amount'],[['Failed Perils (some results)','1d4–1d10'],['Using a Chaos relic','1 per use'],['Critical hit from a daemon or warp entity','1d4'],['A pact or act of heresy','GM, 5–10']])}</div>
 <div><h3 class="sub-h">Gaining Insanity</h3>${T(['Cause','Amount'],[['Fail a save against fear from a horror','1'],['Witness mass death or a daemon','1d4'],['Drop to 0 HP','1'],['Warp transit when the Gellar field fails','1d6']])}</div></div>`+
-T(['Threshold','Corruption','Insanity'],CORRUPTION.map((c,i)=>[`<span class="mono">${c[0]}</span>`,esc(c[1]),esc(INSANITY[i][1])]))+
+`<h3 class="sub-h">How the ladders work</h3><ul class="g-list"><li>Each step (10, 20, 30 … 100) has ten possible effects. When your track crosses a step, one is drawn at random and revealed on your sheet: a burning red sigil for Corruption, a glitching purple eye for Insanity.</li><li>Effects stack: at 40 Corruption you carry four effects, one from each step.</li><li>An effect lasts only while you stay at or above its step. Cleanse or heal below it and it fades; cross that step again and a <b>different</b> effect is drawn.</li><li>Some effects change other rules. The sheet applies those for you.</li></ul>`+
 `<p class="note">A long rest at a shrine with a Missionary removes 1d4 Corruption, once per adventure. A week of downtime at a safe port removes 1d6 Insanity.</p>`));
 
 parts.push(sec('armoury','Armoury','Everything you can add from the armoury on your sheet. Anything not listed comes from the GM. Effects marked "house rule" are ours, not official 5e.',
-`<h3 class="sub-h">Rarity: how magical it is</h3>`+T(['Rarity','Bonus','Powers'],[['common','+0','None'],['uncommon','+1','Or one minor property instead'],['rare','+2','Or +1 and a property, or a spell of level 3 or lower once a day'],['veryrare','+3','Plus several properties, charges, spells up to level 5'],['legendary','+3','One of a kind, with a signature power']].map(r=>[`<b style="color:${RARITY[r[0]][1]}">${esc(RARITY[r[0]][0])}</b>`,r[1],esc(r[2])]))+`<h3 class="sub-h">Quality: how well this copy was made (attachment slots)</h3>`+T(['Quality','Attachment slots','Effect'],[['Broken',0,'−2 to hit, can\'t be used until repaired; broken armour: chest −2 AC, other pieces do nothing'],['Shoddy',1,'Weapons jam on a natural 1; shoddy chest armour −1 AC'],['Standard',2,'—'],['Good',3,'—'],['Fine',4,'—'],['Mastercrafted',5,'—']].map(r=>[`<b>${r[0]}</b>`,`<span class="mono">${r[1]}</span>`,esc(r[2])]))+`<p class="note">One attachment of each type (sight, barrel, magazine, underslung, grip, edge, power cell). Attachments add at most +1 to hit and +2 damage in total. Repairs (Tech-Use or a paid job) raise quality one step.</p>`+`<h3 class="sub-h">Equipment slots and bonded weapons</h3><p>Slots: helm, pauldrons, chest, belt, three rings, bracers, gloves, greaves, boots, off-hand and three curios. The chest sets your base AC; every other piece together adds at most +3 AC. Power-armour pieces only work with a working power-armour chest; the chest plus three pieces seals the suit (vacuum and toxin immune, advantage on Strength checks). You can bond three weapons; heavy weapons take two bonds and a worn shield takes one. Only bonded weapons can be used in a fight; swap bonds on a short rest.</p>`+`<p class="note">Attachments are gear: buy or find one, then install it on a weapon from the Loadout card. Installing is permanent; only the GM can remove one. A weapon can't hold more attachments than its quality allows.</p>`+
+`<h3 class="sub-h">Rarity: how magical it is</h3>`+T(['Rarity','Bonus','Powers'],[['common','+0','None'],['uncommon','+1','Or one minor property instead'],['rare','+2','Or +1 and a property, or a spell of level 3 or lower once a day'],['veryrare','+3','Plus several properties, charges, spells up to level 5'],['legendary','+3','One of a kind, with a signature power']].map(r=>[`<b style="color:${RARITY[r[0]][1]}">${esc(RARITY[r[0]][0])}</b>`,r[1],esc(r[2])]))+`<h3 class="sub-h">Quality: how well this copy was made (attachment slots)</h3>`+T(['Quality','Attachment slots','Effect'],[['Broken',0,'−2 to hit, can\'t be used until repaired; broken armour: chest −2 AC, other pieces do nothing'],['Shoddy',1,'Weapons jam on a natural 1; shoddy chest armour −1 AC'],['Standard',2,'—'],['Good',3,'—'],['Fine',4,'—'],['Mastercrafted',5,'—']].map(r=>[`<b>${r[0]}</b>`,`<span class="mono">${r[1]}</span>`,esc(r[2])]))+`<p class="note">One attachment of each type (sight, barrel, magazine, underslung, grip, edge, power cell). Attachments add at most +1 to hit and +2 damage in total. Repairs (Tech-Use or a paid job) raise quality one step.</p>`+`<h3 class="sub-h">Equipment slots and bonded weapons</h3><p>Slots: helm, pauldrons, chest, belt, three rings, bracers, gloves, greaves, boots, off-hand and three curios. The chest sets your base AC; every other piece together adds at most +3 AC. Power-armour pieces only work with a working power-armour chest; the chest plus three pieces seals the suit (vacuum and toxin immune, advantage on Strength checks). You have four bond slots for weapons: one-handed weapons take one, two-handed and heavy weapons (two-handed guns included) take two, and a worn shield takes one. Only bonded weapons can be used in a fight; swap bonds on a short rest.</p>`+`<p class="note">Attachments are gear: buy or find one, then install it on a weapon from the Loadout card. Installing is permanent; only the GM can remove one. A weapon can't hold more attachments than its quality allows.</p>`+
 CAT_ORDER.filter(([c])=>c!=='weapon').map(([c,label])=>{const items=STD_ITEMS.filter(i=>i.cat===c);if(!items.length)return '';
  return `<h3 class="sub-h">${esc(label)}</h3>`+T(['','Item','Rarity','Effect'],items.map(i=>[`<span class="gw-ic" style="color:${RARITY[i.rarity][1]}">${itemIcon(i)}</span>`,`<b>${esc(i.name)}</b>`,`<span style="color:${RARITY[i.rarity][1]}">${esc(RARITY[i.rarity][0])}</span>`,esc(i.desc)]));}).join('')));
 
@@ -2436,7 +2468,7 @@ T(['5e rarity','40k term'],[['Common','Common'],['Uncommon','Uncommon'],['Rare',
 `<p class="note"><b>Currency:</b> 1 gp = 1 Throne Gelt. <b>Influence:</b> the dynasty starts at 3. Big purchases are a d20 + Influence check against DC 10 (common) to 25 (unique). Fail by 5 or more and Influence drops by 1; profitable ventures raise it by 1–3.</p>`));
 
 document.getElementById('guide').innerHTML=parts.join('');
-const toc=[['start','How it works'],['careers','Careers'],['features','Features'],['subclasses','Subclasses'],['choices','Choices'],['origins','Origins'],['backgrounds','Backgrounds'],['crew','Crew roles'],['skills','Skills'],['weapons','Weapons'],['armour','Armour'],['powers','Powers'],['corruption','Corruption'],['armoury','Armoury'],['wealth','Relics']];
+const toc=[['start','How it works'],['app','Using the app'],['careers','Careers'],['features','Features'],['subclasses','Subclasses'],['choices','Choices'],['origins','Origins'],['backgrounds','Backgrounds'],['crew','Crew roles'],['skills','Skills'],['weapons','Weapons'],['armour','Armour'],['powers','Powers'],['corruption','Corruption'],['armoury','Armoury'],['wealth','Relics']];
 document.getElementById('toc').innerHTML=toc.map(([id,l])=>`<a href="#${id}">${l}</a>`).join('');
 
 const all=Object.values(SPELLS).filter((s,i,a)=>a.indexOf(s)===i).sort((a,b)=>a.lvl-b.lvl||a.name.localeCompare(b.name));
