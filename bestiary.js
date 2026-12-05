@@ -11,14 +11,14 @@
  *   cimm, senses, lang, src, desc, lore, tactics, look, traits[], actions[], bonus[], react[], legendary{uses,intro,items[]},
  *   lres, lair[].
  * Each rule: {n, k:'atk'|'save'|'text', text?, mode?, hit?, reach?, dmg? (roll expr), hitText?, rider?, dc?, ab?, failText?,
- *   half?, use?:{kind:'recharge'|'day', label, max}, cost?}
+ *   half?, use?:{kind:'recharge'|'day'|'fight', label, max}, cost?}
  * sheet (built here): the map's clickable stat card {init, abilities:[{n,t:'atk'|'dmg'|'use'|'trait',hit?,dmg?,uses?,text?}], tactics}
  * Portraits: files in the public bucket "monster-images", named <id>.webp/.png/.jpg.
  */
 (function(){
  const D=window.RTM_BESTIARY_DATA||{factions:[],list:[]};
  const B=D.list;const F=D.factions;
- const GLYPH={ork:'\u{1FA93}',eldar:'✴',drukhari:'\u{1F5E1}',chaos:'\u{1F441}',daemon:'\u{1F525}',mutant:'☣',imperium:'\u{1F985}',
+ const GLYPH={choir:'\u{1F3B5}',ork:'\u{1FA93}',eldar:'✴',drukhari:'\u{1F5E1}',chaos:'\u{1F441}',daemon:'\u{1F525}',mutant:'☣',imperium:'\u{1F985}',
   mechanicus:'⚙',civilian:'\u{1F464}',rakgol:'☢',yuvath:'\u{1F480}',stryxis:'\u{1F4B0}',kroot:'\u{1FAB6}',necron:'☥',
   tyranid:'\u{1F9EC}',beast:'\u{1F43E}',void:'\u{1F30C}',xenos:'\u{1F47D}',other:'☠'};
  const slug=s=>String(s||'').toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'');

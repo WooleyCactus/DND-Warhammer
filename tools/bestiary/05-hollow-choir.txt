@@ -1,0 +1,231 @@
+# The Hollow Choir: Kevin's campaign foes from the prologue ("The Hollow Choir", aboard the Penitent Fortune) and the Footfall Choir cell.
+# Stats are the ones used at the table: the Session 1 enemy cheat sheet (Cultist, Choir Fanatic, Remade, Bloodletter),
+# Deacon Morrow's Session 2 boss card, the Session 2 breach daemons, and the Footfall NPC docs (Whisperer, Remade Preacher).
+# desc and lore can be shown to players once revealed, so keep GM secrets in "tactics".
+
+@choir-cultist
+name: Choir Cultist
+faction: choir
+group: The Faithful
+type: Medium humanoid (human)
+cr: 1/8
+ac: 12 (crew fatigues)
+hp: 9 (2d8)
+speed: 30 ft.
+abil: 10 13 10 10 10 10
+init: 1
+skills: Religion +2
+senses: passive Perception 10
+lang: Low Gothic
+src: Campaign: Beyond the Maw, Session 1 enemy cheat sheet (transit spine, bilge chapel)
+desc: A crewman of the Penitent Fortune who stopped answering to the captain and started humming.
+lore: They were deckhands, cooks and loaders once. Now they wear the same stained fatigues and hum the same three notes, low, high, low, over and over, even while they fight. Some carry a scrap of hymn with the three-note symbol written across it. On Footfall the same hum is spreading among the pilgrims and the desperate poor of the Hush.
+tactics: Swarm the nearest target from behind cover, humming. When their Choir Fanatic or the Deacon drops, they break and run. Also use for Choir faithful and pilgrims on Footfall.
+look: A gaunt, hollow-eyed human starship crewman in filthy grey-green deck fatigues, a crude ritual knife in hand, a scrap of paper hymn pinned to his chest marked with a three-note musical symbol, mouth open mid-hum, eyes glazed with devotion.
+trait Devotion | The cultist has Advantage on saving throws against being Charmed or Frightened.
+trait Broken Hymn | When the Choir Fanatic or Choir leader the cultist follows drops to 0 Hit Points, the cultist flees on its next turn unless another Choir leader is within 30 feet.
+atk Knife | M +3 | 5 ft | 1d4+1 piercing |
+
+@choir-fanatic
+name: Choir Fanatic
+faction: choir
+group: The Faithful
+type: Medium humanoid (human, psyker)
+cr: 2
+ac: 13 (padded vestments)
+hp: 33 (6d8+6)
+speed: 30 ft.
+abil: 11 14 12 10 13 14
+saves: Wis +1
+skills: Deception +4, Religion +2
+senses: passive Perception 11
+lang: Low Gothic
+src: Campaign: Beyond the Maw, Session 1 enemy cheat sheet (Fanatics A-D; Helmsman Dask used these stats)
+desc: A sergeant of the hymn: two knives, a whisper that stops your heart for a beat, and a song that hurts.
+lore: Every knot of Choir cultists has one of these at its centre, the one who leads the humming. Their whispers carry something from the warp behind them; whoever hears one too closely freezes, mid-step, as if listening to a far-off choir. They wear the three-note symbol stitched over the heart.
+tactics: Open with Warp Whisper on the toughest-looking melee fighter, then Hymn of Pain on whoever is stunned. Otherwise two knife attacks a turn. Fanatic A led the transit spine ambush, B sabotaged the engine deck, C and D guarded Morrow in the bilge chapel (D was never killed). Helmsman Dask used these stats too.
+look: A wild-eyed human cult fanatic in layered grey vestments with a three-note hymn symbol stitched over the heart, a curved knife in each hand, faint purple warp light leaking from the mouth as he whispers.
+trait Devotion | The fanatic has Advantage on saving throws against being Charmed or Frightened.
+act Multiattack | The fanatic makes two Knife attacks.
+atk Knife | M +4 | 5 ft | 1d4+2 piercing |
+save Warp Whisper (1/Fight) | DC 11 Wis | - | - | One creature the fanatic can see within 30 feet. On a failure, it has the Stunned condition until the end of its next turn.
+atk Hymn of Pain (1/Fight) | M +4 | 5 ft | 3d10 necrotic | The fanatic sings one note into the wound.
+
+@choir-remade
+name: Remade
+faction: choir
+group: The Remade
+type: Medium humanoid (mutant)
+cr: 1
+ac: 12
+hp: 22 (5d8)
+speed: 30 ft.
+abil: 13 15 10 7 10 6
+init: 2
+imm: Poison
+cimm: Poisoned
+senses: darkvision 60 ft., passive Perception 10
+lang: understands Low Gothic but only hums
+src: Campaign: Beyond the Maw, Session 1 enemy cheat sheet (engine deck); Footfall NPC stats (Hush)
+desc: Crew the Choir has "Remade": stitched, twisted and still humming.
+lore: The Choir promises its faithful that they will be remade. These are what that looks like: crewmen whose flesh has been cut open, rearranged and stitched shut with wire, their mouths sewn closed around the hymn. They feel no pain, wade through burning plasma without flinching and their claws leave wounds that lock the muscles rigid.
+tactics: Rush the nearest target and bite and claw; they ignore hazards like plasma leaks. Three of them guarded Fanatic B on the engine deck. More wait in the Hush on Footfall.
+look: A horribly stitched human mutant, a former starship crewman whose skin is pulled together with crude wire sutures, mouth sewn shut, elongated jagged fingers like claws, scorched deck fatigues, hunched and lunging, dead pale eyes.
+trait Plasma-Walker | The Remade ignores difficult terrain and damage from plasma leaks and burning ship hazards.
+act Multiattack | The Remade makes one Bite attack and one Claw attack.
+atk Bite | M +4 | 5 ft | 1d6+2 piercing |
+atk Claw | M +4 | 5 ft | 1d4+2 slashing | The target must succeed on a DC 10 Constitution saving throw or have the Paralyzed condition until the end of its next turn.
+
+@choir-whisperer
+name: Choir Whisperer
+faction: choir
+group: The Faithful
+type: Medium humanoid (human)
+cr: 2
+ac: 12
+hp: 33 (6d8+6)
+speed: 30 ft.
+abil: 11 14 12 10 13 14
+skills: Deception +4, Stealth +4
+senses: passive Perception 11
+lang: Low Gothic
+src: Campaign: Beyond the Maw, Footfall NPC sheets (the Hush, Shrine of the Last Light)
+desc: An ordinary Footfaller in grey with a three-note symbol inked behind one ear, smiling, humming.
+lore: The Choir's agents on Footfall look like nobody at all: dockhands, shrine-goers, hab-workers who came looking for help and found the hymn instead. They speak in unison, smile too much and hum three notes, and when they sing together, the people around them lower their weapons and start humming too.
+tactics: Open with Three Notes, then knives. Door guards in the singing room; book-snatchers sent after the hymn-book. Each carries a hymn charm that hums near the Vesper Key. Antonio has Advantage on the save.
+look: An unremarkable human station worker in a plain grey work coat, a small three-note musical symbol tattooed behind one ear, a calm unsettling smile, ritual knife held low, mouth open mid-hum.
+trait Devotion | The whisperer has Advantage on saving throws against being Charmed or Frightened.
+atk Ritual Knife | M +4 | 5 ft | 1d4+2 piercing + 1d6 psychic |
+save Three Notes (Recharge 5-6) | DC 12 Wis | - | - | Each creature of the whisperer's choice in a 20-foot radius. On a failure, it has the Charmed condition (lowers its weapon and hums) until the end of the whisperer's next turn.
+
+@choir-morrow
+name: Deacon Morrow
+faction: choir
+group: Choir Leaders
+type: Medium humanoid (human, psyker)
+cr: 3
+ac: 13 (vestments over flak)
+hp: 45 (7d8+14)
+speed: 30 ft.
+abil: 10 12 14 13 16 15
+init: 0
+saves: Con +4, Wis +5
+skills: Deception +4, Persuasion +4, Religion +3
+senses: passive Perception 13
+lang: Low Gothic, High Gothic
+src: Campaign: Beyond the Maw, Session 2 boss card (bilge chapel ritual fight)
+desc: The thin, smiling deacon who led the Choir's ritual in the bilge chapel of the Penitent Fortune.
+lore: Deacon Morrow kept the Penitent Fortune's bilge chapel, where the saints' faces were chiselled smooth and the stolen crew knelt in rows, mouths stitched shut, humming. He spoke to the party over a dead man's vox like an old friend, and opened the tear in the air behind his altar with a hymn. His hymn-book, with notes in a confident aristocratic hand in its margins, fell from his hands when he went down. Nobody saw whether he died or walked into the tear.
+tactics: He fights for the ritual, not for himself: stays in the candle circle, chants (one ritual box a round) and uses Hold Person on whoever is about to reach him, Mending Hymn on a Fanatic blocking the way, the flail only on someone in the circle. At 10 HP, or once the daemon is out, he backs into the tear singing "I'll be remade. Will you?" Went to 0 HP in Session 2; may come back Remade. Session 1's older card (27 HP, warp bolt, Choir aura) was replaced by this one at the table.
+look: A thin, pale middle-aged human deacon in stained dark Ecclesiarchy robes over a flak vest, a smoking censer flail in one hand and an open battered hymnal in the other, candlelight from below, a warm friendly smile that doesn't reach his eyes, a crack of red warp light tearing open in the air behind him.
+trait Ritual Anchor | While Morrow stands in the candle circle, fill one ritual box at the end of each round. When he takes damage, he makes a DC 10 Constitution saving throw (or half the damage taken, if higher); on a failure the hymn falters and that round's box doesn't fill.
+trait Into the Tear | At 10 Hit Points or fewer, or once the ritual is complete, Morrow stops fighting and walks backward into the warp tear, still singing.
+save Warp Hymn | DC 13 Wis | 2d8 psychic | half | One creature Morrow can see within 60 feet.
+atk Censer Flail | M +3 | 5 ft | 1d6+1 bludgeoning + 1d6 fire |
+save Hold Person (1/Day) | DC 13 Wis | - | - | One humanoid within 60 feet. On a failure, it has the Paralyzed condition; it repeats the save at the end of each of its turns, ending the effect on a success.
+act Mending Hymn (2/Day) | One creature within 60 feet regains {2d8+3} Hit Points.
+bonus Lead the Choir | One ally within 30 feet adds 1d4 to its next attack roll or saving throw.
+react The Faithful Shield Me | When an attack hits Morrow, a cultist or fanatic within 5 feet of him takes the hit instead.
+
+@choir-remade-preacher
+name: Remade Preacher
+faction: choir
+group: Choir Leaders
+type: Medium humanoid (mutant, psyker)
+cr: 3
+ac: 13
+hp: 45 (10d8)
+speed: 30 ft.
+abil: 16 17 10 11 10 14
+skills: Performance +4, Religion +2
+cimm: Charmed, Frightened
+senses: darkvision 60 ft., passive Perception 10
+lang: Low Gothic; speaks only in hymn-verse
+src: Campaign: Beyond the Maw, Footfall NPC sheets (Brother Hollis, the singing room in the Hush)
+desc: A priest the Choir has Remade: skin stitched with wire, eyes sewn shut, mouth always singing.
+lore: Some of the Choir's preachers go further than their flock. Their skin is stitched with wire, their eyes sewn shut, and their mouths never stop moving in song. They stand waist-deep in the flooded dark below Footfall leading the missing faithful in the hymn, serene and joyful, and they smell of the grave.
+tactics: Brother Hollis, Mother Sabine's former deacon, is the Q1 boss in the singing room. Talks before fighting, fights to the death joyfully. Has Oriel's vox-log; fragment #2 is scratched on the wall behind him. If Antonio enters his mind he hears a city singing.
+look: A tall Remade preacher in rotting priest's robes, skin stitched together with silver wire, eyes sewn shut, mouth wide open in song, long clawed fingers, standing waist-deep in glowing green water in a flooded reactor hall.
+trait Stench | Any creature that starts its turn within 5 feet of the preacher must succeed on a DC 10 Constitution saving throw or have the Poisoned condition until the start of its next turn.
+trait Choir's Hymn | While the preacher sings, cultists within 30 feet of it have Advantage on attack rolls.
+act Multiattack | The preacher makes one Bite attack and one Claws attack.
+atk Bite | M +3 | 5 ft | 2d8+3 piercing |
+atk Claws | M +5 | 5 ft | 2d6+3 slashing | The target must succeed on a DC 10 Constitution saving throw or have the Paralyzed condition for 1 minute (it repeats the save at the end of each of its turns).
+save Three Notes (Recharge 5-6) | DC 12 Wis | - | - | Each creature of the preacher's choice in a 20-foot radius. On a failure, it has the Charmed condition until the end of the preacher's next turn.
+
+@choir-breach-spawn
+name: Breach-Spawn
+faction: choir
+group: Things from the Breach
+type: Small fiend (daemon)
+cr: 1/2
+ac: 13
+hp: 13 (3d6+3)
+speed: 30 ft.
+abil: 14 14 12 6 12 8
+saves: Wis +1
+imm: Poison
+cimm: Poisoned
+senses: darkvision 60 ft., passive Perception 11
+lang: Dark Tongue
+src: Campaign: Beyond the Maw, Session 2 (lesser daemons at the Breach)
+desc: A giggling, scrabbling lesser daemon that crawls out of the Breach on all fours.
+lore: When the ritual finished and the air behind the altar tore open, smaller things came through behind the big one: scrabbling, giggling daemons that crawl on all fours. Their claws drag their victims toward the tear, and when they die they burst into a shriek of psychic noise.
+tactics: 1d4 come through the Breach each round. They drag targets toward the tear. Two came through in Session 2.
+look: A small, scrabbling lesser daemon on all fours, red-black skin smoking at the edges, too many teeth in a giggling grin, long hooked claws, warp mist trailing from its body.
+trait Death Burst | When the spawn dies, it bursts; each creature within 5 feet takes {1d4 psychic} damage.
+atk Claws | M +4 | 5 ft | 1d6+2 slashing | The target is pulled 5 feet toward the Breach.
+
+@choir-warp-reflection
+name: Warp Reflection
+faction: choir
+group: Things from the Breach
+type: Medium undead (warp echo)
+cr: 1/2
+ac: 12
+hp: 27 (5d8+5)
+speed: 40 ft.
+abil: 6 14 13 6 10 8
+res: Acid, Cold, Fire, Lightning, Thunder; Bludgeoning, Piercing, Slashing from non-warded weapons
+imm: Necrotic, Poison
+cimm: Exhaustion, Frightened, Grappled, Paralyzed, Petrified, Poisoned, Prone, Restrained
+skills: Stealth +4
+senses: darkvision 60 ft., passive Perception 10
+lang: -
+src: Campaign: Beyond the Maw, Session 2 breach chase (warp event 2), built on SRD Shadow
+desc: Your own reflection, stepping out of a pane of glass with the wrong smile.
+lore: Where the warp bleeds through, reflections stop behaving. A face in a viewport or a polished bulkhead smiles a moment too late, then steps out: a dark, hungry copy of whoever was looking, and every touch of it drains the strength from its original.
+tactics: Breach chase warp event 2 (d6). It goes for the PC it copied.
+look: A dark, smoky, semi-transparent mirror-copy of a human starship crewman stepping out of a cracked glass viewport, its face the same but with a too-wide smile and empty white eyes, edges dissolving into purple warp mist.
+trait Amorphous | The reflection can move through a space as narrow as 1 inch without expending extra movement.
+trait Shadow Stealth | While in Dim Light or Darkness, the reflection can take the Hide action as a Bonus Action.
+atk Draining Swipe | M +4 | 5 ft | 2d6+2 necrotic | The target's Strength score is reduced by 1d4. The target dies if this reduces its Strength to 0. Otherwise, the reduction lasts until the target finishes a Short or Long Rest.
+
+@choir-bloodletter
+name: Bloodletter of the Breach
+faction: choir
+group: Things from the Breach
+type: Medium fiend (daemon, Khorne)
+cr: 5
+ac: 15 (brass hide)
+hp: 110 (13d8+52)
+speed: 30 ft.
+abil: 16 17 18 12 14 14
+init: 3
+saves: Str +6, Con +7, Wis +5, Cha +5
+res: Cold; Bludgeoning, Piercing, Slashing from non-warded weapons
+imm: Fire, Poison
+cimm: Poisoned
+senses: darkvision 120 ft., passive Perception 12
+lang: Dark Tongue
+src: Campaign: Beyond the Maw, Session 1 enemy cheat sheet and Session 2 (built on SRD Barbed Devil)
+desc: The tall, horned red daemon that stepped out of the tear when Morrow's ritual completed.
+lore: The tear behind the altar split wide with a sound like a scream played backwards, and something stepped through: tall, red-skinned and horned, with a long black blade that drips and smokes. It sniffs the air like a hound and smiles with far too many teeth. It came through as the Penitent Fortune was dying, and the party escaped without killing it. It is still out there.
+tactics: Goes after the most wounded target. Retreats into the breach (or away) at 20 HP. Initiative 18 in Session 2. Still alive: a recurring threat.
+look: A tall, lean crimson-skinned Bloodletter daemon of Khorne with long swept-back horns and far too many teeth in a hound-like grin, sniffing the air, a long black hellblade dripping and smoking in one hand, the other hand cupping a ball of hellfire, a red warp tear behind it.
+trait Daemonic | Damage from blessed, psychic-charged or force weapons ignores the bloodletter's resistances.
+trait Retreat | At 20 Hit Points or fewer, the bloodletter withdraws into the warp or away from the fight.
+act Multiattack | The bloodletter makes two Hellblade attacks and one Horns attack. It can replace all three with one Hellfire attack.
+atk Hellblade | M +6 | 5 ft | 1d6+3 slashing |
+atk Horns | M +6 | 5 ft | 2d6+3 piercing |
+atk Hellfire | R +5 | 150 ft | 3d6 fire | The target catches fire and takes {1d6 fire} damage at the start of each of its turns until it or someone within 5 feet uses an action to put out the flames.
