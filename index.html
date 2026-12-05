@@ -811,6 +811,7 @@ html.panel .sh-tabs{top:63px}
 .aimbar .ab-tg span.far{border-style:dashed;color:#e0b070}.aimbar .ab-tg span.ally{border-color:#3b5a33;color:#a8c79b}
 .aimbar .ab-tg span small{color:var(--muted);font-family:var(--f-mono,monospace);margin-left:4px}
 .aimbar .row{display:flex;flex-wrap:wrap;gap:6px}
+.spb-aim{display:block;margin-top:5px}.spb-aim .aim-b{font-size:11.5px;padding:3px 8px}
 /* PANEL-CSS-END */
 /* SHEET-LAYOUT-CSS-END */
 /* EQUIP-CSS */
@@ -3464,7 +3465,7 @@ function vSpellbook(ch,d){const st=ch.state||{};const used=st.slots||{};const tr
  const PA=powerAttacks(ch,d);const ex=!!ch.example;
  const rolls=x=>{const i=PA.findIndex(p=>p.src===x.src);if(i<0)return '';const p=PA[i];return `<span class="spb-rl">${p.atk!=null?`<button class="roll" data-act="how" data-kind="patk" data-k="${i}">${sgn(p.atk)}</button>`:p.save?`<span class="mono">${esc(p.save.slice(0,3).toUpperCase())} ${p.dc}</span>`:''}<button class="roll" data-act="how" data-kind="pdmg" data-k="${i}">${esc(p.dice)}${p.flat?' '+sgn(p.flat):''}</button></span>`;};
  const row=(x,castL,up)=>{const left=castL?slotsLeft(ch,d,castL).total:0;const hi=up?spHigher(x,trad):'';
-  return `<div class="sp sheet-sp spb-row${up?' up':''}${x.perils?' per':''}${S.spOpen===x.src?' sel':''}" data-act="spopen" data-sp="${esc(x.src)}" role="button" tabindex="0" title="Show the full power"><div class="spb-nm"><span class="sp-n">${esc(x.name40k)}${x.perils?' <span class="perils">PERILS</span>':''}${up?` <span class="spb-lv">${ORD[x.lvl]} → ${ORD[castL]}</span>`:''}</span><span class="sp-m">${esc(x.src)}${x.discipline?' · '+esc(x.discipline):''}</span>${up&&hi?`<span class="spb-hi">▲ ${esc(hi.length>150?hi.slice(0,150)+'…':hi)}</span>`:`<span class="sp-q">${esc(powerSummary(powerMeta(x.src,trad)))}</span>`}${rolls(x)}</div>
+  return `<div class="sp sheet-sp spb-row${up?' up':''}${x.perils?' per':''}${S.spOpen===x.src?' sel':''}" data-act="spopen" data-sp="${esc(x.src)}" role="button" tabindex="0" title="Show the full power"><div class="spb-nm"><span class="sp-n">${esc(x.name40k)}${x.perils?' <span class="perils">PERILS</span>':''}${up?` <span class="spb-lv">${ORD[x.lvl]} → ${ORD[castL]}</span>`:''}</span><span class="sp-m">${esc(x.src)}${x.discipline?' · '+esc(x.discipline):''}</span>${up&&hi?`<span class="spb-hi">▲ ${esc(hi.length>150?hi.slice(0,150)+'…':hi)}</span>`:`<span class="sp-q">${esc(powerSummary(powerMeta(x.src,trad)))}</span>`}${rolls(x)}${PANEL&&spellAim(x.src)?`<span class="spb-aim">${aimBtn('s',x.src)}</span>`:''}</div>
    ${spEff(x,trad,up?hi:'')}
    ${castL?`<button class="btn sm${left?' primary':''} spb-cast" data-act="spcast" data-l="${castL}" data-n="${esc(x.name40k)}"${left&&!ex?'':' disabled'}>${left?(up?`Cast at ${ORD[castL]}`:'Cast'):'No slots'}</button>`:x.lvl===0?'<span class="spb-will">At will</span>':''}</div>`;};
  const res=resources(ch,d);const resTop=res.length?`<div class="slvl">Limited-use powers</div><div class="spb-res">${res.map(r=>resRowHtml(r,st.res||{})).join('')}</div>`:'';
