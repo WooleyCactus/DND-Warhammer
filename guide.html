@@ -534,6 +534,11 @@ details.mc summary{cursor:pointer;font-family:var(--f-caps);font-weight:700;lett
 #gspells{margin-top:10px}
 @media (max-width:860px){.g-wrap{grid-template-columns:minmax(0,1fr)}#toc{position:sticky;top:calc(56px + env(safe-area-inset-top,0px));z-index:4;flex-direction:row;overflow-x:auto;border-left:0;border-bottom:1px solid var(--gold-dk);background:var(--bg);padding:6px 0;gap:14px}#toc a{white-space:nowrap}}
 
+/* PHONE-TAP: stop iPhone Safari zooming on quick double taps (pinch-zoom still works), and on focusing small inputs */
+html{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+@media (pointer:coarse){html :where(input:not([type=checkbox],[type=radio],[type=range]),select,textarea){font-size:16px}
+ .inp,.dc-addrow .inp,#hpamt,#gq,.po input{font-size:16px}
+ button,[data-act],[role=button],[role=tab]{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}}
 </style>
 </head>
 <body>
