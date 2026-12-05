@@ -180,6 +180,9 @@ body.embed .hud .chip{display:none}
  h1 .long{display:none}
  .code{display:none}
 }
+/* Actions panel (your Loadout + Spells, index.html?panel=<id>) slides over the left of the map; the zoom buttons move beside it. */
+#act{position:absolute;left:0;top:0;bottom:0;width:min(420px,62vw);z-index:5;background:var(--plate);border-right:1px solid var(--gold-dk);box-shadow:10px 0 28px rgba(0,0,0,.65)}
+#act iframe{display:block;width:100%;height:100%;border:0;background:#14110e}
 /* Players: no Token/GM sidebar; the party sits on the left instead. The Vox log button moves to the bottom right so it never covers the zoom buttons. */
 #party{display:none}
 @media (min-width:761px){body.player main{grid-template-columns:270px 1fr}body.player.foeon main{grid-template-columns:270px 1fr 440px}}
@@ -241,6 +244,7 @@ body:not(.player) #rtm-voxfab{--rtm-fab-lift:50px}
    <div id="toast" hidden></div>
   </div>
   <section id="foe" aria-label="Enemy" hidden></section>
+  <div id="act" hidden><iframe id="actf" title="Your loadout and powers"></iframe></div>
   <aside id="side">
    <div class="tabs" id="tabs"></div>
    <div class="body" id="panel"></div>
@@ -301,6 +305,8 @@ async function connect(code){
   .on('broadcast',{event:'meta'},({payload})=>{if(!S.gm&&payload.meta&&payload.meta.live===false){loadMap();return;}S.meta=payload.meta;terrainDirty();changed();})
   .on('broadcast',{event:'reload'},()=>loadMap())
   .on('broadcast',{event:'know'},()=>RTM_KNOW.load(S.client,S.code))
+  .on('broadcast',{event:'aim'},({payload})=>{if(payload&&payload.by)aimSeen(payload.by,payload.a);})
+  .on('broadcast',{event:'aimx'},({payload})=>{if(payload&&payload.by)aimSeen(payload.by,null);})
   .on('broadcast',{event:'ping'},({payload})=>addPing(payload.x,payload.y,payload.c))
   .subscribe(st=>{setStatus(st==='SUBSCRIBED'?'live':st==='CHANNEL_ERROR'||st==='TIMED_OUT'?'off':'connecting');if(st==='SUBSCRIBED')loadAll();});
  S.client.channel('party-'+room,{config:{broadcast:{self:false}}}).on('broadcast',{event:'changed'},()=>loadChars()).subscribe();
@@ -314,7 +320,7 @@ async function loadChars(){
   const test=new Set();
   (rows||[]).forEach(r=>{const d=r.data||{},src=d.src||{},st=d.state||{};const max=+src.maxHp||0;
    if(d.gmTest){test.add(r.id);if(!S.pin)return;}
-   out[r.id]={id:r.id,name:src.name||'Unnamed',maxHp:max,hp:st.hp==null?max:+st.hp,ac:src.ac,speed:+src.speed||30,test:!!d.gmTest,away:!!d.away,lvl:(src.classes||[]).reduce((a,c)=>a+(+c.level||1),0),cls:String(((src.classes||[]).slice().sort((a,b)=>(+b.level||1)-(+a.level||1))[0]||{}).cls||'').toLowerCase(),corr:+st.corruption||0,ins:+st.insanity||0,titles:Array.isArray(st.titles)?st.titles.filter(x=>typeof x==='string'&&x):[],
+   out[r.id]={id:r.id,name:src.name||'Unnamed',maxHp:max,hp:st.hp==null?max:+st.hp,ac:src.ac,speed:+src.speed||30,test:!!d.gmTest,away:!!d.away,npc:/\bgm\b|npc/i.test(String(src.player||'')),lvl:(src.classes||[]).reduce((a,c)=>a+(+c.level||1),0),cls:String(((src.classes||[]).slice().sort((a,b)=>(+b.level||1)-(+a.level||1))[0]||{}).cls||'').toLowerCase(),corr:+st.corruption||0,ins:+st.insanity||0,titles:Array.isArray(st.titles)?st.titles.filter(x=>typeof x==='string'&&x):[],
     title:src.title||'',clsTxt:(src.classes||[]).map(c=>[c.cls,c.level].filter(Boolean).join(' ')).join(' / '),temp:+st.temp||0,cond:Array.isArray(st.cond)?st.cond.filter(x=>typeof x==='string'&&x):[]};});
   S.chars=out;S.testIds=test;
   if(S.wantRole){const w=S.wantRole;S.wantRole=null;const c=out[w];
@@ -557,6 +563,7 @@ function paint(){
   const txt=bad?(ft==null?'Blocked':'Occupied'):`${ft} ft`+(ft>sp?` · over ${sp} (Dash?)`:'');
   ctx.font=`700 ${13*dpr}px 'Share Tech Mono',monospace`;const tw=ctx.measureText(txt).width;const lx=b.x-tw/2-6*dpr,ly=b.y-s*cs/2-30*dpr;
   ctx.fillStyle='rgba(13,12,10,.92)';ctx.fillRect(lx,ly,tw+12*dpr,22*dpr);ctx.fillStyle=bad||ft>sp?'#f08080':'#EBCB7A';ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillText(txt,lx+6*dpr,ly+11*dpr);}
+ aimPaintUnder(ox,oy,cs);
  // tokens
  const cur=curTurnId(),now=performance.now();
  const list=Object.values(S.tokens).sort((p,q)=>(p.id===S.sel)-(q.id===S.sel)||(p.kind==='pc')-(q.kind==='pc'));
@@ -585,6 +592,7 @@ function paint(){
    const n=fullName(st)+(t.hidden?' (hidden)':'');ctx.font=`600 ${12*dpr}px 'Alegreya Sans',sans-serif`;const tw=ctx.measureText(n).width;
    if(!(S.drag&&S.drag.moved)){ctx.fillStyle='rgba(13,12,10,.9)';ctx.fillRect(cx-tw/2-5*dpr,y0+sz+3*dpr,tw+10*dpr,17*dpr);ctx.fillStyle='#E8DEC6';ctx.fillText(n,cx,y0+sz+12*dpr);}}
  }
+ aimPaintOver(ox,oy,cs);
  // pings
  S.pings=S.pings.filter(p=>now-p.t<2200);
  for(const p of S.pings){const k=(now-p.t)/2200;const cx=ox+(p.x+.5)*cs,cy=oy+(p.y+.5)*cs;ctx.strokeStyle=p.c||'#EBCB7A';ctx.globalAlpha=1-k;ctx.lineWidth=3*dpr;
@@ -606,6 +614,126 @@ function drawFace(pic,cx,cy,r,col){ctx.save();ctx.beginPath();ctx.arc(cx,cy,r,0,
  ctx.restore();}
 function addPing(x,y,c){S.pings.push({x,y,c,t:performance.now()});draw();}
 
+/*ACT-START*/
+/* Actions panel + "Target on map". Clicking your own token (the GM: a companion's or the test character's) opens that character's
+   Loadout and Spells (index.html?panel=<id>) in a frame over the left of the map. Its "Target on map" button sends a spec here:
+   {k:'target'|'reach', r, long} pick tokens in range; {k:'cone'|'line', size, w} swing from the token toward the mouse;
+   {k:'sphere'|'cube', size, r} slide around within range; {k:'aura', size} sits around the token. Diagonals count as 5 ft, like moves,
+   so ranges and reach are measured square by square; blasts and auras are round (a square is caught if its centre is inside). Who is caught goes back to the panel and the shape is broadcast to the table. */
+const ACT={id:null,aim:null,seen:{},hover:null,sent:0};
+const actFrame=()=>$('#actf');
+function actChar(t){if(!t||t.kind!=='pc'||!t.charId)return null;const c=S.chars[t.charId];
+ if(!S.gm)return S.role&&t.charId===S.role?t.charId:null;return c&&(c.npc||c.test)?t.charId:null;}
+function openAct(id){const box=$('#act');if(!box)return;const f=actFrame();
+ if(ACT.id!==id){aimOff(true);ACT.id=id;f.src='index.html?panel='+encodeURIComponent(id);}
+ box.hidden=false;document.body.classList.add('acton');actLayout();}
+function closeAct(){aimOff(true);const box=$('#act');if(box)box.hidden=true;document.body.classList.remove('acton');actLayout();}
+function actLayout(){const h=$('.hud');if(!h)return;const box=$('#act');if(!box||box.hidden){h.style.left='';return;}
+ const a=box.getBoundingClientRect(),s=$('#stage').getBoundingClientRect();h.style.left=Math.max(10,Math.round(a.right-s.left+10))+'px';}
+window.addEventListener('resize',actLayout);
+function toPanel(m){const f=actFrame();try{f&&f.contentWindow&&f.contentWindow.postMessage(m,location.origin);}catch(e){}}
+window.addEventListener('message',e=>{const f=actFrame();if(!f||e.source!==f.contentWindow||e.origin!==location.origin)return;const m=e.data||{};
+ if(m.rtm==='actclose')closeAct();
+ if(m.rtm==='aimx')aimOff(false);
+ if(m.rtm==='aim'&&m.spec&&ACT.id){const t=S.tokens['pc-'+ACT.id];if(!t){toast('Put your token on the map first.');toPanel({rtm:'aimoff'});return;}
+  ACT.aim={by:ACT.id,tok:t.id,spec:m.spec,pt:null,sel:[],locked:false};aimSend(true);draw();}});
+function aimOff(tellPanel){if(!ACT.aim)return;ACT.aim=null;ACT.hover=null;send('aimx',{by:ACT.id});if(tellPanel)toPanel({rtm:'aimoff'});draw();}
+function aimSend(now){const a=ACT.aim;if(!a)return;const n=Date.now();if(!now&&n-ACT.sent<120){clearTimeout(ACT.st);ACT.st=setTimeout(()=>aimSend(true),130);return;}ACT.sent=n;
+ send('aim',{by:a.by,a:{tok:a.tok,spec:a.spec,pt:a.pt,sel:a.sel,locked:a.locked}});}
+// feet between two tokens, square by square (diagonals 5 ft); adjacent = 5
+function gapFt(a,b){const sa=a.size||1,sb=b.size||1;return 5*Math.max(Math.max(0,b.x-(a.x+sa-1),a.x-(b.x+sb-1)),Math.max(0,b.y-(a.y+sa-1),a.y-(b.y+sb-1)));}
+// feet from a token's edge to a grid point (intersection) or a cell rectangle
+function rectGap(t,x0,y0,x1,y1){const s=t.size||1;return 5*Math.max(Math.max(0,x0-(t.x+s),t.x-x1),Math.max(0,y0-(t.y+s),t.y-y1));}
+const ptFt=(t,p)=>rectGap(t,p.x,p.y,p.x,p.y);
+// Shape of an aim, in cell units: {k, test(cx,cy) for a cell centre, rect for square areas, poly for cones/lines, c}
+function aimGeo(a){const t=S.tokens[a.tok];if(!t)return null;const sp=a.spec,s=t.size||1,c={x:t.x+s/2,y:t.y+s/2};
+ const pt=a.pt||{x:c.x+s/2+1,y:c.y};let dx=pt.x-c.x,dy=pt.y-c.y;const len=Math.hypot(dx,dy)||1;dx/=len;dy/=len;
+ if(sp.k==='target'||sp.k==='reach')return {k:sp.k,t,c};
+ if(sp.k==='cone'||sp.k==='line'){const ed=s/2/Math.max(Math.abs(dx),Math.abs(dy));const o={x:c.x+dx*ed,y:c.y+dy*ed};const L=(sp.size||15)/5;
+  const hw=sp.k==='cone'?null:(sp.w||5)/10;
+  const test=(x,y)=>{const vx=x-o.x,vy=y-o.y,al=vx*dx+vy*dy,pp=Math.abs(vx*dy-vy*dx);return al>1e-6&&al<=L+1e-6&&pp<=(hw==null?al*.5:hw)+1e-6;};
+  const nx=-dy,ny=dx;const poly=hw==null?[o,{x:o.x+dx*L+nx*L/2,y:o.y+dy*L+ny*L/2},{x:o.x+dx*L-nx*L/2,y:o.y+dy*L-ny*L/2}]
+   :[{x:o.x+nx*hw,y:o.y+ny*hw},{x:o.x+dx*L+nx*hw,y:o.y+dy*L+ny*hw},{x:o.x+dx*L-nx*hw,y:o.y+dy*L-ny*hw},{x:o.x-nx*hw,y:o.y-ny*hw}];
+  return {k:sp.k,t,c,test,poly,tip:{x:o.x+dx*L,y:o.y+dy*L}};}
+ if(sp.k==='aura'){const n=(sp.size||10)/5;const R={x0:t.x-n,y0:t.y-n,x1:t.x+s+n,y1:t.y+s+n};
+  const test=(x,y)=>{if(x>t.x&&x<t.x+s&&y>t.y&&y<t.y+s)return false;const dx=Math.max(0,t.x-x,x-(t.x+s)),dy=Math.max(0,t.y-y,y-(t.y+s));return Math.hypot(dx,dy)<=n+1e-6;};
+  return {k:'aura',t,c,rect:R,round:{x0:t.x,y0:t.y,x1:t.x+s,y1:t.y+s,r:n},test};}
+ const n=sp.k==='cube'?(sp.size||10)/5:2*(sp.size||20)/5;let best=null;
+ // slide the area along the line from the caster to the mouse until it is within range (an area's point of origin must be in range)
+ for(let k=1;k>=0;k-=1/32){const px=c.x+(pt.x-c.x)*k,py=c.y+(pt.y-c.y)*k;let R;
+  if(sp.k==='cube'){const x0=Math.round(px-n/2),y0=Math.round(py-n/2);R={x0,y0,x1:x0+n,y1:y0+n};if(sp.r&&rectGap(t,R.x0,R.y0,R.x1,R.y1)>sp.r)continue;}
+  else{const p={x:Math.round(px),y:Math.round(py)};if(sp.r&&ptFt(t,p)>sp.r)continue;if(!sp.r&&ptFt(t,p)>0)continue;R={x0:p.x-n/2,y0:p.y-n/2,x1:p.x+n/2,y1:p.y+n/2,p};}
+  best=R;break;}
+ if(!best){const p={x:Math.round(c.x),y:Math.round(c.y)};best={x0:p.x-n/2,y0:p.y-n/2,x1:p.x+n/2,y1:p.y+n/2,p};}
+ const R=best;if(sp.k==='cube')return {k:sp.k,t,c,rect:R,test:(x,y)=>x>R.x0&&x<R.x1&&y>R.y0&&y<R.y1};
+ // a blast is round: a square is caught if its centre is inside the radius
+ const rr=n/2;return {k:sp.k,t,c,rect:R,circ:{x:R.p.x,y:R.p.y,r:rr},test:(x,y)=>Math.hypot(x-R.p.x,y-R.p.y)<=rr+1e-6};}
+const aimVisible=t=>!!t&&(S.gm||t.kind==='pc'||(shown(t)&&cellVisible(t.x,t.y)));
+const tokName=t=>{const st=stats(t);return st.name||'?';};
+function inTok(g,t){const s=t.size||1;for(let i=0;i<s;i++)for(let j=0;j<s;j++)if(g.test(t.x+i+.5,t.y+j+.5))return true;return false;}
+// tokens an aim catches: [{t,ft,far}]
+function aimHits(a){const g=aimGeo(a);if(!g)return [];const sp=a.spec;
+ if(sp.k==='target'||sp.k==='reach')return (a.sel||[]).map(id=>S.tokens[id]).filter(aimVisible).map(t=>{const ft=gapFt(g.t,t);return {t,ft,far:sp.k==='target'&&ft>sp.r};});
+ return Object.values(S.tokens).filter(t=>t.id!==g.t.id&&aimVisible(t)&&!isDead(t)&&inTok(g,t)).map(t=>({t,ft:gapFt(g.t,t),far:false}));}
+function aimReport(){const a=ACT.aim;if(!a)return;const H=aimHits(a);
+ toPanel({rtm:'aimed',targets:a.locked?H.map(h=>({n:tokName(h.t),ft:h.ft,far:h.far,ally:h.t.kind==='pc'||!!h.t.free})):null});}
+function cellF(px,py){const cs=CELL*S.view.s;return{x:(px-S.view.x)/cs,y:(py-S.view.y)/cs};}
+function aimMove(e){const a=ACT.aim;if(!a)return;const sp=a.spec;
+ if(sp.k==='target'||sp.k==='reach'){const t=hit(cellAt(e.offsetX,e.offsetY));const h=t&&t.id!==a.tok?t.id:null;if(h!==ACT.hover){ACT.hover=h;draw();}return;}
+ if(a.locked)return;a.pt=cellF(e.offsetX,e.offsetY);aimSend(false);draw();}
+function aimClick(pr){const a=ACT.aim;const sp=a.spec;const me=S.tokens[a.tok];if(!me){aimOff(true);return;}
+ if(sp.k==='target'||sp.k==='reach'){const t=hit(pr.cell);if(!t||t.id===a.tok||!aimVisible(t))return;const ft=gapFt(me,t),max=sp.long||sp.r;
+  const i=a.sel.indexOf(t.id);if(i>=0)a.sel.splice(i,1);else{if(ft>max){toast(`${tokName(t)} is ${ft} ft away: out of range (${max} ft).`);return;}a.sel.push(t.id);}
+  a.locked=true;}
+ else{a.pt=cellF(pr.x,pr.y);a.locked=true;}
+ aimSend(true);aimReport();draw();}
+// what everyone else is aiming (broadcast); a placed shape stays 5 minutes, one still being moved 1 minute
+function aimSeen(by,a){if(!a)delete ACT.seen[by];else ACT.seen[by]=Object.assign({by},a,{at:Date.now()});draw();}
+function aimList(){const now=Date.now(),L=[];for(const k in ACT.seen){const a=ACT.seen[k];if(now-a.at>(a.locked?300000:60000)||!S.tokens[a.tok]){delete ACT.seen[k];continue;}if(!ACT.aim||ACT.aim.by!==k)L.push(a);}
+ if(ACT.aim)L.push(Object.assign({mine:true},ACT.aim));return L;}
+// ---- drawing ----
+function aimPaintUnder(ox,oy,cs){const L=aimList();if(!L.length)return;const m=S.meta;
+ const X=x=>ox+x*cs,Y=y=>oy+y*cs;
+ for(const a of L){const g=aimGeo(a);if(!g)continue;const sp=a.spec;const dim=a.mine?1:.6;ctx.save();ctx.globalAlpha=dim;
+  if(g.k==='target'||g.k==='reach'){const t=g.t,s=t.size||1;
+   const ring=(ft,fill,dash)=>{const n=ft/5;const x0=Math.max(0,t.x-n),y0=Math.max(0,t.y-n),x1=Math.min(m.w,t.x+s+n),y1=Math.min(m.h,t.y+s+n);
+    ctx.fillStyle=fill;ctx.fillRect(X(x0),Y(y0),(x1-x0)*cs,(y1-y0)*cs);ctx.strokeStyle=dash?'rgba(208,138,46,.75)':'rgba(235,203,122,.85)';ctx.lineWidth=(dash?1.5:2)*dpr;ctx.setLineDash(dash?[7*dpr,5*dpr]:[]);
+    ctx.strokeRect(X(t.x-n)+.5,Y(t.y-n)+.5,(s+2*n)*cs-1,(s+2*n)*cs-1);ctx.setLineDash([]);};
+   if(sp.long&&sp.long>sp.r)ring(sp.long,'rgba(208,138,46,.045)',true);
+   ring(sp.r,g.k==='reach'?'rgba(179,38,42,.16)':'rgba(200,162,74,.09)',false);}
+  else{ctx.fillStyle='rgba(179,38,42,.30)';ctx.strokeStyle='#d0444a';ctx.lineWidth=2*dpr;
+   if(g.rect){const R=g.rect;
+    // shade only the squares that are caught, then outline the whole area
+    for(let y=Math.max(0,Math.floor(R.y0));y<Math.min(m.h,Math.ceil(R.y1));y++)for(let x=Math.max(0,Math.floor(R.x0));x<Math.min(m.w,Math.ceil(R.x1));x++)if(g.test(x+.5,y+.5))ctx.fillRect(X(x),Y(y),cs,cs);
+    if(g.circ){ctx.beginPath();ctx.arc(X(g.circ.x),Y(g.circ.y),g.circ.r*cs,0,7);ctx.fillStyle='rgba(208,68,74,.10)';ctx.fill();ctx.stroke();}
+    else if(g.round){const q=g.round,r=q.r*cs;ctx.beginPath();ctx.roundRect(X(q.x0)-r,Y(q.y0)-r,(q.x1-q.x0)*cs+2*r,(q.y1-q.y0)*cs+2*r,r);ctx.fillStyle='rgba(208,68,74,.08)';ctx.fill();ctx.stroke();}
+    else ctx.strokeRect(X(R.x0),Y(R.y0),(R.x1-R.x0)*cs,(R.y1-R.y0)*cs);
+    if(R.p){ctx.fillStyle='#EBCB7A';ctx.beginPath();ctx.arc(X(R.p.x),Y(R.p.y),3.5*dpr,0,7);ctx.fill();}}
+   else{const t=g.t;const span=Math.ceil((sp.size||15)/5)+(t.size||1)+1;
+    ctx.fillStyle='rgba(179,38,42,.26)';for(let y=Math.max(0,t.y-span);y<Math.min(m.h,t.y+span+1);y++)for(let x=Math.max(0,t.x-span);x<Math.min(m.w,t.x+span+1);x++)if(g.test(x+.5,y+.5))ctx.fillRect(X(x),Y(y),cs,cs);
+    ctx.beginPath();g.poly.forEach((p,i)=>i?ctx.lineTo(X(p.x),Y(p.y)):ctx.moveTo(X(p.x),Y(p.y)));ctx.closePath();ctx.fillStyle='rgba(208,68,74,.10)';ctx.fill();ctx.stroke();}}
+  ctx.restore();}}
+function aimPaintOver(ox,oy,cs){const L=aimList();if(!L.length)return;const now=performance.now(),p=(Math.sin(now/220)+1)/2;
+ for(const a of L){const g=aimGeo(a);if(!g)continue;const sp=a.spec;const H=aimHits(a);
+  const mark=(t,far)=>{const s=t.size||1,cx=ox+(t.x+s/2)*cs,cy=oy+(t.y+s/2)*cs,r=s*cs*.5+3*dpr+p*2*dpr;
+   ctx.strokeStyle=far?'rgba(224,160,80,.95)':'rgba(230,70,70,.95)';ctx.lineWidth=2.5*dpr;ctx.setLineDash(far?[6*dpr,4*dpr]:[]);ctx.beginPath();ctx.arc(cx,cy,r,0,7);ctx.stroke();ctx.setLineDash([]);
+   ctx.beginPath();for(const [ax,ay] of [[1,0],[-1,0],[0,1],[0,-1]]){ctx.moveTo(cx+ax*(r-5*dpr),cy+ay*(r-5*dpr));ctx.lineTo(cx+ax*(r+6*dpr),cy+ay*(r+6*dpr));}ctx.stroke();};
+  if((g.k==='target'||g.k==='reach')&&a.mine){
+   // light up every token you could pick: gold = in range, dashed amber = long range
+   for(const t of Object.values(S.tokens)){if(t.id===g.t.id||!aimVisible(t)||(a.sel||[]).includes(t.id))continue;const ft=gapFt(g.t,t);const max=sp.long||sp.r;if(ft>max)continue;
+    const s=t.size||1,cx=ox+(t.x+s/2)*cs,cy=oy+(t.y+s/2)*cs;ctx.strokeStyle=ft>sp.r?'rgba(208,138,46,.7)':'rgba(235,203,122,.75)';ctx.lineWidth=(t.id===ACT.hover?3:1.5)*dpr;ctx.setLineDash(ft>sp.r?[5*dpr,4*dpr]:[]);
+    ctx.beginPath();ctx.arc(cx,cy,s*cs*.5+2*dpr,0,7);ctx.stroke();ctx.setLineDash([]);}}
+  H.forEach(h=>mark(h.t,h.far));
+  // caption: what and how many
+  const me=g.t,s=me.size||1;const hov=a.mine&&ACT.hover&&S.tokens[ACT.hover];
+  let txt=(sp.label||'')+(H.length?` · ${H.length} ${g.k==='target'||g.k==='reach'?'targeted':'caught'}`:'');
+  if(hov&&(g.k==='target'||g.k==='reach')){const ft=gapFt(me,hov);txt=`${tokName(hov)} · ${ft} ft${ft>(sp.long||sp.r)?' · out of range':ft>sp.r?' · long range':''}`;}
+  if(!txt)continue;const at=g.rect?{x:(g.rect.x0+g.rect.x1)/2,y:g.rect.y0}:g.tip&&g.k!=='target'?g.tip:{x:me.x+s/2,y:me.y};
+  ctx.font=`700 ${12*dpr}px 'Alegreya Sans',sans-serif`;const tw=ctx.measureText(txt).width;const lx=ox+at.x*cs-tw/2-6*dpr,ly=oy+at.y*cs-26*dpr;
+  ctx.fillStyle='rgba(26,13,14,.92)';ctx.fillRect(lx,ly,tw+12*dpr,19*dpr);ctx.strokeStyle='#5E0F12';ctx.lineWidth=1;ctx.strokeRect(lx+.5,ly+.5,tw+12*dpr-1,19*dpr-1);
+  ctx.fillStyle='#EBCB7A';ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillText(txt,lx+6*dpr,ly+10*dpr);}
+ draw();}
+/*ACT-END*/
 /* ---------- input ---------- */
 const ptrs=new Map();let lpT=0;
 const cellAt=(px,py)=>{const cs=CELL*S.view.s;return{x:Math.floor((px-S.view.x)/cs),y:Math.floor((py-S.view.y)/cs)};};
@@ -629,7 +757,7 @@ cv.addEventListener('pointerdown',e=>{
  clearTimeout(lpT);lpT=setTimeout(()=>{if(S.press&&!S.press.moved&&ptrs.size===1){S.press.pinged=true;revertDrag();S.pan=null;doPing(c);}},550);
  if(S.mode==='paint'&&S.gm){S.painting=true;paintCell(c);return;}
  const t=hit(c);
- if(t&&canMove(t)){S.drag={id:t.id,ox:t.x,oy:t.y,x:t.x,y:t.y,gx:c.x-t.x,gy:c.y-t.y,moved:false};}
+ if(t&&canMove(t)&&!ACT.aim){S.drag={id:t.id,ox:t.x,oy:t.y,x:t.x,y:t.y,gx:c.x-t.x,gy:c.y-t.y,moved:false};}
  else S.pan={x:e.offsetX,y:e.offsetY,vx:S.view.x,vy:S.view.y};
 });
 cv.addEventListener('pointermove',e=>{
@@ -649,18 +777,20 @@ function endPtr(e){
  if(S.pinch){if(ptrs.size<2)S.pinch=null;S.pan=null;S.press=null;return;}
  if(S.painting){S.painting=false;if(S.painted){S.painted=false;saveMeta();}return;}
  const pr=S.press;S.press=null;S.pan=null;
+ if(ACT.aim&&pr&&!pr.moved&&!pr.pinged){S.drag=null;aimClick(pr);return;}
  if(S.drag){const d=S.drag;const t=S.tokens[d.id];
-  if(!d.moved||!t){S.drag=null;if(pr&&!pr.pinged){S.sel=d.id;changed();tellHost(d.id);}return;}
+  if(!d.moved||!t){S.drag=null;if(pr&&!pr.pinged){S.sel=d.id;changed();tellHost(d.id);const ai=actChar(t);if(ai)openAct(ai);}return;}
   const ok=rangeFor(t,d.ox,d.oy)[d.y*S.meta.w+d.x]>=0&&!occupied(d.x,d.y,t.size||1,t.id);
   if((ok||S.gm&&walkable(S.meta,d.x,d.y,t.size||1)&&!occupied(d.x,d.y,t.size||1,t.id))&&(d.x!==d.ox||d.y!==d.oy)){S.drag=null;moveToken(t,d.x,d.y);}
   else{if(d.x!==d.ox||d.y!==d.oy)toast('Can\'t end there.');revertDrag();}
   return;}
- if(pr&&!pr.moved&&!pr.pinged){const t=hit(pr.cell);if(!S.gm)openFoe(t&&isFoe(t)?t:null);S.sel=t?t.id:null;if(t&&window.innerWidth<=760&&S.tab!=='token'&&!hostPanel()){S.tab='token';}changed();tellHost(S.sel);}
+ if(pr&&!pr.moved&&!pr.pinged){const t=hit(pr.cell);if(!S.gm)openFoe(t&&isFoe(t)?t:null);{const ai=actChar(t);if(ai)openAct(ai);}S.sel=t?t.id:null;if(t&&window.innerWidth<=760&&S.tab!=='token'&&!hostPanel()){S.tab='token';}changed();tellHost(S.sel);}
 }
 cv.addEventListener('pointerup',endPtr);cv.addEventListener('pointercancel',endPtr);
 cv.addEventListener('dblclick',e=>doPing(cellAt(e.offsetX,e.offsetY)));
 cv.addEventListener('wheel',e=>{e.preventDefault();zoomAt(Math.exp(-e.deltaY*.0015),e.offsetX,e.offsetY);},{passive:false});
-cv.addEventListener('contextmenu',e=>e.preventDefault());
+cv.addEventListener('contextmenu',e=>{e.preventDefault();if(ACT.aim)aimOff(true);});
+cv.addEventListener('mousemove',e=>{if(ACT.aim&&!S.pan&&!S.pinch)aimMove(e);});
 $('#zIn').onclick=()=>{const r=$('#stage').getBoundingClientRect();zoomAt(1.25,r.width/2,r.height/2);};
 $('#zOut').onclick=()=>{const r=$('#stage').getBoundingClientRect();zoomAt(.8,r.width/2,r.height/2);};
 $('#zFit').onclick=()=>fit();
@@ -668,6 +798,7 @@ $('#zMe').onclick=()=>{const t=(S.role&&S.tokens['pc-'+S.role])||S.tokens[curTur
 window.addEventListener('resize',resize);
 if(window.ResizeObserver)new ResizeObserver(()=>resize()).observe($('#stage'));
 document.addEventListener('keydown',e=>{if(e.target.matches('input,select,textarea'))return;const t=S.sel&&S.tokens[S.sel];
+ if(e.key==='Escape'&&ACT.aim){aimOff(true);return;}
  if(e.key==='Escape'){S.sel=null;S.foe=null;S.cardOn=false;changed();tellHost(null);}
  if(t&&canMove(t)&&S.meta){const k={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[e.key];if(k){e.preventDefault();const x=t.x+k[0],y=t.y+k[1];
   if(walkable(S.meta,x,y,t.size||1)&&!occupied(x,y,t.size||1,t.id))moveToken(t,x,y);}}
