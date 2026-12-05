@@ -217,6 +217,11 @@ body:not(.player) #rtm-voxfab{--rtm-fab-lift:50px}
  body.embed aside{max-height:none;border-top:0;border-left:1px solid var(--gold-dk)}
  body.embed aside.min .body{display:flex}
  body.embed .tabs .grip{display:none}}
+/* PHONE-TAP: stop iPhone Safari zooming on quick double taps (pinch-zoom still works), and on focusing small inputs */
+html{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+@media (pointer:coarse){html :where(input:not([type=checkbox],[type=radio],[type=range]),select,textarea){font-size:16px}
+ .inp,.dc-addrow .inp,#hpamt,#gq,.po input{font-size:16px}
+ button,[data-act],[role=button],[role=tab]{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}}
 </style>
 </head>
 <body>

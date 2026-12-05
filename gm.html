@@ -275,6 +275,11 @@ table.st s{color:var(--muted)}
 #lock h3{font:700 18px var(--f-display);color:var(--gold-hi);margin:0}
 #toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:#2b1214;border:1px solid var(--blood);padding:8px 14px;max-width:90%;z-index:40}
 #toast.ok{background:#16200f;border-color:var(--ok)}
+/* PHONE-TAP: stop iPhone Safari zooming on quick double taps (pinch-zoom still works), and on focusing small inputs */
+html{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+@media (pointer:coarse){html :where(input:not([type=checkbox],[type=radio],[type=range]),select,textarea){font-size:16px}
+ .inp,.dc-addrow .inp,#hpamt,#gq,.po input{font-size:16px}
+ button,[data-act],[role=button],[role=tab]{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}}
 </style>
 </head>
 <body>
