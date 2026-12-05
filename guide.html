@@ -524,10 +524,6 @@ details.mc summary{cursor:pointer;font-family:var(--f-caps);font-weight:700;lett
 .g-lead{max-width:70ch;color:var(--parch);margin:0 0 14px}
 .g-steps{margin:0;padding-left:20px;display:grid;gap:8px;max-width:72ch}
 .g-list{margin:0 0 6px;padding-left:20px;display:grid;gap:6px;max-width:78ch}
-.g-step{margin:6px 0;border:1px solid var(--gold-dk);border-radius:var(--r);padding:6px 10px}
-.g-step summary{cursor:pointer;font-family:var(--f-caps);font-weight:700;letter-spacing:.06em}
-.g-step summary .mono{color:var(--gold-hi);margin-right:6px}
-.g-step .tscroll{margin-top:8px}
 .g-subs{display:flex;flex-direction:column;gap:2px;font-size:14px}
 .g-subs small,.g-swaps small{color:var(--muted);font-size:12px}
 .g-swaps{margin-top:6px;display:grid;gap:3px;font-size:14px;color:var(--parch)}
@@ -555,8 +551,6 @@ html{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:10
  <div class="page-h"><div class="grow"><div class="eyebrow">+++ Primer for the crew +++</div><h1>Player guide</h1><p class="lede">How your 5e character becomes a member of a Rogue Trader's crew. These tables come from the same data the app uses, so they always match your sheet.</p></div></div>
  <div class="g-wrap"><nav id="toc" aria-label="Sections"></nav><div id="guide"></div></div>
 </main>
-<script src="corruption.js"></script>
-<script src="insanity.js"></script>
 <script>
 /* ===== Rogue Trader Manifest — conversion engine (pure, no DOM) ===== */
 const ABIL=['str','dex','con','int','wis','cha'];
@@ -2458,11 +2452,10 @@ T(['Tradition','Careers','Source','Risk'],[[`<b>Psyker</b>`,'Bard, Druid, Sorcer
 T(['d20','Result'],PERILS.map(p=>[`<span class="mono">${p[0]===p[1]?p[0]:p[0]+'–'+p[1]}</span>`,esc(p[2])]))+
 `<h3 class="sub-h">Power names <small class="muted">search any 5e or 40k name</small></h3><label class="f" style="max-width:360px"><span>Search</span><input id="gq" placeholder="e.g. Fireball or Warp Flame"></label><div id="gspells"></div>`));
 
-parts.push(sec('corruption','Corruption &amp; Insanity','Two tracks from 0 to 100, in ten steps of 10. Every time you cross a step, the app draws one of that step\'s ten effects at random. Nothing is fixed: two characters at the same step rarely share an effect.',
+parts.push(sec('corruption','Corruption &amp; Insanity','Two tracks from 0 to 100, in ten steps of 10. Every time you cross a step, the app draws one of that step\'s ten effects at random. Nothing is fixed, and what each step can bring is kept secret until it happens to you.',
 `<div class="g-two"><div><h3 class="sub-h">Gaining Corruption</h3>${T(['Cause','Amount'],[['Failed Perils (some results)','1d4–1d10'],['Using a Chaos relic','1 per use'],['Critical hit from a daemon or warp entity','1d4'],['A pact or act of heresy','GM, 5–10']])}</div>
 <div><h3 class="sub-h">Gaining Insanity</h3>${T(['Cause','Amount'],[['Fail a save against fear from a horror','1'],['Witness mass death or a daemon','1d4'],['Drop to 0 HP','1'],['Warp transit when the Gellar field fails','1d6']])}</div></div>`+
-`<h3 class="sub-h">How the ladders work</h3><ul class="g-list"><li>Each step (10, 20, 30 … 100) has ten possible effects. When your track crosses a step, one is drawn at random and revealed on your sheet: a burning red sigil for Corruption, a glitching purple eye for Insanity.</li><li>Effects stack: at 40 Corruption you carry four effects, one from each step.</li><li>An effect lasts only while you stay at or above its step. Cleanse or heal below it and it fades; cross that step again and a <b>different</b> effect is drawn.</li><li>Some effects change other rules. For example, the Corruption effect <i>Attention</i> means a psyker rolls the Perils of the Warp save on a d10 instead of a d20, and the sheet does this for you.</li></ul>`+
-(()=>{const L=window.RTM_LADDERS||{};const lad=(key,label)=>{const st=(L[key]||{}).steps;if(!st)return '';return `<h3 class="sub-h">${label}: what each step might bring <small class="muted">ten possibilities per step; you get one</small></h3>`+Object.keys(st).map(n=>`<details class="g-step"><summary><span class="mono">${n*10}</span> ${label} step ${n}</summary>`+T(['Effect','What it does'],st[n].map(e=>[`<b>${esc(e.n)}</b>`,esc(e.t)]))+`</details>`).join('');};return lad('corruption','Corruption')+lad('insanity','Insanity');})()+
+`<h3 class="sub-h">How the ladders work</h3><ul class="g-list"><li>Each step (10, 20, 30 … 100) has ten possible effects. When your track crosses a step, one is drawn at random and revealed on your sheet: a burning red sigil for Corruption, a glitching purple eye for Insanity.</li><li>Effects stack: at 40 Corruption you carry four effects, one from each step.</li><li>An effect lasts only while you stay at or above its step. Cleanse or heal below it and it fades; cross that step again and a <b>different</b> effect is drawn.</li><li>Some effects change other rules. The sheet applies those for you.</li></ul>`+
 `<p class="note">A long rest at a shrine with a Missionary removes 1d4 Corruption, once per adventure. A week of downtime at a safe port removes 1d6 Insanity.</p>`));
 
 parts.push(sec('armoury','Armoury','Everything you can add from the armoury on your sheet. Anything not listed comes from the GM. Effects marked "house rule" are ours, not official 5e.',
