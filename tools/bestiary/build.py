@@ -90,7 +90,7 @@ def inline(text):
     return out, (first[0] if first else None)
 
 
-USE = re.compile(r'\((Recharge [^)]*|\d+/Day[^)]*|Costs \d+ Actions?)\)', re.I)
+USE = re.compile(r'\((Recharge [^)]*|\d+/Day[^)]*|\d+/Fight|Costs \d+ Actions?)\)', re.I)
 
 
 def uses_of(name):
@@ -100,6 +100,8 @@ def uses_of(name):
     u = m.group(1)
     if u.lower().startswith('recharge'):
         return {'kind': 'recharge', 'label': u, 'max': 1}
+    if 'fight' in u.lower():
+        return {'kind': 'fight', 'label': u, 'max': int(re.match(r'(\d+)', u).group(1))}
     if 'day' in u.lower():
         return {'kind': 'day', 'label': u, 'max': int(re.match(r'(\d+)', u).group(1))}
     return None
