@@ -1,0 +1,394 @@
+# Footfall Station: the town's guards, gangs, scavengers and hunters (Session 3 prep, 2026-12-06).
+# Stats come from the Footfall prep docs (footfall-npc-stats.md, footfall-npc-sheets.md, the Session 3 cheat sheet).
+# desc and lore can be shown to players once revealed, so keep GM secrets in "tactics".
+
+@ff-claw-warden
+name: Claw Warden
+faction: footfall
+group: Claw Wardens
+type: Medium humanoid (human)
+cr: 1/2
+ac: 14 (flak armour)
+hp: 16 (3d8+3)
+speed: 30 ft.
+abil: 13 12 12 10 11 10
+skills: Athletics +3, Perception +2
+senses: passive Perception 12
+lang: Low Gothic
+src: Campaign: Footfall prep (footfall-npc-stats.md)
+desc: Footfall dock security in battered flak, with a shock maul and an autogun.
+lore: The Claw Wardens keep the docks running for whoever pays: the Dockmaster, the Ledgerers, anyone with enough Thrones. They man the toll boats on the approach picket, hang debtors in cages off the Gallows Crane and break up brawls in the Claw. Underpaid, cynical and very good at not seeing things.
+tactics: Shakedown first, fight second; they fight to subdue with shock mauls. Blow the whistle early. On the approach picket they board from a toll gunboat (the whistle does nothing out there).
+look: A tired human dock warden in scuffed grey flak armour with a dented helmet and a dock-authority armband, a humming shock maul in one hand and an autogun slung, a debt-cage key ring on the belt.
+atk Shock Maul | M +3 | 5 ft | 1d6+1 bludgeoning | The target can't take Reactions until the start of its next turn.
+atk Autogun | R +3 | 100/300 ft | 1d8+1 piercing |
+bonus Whistle (1/Fight) | 1d4 more Claw Wardens arrive in 1d4 rounds (only on the station).
+
+@ff-warden-sergeant
+name: Warden Sergeant
+faction: footfall
+group: Claw Wardens
+type: Medium humanoid (human)
+cr: 2
+ac: 16 (carapace chestplate, shield)
+hp: 45 (7d8+14)
+speed: 30 ft.
+abil: 16 12 14 10 12 11
+skills: Athletics +5, Intimidation +2, Perception +3
+senses: passive Perception 13
+lang: Low Gothic
+src: Campaign: Footfall prep (footfall-npc-stats.md)
+desc: A veteran dock warden with a cigar he never lights and a squad that does what he says.
+lore: Sergeants run the Warden squads: the toll boats, the inspection teams, the cage-hangings. Most have been on Footfall long enough to know exactly whose ship is worth leaning on and whose isn't.
+tactics: Wants money, not a war. Offers one chance to pay (about 300 Thrones) before the fight. Surrenders if alone; the squad gives up when he drops.
+look: A grizzled human warden sergeant in a carapace chestplate over grey flak, a riot shield with the dock-authority crest, a shock maul, an unlit cigar clamped in his teeth.
+act Multiattack | The sergeant makes two Shock Maul attacks.
+atk Shock Maul | M +5 | 5 ft | 1d6+3 bludgeoning | The target can't take Reactions until the start of its next turn.
+atk Lasgun | R +4 | 120/360 ft | 1d8+2 radiant |
+react Hold the Line! | When an ally within 30 feet is hit by an attack, the sergeant gives it +2 AC against that attack, possibly turning the hit into a miss.
+
+@ff-hesk-damarr
+name: Warden-Captain Hesk Damarr
+faction: footfall
+group: Claw Wardens
+type: Medium humanoid (human)
+cr: 4
+ac: 17 (carapace)
+hp: 76 (9d10+27)
+speed: 30 ft.
+abil: 16 13 16 11 13 12
+skills: Athletics +5, Insight +3, Perception +3
+senses: passive Perception 13
+lang: Low Gothic
+src: Campaign: Footfall prep (footfall-npc-sheets.md)
+desc: The commander of the Claw Wardens: scarred, tired, and only interested in who saw it.
+lore: Hesk grew up a militia kid in the Hush and joined the Wardens for regular meals. Twenty years later he runs them, paid by whoever owns the most debt on the station. "I don't care what you did. I care who saw it."
+tactics: Shows up at Heat 3+ or after a big fight, with Wardens. Gives one chance to make it go away (200 Thrones buys a blind eye). Calls Lockdown at once if attacked; fights to subdue; surrenders if alone and bloodied. Secret: he's paid to ignore Berth Null and doesn't know it's the Choir.
+look: A scarred middle-aged human warden-captain in worn carapace armour with the paint rubbed off, tired eyes, an unlit cheap cigar, a shock maul and a hellpistol, a captain's braid on one shoulder.
+act Multiattack | Hesk makes three Shock Maul attacks, or two Hellpistol attacks.
+atk Shock Maul | M +6 | 5 ft | 1d6+4 bludgeoning | The target can't take Reactions until the start of its next turn.
+atk Hellpistol | R +6 | 60/180 ft | 1d8+4 radiant |
+act Lockdown (1/Day) | Hesk seals the deck's blast doors. 1d4+2 Claw Wardens arrive at the start of the next round.
+react Parry | Hesk adds 2 to his AC against one melee attack that would hit him.
+
+@ff-militiaman
+name: Deck Militiaman
+faction: footfall
+group: Deck Militia
+type: Medium humanoid (human)
+cr: 1/8
+ac: 12 (flak vest)
+hp: 11 (2d8+2)
+speed: 30 ft.
+abil: 11 12 12 10 10 10
+senses: passive Perception 10
+lang: Low Gothic
+src: Campaign: Footfall Session 3 cheat sheet
+desc: An armed local defending their own corridor of the station.
+lore: Every district of Footfall has its Deck Militia: dockhands, cooks and hab-workers with an autogun and an armband, guarding their own corridors because nobody else will. Brave in a crowd, gone when the crowd thins.
+tactics: Fight in groups; the squad flees when half are down.
+look: A wiry human station local in a patched flak vest over work clothes, a district armband, an old autogun held a little too tightly, a scarf over the face.
+trait Safety in Numbers | The militiaman has Advantage on attack rolls while two or more allies are within 10 feet of it.
+trait Morale | When half of the squad is down, the rest flee.
+atk Autogun | R +3 | 100/300 ft | 1d8+1 piercing |
+atk Knife | M +3 | 5 ft | 1d4+1 piercing |
+
+@ff-militia-sharpshooter
+name: Militia Sharpshooter
+faction: footfall
+group: Deck Militia
+type: Medium humanoid (human)
+cr: 1
+ac: 13 (flak cloak)
+hp: 22 (4d8+4)
+speed: 30 ft.
+abil: 10 16 12 10 13 10
+skills: Perception +3, Stealth +5
+senses: passive Perception 13
+lang: Low Gothic
+src: Campaign: Footfall Session 3 cheat sheet
+desc: A militia marksman on the catwalks with a long-las.
+lore: The best shot in each district's militia gets the long-las and a perch on the cranes or catwalks. On Footfall, high ground is everywhere and so are they.
+tactics: Stay on a catwalk or crane with half cover; aim, then shoot.
+look: A lean human militia sniper in a grey flak cloak and hood, lying on a rusted catwalk with a long-las rifle, a monocular scope over one eye.
+trait Perch | On catwalks, cranes and ledges the sharpshooter has Half Cover.
+atk Long-las | R +5 | 150/600 ft | 1d10+3 radiant |
+bonus Aim | If the sharpshooter hasn't moved this turn, its next Long-las attack has Advantage and deals an extra {1d6 radiant}.
+
+@ff-militia-captain
+name: Militia Watch-Captain
+faction: footfall
+group: Deck Militia
+type: Medium humanoid (human)
+cr: 2
+ac: 15 (flak, shield)
+hp: 39 (6d8+12)
+speed: 30 ft.
+abil: 14 12 14 10 12 13
+skills: Athletics +4, Perception +3
+senses: passive Perception 13
+lang: Low Gothic
+src: Campaign: Footfall Session 3 cheat sheet
+desc: The leader of a district's militia, with an old power sword and a loud voice.
+lore: Watch-captains are elected, appointed or simply the person with the power sword. They know everyone in their corridors by name.
+tactics: Rallies the militia and holds a choke point.
+look: A stocky human militia watch-captain in flak armour with a round shield, an old flickering power sword, a whistle on a chain, a district banner on the back.
+act Multiattack | The watch-captain makes two Power Sword attacks.
+atk Power Sword | M +4 | 5 ft | 1d8+2 slashing + 1d4 lightning |
+atk Lasgun | R +4 | 120/360 ft | 1d8+2 radiant |
+bonus Rally (1/Day) | Each militia ally within 30 feet gains 5 Temporary Hit Points and stops being Frightened.
+
+@ff-vell-soldier
+name: Vell Family Soldier
+faction: footfall
+group: Vell Family & Thugs
+type: Medium humanoid (human)
+cr: 1
+ac: 13 (mesh armour)
+hp: 27 (5d8+5)
+speed: 30 ft.
+abil: 13 14 12 10 11 11
+skills: Intimidation +2, Perception +2
+senses: passive Perception 12
+lang: Low Gothic
+src: Campaign: Footfall prep (footfall-npc-stats.md)
+desc: A sharp-suited soldier of the Vell family, the crime syndicate that owns the Spine.
+lore: Don Lucan Vell's soldiers stand on every corner of the Spine in good suits and never buy anything. They collect, they protect, and they remember faces.
+tactics: Fight in pairs, flank, and fall back to a capo. Brave while Don Vell or a capo can see them.
+look: A human mob soldier in a sharp dark suit over mesh armour, slicked hair, a combat knife in one hand and a stub pistol in the other, a family signet ring.
+trait Family | The soldier has Advantage on saving throws against being Frightened while Don Vell or a Vell capo can see it.
+act Multiattack | The soldier makes two attacks, using Combat Knife or Stub Pistol in any combination.
+atk Combat Knife | M +4 | 5 ft | 1d4+2 piercing |
+atk Stub Pistol | R +4 | 50/150 ft | 1d6+2 piercing |
+
+@ff-vell-capo
+name: Vell Capo
+faction: footfall
+group: Vell Family & Thugs
+type: Medium humanoid (human)
+cr: 3
+ac: 15 (armoured coat)
+hp: 58 (9d8+18)
+speed: 30 ft.
+abil: 16 14 14 11 12 14
+skills: Intimidation +4, Insight +3
+senses: passive Perception 11
+lang: Low Gothic
+src: Campaign: Footfall prep (footfall-npc-stats.md)
+desc: One of Don Vell's lieutenants, with a chainsword under a very good coat.
+lore: The capos run the Vell family's rackets on the Spine: gambling, protection, smuggling. Polite right up until they aren't.
+tactics: Stays behind soldiers, uses "Take him!" on the best-placed ally.
+look: A broad human mob lieutenant in an expensive armoured long coat and waistcoat, gold rings, a revving chainsword in one hand and a laspistol in the other.
+act Multiattack | The capo makes two Chainsword attacks.
+atk Chainsword | M +5 | 5 ft | 1d8+3 slashing | On a critical hit, the target takes an extra {1d6 slashing}.
+atk Laspistol | R +5 | 60/180 ft | 1d6+3 radiant |
+react Take Him! (1/Round) | When an ally within 30 feet makes an attack roll or saving throw, the capo adds 1d4 to it.
+
+@ff-spine-knuckle
+name: Spine Knuckle
+faction: footfall
+group: Vell Family & Thugs
+type: Medium humanoid (human)
+cr: 1/2
+ac: 12 (leathers)
+hp: 22 (4d8+4)
+speed: 30 ft.
+abil: 15 12 12 8 10 10
+skills: Athletics +4, Intimidation +2
+senses: passive Perception 10
+lang: Low Gothic
+src: Campaign: Footfall Session 3 cheat sheet
+desc: A bar thug from the Spine with brass knuckles and a bottle.
+lore: Every bar on the Spine has a few of these: bouncers, debt-breakers, people who start fights for money.
+tactics: Starts with a dirty trick, then punches.
+look: A thick-necked human bar thug in a leather vest with gang tattoos, brass knuckle-dusters on both fists, a broken amasec bottle in one hand.
+act Multiattack | The knuckle makes two Knuckleduster attacks.
+atk Knuckleduster | M +4 | 5 ft | 1d4+2 bludgeoning |
+atk Bottle | M +4 | 5 ft | 1d4+2 slashing | The target has Disadvantage on its next attack roll.
+bonus Dirty Trick (1/Fight) | The knuckle shoves or grapples a creature within 5 feet.
+
+@ff-black-brotherhood
+name: Black Brotherhood Enforcer
+faction: footfall
+group: Vell Family & Thugs
+type: Medium humanoid (human)
+cr: 2
+ac: 14 (mesh armour)
+hp: 45 (7d8+14)
+speed: 30 ft.
+abil: 16 12 14 10 11 12
+skills: Athletics +5, Intimidation +3
+senses: passive Perception 10
+lang: Low Gothic
+src: Campaign: Footfall Session 3 cheat sheet
+desc: Hired muscle from the Black Brotherhood, the gang everyone on Footfall rents.
+lore: The Black Brotherhood sell violence by the hour. Chain-axes, shotguns and a reputation that does half the work.
+tactics: Charges the nearest threat; uses reputation to scare the weak.
+look: A hulking human gang enforcer in black mesh armour and a skull-painted face, a chain-axe in one hand and a sawn-off shotgun in the other.
+trait Brutal Reputation | The first time the enforcer hits a creature, it makes a DC 12 Wisdom save or has the Frightened condition until the end of its next turn.
+act Multiattack | The enforcer makes two Chain-axe attacks.
+atk Chain-axe | M +5 | 5 ft | 1d8+3 slashing |
+atk Shotgun | R +4 | 30/60 ft | 2d6 piercing | Advantage on the attack if the target is within 15 feet.
+
+@ff-rustcrow
+name: Rustcrow Scavenger
+faction: footfall
+group: Rustcrows
+type: Medium humanoid (human)
+cr: 1
+ac: 13 (patched void-suit)
+hp: 22 (4d8+4)
+speed: 30 ft.
+abil: 13 14 12 10 10 10
+skills: Athletics +3, Acrobatics +4
+senses: passive Perception 10
+lang: Low Gothic, ship cant
+src: Campaign: Footfall prep (footfall-npc-sheets.md, Q5)
+desc: A wreck-stripper of the Rustcrows, Crowmother Nix's salvage crew.
+lore: The Rustcrows strip wrecks around the Maw: four ex-Navy ratings and their captain, and whoever else needs a share. "Salvage law is: whoever's still breathing." They aren't fussy about whether a ship is dead before they start.
+tactics: Board through the cargo hold, grab anything loose (including tied-up prisoners) and run. Surrender at a quarter HP if outnumbered. GM: Factor Strand pays them.
+look: A human void scavenger in a patched void-suit sewn with a dozen different ship crests, crow feathers tied to the helmet, a cutlass and an autopistol, a cutting torch on the belt.
+act Multiattack | The scavenger makes two Cutlass attacks.
+atk Cutlass | M +4 | 5 ft | 1d6+2 slashing |
+atk Autopistol | R +4 | 60/180 ft | 1d6+2 piercing |
+bonus Salvage Grab | The scavenger takes one unattended object within 5 feet, or cuts a bound prisoner free.
+
+@ff-rustcrow-bosun
+name: Bosun Krell
+faction: footfall
+group: Rustcrows
+type: Medium humanoid (human)
+cr: 3
+ac: 15 (armoured void-suit)
+hp: 58 (9d8+18)
+speed: 30 ft.
+abil: 16 14 14 10 11 12
+skills: Athletics +5, Intimidation +3
+senses: passive Perception 10
+lang: Low Gothic, ship cant
+src: Campaign: Session 3 prep (picket ambush)
+desc: The Rustcrows' first mate, who leads the boarding parties.
+lore: Shaved head, a crow skull on a chain, whistles through missing teeth. Krell has cut his way into more hulls than anyone on Footfall. "Nothing personal. It's law."
+tactics: First through the boarding tube; Tube Rush brings the crew in behind him. When he drops, Nix calls the raid off.
+look: A shaved-headed human pirate bosun in a heavy armoured void-suit, a crow skull hanging on a chain, missing teeth, a huge boarding cutter axe and a combat shotgun.
+act Multiattack | Krell makes two Boarding Cutter attacks or two Combat Shotgun attacks.
+atk Boarding Cutter | M +5 | 5 ft | 1d10+3 slashing | On a critical hit, the target's armour is torn: -1 AC until repaired.
+atk Combat Shotgun | R +4 | 30/60 ft | 2d6+2 piercing | Advantage on the attack if the target is within 10 feet.
+act Tube Rush (Recharge 5-6) | Krell moves up to 30 feet, and each Rustcrow within 30 feet can use its Reaction to move up to half its Speed.
+
+@ff-crowmother-nix
+name: Crowmother Nix
+faction: footfall
+group: Rustcrows
+type: Medium humanoid (human)
+cr: 6
+ac: 17 (void-suit)
+hp: 84 (13d8+26)
+speed: 30 ft.
+abil: 10 18 14 12 11 15
+skills: Acrobatics +7, Perception +3, Persuasion +5
+senses: passive Perception 13
+lang: Low Gothic, ship cant
+src: Campaign: Footfall prep (footfall-npc-sheets.md)
+desc: Captain of the Rustcrows, crow feathers in her hair and honest about being dishonest.
+lore: Nix has stripped wrecks around the Maw for twenty years. Lean, mocking and pragmatic, her void-suit is patched with the crests of ships she's picked clean. She'll deal with anyone, and she always says so up front.
+tactics: Prefers to talk on the vox from her barge. Can be talked down (Persuasion DC 15 or 300-500 Thrones) and admits Strand hired her. Surrenders at half HP. A hireable salvage crew later.
+look: A lean human woman pirate captain with crow feathers braided into her dark hair, a void-suit patched with a dozen ship crests, a cutlass and a laspistol, a knowing smirk.
+act Multiattack | Nix makes three Cutlass attacks or two Laspistol attacks.
+atk Cutlass | M +7 | 5 ft | 1d8+4 slashing |
+atk Laspistol | R +7 | 60/180 ft | 1d6+4 radiant |
+bonus Rally (1/Day) | Each ally within 30 feet gains 10 Temporary Hit Points.
+react Parry | Nix adds 3 to her AC against one melee attack that would hit her.
+
+@ff-ledgerer-collector
+name: Ledgerer Collector
+faction: footfall
+group: Hunters & Notables
+type: Medium humanoid (human)
+cr: 4
+ac: 16 (carapace)
+hp: 75 (10d8+30)
+speed: 30 ft.
+abil: 16 14 16 12 13 10
+skills: Athletics +5, Investigation +3, Survival +3
+senses: passive Perception 11
+lang: Low Gothic
+src: Campaign: Footfall prep (footfall-npc-stats.md)
+desc: A polite bounty hunter of the Ledgerers' Guild, here to collect.
+lore: When a debt goes very bad, the Ledgerers send a Collector. They are polite, they always say the date, and they would rather bring you in alive, because the living can still pay.
+tactics: Arrives at Heat 4. Grav-net the most dangerous target, then shock maul. Won't kill if a capture pays better.
+look: A calm human bounty hunter in grey carapace armour and a long coat with a Ledgerer seal, a grav-net launcher on the forearm, a shock maul and a hellgun, a ledger on a chain.
+trait The Contract | The Collector always knows which deck its target is on and has Advantage on checks to track it.
+act Multiattack | The Collector makes two Shock Maul attacks or two Hellgun attacks.
+atk Shock Maul | M +6 | 5 ft | 1d6+4 bludgeoning | The target can't take Reactions until the start of its next turn.
+atk Hellgun | R +6 | 120/360 ft | 1d10+3 radiant |
+act Grav-net (Recharge 5-6) | Ranged attack, +6 to hit, range 15 feet. On a hit, the target has the Restrained condition (escape DC 14 Strength).
+
+@ff-deathcult-assassin
+name: Death-Cult Assassin
+faction: footfall
+group: Hunters & Notables
+type: Medium humanoid (human)
+cr: 5
+ac: 15 (bodyglove)
+hp: 78 (12d8+24)
+speed: 40 ft.
+abil: 12 18 14 11 13 10
+saves: Dex +7, Wis +4
+skills: Acrobatics +7, Stealth +7
+senses: passive Perception 11
+lang: Low Gothic
+src: Campaign: Footfall prep (footfall-npc-stats.md)
+desc: A silent blade-dancer who kills for the Emperor, or for whoever is paying this week.
+lore: Footfall's death-cults sell their blades quietly. Nobody ever admits to sending one.
+tactics: Arrives 1-2 days after Heat 4 if the Vell family was insulted. Strikes first from darkness.
+look: A lithe human death-cult assassin in a skin-tight black bodyglove and a blank mask, two curved poisoned combat blades, ritual scars across bare arms.
+trait Ambush | The assassin has Advantage on attack rolls against any creature that hasn't taken a turn yet in the combat, and its first hit deals an extra {2d6 piercing}.
+act Multiattack | The assassin makes two Combat Blade attacks.
+atk Combat Blade | M +7 | 5 ft | 1d6+4 slashing + 2d6 poison |
+bonus Vanish | The assassin takes the Hide action in Dim Light or Darkness.
+
+@ff-ironjaw
+name: Dockmaster Ironjaw
+faction: footfall
+group: Hunters & Notables
+type: Medium humanoid (human)
+cr: 3
+ac: 15 (flak coat, carapace)
+hp: 65 (10d8+20)
+speed: 30 ft.
+abil: 16 12 14 12 13 11
+skills: Athletics +5, Intimidation +2, Perception +3
+senses: passive Perception 13
+lang: Low Gothic
+src: Campaign: Footfall prep (footfall-npc-sheets.md)
+desc: The Dockmaster of the Claw: steel jaw, oil-black coveralls, hydraulic wrench.
+lore: Mabrenn "Ironjaw" was a Navy deck officer whose ship was lost in the Maw; she came back alone in a lifeboat, minus her jaw. She has run the Claw for twenty years. Blunt, fair, and she hates waste.
+tactics: The party's best straight-dealing ally. If attacked, every dock-worker in sight joins her (4 dockhands + 2 Claw Wardens) and Heat +3. Secret: her son's ship was last seen near the "singing in the void".
+look: A broad human woman in her fifties in oil-black coveralls and a flak coat, a riveted steel jaw, chewing a bolt, a huge hydraulic wrench over one shoulder.
+act Multiattack | Ironjaw makes two Hydraulic Wrench attacks.
+atk Hydraulic Wrench | M +5 | 5 ft | 1d10+3 bludgeoning |
+atk Stub Revolver | R +3 | 50/150 ft | 1d8+1 piercing |
+atk Steel Jaw | M +5 | 5 ft | 1d6+3 piercing | Only against a creature Ironjaw is grappling.
+bonus Second Wind (1/Day) | Ironjaw regains {1d10+5} Hit Points.
+
+@ff-hush-mutant
+name: Hush Mutant
+faction: footfall
+group: The Hush
+type: Medium humanoid (mutant)
+cr: 1/2
+ac: 11
+hp: 22 (4d8+4)
+speed: 30 ft.
+abil: 13 12 12 7 10 6
+senses: darkvision 60 ft., passive Perception 10
+lang: Low Gothic (broken)
+src: Campaign: Footfall prep (footfall-npc-stats.md)
+desc: A twisted scavenger from the dark lower decks of Footfall.
+lore: The Hush is where Footfall's lights died. The people who live down there don't come up much, and they don't like visitors.
+tactics: Ambush from the dark; avoid bright light.
+look: A hunched human mutant scavenger with grey skin, oversized eyes, claw-like overgrown nails, wrapped in damp rags, crouching in the dark of a flooded corridor.
+trait Light Sensitivity | While in Bright Light, the mutant has Disadvantage on attack rolls.
+act Multiattack | The mutant makes two Claws attacks. A creature hit by both in one turn takes {1d4 slashing} at the start of its next turn.
+atk Claws | M +3 | 5 ft | 1d6+1 slashing |

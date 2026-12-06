@@ -229,3 +229,23 @@ act Multiattack | The bloodletter makes two Hellblade attacks and one Horns atta
 atk Hellblade | M +6 | 5 ft | 1d6+3 slashing |
 atk Horns | M +6 | 5 ft | 2d6+3 piercing |
 atk Hellfire | R +5 | 150 ft | 3d6 fire | The target catches fire and takes {1d6 fire} damage at the start of each of its turns until it or someone within 5 feet uses an action to put out the flames.
+
+@choir-dask
+name: Helmsman Dask
+faction: choir
+group: The Faithful
+type: Medium humanoid (human)
+cr: 1/8
+ac: 12 (crew fatigues)
+hp: 9 (2d8)
+speed: 30 ft.
+abil: 11 12 10 10 9 10
+skills: Deception +2
+senses: passive Perception 9
+lang: Low Gothic
+src: Campaign: Beyond the Maw (the Reckoner's Due's helmsman, the party's prisoner)
+desc: The Reckoner's Due's helmsman, who hummed three notes and sabotaged the drive.
+lore: Gaunt, bruised, lips moving silently. He hums the same three notes as the cultists of the Penitent Fortune when he thinks nobody is listening.
+tactics: If freed in a fight he runs for the nearest way off the ship. GM: turned by the Choir on an earlier Footfall stop; knows the singing room and the Berth Null shuttle schedule.
+look: A gaunt, bruised human starship helmsman in a torn pilot's jacket, duct tape still stuck to his wrists, eyes glazed, lips mid-hum, a three-note symbol scratched on his boot.
+atk Improvised Shiv | M +3 | 5 ft | 1d4+1 piercing |

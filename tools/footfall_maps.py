@@ -121,6 +121,7 @@ TAGS = {
     'claw': 'docks dock berth ship ironjaw salvage press-gang crane hangar',
     'ledger': 'bank debt auditor venn ledgerers vault collection',
     'hush': 'lower decks dark sewer smugglers mutants choir cell cult sump',
+    'picket': 'picket toll ambush boarding ship corvette reckoner dues pirates rustcrows krell nix orks rusty fangz wardens shakedown void session 3',
 }
 
 
@@ -532,6 +533,39 @@ def hush():
     m.fill(24, 18, 30, 20, 'h')  # sump
     m.pts('c', (23, 16), (31, 16), (27, 23))
     m.start = (5, 2); m.foe = (27, 15)
+    return m
+
+
+# ---------------------------------------------------------------- APPROACH (Session 3)
+@reg
+def picket():
+    m = M('picket', "Picket ambush: boarding the Reckoner's Due", 43, 22,
+          "The party's corvette at the Footfall picket, with an enemy craft clamped alongside. Boarders come in through the airlock (gangway or Ork ram) and the cargo-hold boarding tube. The enemy deck starts hidden. Plasma leak in the engine room (hazard); Dask's chair is in the cargo hold.")
+    m.box(1, 7, 7, 14); m.room('Bridge', 2, 8, 6, 13)
+    m.box(7, 9, 28, 12); m.room('Main corridor', 8, 10, 27, 11)
+    m.box(8, 2, 17, 9); m.room('Crew quarters', 9, 3, 16, 8)
+    m.box(17, 2, 24, 9); m.room('Galley & armoury', 18, 3, 23, 8)
+    m.box(24, 2, 28, 9); m.room('Airlock', 25, 3, 27, 8)
+    m.box(8, 12, 18, 20); m.room('Engine room', 9, 13, 17, 19)
+    m.box(18, 12, 28, 20); m.room('Cargo hold', 19, 13, 27, 19)
+    m.pts('+', (7, 10), (7, 11), (12, 9), (20, 9), (26, 9), (13, 12), (23, 12), (28, 5))
+    m.pts('c', (3, 9), (3, 12), (5, 9), (5, 12))  # bridge consoles
+    m.pts('c', (10, 4), (10, 7), (14, 4), (14, 7))  # bunks
+    m.fill(19, 4, 20, 5, 'c'); m.pts('c', (22, 7), (23, 7))  # galley table, gun rack
+    m.fill(13, 15, 15, 17, '#')  # drive housing
+    m.fill(10, 14, 11, 15, 'h'); m.pts('h', (16, 18), (17, 18))  # plasma leaks (Dask's cut lines)
+    m.pts('d', (9, 18), (10, 18), (11, 18))  # loose cables
+    m.fill(20, 14, 21, 15, 'c'); m.fill(25, 14, 26, 15, 'c'); m.fill(20, 18, 21, 19, 'c')  # cargo crates
+    m.pts('c', (23, 16))  # Dask's chair
+    m.put(28, 16, '.')  # hull cut by the boarding tube
+    m.fill(29, 16, 31, 16, 'd'); m.room('Boarding tube', 29, 16, 31, 16)
+    m.fill(29, 5, 31, 5, '.'); m.room('Gangway / ram', 29, 5, 31, 5)
+    m.box(32, 2, 41, 20); m.room('Enemy deck', 33, 3, 40, 19, on=False)
+    m.pts('.', (32, 5), (32, 16))
+    for (x, y) in ((34, 7), (38, 7), (34, 12), (38, 12), (36, 17)):
+        m.fill(x, y, x + 1, y + 1, 'c')
+    m.fill(37, 3, 40, 4, '#')  # enemy cockpit bulkhead
+    m.start = (4, 10); m.foe = (36, 10)
     return m
 
 
