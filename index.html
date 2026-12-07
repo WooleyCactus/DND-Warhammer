@@ -231,6 +231,8 @@ textarea{min-height:90px;resize:vertical;line-height:1.4}
 .feat .l{font-family:var(--f-mono);font-size:12px;color:var(--gold-dk);padding-top:2px}
 .feat small{color:var(--muted);font-size:13px}
 .feat.subc b{color:var(--gold-hi);font-family:var(--f-caps);letter-spacing:.04em}
+.feat .ftx{font-size:14px;line-height:1.45;margin-top:3px;color:var(--ink,inherit)}
+.feat.subf b{color:var(--gold-hi)}
 .trait{padding:7px 0;border-bottom:1px solid var(--line)}
 .trait b{font-weight:700;color:var(--parch)}
 .prose{white-space:pre-wrap;font-size:15px;margin:0;max-width:70ch;color:var(--ink)}
@@ -1380,8 +1382,9 @@ function derive(ch){
  const trad=cast.primaryTrad||'psyker';
  const spells=s.spells.map(n=>{const sp=SPELLS[N(n)];const r=spell40k(sp?sp.name:n,trad);return {src:sp?sp.name:n,lvl:sp?sp.lvl:null,school:sp?SCHOOL[sp.school]:null,...r,perils:trad==='psyker'&&!!sp&&sp.lvl>0};})
   .sort((a,b)=>(a.lvl??99)-(b.lvl??99)||a.name40k.localeCompare(b.name40k));
- const feats=[];careers.forEach(c=>{CLASSES[c.cls].feats.forEach(f=>{if(f[0]<=c.level)feats.push({cls:c.name,lvl:f[0],from:f[1],to:f[1]==='Spellcasting'?(TRAD[cast.list.find(x=>x.cls===c.cls)?.trad||CLASSES[c.cls].trad]?.power||f[2]):f[2]});});
-  if(c.sub)feats.push({cls:c.name,lvl:c.cls==='cleric'||c.cls==='sorcerer'||c.cls==='warlock'?1:c.cls==='druid'||c.cls==='wizard'?2:3,from:c.sub,to:c.sub40,sub:true});});
+ const feats=[];careers.forEach(c=>{CLASSES[c.cls].feats.forEach(f=>{if(f[0]<=c.level)feats.push({cls:c.name,lvl:f[0],from:f[1],to:f[1]==='Spellcasting'?(TRAD[cast.list.find(x=>x.cls===c.cls)?.trad||CLASSES[c.cls].trad]?.power||f[2]):f[2],text:typeof featText==='function'?featText(c.cls,f[1]):''});});
+  if(c.sub){const sl=c.cls==='cleric'||c.cls==='sorcerer'||c.cls==='warlock'?1:c.cls==='druid'||c.cls==='wizard'?2:3;feats.push({cls:c.name,lvl:sl,from:c.sub,to:c.sub40,sub:true,text:typeof subDesc==='function'?subDesc(c.sub):''});
+   ((typeof SUBFEATS!=='undefined'&&SUBFEATS[c.sub])||[]).forEach(f=>{if(f[0]<=c.level)feats.push({cls:c.name,lvl:f[0],from:f[1],to:f[2],text:f[3],subf:true});});}});
  feats.sort((a,b)=>a.cls.localeCompare(b.cls)||a.lvl-b.lvl);
  const bg40=bgFor(s.background);
  const log=[];
@@ -2172,6 +2175,119 @@ const SUBDESC={
  'School of Abjuration':'Ward that absorbs damage; counter-powers.','School of Conjuration':'Summons and short-range teleports.','School of Divination':'Portent: replace rolls with foreseen ones.','School of Enchantment':'Mind control and charm.','School of Evocation':'Shapes blasts to spare allies; empowered damage.','School of Illusion':'Malleable, partly real illusions.','School of Necromancy':'Raises stronger undead servants; drains life.','School of Transmutation':'Transmuter\'s stone and shape-changing.','Bladesinging':'Aeldari blade-dancer with speed and defence.','War Magic':'Battle psyker who deflects attacks and powers.','Order of Scribes':'Lexmechanic with an awakened data-grimoire.','Chronurgy':'Manipulates time and initiative.','Graviturgy':'Manipulates gravity and weight.','Abjurer':'Ward that absorbs damage; counter-powers.','Diviner':'Portent: replace rolls with foreseen ones.','Evoker':'Shapes blasts to spare allies; empowered damage.','Illusionist':'Malleable, partly real illusions.'
 };
 function subDesc(name){return SUBDESC[name]||'';}
+/* ===== Class & subclass feature rules text (short summaries in our own words) for the Features tab ===== */
+const FEATURE_TEXT={
+ 'Spellcasting':'You cast powers using your casting characteristic. Your powers, slots, save DC and attack bonus are on the Powers tab.',
+ 'Magical Tinkering':'Imbue a Tiny object with a minor effect: light, a recorded message, a smell or a sound.',
+ 'Infuse Item':'On a long rest, infuse a few items with machine blessings (the infusions you know).',
+ 'The Right Tool for the Job':'Spend an hour to fabricate one set of artisan\'s tools.',
+ 'Tool Expertise':'Double your proficiency bonus on checks with tools you are proficient with.',
+ 'Flash of Genius':'Reaction: add your Int modifier to a check or save you or an ally within 30 ft makes. Int mod times per long rest.',
+ 'Rage':'Bonus action, not in heavy armour: bonus melee damage on Str attacks, resistance to bludgeoning, piercing and slashing, advantage on Str checks and saves. Lasts up to 10 minutes; ends early if you don\'t attack or take damage. Limited uses per long rest.',
+ 'barbarian:Unarmored Defense':'With no armour, AC = 10 + Dex + Con. You can still use a shield.',
+ 'monk:Unarmored Defense':'With no armour or shield, AC = 10 + Dex + Wis.',
+ 'Reckless Attack':'On your first attack of a turn, gain advantage on Str melee attacks this turn; attacks against you have advantage until your next turn.',
+ 'Danger Sense':'Advantage on Dex saves against effects you can see, unless you are incapacitated.',
+ 'Extra Attack':'When you take the Attack action, you attack twice.',
+ 'Fast Movement':'+10 ft speed when not wearing heavy armour.',
+ 'Feral Instinct':'Advantage on initiative rolls.',
+ 'Brutal Critical':'Roll one extra weapon damage die on a critical hit.',
+ 'Relentless Rage':'If you drop to 0 HP while raging, make a Con save (DC 10, +5 each use) to stay at 1 HP instead.',
+ 'Persistent Rage':'Your rage only ends early if you choose to end it or fall unconscious.',
+ 'Indomitable Might':'If a Str check total is lower than your Str score, use the score instead.',
+ 'Primal Champion':'Str and Con increase by 4 (max 24).',
+ 'Bardic Inspiration':'Bonus action: give an ally within 60 ft an inspiration die (d6, d8 at 5, d10 at 10). They add it to one ability check, attack or save. Cha mod uses per long rest.',
+ 'Jack of All Trades':'Add half your proficiency bonus to any ability check you are not proficient in.',
+ 'Song of Rest':'Allies who spend Hit Dice during a short rest with you regain an extra d6 HP.',
+ 'bard:Expertise':'Pick two proficient skills: double your proficiency bonus with them.',
+ 'rogue:Expertise':'Pick two proficient skills: double your proficiency bonus with them. Two more at level 6.',
+ 'Font of Inspiration':'Your inspiration uses come back on a short rest as well as a long rest.',
+ 'Countercharm':'Action: until the end of your next turn, you and allies within 30 ft have advantage on saves against being frightened or charmed.',
+ 'Magical Secrets':'Learn two powers from any class list; they count as bard powers.',
+ 'Superior Inspiration':'If you have no inspiration uses left when you roll initiative, you regain one.',
+ 'Divine Domain':'Your calling grants domain powers that are always prepared, plus extra features.',
+ 'Channel Divinity':'Draw on the Emperor\'s power for a set effect (Turn Undead or your domain option). Uses recharge on a short rest.',
+ 'Turn Undead':'Channel Divinity: undead within 30 ft that fail a Wis save flee from you for 1 minute.',
+ 'Destroy Undead':'Low-rank undead that fail against your Turn Undead are destroyed outright.',
+ 'Divine Intervention':'Call on the Emperor for aid. Roll d100; if it is at or under your cleric level, the GM decides how He answers.',
+ 'Divine Intervention Improvement':'Your call for divine aid always succeeds.',
+ 'Druidic':'You know the secret language of shamans and can leave hidden messages.',
+ 'Wild Shape':'Action: take the shape of a beast you have seen. Uses recharge on a short rest.',
+ 'Timeless Body':'You age far more slowly.',
+ 'Beast Spells':'You can cast many powers while in beast form.',
+ 'Archdruid':'Unlimited beast forms.',
+ 'Fighting Style':'Pick a combat doctrine (see Feats & doctrine above).',
+ 'Second Wind':'Bonus action: regain 1d10 + fighter level HP. Uses recharge on a short rest.',
+ 'Action Surge':'Once per short rest, take one additional action on your turn.',
+ 'Indomitable':'Reroll a failed saving throw. Uses recharge on a long rest.',
+ 'Extra Attack (2)':'When you take the Attack action, you attack three times.',
+ 'Extra Attack (3)':'When you take the Attack action, you attack four times.',
+ 'Martial Arts':'Use Dex for unarmed and monk weapons, roll the martial arts die for damage, and make an unarmed strike as a bonus action after attacking.',
+ 'Ki':'You have Focus points equal to your monk level, spent on Flurry of Blows, Patient Defence and Step of the Wind. Recharge on a short rest.',
+ 'Unarmored Movement':'+10 ft speed while unarmoured (more at higher levels).',
+ 'Deflect Missiles':'Reaction: reduce damage from a ranged attack; spend Focus to throw it back.',
+ 'Slow Fall':'Reaction: reduce falling damage by 5 x monk level.',
+ 'Stunning Strike':'On a melee hit, spend 1 Focus: the target makes a Con save or is stunned until your next turn.',
+ 'Ki-Empowered Strikes':'Your unarmed strikes count as magical and can deal force damage.',
+ 'Evasion':'On a Dex save for half damage, take none on a success and half on a failure.',
+ 'Stillness of Mind':'Action: end one effect on yourself that charms or frightens you.',
+ 'Purity of Body':'Immune to disease and poison.',
+ 'Tongue of the Sun and Moon':'You understand all spoken languages and can be understood by anyone.',
+ 'Diamond Soul':'Proficient in all saves; spend 1 Focus to reroll a failed save.',
+ 'Empty Body':'Spend Focus to turn invisible and resist all damage but force.',
+ 'Perfect Self':'Regain Focus when you roll initiative with little left.',
+ 'Divine Sense':'Sense celestials, fiends and undead within 60 ft for a moment.',
+ 'Lay on Hands':'Touch: heal from a pool of 5 x paladin level HP, or spend 5 to cure a poison. Refills on a long rest.',
+ 'Divine Smite':'When you hit with a melee weapon, spend a power slot: +2d8 radiant damage (+1d8 per slot level above 1st, +1d8 vs undead and fiends).',
+ 'Divine Health':'Immune to disease.',
+ 'Sacred Oath':'Swear your vow; it grants oath powers and Channel Divinity options.',
+ 'Aura of Protection':'You and allies within 10 ft add your Cha modifier to saving throws while you are conscious.',
+ 'Aura of Courage':'You and allies within 10 ft can\'t be frightened while you are conscious.',
+ 'Improved Divine Smite':'Every melee weapon hit deals +1d8 radiant damage.',
+ 'Cleansing Touch':'Action: end one power on yourself or a willing creature. Cha mod uses per long rest.',
+ 'Favored Enemy':'Your chosen foes: Hunter\'s Mark is always prepared and you can cast it free a few times per long rest.',
+ 'Natural Explorer':'You travel and track expertly in favoured terrain and are hard to get lost.',
+ 'Primeval Awareness':'Spend a power slot to sense certain creature types nearby.',
+ 'Land\'s Stride':'Non-magical difficult terrain costs no extra movement.',
+ 'Hide in Plain Sight':'Camouflage yourself for +10 to Stealth while you stay still.',
+ 'Vanish':'Hide as a bonus action; you can\'t be tracked by non-magical means.',
+ 'Feral Senses':'Sense invisible creatures nearby; no disadvantage attacking them.',
+ 'Foe Slayer':'Once per turn add your Wis modifier to an attack or damage roll against a favoured enemy.',
+ 'Sneak Attack':'Once per turn, deal extra damage when you hit with a finesse or ranged weapon if you have advantage or an ally is next to the target.',
+ 'Thieves\' Cant':'You know the hive-gangs\' secret slang and signs.',
+ 'Cunning Action':'Bonus action: Dash, Disengage or Hide.',
+ 'Uncanny Dodge':'Reaction: halve the damage of an attack that hits you from a foe you can see.',
+ 'Reliable Talent':'Treat any d20 roll of 9 or lower as a 10 on proficient checks.',
+ 'Blindsense':'Sense hidden or invisible creatures within 10 ft if you can hear.',
+ 'Slippery Mind':'Proficient in Wis and Cha saves.',
+ 'Elusive':'No attack roll has advantage against you while you aren\'t incapacitated.',
+ 'Stroke of Luck':'Turn a miss into a hit, or a failed check into a 20, once per short rest.',
+ 'Sorcerous Origin':'Your psychic origin grants features as you level.',
+ 'Font of Magic':'Sorcery points equal to your level; convert them into power slots or back again.',
+ 'Metamagic':'Spend sorcery points to shape powers (see Career choices above).',
+ 'Sorcerous Restoration':'Regain sorcery points on a short rest.',
+ 'Otherworldly Patron':'Your warp patron grants features and expanded powers.',
+ 'Pact Magic':'A few power slots, all at your highest slot level, that recharge on a short rest.',
+ 'Eldritch Invocations':'Learn invocations that grant ongoing abilities (see Career choices above).',
+ 'Pact Boon':'A gift from your patron: a bonded weapon, a familiar or a tome.',
+ 'Mystic Arcanum':'One high-level power you can cast once per long rest without a slot.',
+ 'Eldritch Master':'Once per long rest, spend a minute to regain all Pact Magic slots.',
+ 'Arcane Recovery':'Once per day on a short rest, recover expended power slots totalling half your level.',
+ 'Arcane Tradition':'Your psychic discipline grants features as you level.',
+ 'Spell Mastery':'Cast one 1st and one 2nd level power at will.',
+ 'Signature Spells':'Two 3rd level powers always prepared, each castable once per short rest free.'
+};
+/* subclass features [level, 5e name, 40k name, text]. Party subclasses first. */
+const SUBFEATS={
+ 'College of Whispers':[[3,'Psychic Blades','Psychic Blades','When you hit with a weapon, spend an inspiration use to deal extra psychic damage (2d6, 3d6 at 5, 5d6 at 10, 8d6 at 15). Once per turn.'],[3,'Words of Terror','Words of Terror','Talk to a creature alone for 1 minute: it makes a Wis save or is frightened of you or a creature you choose for 1 hour. Once per short rest.'],[6,'Mantle of Whispers','Mantle of Whispers','Reaction when a humanoid dies within 30 ft: capture its shadow and take on its appearance for 1 hour, with access to its surface memories. Once per short rest.'],[14,'Shadow Lore','Shadow Lore','Whisper to a creature that understands you: Wis save or it obeys you as if charmed for 8 hours. Once per long rest.']],
+ 'Battle Master':[[3,'Combat Superiority','Combat Superiority','Superiority dice (d8) fuel your manoeuvres; they recharge on a short rest. See Career choices.'],[3,'Student of War','Student of War','Proficiency with one artisan\'s tool and one extra skill.'],[7,'Know Your Enemy','Know Your Enemy','Bonus action: learn a creature\'s immunities, resistances and vulnerabilities. Once per long rest (or spend a superiority die).'],[10,'Improved Combat Superiority','Improved Combat Superiority','Superiority dice become d10s.'],[15,'Relentless','Relentless','Once per turn, use a d8 for a manoeuvre instead of spending a superiority die.']],
+ 'Eldritch Knight':[[3,'Spellcasting','Psychic Powers','Learn and cast wizard powers using Int.'],[3,'War Bond','War Bond','Bond with up to two weapons: you can\'t be disarmed of them and can summon them to your hand as a bonus action.'],[7,'War Magic','War Magic','When you take the Attack action, you can replace one attack with a cantrip.'],[10,'Eldritch Strike','Eldritch Strike','When you hit a creature with a weapon, it has disadvantage on its next save against your powers before the end of your next turn.'],[15,'Arcane Charge','Arcane Charge','When you Action Surge, you can also teleport up to 30 ft.']],
+ 'Path of the Berserker':[[3,'Frenzy','Frenzy','While raging, if you use Reckless Attack, your first hit each turn deals extra damage: d6s equal to your rage damage bonus.'],[6,'Mindless Rage','Mindless Rage','Immune to charmed and frightened while raging; such effects pause when you rage.'],[10,'Retaliation','Retaliation','Reaction when a creature within 5 ft damages you: make a melee attack against it.'],[14,'Intimidating Presence','Intimidating Presence','Bonus action: creatures of your choice within 30 ft make a Wis save or are frightened for 1 minute.']],
+ 'Gloom Stalker':[[3,'Dread Ambusher','Dread Ambusher','+Wis to initiative. On your first turn of combat, +10 ft speed and, once per turn when you hit, +2d6 psychic damage (Wis mod uses per long rest).'],[3,'Umbral Sight','Umbral Sight','Darkvision 60 ft (or +60 ft). While in darkness you are invisible to creatures relying on darkvision.'],[7,'Iron Mind','Iron Mind','Proficiency in Wis saves (or Int or Cha if you have it).'],[11,'Stalker\'s Flurry','Stalker\'s Flurry','Dread Ambusher damage becomes 2d8, and on a hit you can add a sudden strike or mass fear.'],[15,'Shadowy Dodge','Shadowy Dodge','Reaction: impose disadvantage on an attack against you, then teleport up to 30 ft.']],
+ 'Assassin':[[3,'Assassinate','Assassinate','Advantage on initiative and on attacks against creatures that haven\'t had a turn yet; your first-round Sneak Attack adds your rogue level.'],[3,'Assassin\'s Tools','Assassin\'s Tools','Proficiency with the disguise kit and poisoner\'s kit.'],[9,'Infiltration Expertise','Infiltration Expertise','Build false identities; Steady Aim no longer drops your speed to 0.'],[13,'Envenom Weapons','Envenom Weapons','Your Poison Sneak Attack option deals extra poison damage.'],[17,'Death Strike','Death Strike','First-round Sneak Attack: Con save or the damage is doubled.']],
+ 'Oath of Devotion':[[3,'Sacred Weapon','Sacred Weapon','Channel Divinity: for 10 minutes add Cha to attack rolls with a weapon, which sheds light and can deal radiant damage.'],[7,'Aura of Devotion','Aura of Devotion','You and allies within 10 ft can\'t be charmed while you are conscious.'],[15,'Smite of Protection','Smite of Protection','When you smite, allies in your aura get half cover until your next turn.'],[20,'Holy Nimbus','Holy Nimbus','Bonus action: radiant aura that damages foes and grants advantage on saves against fiends and undead.']]
+};
+function featText(cls,name){return FEATURE_TEXT[cls+':'+name]||FEATURE_TEXT[name]||'';}
 
 </script>
 <script>
@@ -4610,7 +4726,7 @@ function tabFeatures(ch,d){const s=ch.src;
   ${(s.feats&&s.feats.length)||s.style?`<section class="sec"><h2 class="sec-h">Feats &amp; doctrine</h2>${s.style&&STYLES[s.style]?`<div class="trait"><b>${esc(STYLES[s.style][1])}</b> <small class="muted">${esc(STYLES[s.style][0])}</small>: ${esc(STYLES[s.style][2])}</div>`:''}${(s.feats||[]).map(f=>`<div class="trait"><b>${esc(f.w40)}</b> <small class="muted">${esc(f.name)}${f.origin?' · origin':' · level '+f.level}</small>: ${esc(f.text)}</div>`).join('')}</section>`:''}
   ${optionsSheet(s).length?`<section class="sec"><h2 class="sec-h">Career choices</h2>${s.opts&&(s.opts.maneuvers||[]).length?`<p class="note" style="margin-top:0">${superiority((s.classes.find(x=>x.cls==='fighter')||{level:3}).level).dice} superiority dice, d${superiority((s.classes.find(x=>x.cls==='fighter')||{level:3}).level).size}.</p>`:''}${optionsSheet(s).map(o=>`<div class="trait"><b>${esc(o[0])}</b> <small class="muted">${esc(o[1])}</small>: ${esc(o[2])}</div>`).join('')}</section>`:''}
   <section class="sec"><h2 class="sec-h">Career features<small>lvl · 40k · 5e</small></h2>
-   ${d.feats.map(f=>`<div class="feat${f.sub?' subc':''}"><span class="l">${f.lvl}</span><span><b>${esc(f.to)}</b> <small>${esc(f.from)}${d.careers.length>1?' · '+esc(f.cls):''}</small></span></div>`).join('')||'<p class="muted">No class set.</p>'}
+   ${d.feats.map(f=>`<div class="feat${f.sub?' subc':''}${f.subf?' subf':''}"><span class="l">${f.lvl}</span><span><b>${esc(f.to)}</b> <small>${esc(f.from)}${d.careers.length>1?' · '+esc(f.cls):''}${f.subf?' · subclass':''}</small>${f.text?`<div class="ftx">${esc(f.text)}</div>`:''}</span></div>`).join('')||'<p class="muted">No class set.</p>'}
   </section>
   ${d.features40?`<section class="sec"><h2 class="sec-h">Traits from the import</h2><p class="prose">${esc(d.features40)}</p></section>`:''}`;}
 function tabNotes(ch,d){const st=ch.state||{};const ex=!!ch.example;
