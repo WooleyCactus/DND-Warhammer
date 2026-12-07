@@ -343,6 +343,17 @@ html{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:10
 label.ck.done{color:var(--muted);text-decoration:line-through}
 .qc-ed{display:flex;flex-direction:column;gap:8px;border-top:1px solid var(--line);padding-top:8px;margin-top:2px}
 .qc-ed .grid{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}
+/* Session log */
+.sl-auto{margin:0 0 8px;font-size:13px}
+.sl-card{background:linear-gradient(180deg,#1c1814,#141110);border:1px solid var(--line);border-left:4px solid var(--gold-dk);margin-top:8px}
+.sl-card.sl-state{border-left-color:var(--blood)}
+.sl-card>summary{cursor:pointer;display:flex;gap:10px;align-items:baseline;padding:9px 14px;list-style:none}
+.sl-card>summary::-webkit-details-marker{display:none}
+.sl-card>summary::before{content:'▸';color:var(--gold);width:10px}.sl-card[open]>summary::before{content:'▾'}
+.sl-t{font:700 16px var(--f-display);color:var(--gold-hi);letter-spacing:.04em}
+.sl-md{padding:0 18px 12px 28px;font-size:15px;line-height:1.55}
+.sl-md p{margin:6px 0}.sl-md ul{margin:4px 0;padding-left:20px}.sl-md li{margin:2px 0}
+.sl-h{font:700 13px var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--gold);margin:12px 0 4px;border-bottom:1px solid var(--gold-dk);padding-bottom:2px}
 /* Tonight's session run sheet */
 #pTonight h2 select{font:14px var(--f-body);text-transform:none;letter-spacing:0;color:var(--ink);max-width:340px}
 .rs-top{display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,38%);gap:12px}
@@ -384,7 +395,7 @@ label.ck.done{color:var(--muted);text-decoration:line-through}
   <nav class="ctabs" id="ctabs"></nav>
   <section class="box mapbox" id="vMap"><h2>Battle map<button class="sm" data-act="tokmenu" id="tokBtn" title="Recolour, resize, hide or duplicate a token" style="font:700 12px var(--f-display);letter-spacing:.08em">🎨 Token ▾</button><span class="sp"></span><button class="sm" data-act="bigmap" id="bigBtn">⤢ Bigger</button><a href="map.html" target="_blank" rel="noopener" style="text-transform:none;letter-spacing:0;font-family:var(--f-body);color:var(--gold-hi)">Full screen ↗</a></h2>
    <iframe id="mapf" title="Battle map" loading="eager"></iframe><div id="tokMenu" hidden></div></section>
-  <section class="box" id="pTonight" hidden></section><section class="box" id="pQuests" hidden></section>
+  <section class="box" id="pTonight" hidden></section><section class="box" id="pQuests" hidden></section><section class="box" id="pLog" hidden></section>
   <section class="box" id="pSession"></section>
  </div>
  <div class="colR"><section class="box" id="pNpcs"></section><section class="box" id="pGoals"></section><section class="box" id="pStory"></section><section class="box" id="pPolls"></section><section class="box" id="pClocks"></section></div>
@@ -461,7 +472,7 @@ function subscribe(){
  setInterval(()=>{if(document.visibilityState==='visible'){loadChars();loadMap();loadPolls();loadVox();}},25000);
 }
 function setStatus(st){G.status=st==='SUBSCRIBED'?'live':st==='CHANNEL_ERROR'||st==='TIMED_OUT'?'off':'connecting';$('#dot').className='dot '+(G.status==='live'?'live':G.status==='off'?'off':'');}
-async function loadAll(){await Promise.all([loadData(),loadChars(),loadMap(),loadPolls(),loadVox(),RTM_KNOW.load(G.client,G.code)]);syncMetNpcs();render();fixNpcTokens();}
+async function loadAll(){await Promise.all([loadData(),loadSlog(),loadChars(),loadMap(),loadPolls(),loadVox(),RTM_KNOW.load(G.client,G.code)]);syncMetNpcs();render();fixNpcTokens();}
 /* NPCs ticked "met" go to the players' Codex (codex_known.data.npcs, via knowledge.js) as public info only: never secret, lore sheet or stats. */
 function metNpcs(){const o={};((G.data&&G.data.npcs)||[]).filter(n=>n.met&&n.name).forEach(n=>{const x={n:String(n.name).trim()};
   [['role','role'],['fac','faction'],['look','look'],['know','notes']].forEach(([k,f])=>{const v=String(n[f]||'').trim();if(v)x[k]=v;});
@@ -474,7 +485,7 @@ function metNpcs(){const o={};((G.data&&G.data.npcs)||[]).filter(n=>n.met&&n.nam
 function npcPlace(n){const p=String(n.place||'').trim();if(p)return p;if(n.companion)return 'Your crew';const w=String(n.where||'').split(/[,·]/)[0].trim();return w;}
 function npcPlaces(){return [...new Set(G.data.npcs.map(npcPlace).filter(Boolean))].sort();}
 function syncMetNpcs(){try{if(G.data)RTM_KNOW.setNpcs(metNpcs());}catch(e){}}
-async function loadData(){try{const r=await rpc('gm_get',{p_party:G.code,p_pin:G.pin});G.data=norm(r.data);if(seedLore(G.data))dirty();if(migrateQuests(G.data))dirty();}catch(e){toast(e.message);if(/PIN/.test(e.message||''))relock();}}
+async function loadData(){try{const r=await rpc('gm_get',{p_party:G.code,p_pin:G.pin});G.data=norm(r.data);G.stamp=r.updated_at||null;G.base=clone(G.data);if(seedLore(G.data))dirty();if(migrateQuests(G.data))dirty();}catch(e){toast(e.message);if(/PIN/.test(e.message||''))relock();}}
 function filterChars(){G.chars=G.allChars.filter(r=>G.showTest||!(r.data&&r.data.gmTest));const b=$('#testBtn');if(b){b.textContent='Test character: '+(G.showTest?'shown':'hidden');b.classList.toggle('on',G.showTest);}}
 async function loadChars(){try{G.allChars=(await rpc('party_list',{p_party:G.code}))||[];applyPending();filterChars();try{G.claims=(await rpc('char_claims',{p_party:G.code}))||[];}catch(e){}render();}catch(e){}}
 async function loadMap(){try{G.map=await rpc('map_get',{p_party:G.code,p_pin:G.pin});render();if(G.data)fixNpcTokens();}catch(e){}}
@@ -488,10 +499,32 @@ let saveT=0,saving=false,again=false;
 function dirty(){$('#save').textContent='Unsaved…';clearTimeout(saveT);saveT=setTimeout(save,700);}
 async function save(){
  if(saving){again=true;return;}saving=true;$('#save').textContent='Saving…';
- try{await rpc('gm_save',{p_party:G.code,p_pin:G.pin,p_data:G.data});$('#save').textContent='Saved';syncMetNpcs();}
+ try{await mergeIfChanged();const t=await rpc('gm_save',{p_party:G.code,p_pin:G.pin,p_data:G.data});G.stamp=t||G.stamp;G.base=clone(G.data);$('#save').textContent='Saved';syncMetNpcs();}
  catch(e){$('#save').textContent='Not saved';toast('Couldn’t save: '+(e.message||'unknown error'));}
  saving=false;if(again){again=false;save();}
 }
+/* SYNC-GUARD: the weekly session-log updater (and other devices) can write gm_data while this page is open (quest statuses, NPC notes).
+   Before each save, fetch the server copy; if it changed since we loaded, keep their changes in everything we didn't touch
+   (whole keys, and single quests / NPCs by id), so this page never wipes the updater's work. Both changed the same thing: ours wins. */
+const jeq=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+const sameStamp=(a,b)=>a===b||(a&&b&&Date.parse(a)===Date.parse(b));
+function mergeById(base,ours,rem){const B=new Map((base||[]).map(x=>[x&&x.id,x])),O=new Map((ours||[]).map(x=>[x&&x.id,x])),R=new Map((rem||[]).map(x=>[x&&x.id,x]));
+ const ids=[...(rem||[]).map(x=>x&&x.id),...(ours||[]).map(x=>x&&x.id).filter(id=>!R.has(id))];const out=[];
+ ids.forEach(id=>{const b=B.get(id),o=O.get(id),r=R.get(id);let v;
+  if(jeq(o,b))v=r;else if(jeq(r,b))v=o;else v=o!==undefined?o:r;
+  if(v!==undefined)out.push(v);});return out;}
+function mergeData(base,ours,rem){const out={};new Set([...Object.keys(rem||{}),...Object.keys(ours||{})]).forEach(k=>{const b=base?base[k]:undefined,o=ours[k],r=rem[k];
+  if(jeq(o,b))out[k]=r;else if(jeq(r,b))out[k]=o;
+  else if(Array.isArray(o)&&Array.isArray(r)&&[...o,...r].every(x=>x&&typeof x==='object'&&x.id))out[k]=mergeById(b,o,r);
+  else out[k]=o;
+  if(out[k]===undefined)delete out[k];});return out;}
+async function mergeIfChanged(){if(!G.stamp||!G.base)return;let r;try{r=await rpc('gm_get',{p_party:G.code,p_pin:G.pin});}catch(e){return;}
+ if(!r||!r.updated_at||sameStamp(r.updated_at,G.stamp))return;
+ G.data=norm(mergeData(G.base,G.data,norm(r.data)));G.stamp=r.updated_at;toast('Kept changes made elsewhere (the session-log updater or another device).');render();}
+// Coming back to the tab with nothing unsaved: pick up anything the updater wrote meanwhile.
+document.addEventListener('visibilitychange',async()=>{if(document.visibilityState!=='visible'||!G.code||!G.data)return;loadSlog();
+ if(saving||$('#save').textContent==='Unsaved…')return;try{const r=await rpc('gm_get',{p_party:G.code,p_pin:G.pin});
+  if(r&&r.updated_at&&!sameStamp(r.updated_at,G.stamp)&&$('#save').textContent!=='Unsaved…'&&!saving){G.data=norm(r.data);migrateQuests(G.data);G.stamp=r.updated_at;G.base=clone(G.data);syncMetNpcs();render();}}catch(e){}});
 window.addEventListener('beforeunload',e=>{if($('#save').textContent==='Unsaved…'||saving){save();e.preventDefault();e.returnValue='';}});
 
 /* ---------- helpers ---------- */
@@ -514,7 +547,7 @@ function paint(sel,html){const el=$(sel);if(!el)return;const a=document.activeEl
 document.addEventListener('focusout',()=>setTimeout(()=>{const a=document.activeElement;[...pend].forEach(sel=>{const el=$(sel);if(!(a&&el&&el.contains(a)&&a.matches('input,textarea,select'))){pend.delete(sel);render();}});},0));
 let rT=0;function render(){if(rT)return;rT=requestAnimationFrame(()=>{rT=0;if(!G.data)return;
  paint('#cmd',vCmd());paint('#pParty',vParty());paint('#pSession',vSession());paint('#pGoals',vGoals());paint('#pStory',vStory());paint('#pPolls',vPolls());paint('#pNpcs',vNpcs());paint('#pClocks',vClocks());
- paint('#ctabs',vCtabs());if(G.view==='quests')paint('#pQuests',vQuests());if(G.view==='tonight')paint('#pTonight',vTonight());
+ paint('#ctabs',vCtabs());if(G.view==='quests')paint('#pQuests',vQuests());if(G.view==='tonight')paint('#pTonight',vTonight());if(G.view==='log')paint('#pLog',vLog());
  paint('#tabs',vTabs());{const tv=$('#tabView');const onCC=G.tab==='cc';$('#cc').hidden=!onCC;tv.hidden=onCC;if(!onCC)paint('#tabView',G.tab==='items'?`<section class="box"><h2>Give items</h2>${vItemsDrawer()}</section>`:G.tab==='codex'?`<section class="box"><h2>${G.cx.view==='beasts'?'Codex · Bestiary':'Codex · every weapon, armour and item'}</h2>${vCodex()}</section>`:G.tab==='vox'?vVoxTab():vShops());}
  if(G.drawer){$('#drawer').hidden=false;$('#drawer').classList.toggle('wide',G.drawer.type==='codex');$('#drawer').classList.toggle('mid',G.drawer.type==='pc'||G.drawer.type==='beast');$('#drawer').classList.toggle('peek',G.drawer.type==='tok'||G.drawer.type==='pc');$('#drawer').classList.toggle('tokp',G.drawer.type==='tok');$('#dTitle').textContent=drawerTitle();paint('#dBody',vDrawer());}else $('#drawer').hidden=true;
  {const m=$('#tokMenu');m.hidden=!G.tokMenu;if(G.tokMenu)paint('#tokMenu',vTokMenu());$('#tokBtn').classList.toggle('on',!!G.tokMenu);}});}
@@ -789,12 +822,36 @@ function vTonight(){const P=PLANS();const p=curPlan();
    <div class="rs-body">${S.map(s=>`<section class="rs-sec${st.done[s.id]?' done':''}" id="rs-${esc(s.id)}"><h3 class="rs-st"><span>${esc(s.title)}</span><span class="sp"></span><label class="ck"><input type="checkbox" data-pdone="${esc(s.id)}" ${st.done[s.id]?'checked':''}> Ran it</label></h3>${(s.blocks||[]).map(vBlock).join('')}</section>`).join('')}</div></div>`;}
 
 /* Centre tabs over the map column: Map (default, combat), Tonight's session, Quest log. The map iframe stays loaded. */
-G.view=(()=>{const v=lsGet('rtm.gm.view');return ['map','tonight','quests'].includes(v)?v:'map';})();
+G.view=(()=>{const v=lsGet('rtm.gm.view');return ['map','tonight','quests','log'].includes(v)?v:'map';})();
 function vCtabs(){const a=G.data.quests.filter(q=>(q.status||'active')==='active').length;const p=curPlan();const st=p&&planSt(p.id);const S=(p&&p.sections)||[];
- return [['map','Map'],['tonight',`Tonight's session${p?` <i>${S.filter(s=>st.done[s.id]).length}/${S.length}</i>`:''}`],['quests',`Quest log${a?` <i>${a}</i>`:''}`]].map(([k,l])=>`<button class="ctab${G.view===k?' on':''}" data-act="cview" data-v="${k}">${l}</button>`).join('');}
-function applyView(){const v=G.view;$('#vMap').hidden=v!=='map';$('#pTonight').hidden=v!=='tonight';$('#pQuests').hidden=v!=='quests';$('#cc').classList.toggle('nomap',v!=='map');}
-function setView(v){const was=G.view;G.view=v;lsSet('rtm.gm.view',v==='map'?null:v);applyView();render();
+ return [['map','Map'],['tonight',`Tonight's session${p?` <i>${S.filter(s=>st.done[s.id]).length}/${S.length}</i>`:''}`],['quests',`Quest log${a?` <i>${a}</i>`:''}`],['log',`Session log${G.slog&&G.slog.sessions&&G.slog.sessions.length?` <i>${G.slog.sessions.length}</i>`:''}`]].map(([k,l])=>`<button class="ctab${G.view===k?' on':''}" data-act="cview" data-v="${k}">${l}</button>`).join('');}
+function applyView(){const v=G.view;$('#vMap').hidden=v!=='map';$('#pTonight').hidden=v!=='tonight';$('#pQuests').hidden=v!=='quests';$('#pLog').hidden=v!=='log';$('#cc').classList.toggle('nomap',v!=='map');}
+function setView(v){const was=G.view;G.view=v;if(v==='log')loadSlog();lsSet('rtm.gm.view',v==='map'?null:v);applyView();render();
  if(v==='map'&&was!=='map')setTimeout(()=>{try{$('#mapf').contentWindow.dispatchEvent(new Event('resize'));}catch(e){}},30);}
+/* SESSION-LOG: the running campaign log (what actually happened at the table), newest first.
+   Lives in its own table (session_log, read with session_log_get) and is written ONLY by the weekly updater that reads each
+   new Wispr transcript, so nothing here edits it and a GM save can never overwrite it. Source of truth: knowledge/claude/session-log.md,
+   turned into the row by tools/session_log.py. */
+G.slog=null;
+async function loadSlog(){if(!G.client||!G.code)return;try{const r=await rpc('session_log_get',{p_party:G.code,p_pin:G.pin});G.slog=Object.assign({sessions:[]},(r&&r.data)||{});G.slogAt=r&&r.updated_at;render();}catch(e){}}
+function mdInline(t){return esc(t).replace(/\*\*\*(.+?)\*\*\*/g,'<b><i>$1</i></b>').replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/(^|[^*\w])\*(?!\s)(.+?)\*(?!\w)/g,'$1<i>$2</i>');}
+function mdHtml(md){const L=String(md||'').split('\n');let h='',depth=0,para=[];
+ const flushP=()=>{if(para.length){h+=`<p>${para.map(mdInline).join('<br>')}</p>`;para=[];}};
+ const toDepth=d=>{while(depth<d){h+='<ul>';depth++;}while(depth>d){h+='</ul>';depth--;}};
+ L.forEach(ln=>{const hm=ln.match(/^(#{2,4})\s+(.*)$/);const bm=ln.match(/^(\s*)[-*]\s+(.*)$/);
+  if(hm){flushP();toDepth(0);h+=`<h${hm[1].length+1} class="sl-h">${mdInline(hm[2])}</h${hm[1].length+1}>`;}
+  else if(bm){flushP();const d=Math.floor(bm[1].length/2)+1;toDepth(d);h+=`<li>${mdInline(bm[2])}</li>`;}
+  else if(!ln.trim()){flushP();toDepth(0);}
+  else{toDepth(0);para.push(ln);}});
+ flushP();toDepth(0);return h;}
+function fmtWhen(iso){if(!iso)return'';const d=new Date(iso);if(isNaN(d))return iso;return d.toLocaleString(undefined,{weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});}
+function vLog(){const S=G.slog;
+ if(!S)return`<h2>Session log</h2><p class="empty">Loading…</p>`;
+ const ss=(S.sessions||[]).slice().sort((a,b)=>(b.n||0)-(a.n||0));
+ return`<h2>Session log<span class="sp"></span><span class="n">${ss.length} session${ss.length===1?'':'s'}${S.updated?' · updated '+esc(fmtWhen(S.updated)):''}${S.source?' from '+esc(S.source):''}</span></h2>
+  <p class="muted sl-auto">What actually happened at the table. It updates itself every Wednesday morning from that week's Wispr recording; nothing here needs typing.</p>
+  ${S.state_md?`<details class="sl-card sl-state"><summary><b class="sl-t">Where things stand</b><span class="muted">current state, player-made threads, improvised canon</span></summary><div class="sl-md">${mdHtml(S.state_md)}</div></details>`:''}
+  ${ss.length?ss.map((s,i)=>`<details class="sl-card"${i===0?' open':''}><summary><b class="sl-t">Session ${esc(s.n)}</b><span class="muted">${esc(s.head||s.date||'')}</span></summary><div class="sl-md">${mdHtml(s.md)}</div></details>`).join(''):'<p class="empty">No sessions logged yet.</p>'}`;}
 /* ---------- QUESTS-END ---------- */
 
 /* ---------- drawer ---------- */
