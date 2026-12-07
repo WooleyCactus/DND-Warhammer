@@ -461,7 +461,7 @@ function subscribe(){
  setInterval(()=>{if(document.visibilityState==='visible'){loadChars();loadMap();loadPolls();loadVox();}},25000);
 }
 function setStatus(st){G.status=st==='SUBSCRIBED'?'live':st==='CHANNEL_ERROR'||st==='TIMED_OUT'?'off':'connecting';$('#dot').className='dot '+(G.status==='live'?'live':G.status==='off'?'off':'');}
-async function loadAll(){await Promise.all([loadData(),loadChars(),loadMap(),loadPolls(),loadVox(),RTM_KNOW.load(G.client,G.code)]);syncMetNpcs();render();}
+async function loadAll(){await Promise.all([loadData(),loadChars(),loadMap(),loadPolls(),loadVox(),RTM_KNOW.load(G.client,G.code)]);syncMetNpcs();render();fixNpcTokens();}
 /* NPCs ticked "met" go to the players' Codex (codex_known.data.npcs, via knowledge.js) as public info only: never secret, lore sheet or stats. */
 function metNpcs(){const o={};((G.data&&G.data.npcs)||[]).filter(n=>n.met&&n.name).forEach(n=>{const x={n:String(n.name).trim()};
   [['role','role'],['fac','faction'],['look','look'],['know','notes']].forEach(([k,f])=>{const v=String(n[f]||'').trim();if(v)x[k]=v;});
@@ -477,7 +477,7 @@ function syncMetNpcs(){try{if(G.data)RTM_KNOW.setNpcs(metNpcs());}catch(e){}}
 async function loadData(){try{const r=await rpc('gm_get',{p_party:G.code,p_pin:G.pin});G.data=norm(r.data);if(seedLore(G.data))dirty();if(migrateQuests(G.data))dirty();}catch(e){toast(e.message);if(/PIN/.test(e.message||''))relock();}}
 function filterChars(){G.chars=G.allChars.filter(r=>G.showTest||!(r.data&&r.data.gmTest));const b=$('#testBtn');if(b){b.textContent='Test character: '+(G.showTest?'shown':'hidden');b.classList.toggle('on',G.showTest);}}
 async function loadChars(){try{G.allChars=(await rpc('party_list',{p_party:G.code}))||[];applyPending();filterChars();try{G.claims=(await rpc('char_claims',{p_party:G.code}))||[];}catch(e){}render();}catch(e){}}
-async function loadMap(){try{G.map=await rpc('map_get',{p_party:G.code,p_pin:G.pin});render();}catch(e){}}
+async function loadMap(){try{G.map=await rpc('map_get',{p_party:G.code,p_pin:G.pin});render();if(G.data)fixNpcTokens();}catch(e){}}
 let mapT=0;function loadMapSoon(){clearTimeout(mapT);mapT=setTimeout(loadMap,700);}
 async function loadPolls(){try{G.polls=(await rpc('poll_list',{p_party:G.code,p_pin:G.pin}))||[];render();}catch(e){}}
 async function loadVox(){try{G.vox=(await rpc('vox_list',{p_party:G.code,p_pin:G.pin}))||[];render();}catch(e){}}
@@ -621,7 +621,7 @@ function vParty(){
  const I=G.map&&G.map.meta&&G.map.meta.init;const order=I&&I.on?I.order||[]:[];
  const foes=Object.values(mapToks()).filter(t=>t.kind!=='pc'&&!(t.npcRef&&(G.data.npcs.find(n=>n.id===t.npcRef)||{}).companion))
   .sort((a,b)=>order.length?((order.indexOf(a.id)+1||999)-(order.indexOf(b.id)+1||999)):String(a.name).localeCompare(String(b.name),undefined,{numeric:true}));
- const foeHtml=foes.map(t=>combatCard(t,{act:'dtok',id:t.id,name:t.name||'?',sub:tokType(t),pic:RTM_BESTIARY.img(t.typeId),kind:'t'})).join('');
+ const foeHtml=foes.map(t=>combatCard(t,{act:'dtok',id:t.id,name:t.name||'?',sub:tokType(t),pic:tokFace(t),kind:'t'})).join('');
  return`${foldGroup('party','Party',pcList,`<p class="empty">No characters in ${esc(G.code)} yet. Send the invite link from the Party page.</p>`)}
   ${foldGroup('comp','Companions',compList,'<p class="empty">NPCs travelling with the party show here. Mark one as a companion in the NPC list.</p>')}
   <h2 style="margin-top:6px">Enemies on Map<span class="sp"></span><span class="n">${foes.length}</span></h2>${foeHtml?`<div class="pcs lst">${foeHtml}</div>`:`<p class="empty">${G.map&&G.map.meta&&G.map.meta.cells?'No enemies or NPCs on the map. Add them from the NPC list or the map’s GM tab.':'No battle map yet.'}</p>`}`;
@@ -875,8 +875,12 @@ function vDrawer(){const d=G.drawer;
    and from the Enemies on Map / Companions cards. Laid out like the player sheet. Name, HP, AC, speed and initiative edit in place. */
 const AC_SVG='<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M50 3 L94 14 V48 C94 74 74 90 50 97 C26 90 6 74 6 48 V14 Z" fill="#141110" stroke="currentColor" stroke-width="2.5" vector-effect="non-scaling-stroke"/></svg>';
 const sgnAb=v=>{const m=Math.floor(((+v||10)-10)/2);return(m>=0?'+':'−')+Math.abs(m);};
+// A token's picture, the same order the battle map uses: an NPC token (npcRef) shows that NPC's portrait from
+// character-images, anything else its Bestiary picture from monster-images.
+function tokFace(t){if(!t)return null;if(t.npcRef){const n=G.data&&G.data.npcs.find(x=>x.id===t.npcRef);
+  const u=RTM_PORTRAITS.url({id:t.npcRef,name:(n&&n.name)||t.name});if(u)return u;}return RTM_BESTIARY.img(t.typeId);}
 function vTok(id){const t=mapToks()[id];if(!t){G.drawer=null;return'';}const ref=t.npcRef&&G.data.npcs.find(n=>n.id===t.npcRef);
- const b=RTM_BESTIARY.byId[t.typeId];const pic=RTM_BESTIARY.img(t.typeId);const f=b&&RTM_BESTIARY.faction(b.faction);
+ const b=RTM_BESTIARY.byId[t.typeId];const pic=tokFace(t);const f=b&&RTM_BESTIARY.faction(b.faction);
  const hp=t.hp==null?(+t.maxHp||0):+t.hp,max=+t.maxHp||0;const fr=max?hp/max:1;const cur=curTurn()===t.id;
  const nm=G.tkRen===id?`<input class="tk-nmin" id="tkName" data-t="name" value="${esc(t.name||'')}" aria-label="Name" autocomplete="off">`
   :`<h3 class="tk-nm"><span title="${esc(t.name||'')}">${esc(t.name||'Unnamed')}</span><button class="tk-pen" data-act="tkren" data-id="${esc(id)}" title="Rename" aria-label="Rename">✎</button></h3>`;
@@ -1608,6 +1612,19 @@ async function tokPut(t){
   render();
  }catch(err){toast(err.message||'Couldn\u2019t update the token.');}
 }
+/* The Bestiary entry for a GM NPC, so their token gets the full stat block (attacks, rolls, uses):
+ * n.typeId if set, else the Named NPCs entry ffn-<name slug> (tools/bestiary/07-footfall-npcs.txt), else an entry whose
+ * name words (2+) all appear in the NPC's name ("Dockmaster Ironjaw" fits Dockmaster Mabrenn "Ironjaw"). */
+function npcBeast(n){if(!n||!n.name)return null;const B=RTM_BESTIARY.byId;if(n.typeId&&B[n.typeId])return B[n.typeId];
+ const sl='ffn-'+String(n.name).toLowerCase().replace(/"/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');if(B[sl])return B[sl];
+ const W=x=>new Set(String(x).toLowerCase().replace(/"/g,'').split(/[^a-z0-9]+/).filter(Boolean));const have=W(n.name);
+ return RTM_BESTIARY.list.find(b=>{const w=W(b.name);return w.size>=2&&[...w].every(x=>have.has(x));})||null;}
+// Bestiary fields for an NPC token (type, typeId, a copy of the sheet so uses can be tracked per token).
+function npcBeastFields(n){const b=npcBeast(n);if(!b)return null;const o={typeId:b.id,type:b.name};if(b.sheet)o.sheet=JSON.parse(JSON.stringify(b.sheet));if(b.stat)o.stat=b.stat;return o;}
+// NPC tokens placed before they were linked to the Bestiary get their stat block once, when the GM screen loads the map.
+const npcTokFixed=new Set();
+function fixNpcTokens(){const T=(G.map&&G.map.tokens)||{};Object.values(T).forEach(t=>{if(!t.npcRef||t.typeId||t.sheet||npcTokFixed.has(t.id))return;npcTokFixed.add(t.id);
+  const n=G.data&&G.data.npcs.find(x=>x.id===t.npcRef);const f=npcBeastFields(n);if(f)tokPut(Object.assign({},t,f));});}
 async function npcToMap(n,hidden){
  const r=await rpc('map_get',{p_party:G.code,p_pin:G.pin});G.map=r;const m=r.meta;if(!m||!m.cells){toast('Make a battle map first.');return;}
  if(npcToken(n)){toast(n.name+' is already on the map.');return;}
@@ -1617,6 +1634,7 @@ async function npcToMap(n,hidden){
  const words=String(n.name||'NPC').split(/[\s-]+/).filter(Boolean);const lab=(words.length>1?words[words.length-1].slice(0,2):words[0].slice(0,2));
  const t={id:'n-'+uid(),kind:'npc',npcRef:n.id,name:n.name||'NPC',label:lab,color:n.companion?'#3FB3A8':NPC_COLORS[[...(n.name||'x')].reduce((a,c)=>a+c.charCodeAt(0),0)%NPC_COLORS.length],
   x:p.x,y:p.y,size:1,hp:n.hp??null,maxHp:n.maxHp??null,ac:n.ac??null,speed:n.speed||30,hidden:!!hidden,free:!!n.companion,cond:[]};
+ {const f=npcBeastFields(n);if(f){Object.assign(t,f);const b=RTM_BESTIARY.byId[f.typeId];if(t.hp==null)t.hp=b.hp;if(t.maxHp==null)t.maxHp=b.hp;if(t.ac==null)t.ac=b.ac;if(b.size)t.size=b.size;}}
  await tokPut(t);toast(`${t.name} is on the map${hidden?' (hidden)':''}.`,true);
 }
 function pingMap(){try{G.mchan.send({type:'broadcast',event:'reload',payload:{}});}catch(err){}}

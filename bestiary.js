@@ -103,7 +103,10 @@
  async function loadImages(client,base){try{const{data}=await client.rpc('monster_images');files={};
   (data||[]).forEach(f=>{const m=String(f).match(/^(.+)\.(webp|png|jpe?g)$/i);if(m)files[m[1].toLowerCase()]=base+'/storage/v1/object/public/monster-images/'+encodeURIComponent(f);});
   }catch(e){files={};}return files;}
- const img=id=>files&&id?files[String(id).toLowerCase()]||null:null;
+ // Named NPCs (group "Named NPCs", ids ffn-*) have no monster-images portrait: they use the NPC's own portrait from
+ // character-images (portraits.js), matched by name, wherever portraits.js is loaded.
+ const img=id=>{if(!files||!id)return null;const u=files[String(id).toLowerCase()];if(u)return u;
+  const b=/^ffn-/.test(id)&&byId[id];return b&&window.RTM_PORTRAITS?RTM_PORTRAITS.url({id:'',name:b.name}):null;};
  // Cached <img> elements for canvas drawing; onReady fires when one finishes loading.
  let onReady=null;
  function image(id){const u=img(id);if(!u)return null;let e=urls[u];
