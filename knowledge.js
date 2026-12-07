@@ -147,6 +147,22 @@
    const v=data.types[id];if(v&&!v.fought&&!v.e.length)delete data.types[id];
    ctx.rerender&&ctx.rerender();save();});}
 
- window.RTM_KNOW={KINDS,load,of,suggestions,open,close,show,refresh:refreshOpen,playerHTML,gmHTML,bindGM,css,setNpcs,
+ /* "New in your Codex": every revealed thing gets a key that changes when its content changes (a met NPC, a foe type the
+  party has fought, and the records revealed about it). Each player device remembers which keys a character has looked at
+  (localStorage rtm.cdx.seen.<party>.<charId>); the sheet's Codex tab and the map's Sheets link pulse while any key is unseen.
+  The GM's own device keeps its own list, so a GM opening a sheet never clears a player's marker. */
+ const hash=s=>{let h=0;s=String(s);for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))|0;return (h>>>0).toString(36);};
+ function keys(){const out={people:[],beasts:[]};const P=data.npcs||{},T=data.types||{};
+  Object.keys(P).forEach(id=>{const p=P[id];if(p&&p.n)out.people.push({id,key:'n:'+id+'#'+hash([p.n,p.role,p.fac,p.look,p.know].join('|'))});});
+  Object.keys(T).forEach(id=>{const t=T[id];if(t&&t.fought)out.beasts.push({id,key:'b:'+id+'#'+hash((t.e||[]).map(x=>x.id).sort().join(','))});});
+  return out;}
+ const seenKey=(party,cid)=>'rtm.cdx.seen.'+String(party||'').replace('-','')+'.'+cid;
+ function seenGet(party,cid){try{const v=JSON.parse(localStorage.getItem(seenKey(party,cid))||'null');return Array.isArray(v)?v:null;}catch(e){return null;}}
+ function seenAdd(party,cid,list){const cur=new Set(seenGet(party,cid)||[]);const n=cur.size;(list||[]).forEach(k=>cur.add(k));
+  if(cur.size!==n||!seenGet(party,cid))try{localStorage.setItem(seenKey(party,cid),JSON.stringify([...cur].slice(-600)));}catch(e){}}
+ // How many revealed people/foes this character hasn't looked at yet (0 until the codex has loaded).
+ function unseen(party,cid){if(!loaded||!cid)return 0;const S=new Set(seenGet(party,cid)||[]);const K=keys();return [...K.people,...K.beasts].filter(x=>!S.has(x.key)).length;}
+
+ window.RTM_KNOW={KINDS,load,of,suggestions,open,close,show,refresh:refreshOpen,playerHTML,gmHTML,bindGM,css,setNpcs,keys,seenGet,seenAdd,unseen,
   get data(){return data;},get loaded(){return loaded;},set onChange(f){onChange=f;}};
 })();

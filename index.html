@@ -772,6 +772,11 @@ details.mc summary{cursor:pointer;font-family:var(--f-caps);font-weight:700;lett
 .sh-tabs::-webkit-scrollbar{display:none}
 .sh-tab{background:none;border:0;border-bottom:2px solid transparent;padding:11px 12px 9px;font-family:var(--f-caps);font-weight:700;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);white-space:nowrap;cursor:pointer}
 .sh-tab:hover{color:var(--parch)}.sh-tab.on{color:var(--gold-hi);border-bottom-color:var(--blood)}
+/* Codex tab: something new was revealed (codex-player.js cdxBadge). A slow ember breath under the tab, never an auto-open. */
+.sh-tab.cdx-pulse{position:relative;color:#D9BE78;animation:cdxTab 2.6s ease-in-out infinite}
+@keyframes cdxTab{0%,100%{border-bottom-color:rgba(122,92,30,.5);text-shadow:none}50%{border-bottom-color:#C8A24A;text-shadow:0 0 8px rgba(200,162,74,.45)}}
+.sh-tab .cdx-cnt{display:inline-block;min-width:17px;margin-left:6px;padding:1px 4px 0;font:700 11px/15px var(--f-mono,monospace);letter-spacing:0;text-align:center;color:#E6C878;background:#3a1012;border:1px solid #7A5C1E;vertical-align:1px}
+@media (prefers-reduced-motion:reduce){.sh-tab.cdx-pulse{animation:none;border-bottom-color:#C8A24A}}
 .sh-body{padding:14px 14px 4px;min-width:0}
 .sh-body>.sec:last-child,.sh-body .lo-split>div>.sec:last-child{margin-bottom:12px}
 .lo-split{display:grid;grid-template-columns:minmax(0,1fr);gap:0 18px}
@@ -4778,11 +4783,12 @@ function spDrawer(ch,d){const o=S.spOpen;if(!o)return '';const x=d.spells.find(z
 function vSheet(ch){
  const d=derive(ch);const tab=shTabNow(ch,d);
  if(window.codexTrack&&codexTrack(ch)&&DB&&authFor(getCode(),ch.id))setTimeout(()=>persist(ch),0);
+ const cdxN=window.cdxBadge?cdxBadge(ch,tab):0;
  return `<button class="back" data-act="go" data-v="party">← The crew</button>
  ${sheetHead(ch,d)}${sheetRow1(ch,d)}${sheetRow2(ch,d)}${meterBar(ch)}
  <div class="sh-main${(S.spOpen&&tab==='spells')||(tab==='codex'&&S.cdx&&S.cdx.open)?' spd-on':''}">
   <aside class="sh-skills"><div class="sb-lab top">Skills <small>tap to roll</small></div>${skillsList(ch,d)}${passivesBox(ch,d)}</aside>
-  <div class="sh-panel"><div class="sh-tabs" role="tablist">${shTabs(ch,d).map(([k,l])=>`<button class="sh-tab${k===tab?' on':''}" role="tab" aria-selected="${k===tab}" data-act="shtab" data-v="${k}">${l}</button>`).join('')}</div>
+  <div class="sh-panel"><div class="sh-tabs" role="tablist">${shTabs(ch,d).map(([k,l])=>`<button class="sh-tab${k===tab?' on':''}${k==='codex'&&cdxN&&k!==tab?' cdx-pulse':''}" role="tab" aria-selected="${k===tab}" data-act="shtab" data-v="${k}"${k==='codex'&&cdxN&&k!==tab?` title="Something new in your Codex"`:''}>${l}${k==='codex'&&cdxN&&k!==tab?`<span class="cdx-cnt">${cdxN}</span>`:''}</button>`).join('')}</div>
    <div class="sh-body">${tabBody(ch,d,tab)}</div></div>
   ${tab==='spells'?spDrawer(ch,d):''}${tab==='codex'&&window.cdxDrawer?cdxDrawer(ch):''}
  </div>

@@ -222,6 +222,11 @@ html{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:10
 @media (pointer:coarse){html :where(input:not([type=checkbox],[type=radio],[type=range]),select,textarea){font-size:16px}
  .inp,.dc-addrow .inp,#hpamt,#gq,.po input{font-size:16px}
  button,[data-act],[role=button],[role=tab]{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}}
+/* new in the player's Codex (cdxLink): a slow tarnished-gold breath on the Sheet link */
+#sheetLink.cdx-pulse{color:#E6C878;animation:cdxLk 2.6s ease-in-out infinite}
+#sheetLink.cdx-pulse::after{content:'';display:inline-block;width:6px;height:6px;margin-left:7px;vertical-align:2px;transform:rotate(45deg);background:#B8923F}
+@keyframes cdxLk{0%,100%{text-shadow:none;box-shadow:none}50%{text-shadow:0 0 8px rgba(200,162,74,.5);box-shadow:0 0 0 1px rgba(200,162,74,.55)}}
+@media (prefers-reduced-motion:reduce){#sheetLink.cdx-pulse{animation:none}}
 </style>
 </head>
 <body>
@@ -300,7 +305,7 @@ async function connect(code){
  S.client=window.supabase.createClient(SUPA_URL,SUPA_KEY,{auth:{persistSession:false}});
  RTM_BESTIARY.onReady=()=>changed();RTM_BESTIARY.loadImages(S.client,SUPA_URL).then(()=>changed());
  RTM_PORTRAITS.onReady=()=>changed();RTM_PORTRAITS.load(S.client,SUPA_URL).then(()=>changed());
- RTM_KNOW.onChange=()=>{RTM_KNOW.refresh();renderFoe();};
+ RTM_KNOW.onChange=()=>{RTM_KNOW.refresh();renderFoe();cdxLink();};
  const room=code.replace('-','');
  S.mchan=S.client.channel('map-'+room,{config:{broadcast:{self:false}}});
  S.mchan.on('broadcast',{event:'tok'},({payload})=>{const t=payload&&payload.t;if(!t)return;S.tokens[t.id]=t;changed();})
@@ -319,6 +324,9 @@ async function connect(code){
  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')loadAll();});
  await loadAll();
 }
+/* The GM revealed someone or something new: the "← Sheet" link breathes gold until the player opens their sheet's Codex (knowledge.js unseen). */
+function cdxLink(){const sl=$('#sheetLink');if(!sl)return;const me=S.role&&S.role!=='gm'&&S.chars[S.role];const n=me&&!S.gm?RTM_KNOW.unseen(S.code,me.id):0;
+ sl.classList.toggle('cdx-pulse',n>0);if(n>0)sl.title='New in your Codex: open your sheet, Codex tab';}
 async function loadAll(){await Promise.all([loadChars(),loadMap(),RTM_KNOW.load(S.client,S.code)]);}
 async function loadChars(){
  try{const rows=await rpc('party_list',{p_party:S.code});const out={};
@@ -811,7 +819,7 @@ document.addEventListener('keydown',e=>{if(e.target.matches('input,select,textar
 
 /* ---------- role ---------- */
 function renderRole(){$('#gmLink').hidden=!S.gm;
- const me=S.role&&S.role!=='gm'&&S.chars[S.role];const sl=$('#sheetLink');sl.href=me?'./#sheet-'+encodeURIComponent(me.id):'./';sl.textContent=me?'← Sheet':'Sheets';sl.title=me?'Back to '+me.name+'\u2019s sheet':'Character sheets';const sel=$('#role');const chars=Object.values(S.chars).sort((a,b)=>a.name.localeCompare(b.name));
+ const me=S.role&&S.role!=='gm'&&S.chars[S.role];const sl=$('#sheetLink');sl.href=me?'./#sheet-'+encodeURIComponent(me.id):'./';sl.textContent=me?'← Sheet':'Sheets';sl.title=me?'Back to '+me.name+'\u2019s sheet':'Character sheets';cdxLink();const sel=$('#role');const chars=Object.values(S.chars).sort((a,b)=>a.name.localeCompare(b.name));
  const html=`<option value="">Watching</option>${chars.map(c=>`<option value="${esc(c.id)}">Playing ${esc(c.name)}</option>`).join('')}<option value="gm">GM${S.gm?'':' (PIN)'}</option>`;
  if(sel.innerHTML!==html)sel.innerHTML=html;sel.value=S.role&&(S.role==='gm'||S.chars[S.role])?S.role:'';}
 async function claimChar(id){const c=S.chars[id];const name=c?c.name:'this character';let claimed=false;
