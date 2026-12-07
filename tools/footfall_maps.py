@@ -121,6 +121,10 @@ TAGS = {
     'claw': 'docks dock berth ship ironjaw salvage press-gang crane hangar',
     'ledger': 'bank debt auditor venn ledgerers vault collection',
     'hush': 'lower decks dark sewer smugglers mutants choir cell cult sump',
+    'lament': 'yacht derelict ironjaw salvage nix rustcrows barge navigator ilsabet ashgrave drive warp reflections ship boarding saint ossian',
+    'singing': 'singing room hush choir hollis sabine flooded reactor water faithful remade whisperers star map wall cult',
+    'fangz': 'rusty fangz orks ork bunk hull lander gorbad banner gitgrabba squig gretchin boyz steal',
+    'flophouse': 'flophouse row vosk rooftops snipers ambush night street',
     'picket': 'picket toll ambush boarding ship corvette reckoner dues pirates rustcrows krell nix orks rusty fangz wardens shakedown void session 3',
 }
 
@@ -566,6 +570,130 @@ def picket():
         m.fill(x, y, x + 1, y + 1, 'c')
     m.fill(37, 3, 40, 4, '#')  # enemy cockpit bulkhead
     m.start = (4, 10); m.foe = (36, 10)
+    return m
+
+
+# ---------------------------------------------------------------- QUEST FIGHTS (Session 4 prep)
+@reg
+def lament():
+    m = M('lament', "The Saint Ossian's Lament (derelict yacht)", 46, 24,
+          "Ironjaw's salvage job. Nix's Rustcrow barge is clamped to the dark yacht by a boarding tube. Gallery corridor, mirror lounge (two dead Rustcrows), cargo hold (two live ones, barricaded), engine room with the drive core, the astropath's comms nook, and the Navigator's chamber where the Warp Reflections step out of the dome glass (starts hidden).")
+    # Nix's barge (west)
+    m.box(1, 5, 9, 18); m.room("Nix's barge (Rustcrows)", 2, 6, 8, 17)
+    m.fill(3, 7, 4, 8, 'c'); m.fill(6, 14, 7, 15, 'c'); m.pts('c', (3, 12), (7, 9))  # salvage crates
+    m.fill(2, 16, 3, 17, '#')  # barge cockpit bulkhead
+    m.pts('.', (9, 11), (9, 12))
+    m.fill(10, 11, 13, 12, 'd'); m.room('Boarding tube', 10, 11, 13, 12)
+    # the yacht
+    m.box(14, 9, 44, 14); m.room('Gallery corridor', 15, 10, 43, 13)
+    m.pts('+', (14, 11), (14, 12))  # yacht airlock
+    m.pts('c', (18, 10), (24, 13), (31, 10), (37, 13))  # toppled statues of the saint
+    m.pts('d', (27, 11), (28, 11))  # open duct grille (Shadowkith)
+    m.box(14, 1, 26, 9); m.room('Mirror lounge', 15, 2, 25, 8)
+    m.fill(17, 2, 23, 2, '#')  # the long mirror wall
+    m.pts('c', (19, 4), (21, 4), (16, 7), (24, 7))  # couches; the two dead Rustcrows face the mirror
+    m.box(26, 1, 33, 9); m.room('Comms nook (astropath)', 27, 2, 32, 8)
+    m.fill(29, 3, 30, 4, 'c')  # astropath's cradle and signals log
+    m.box(33, 1, 44, 9); m.room("Navigator's chamber", 34, 2, 43, 8, on=False)
+    m.fill(35, 2, 42, 2, 'h')  # the black glass dome (reflections step out of it)
+    m.pts('h', (34, 3), (43, 3))
+    m.fill(38, 5, 39, 5, 'c')  # Ilsabet's throne
+    m.box(14, 14, 28, 22); m.room('Cargo hold', 15, 15, 27, 21)
+    m.hline(18, 24, 17, 'c'); m.pts('c', (18, 18), (24, 18))  # the Rustcrows' barricade
+    m.fill(16, 20, 17, 21, 'c'); m.fill(25, 20, 26, 21, 'c')
+    m.box(28, 14, 44, 22); m.room('Engine room', 29, 15, 43, 21)
+    m.fill(33, 17, 37, 19, '#')  # the drive core (the prize)
+    m.pts('h', (32, 16), (38, 20), (42, 16))  # plasma vents
+    m.pts('d', (30, 20), (31, 20), (40, 18), (41, 18))  # cables
+    m.pts('+', (20, 9), (30, 9), (38, 9), (21, 14), (36, 14))
+    m.start = (4, 11); m.foe = (38, 6)
+    return m
+
+
+@reg
+def singing():
+    m = M('singing', 'The singing room (flooded reactor hall)', 34, 24,
+          "Under the Hush: a dead reactor hall, waist-deep green water (difficult). A dry catwalk inside the door where two Choir Whisperers stand guard. The twelve faithful kneel in a ring of dead lamps around the reactor housing; Brother Hollis sings among them. Open shafts in the water (hazard) are where the Remade rise. The scratched star-map wall is on the dry ledge to the east.")
+    m.fill(1, 1, 32, 3); m.room('Hush passage', 1, 1, 32, 3)
+    m.pts('d', (4, 2), (5, 2), (25, 1), (26, 2), (29, 3))  # fallen decking
+    m.wallbox(1, 4, 32, 22)
+    m.pts('+', (16, 4), (17, 4))  # the guarded door
+    m.fill(2, 5, 31, 7); m.room('Catwalk (dry)', 2, 5, 31, 7)
+    m.pts('c', (14, 6), (19, 6), (3, 6), (30, 6))  # rail stanchions, junction boxes
+    m.fill(2, 8, 26, 21, 'd'); m.room('Flooded reactor hall', 2, 8, 31, 21)
+    m.fill(27, 8, 31, 21, 'd')
+    m.fill(14, 13, 18, 16, '#')  # dead reactor housing
+    for (x, y) in ((16, 10), (11, 12), (21, 12), (10, 15), (22, 15), (11, 19), (21, 19), (16, 20)):
+        m.put(x, y, 'c')  # ring of dead lamps (the faithful kneel between them)
+    m.pts('h', (5, 11), (6, 11), (24, 18), (25, 18), (7, 19))  # open shafts: the Remade rise here
+    m.fill(28, 9, 31, 13, '.'); m.room('Scratched wall', 28, 9, 31, 13)
+    m.vline(31, 9, 13, 'c')  # the scratched bulkhead
+    m.start = (16, 2); m.foe = (16, 11)
+    return m
+
+
+@reg
+def fangz():
+    m = M('fangz', "Da Rusty Fangz' bunk-hull (Ork lander)", 36, 22,
+          "A rusted Ork lander lying on its side in a wreck field near the Pit. One way in up the cargo ramp (squigs sleep in a pen beside it), one through the hull breach on the roof. Bunk hold full of snoring Boyz and Gretchin; Gorbad's bunk at the back with the banner over it (starts hidden).")
+    m.fill(1, 1, 34, 20)
+    m.room('Wreck field (north, under the breach)', 1, 1, 34, 4)
+    m.room('Wreck field (south)', 1, 17, 34, 20)
+    m.fill(34, 5, 34, 16, ' ')
+    for (x, y) in ((3, 2), (10, 1), (27, 2), (31, 1), (4, 18), (14, 19), (24, 18), (31, 19)):
+        m.fill(x, y, x + 1, y, 'c')  # scrap heaps
+    m.pts('h', (8, 3), (22, 19))  # burning fuel drums
+    m.wallbox(6, 5, 33, 16)
+    m.fill(1, 5, 5, 16, '.'); m.room('Cargo ramp', 1, 5, 5, 16)
+    m.fill(2, 9, 5, 12, 'd')  # the ramp itself (steep, greasy)
+    m.vline(6, 9, 12, '.')  # ramp mouth
+    m.fill(7, 6, 32, 15)
+    m.hline(7, 12, 8, 'c'); m.vline(12, 6, 7, 'c')  # squig pen fence
+    m.fill(7, 6, 11, 7, 'd'); m.room('Squig pen', 7, 6, 11, 7)
+    m.room('Bunk hold', 7, 9, 24, 15); m.room('Gretchin corner', 13, 6, 24, 8)
+    for x in (9, 13, 17, 21):
+        m.fill(x, 10, x + 1, 10, 'c'); m.fill(x, 14, x + 1, 14, 'c')  # bunks (scrap and hammocks)
+    m.pts('d', (15, 12), (16, 12), (20, 7), (23, 12))  # snoring Gretchin and junk
+    m.pts('.', (18, 5), (19, 5)); m.pts('d', (17, 4), (18, 4), (19, 4), (20, 4))
+    m.room('Roof breach', 17, 4, 20, 5)
+    m.vline(25, 6, 15, '#'); m.put(25, 10, '+'); m.put(25, 11, '+')
+    m.room("Gorbad's bunk (the banner)", 26, 6, 32, 15, on=False)
+    m.fill(30, 8, 31, 10, 'c')  # Gorbad's bunk; the banner hangs over it
+    m.pts('d', (27, 13), (28, 13), (31, 14))  # loot pile
+    m.start = (2, 18); m.foe = (29, 12)
+    return m
+
+
+@reg
+def flophouse():
+    m = M('flophouse', "Flophouse Row (Vosk's flophouse & rooftops)", 36, 26,
+          "A night ambush on a cheap flophouse. Vosk's flophouse (bunk room, Vosk's room, back stair), Flophouse Row outside, an empty gutted hab next door, and the rooftops across the street where snipers can shoot from (starts hidden). Windows are half cover; gaps between roofs are a drop (hazard); ladders up from the street are difficult.")
+    m.wallbox(1, 1, 22, 12)
+    m.fill(2, 2, 13, 11); m.room('Bunk room', 2, 2, 13, 11)
+    for (x, y) in ((3, 3), (7, 3), (11, 3), (3, 7), (7, 7), (11, 7)):
+        m.fill(x, y, x + 1, y, 'c')  # bunks
+    m.vline(14, 2, 11, '#')
+    m.fill(15, 2, 21, 6); m.room("Vosk's room", 15, 2, 21, 6)
+    m.pts('c', (20, 3), (16, 5))  # cot, footlocker
+    m.hline(15, 21, 7, '#')
+    m.fill(15, 8, 21, 11); m.room('Back stair', 15, 8, 21, 11)
+    m.fill(19, 9, 20, 10, 'd')
+    m.pts('+', (14, 4), (14, 9), (18, 7), (10, 12), (11, 12))
+    m.pts('c', (5, 12), (18, 12))  # windows
+    m.wallbox(22, 1, 34, 12); m.fill(23, 2, 33, 11)
+    m.room('Gutted hab (empty)', 23, 2, 33, 11)
+    m.pts('d', (25, 4), (26, 4), (30, 8), (31, 8), (27, 10))
+    m.pts('c', (24, 7), (31, 3))
+    m.pts('+', (28, 12)); m.pts('c', (26, 12), (32, 12))
+    m.fill(1, 13, 34, 17); m.room('Flophouse Row (street)', 1, 13, 34, 17)
+    m.pts('c', (6, 15), (7, 15), (19, 14), (27, 16), (28, 16))  # carts, a dead lumen post
+    m.hline(1, 34, 18, '#'); m.pts('d', (5, 18), (29, 18))  # ladders up
+    m.fill(1, 19, 34, 24); m.room('Rooftops (across the row)', 1, 19, 34, 24, on=False)
+    m.vline(12, 19, 24, 'h'); m.vline(23, 19, 24, 'h')  # gaps between roofs
+    m.pts('.', (12, 21), (23, 22))  # planks across the gaps
+    m.pts('c', (4, 20), (9, 22), (16, 20), (20, 23), (27, 20), (31, 22))  # chimneys and vents
+    m.fill(17, 22, 18, 22, '#')
+    m.start = (17, 4); m.foe = (16, 21)
     return m
 
 
