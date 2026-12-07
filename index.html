@@ -413,11 +413,15 @@ button.lo-stat{cursor:pointer}button.lo-stat:hover{border-color:var(--gold);box-
 .gw-ctl{margin-top:8px;gap:6px}
 .gw-spare{display:inline-flex;gap:5px;align-items:center;font-size:12.5px;color:var(--muted);margin-left:auto}
 .gw-spare .step{width:24px;height:24px;font-size:13px}
-.gcats{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:4px 22px}
+.gcats{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:4px 22px}
 .gcat{margin-bottom:10px}
 .gi-row{display:flex;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
 .gi-row .gw-ic{width:30px;height:30px}.gi-row .gw-ic .gi{width:19px;height:19px}
 .gi-n{flex:1;min-width:0;color:var(--parch)}
+.gcat .gi-row{flex-wrap:wrap;row-gap:6px}
+.gcat .gi-n{flex:1 1 140px;overflow-wrap:anywhere;line-height:1.3}
+.gi-ctl{display:flex;align-items:center;gap:6px;margin-left:auto;flex:none}
+.gi-ctl .gi-stow{margin-left:0}
 .gi-q{display:inline-flex;gap:5px;align-items:center}
 .gi-q .step{width:26px;height:26px;font-size:14px}
 .gi-q .mono{min-width:30px;text-align:center;color:var(--gold-hi)}
@@ -3670,8 +3674,8 @@ function vGear(ch,d){
  const groups=CAT_ORDER.filter(([c])=>c!=='weapon').map(([c,label])=>{const items=inv.filter(i=>(i.cat||catFor(i.name))===c);if(!items.length)return '';
   return `<div class="gcat"><div class="tk-h">${label}</div>${items.map(it=>{const open=S.invOpen===it.id;return `<div class="gi-row" style="--rc:${rarColor(it.rarity)}"><span class="gw-ic">${itemIcon(it)}</span>
    <button class="gi-n" data-act="ginfo" data-id="${it.id}" aria-expanded="${open}">${esc((typeof qPrefix==='function'?qPrefix(it):'')+it.name)}${it.hb?' <span class="hb">Homebrew</span>':''}${open&&it.desc?`<small>${esc(it.desc)}</small>`:''}</button>
-   <span class="gi-q"><button class="step" data-act="gq" data-id="${it.id}" data-d="-1" aria-label="Use or drop one"${ex?' disabled':''}>−</button><span class="mono">${it.cat==='money'?Number(it.qty).toLocaleString():it.qty}</span>${gm||it.cat==='money'?`<button class="step" data-act="gq" data-id="${it.id}" data-d="1" aria-label="Add one"${ex?' disabled':''}>+</button>`:''}</span>
-   ${!ex&&wearable(it)?`<button class="btn sm${it.worn?' primary':''} gi-wear" data-act="gwear" data-id="${it.id}" aria-pressed="${!!it.worn}">${it.worn?'Worn ✓':'Wear'}</button>`:''}${ex||it.cat==='money'||!stashOn()?'':`<button class="gi-stow" data-act="stow" data-id="${it.id}" title="Stow one in the ship's armoury" aria-label="Stow ${esc(it.name)} in the ship's armoury">⇪</button>`}${ex?'':`<button class="gi-x" data-act="gdel" data-id="${it.id}" aria-label="Discard ${esc(it.name)}">×</button>`}</div>`;}).join('')}</div>`;}).join('');
+   <span class="gi-ctl"><span class="gi-q"><button class="step" data-act="gq" data-id="${it.id}" data-d="-1" aria-label="Use or drop one"${ex?' disabled':''}>−</button><span class="mono">${it.cat==='money'?Number(it.qty).toLocaleString():it.qty}</span>${gm||it.cat==='money'?`<button class="step" data-act="gq" data-id="${it.id}" data-d="1" aria-label="Add one"${ex?' disabled':''}>+</button>`:''}</span>
+   ${!ex&&wearable(it)?`<button class="btn sm${it.worn?' primary':''} gi-wear" data-act="gwear" data-id="${it.id}" aria-pressed="${!!it.worn}">${it.worn?'Worn ✓':'Wear'}</button>`:''}${ex||it.cat==='money'||!stashOn()?'':`<button class="gi-stow" data-act="stow" data-id="${it.id}" title="Stow one in the ship's armoury" aria-label="Stow ${esc(it.name)} in the ship's armoury">⇪</button>`}${ex?'':`<button class="gi-x" data-act="gdel" data-id="${it.id}" aria-label="Discard ${esc(it.name)}">×</button>`}</span></div>`;}).join('')}</div>`;}).join('');
  return `<section class="sec"><h2 class="sec-h">Gear<small>${gm?'GM mode':'ammo, grenades, kit'}</small></h2>
   <div class="gcats">${groups||'<p class="muted">No gear yet.</p>'}</div>
   ${ex?'':stashPanel(ch)}
