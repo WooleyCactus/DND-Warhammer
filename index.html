@@ -422,6 +422,9 @@ button.lo-stat{cursor:pointer}button.lo-stat:hover{border-color:var(--gold);box-
 .gcat .gi-n{flex:1 1 140px;overflow-wrap:anywhere;line-height:1.3}
 .gi-ctl{display:flex;align-items:center;gap:6px;margin-left:auto;flex:none}
 .gi-ctl .gi-stow{margin-left:0}
+.gi-car{margin-left:6px;font-size:11px;color:var(--muted)}
+.gi-card{width:auto;margin:8px 0 12px 12px;animation:none}
+.gi-card .eq-card-img{height:190px}
 .gi-q{display:inline-flex;gap:5px;align-items:center}
 .gi-q .step{width:26px;height:26px;font-size:14px}
 .gi-q .mono{min-width:30px;text-align:center;color:var(--gold-hi)}
@@ -3530,7 +3533,7 @@ function vEquip(ch,d){const inv=invOf(ch);const ex=!!ch.example;const gm=gmNow()
 let EQ_CAT=null,eqCatBusy=false;
 function loadEqCat(){if(EQ_CAT||eqCatBusy||typeof fetch!=='function')return;eqCatBusy=true;
  fetch('catalog.json',{cache:'no-cache'}).then(r=>r.ok?r.json():{}).then(c=>{const m={};((c&&c.items)||[]).forEach(x=>{m[x.id]=x;const k=N(x.name);if(!m[k])m[k]=x;});EQ_CAT={m,pt:(c&&c.propText)||{}};})
-  .catch(()=>{EQ_CAT={m:{},pt:{}};}).then(()=>{eqCatBusy=false;if(S.eqCard){const a=document.activeElement;if(a&&a.matches&&a.matches('input,select,textarea'))S.pending=true;else render();}});}
+  .catch(()=>{EQ_CAT={m:{},pt:{}};}).then(()=>{eqCatBusy=false;if(S.eqCard||S.invOpen||S.stashOpen){const a=document.activeElement;if(a&&a.matches&&a.matches('input,select,textarea'))S.pending=true;else render();}});}
 function eqCat(...keys){if(!EQ_CAT){loadEqCat();return null;}for(const k of keys.filter(Boolean)){const x=EQ_CAT.m[k]||EQ_CAT.m[N(k)];if(x)return x;}return null;}
 const stripQ=t=>String(t||'').replace(/^(Broken|Shoddy|Good|Fine|Mastercrafted|Archeotech|Relic) /,'').replace(/\s*\+\d$/,'');
 function eqSlotOf(ch,d,inv,WP,id){
@@ -3539,6 +3542,16 @@ function eqSlotOf(ch,d,inv,WP,id){
  if(id==='chest'&&d.armor)return {ghost:d.armor,slot:'Chest'};return null;}
 function armourLine(spec){const [a,cap]=spec;return `AC ${a}${cap>=99?' + Dex':cap>0?` + Dex (max ${cap})`:''}`;}
 function armourKind(spec){return spec[1]>=99?'Light armour':spec[1]>0?'Medium armour':'Heavy armour';}
+function eqItemInfo(ch,it,pa){let rc,name,rar,img,st='',tags=[],ds='',cost=null,foot='';const c=eqCat(it.cid,N(it.name),N(stripQ(it.name)));const spec=armourSpec(it);const q=qOf(it);
+  rc=rarColor(it.rarity||(c&&c.rarity));name=qPrefix(it)+it.name;rar=RARITY[it.rarity||(c&&c.rarity)||'common'][0];img=picOr(itImg(it),`<span class="eq-i">${EQ_ICON[slotType(wornSlot(it)||'curio')]||'✦'}</span>`,'');
+  st=spec?armourLine(spec)+(chestQPen(it)?` <span class="bad">${chestQPen(it)} (${QUAL[q][0].toLowerCase()})</span>`:''):isShield(it)?'+2 AC':it.acb?`+${it.acb} AC`:'';
+  if(q!=='standard')tags.push(`<span class="q" style="--qc:${QUAL[q][2]||'var(--muted)'}">${QUAL[q][0]}</span>`);
+  if(spec)tags.push(`<span>${armourKind(spec)}</span>`);else if(isShield(it))tags.push('<span>Shield · 1 weapon slot</span>');
+  if(it.pa){const off=wornSlot(it)!=='chest'&&!pa.core;tags.push(`<span class="${off?'bad':pa.sealed?'good':''}">Power armour${off?' · unpowered':pa.sealed?' · sealed':''}</span>`);}
+  if(it.acb&&!spec&&wornSlot(it)!=='chest'){const pc=pieceAC(ch);if(pc.raw>PIECE_AC_CAP)tags.push(`<span class="bad">Pieces cap +${PIECE_AC_CAP} AC</span>`);}
+  ds=String(it.desc||(c&&c.desc)||'').replace(/\s*Tap Wear in your gear to put it on\.?/,'');if(q!=='standard'&&QUAL_TXT[q])ds+=(ds?' ':'')+QUAL_TXT[q];cost=c&&c.cost;
+  if(it.hb)foot='Homebrew';
+ return {rc,name,rar,img,st,tags,ds,cost,foot};}
 function vEqCard(ch,d,inv,WP){const E=S.eqCard;if(!E||E.ch!==ch.id)return '';const x=eqSlotOf(ch,d,inv,WP,E.id);if(!x)return '';
  const pa=paInfo(ch);let rc,name,rar,img,st='',tags=[],stats='',ds='',fl='',pl='',cost=null,foot='';
  if(x.wi!=null){const w=d.weapons[x.wi];const wc=weaponCalc(ch,d)[x.wi];const k=wKeyOf(w);const c=eqCat(N(stripQ(w.to)),k&&WEAPONS[k]&&N(WEAPONS[k].to),N(stripQ(w.from)));
@@ -3554,15 +3567,7 @@ function vEqCard(ch,d,inv,WP){const E=S.eqCard;if(!E||E.ch!==ch.id)return '';con
  else if(x.ghost){const g=x.ghost;const c=eqCat(N(g.to));rc=rarColor(c&&c.rarity);name=g.to;rar=RARITY[(c&&c.rarity)||'common'][0];img=picOr(imgFile(g.to),`<span class="eq-i">${EQ_ICON.chest}</span>`,'');
   st=`AC ${esc(g.ac)}`;tags.push(`<span>${esc(c&&Array.isArray(c.armour)?armourKind(c.armour):'Body armour')}</span>`);ds=(c&&c.desc||'').replace(/\s*Tap Wear in your gear to put it on\.?/,'');cost=c&&c.cost;
   foot=`From your imported sheet (${esc(ch.src.armor)}), not in your gear list yet.`;}
- else{const it=x.it;const c=eqCat(it.cid,N(it.name),N(stripQ(it.name)));const spec=armourSpec(it);const q=qOf(it);
-  rc=rarColor(it.rarity||(c&&c.rarity));name=qPrefix(it)+it.name;rar=RARITY[it.rarity||(c&&c.rarity)||'common'][0];img=picOr(itImg(it),`<span class="eq-i">${EQ_ICON[slotType(wornSlot(it)||'curio')]||'✦'}</span>`,'');
-  st=spec?armourLine(spec)+(chestQPen(it)?` <span class="bad">${chestQPen(it)} (${QUAL[q][0].toLowerCase()})</span>`:''):isShield(it)?'+2 AC':it.acb?`+${it.acb} AC`:'';
-  if(q!=='standard')tags.push(`<span class="q" style="--qc:${QUAL[q][2]||'var(--muted)'}">${QUAL[q][0]}</span>`);
-  if(spec)tags.push(`<span>${armourKind(spec)}</span>`);else if(isShield(it))tags.push('<span>Shield · 1 weapon slot</span>');
-  if(it.pa){const off=wornSlot(it)!=='chest'&&!pa.core;tags.push(`<span class="${off?'bad':pa.sealed?'good':''}">Power armour${off?' · unpowered':pa.sealed?' · sealed':''}</span>`);}
-  if(it.acb&&!spec&&wornSlot(it)!=='chest'){const pc=pieceAC(ch);if(pc.raw>PIECE_AC_CAP)tags.push(`<span class="bad">Pieces cap +${PIECE_AC_CAP} AC</span>`);}
-  ds=String(it.desc||(c&&c.desc)||'').replace(/\s*Tap Wear in your gear to put it on\.?/,'');if(q!=='standard'&&QUAL_TXT[q])ds+=(ds?' ':'')+QUAL_TXT[q];cost=c&&c.cost;
-  if(it.hb)foot='Homebrew';}
+ else ({rc,name,rar,img,st,tags,ds,cost,foot}=eqItemInfo(ch,x.it,pa));
  const price=cost!=null?`₮ ${Number(cost).toLocaleString()}`:'';
  return `<div class="eq-ov" data-act="eqcardx" title="Click outside the card to close"><article class="eq-card" data-act="eqnoop" style="--rc:${rc}" role="dialog" aria-label="${esc(name)}">
   <button class="eq-card-x" data-act="eqcardx" aria-label="Close">×</button>
@@ -3574,6 +3579,17 @@ function vEqCard(ch,d,inv,WP){const E=S.eqCard;if(!E||E.ch!==ch.id)return '';con
   ${pl?`<ul class="eq-card-pl">${pl}</ul>`:''}
   <div class="eq-card-f"><span class="grow">${[foot,price].filter(Boolean).join(' · ')}</span>${ch.example?'':`<button class="btn sm" data-act="eqswap">${x.ghost?'Pick chest armour':x.wi!=null?'Swap or unbond':'Swap or take off'}</button>`}<button class="btn sm ghost" data-act="eqcardx">Close</button></div>
  </article></div>`;}
+/* Gear tab: expanding an item shows the same card inline */
+function vGearCard(ch,it,act){const pa=paInfo(ch);const {rc,name,rar,img,st,tags,ds,cost,foot}=eqItemInfo(ch,it,pa);const c=eqCat(it.cid,N(it.name),N(stripQ(it.name)));
+ let fl=c&&c.flavor||'';if(fl===ds)fl='';const price=cost!=null?`₮ ${Number(cost).toLocaleString()}`:'';const slot=wornSlot(it)?EQ_LABEL[wornSlot(it)]:(CAT_LABEL[it.cat||catFor(it.name)]||'Gear');
+ return `<article class="eq-card gi-card" style="--rc:${rc}" aria-label="${esc(name)}">
+  <div class="eq-card-img"><span class="eq-card-slot">${esc(slot)}</span>${img}</div>
+  <div class="eq-card-h"><b>${esc(name)}</b><span class="eq-card-r">${esc(rar)}</span></div>
+  ${st?`<div class="eq-card-st">${st}</div>`:''}
+  ${tags.length?`<div class="eq-card-tags">${tags.join('')}</div>`:''}
+  ${ds?`<p class="eq-card-ds">${esc(ds)}</p>`:''}${fl?`<p class="eq-card-ds fl">${esc(fl)}</p>`:''}
+  <div class="eq-card-f"><span class="grow">${[foot,price].filter(Boolean).join(' · ')}</span>${act==='sinfo'?`<button class="btn sm ghost" data-act="sinfo" data-k="${esc(it.key)}">Close</button>`:`<button class="btn sm ghost" data-act="ginfo" data-id="${it.id}">Close</button>`}</div>
+ </article>`;}
 function eqClick(a,b,ch){const inv=invOf(ch);
  if(a==='eqopen'&&b.dataset.full&&!(S.eqCard&&S.eqCard.id===b.dataset.s)){S.eqCard={id:b.dataset.s,ch:ch.id};S.eqOpen=null;if(S.bondAskFrom==='eq')S.bondAsk=null;render();return true;}
  if(a==='eqcardx'||(a==='eqopen'&&S.eqCard&&S.eqCard.id===b.dataset.s)){S.eqCard=null;render();return true;}
@@ -3648,9 +3664,9 @@ function stashPanel(ch){
  const log=(SH.data.log||[]).slice(0,3);
  return `<div class="stash"><div class="tk-h">Ship's armoury<small> · shared by the whole crew</small><button class="btn sm ghost" data-act="stashref" style="margin-left:auto">Refresh</button></div>
   ${items.length?items.map(it=>`<div class="gi-row" style="--rc:${rarColor(it.rarity)}"><span class="gw-ic">${itemIcon(it)}</span>
-   <details class="gi-n"><summary>${esc(it.name)}${it.cat?` <small class="muted">${esc(CAT_LABEL[it.cat]||it.cat)}</small>`:''}</summary>${it.desc?`<small>${esc(it.desc)}</small>`:''}</details>
+   <button class="gi-n" data-act="sinfo" data-k="${esc(it.key)}" aria-expanded="${S.stashOpen===it.key}">${esc(it.name)}${it.cat?` <small class="muted" style="display:inline">${esc(CAT_LABEL[it.cat]||it.cat)}</small>`:''}<span class="gi-car" aria-hidden="true">${S.stashOpen===it.key?'▴':'▾'}</span></button>
    <span class="mono">×${esc(it.qty)}</span>
-   <button class="btn sm" data-act="stake" data-k="${esc(it.key)}" ${SH.busy?'disabled':''}>Take</button>${+it.qty>1?`<button class="btn sm ghost" data-act="stakeall" data-k="${esc(it.key)}" data-q="${esc(it.qty)}" ${SH.busy?'disabled':''}>All</button>`:''}</div>`).join(''):'<p class="muted">Empty. Tap ⇪ on any of your items to stow it here.</p>'}
+   <button class="btn sm" data-act="stake" data-k="${esc(it.key)}" ${SH.busy?'disabled':''}>Take</button>${+it.qty>1?`<button class="btn sm ghost" data-act="stakeall" data-k="${esc(it.key)}" data-q="${esc(it.qty)}" ${SH.busy?'disabled':''}>All</button>`:''}</div>${S.stashOpen===it.key?vGearCard(ch,it,'sinfo'):''}`).join(''):'<p class="muted">Empty. Tap ⇪ on any of your items to stow it here.</p>'}
   ${log.length?`<p class="note stash-log">${log.map(l=>`${esc(l.who)} ${l.dir==='in'?'stowed':'took'} ${esc(l.qty)} ${esc(l.name)}`).join(' · ')}</p>`:''}</div>`;
 }
 async function stashClick(a,b,ch){
@@ -3678,9 +3694,9 @@ function vGear(ch,d){
  const inv=invOf(ch);const ex=!!ch.example;const gm=gmNow();
  const groups=CAT_ORDER.filter(([c])=>c!=='weapon').map(([c,label])=>{const items=inv.filter(i=>(i.cat||catFor(i.name))===c);if(!items.length)return '';
   return `<div class="gcat"><div class="tk-h">${label}</div>${items.map(it=>{const open=S.invOpen===it.id;return `<div class="gi-row" style="--rc:${rarColor(it.rarity)}"><span class="gw-ic">${itemIcon(it)}</span>
-   <button class="gi-n" data-act="ginfo" data-id="${it.id}" aria-expanded="${open}">${esc((typeof qPrefix==='function'?qPrefix(it):'')+it.name)}${it.hb?' <span class="hb">Homebrew</span>':''}${open&&it.desc?`<small>${esc(it.desc)}</small>`:''}</button>
+   <button class="gi-n" data-act="ginfo" data-id="${it.id}" aria-expanded="${open}">${esc((typeof qPrefix==='function'?qPrefix(it):'')+it.name)}${it.hb?' <span class="hb">Homebrew</span>':''}<span class="gi-car" aria-hidden="true">${open?'▴':'▾'}</span></button>
    <span class="gi-ctl"><span class="gi-q"><button class="step" data-act="gq" data-id="${it.id}" data-d="-1" aria-label="Use or drop one"${ex?' disabled':''}>−</button><span class="mono">${it.cat==='money'?Number(it.qty).toLocaleString():it.qty}</span>${gm||it.cat==='money'?`<button class="step" data-act="gq" data-id="${it.id}" data-d="1" aria-label="Add one"${ex?' disabled':''}>+</button>`:''}</span>
-   ${!ex&&wearable(it)?`<button class="btn sm${it.worn?' primary':''} gi-wear" data-act="gwear" data-id="${it.id}" aria-pressed="${!!it.worn}">${it.worn?'Worn ✓':'Wear'}</button>`:''}${ex||it.cat==='money'||!stashOn()?'':`<button class="gi-stow" data-act="stow" data-id="${it.id}" title="Stow one in the ship's armoury" aria-label="Stow ${esc(it.name)} in the ship's armoury">⇪</button>`}${ex?'':`<button class="gi-x" data-act="gdel" data-id="${it.id}" aria-label="Discard ${esc(it.name)}">×</button>`}</span></div>`;}).join('')}</div>`;}).join('');
+   ${!ex&&wearable(it)?`<button class="btn sm${it.worn?' primary':''} gi-wear" data-act="gwear" data-id="${it.id}" aria-pressed="${!!it.worn}">${it.worn?'Worn ✓':'Wear'}</button>`:''}${ex||it.cat==='money'||!stashOn()?'':`<button class="gi-stow" data-act="stow" data-id="${it.id}" title="Stow one in the ship's armoury" aria-label="Stow ${esc(it.name)} in the ship's armoury">⇪</button>`}${ex?'':`<button class="gi-x" data-act="gdel" data-id="${it.id}" aria-label="Discard ${esc(it.name)}">×</button>`}</span></div>${open?vGearCard(ch,it):''}`;}).join('')}</div>`;}).join('');
  return `<section class="sec"><h2 class="sec-h">Gear<small>${gm?'GM mode':'ammo, grenades, kit'}</small></h2>
   <div class="gcats">${groups||'<p class="muted">No gear yet.</p>'}</div>
   ${ex?'':stashPanel(ch)}
@@ -3731,6 +3747,7 @@ function armouryClick(a,b,ch){
  switch(a){
   case 'gcat':S.gcat=S.gcat===b.dataset.v?null:b.dataset.v;render();return true;
   case 'ginfo':S.invOpen=S.invOpen===b.dataset.id?null:b.dataset.id;render();return true;
+  case 'sinfo':S.stashOpen=S.stashOpen===b.dataset.k?null:b.dataset.k;render();return true;
   case 'gpick':{const c=catalog(gm).find(x=>x.id===b.dataset.v);if(!c)return true;if((c.gmOnly||c.hb)&&!gm){toastMsg('Only the GM can add that.');return true;}
    const q=Math.max(1,+(document.getElementById('gqty')||{}).value||1);const msg=giveItem(ch,c,q);S.gq='';S.gqty=1;persist(ch,true);render();toastMsg(msg);return true;}
   case 'gq':{const it=inv.find(x=>x.id===b.dataset.id);if(!it)return true;const d=+b.dataset.d;if(d>0&&!gm&&it.cat!=='money')return true;
@@ -5055,9 +5072,9 @@ document.addEventListener('click',e=>{
    const rolled=kitRoll(it,u);if(a==='kitroll')break;if(ch.example){break;}
    it.qty=Math.max(0,(+it.qty||1)-1);const st=ch.state=ch.state||{};if(it.qty===0)st.inv=inv.filter(x=>x!==it);persist(ch,true);render();
    if(!rolled)toastMsg(`${it.name} used${u.eff?': '+u.eff:''}.${it.qty?` ${it.qty} left.`:' That was the last one.'}`);break;}
-  case 'gcat':case 'ginfo':case 'gwear':{const inv=invOf(ch);const it=inv.find(x=>x.id===b.dataset.id);if(!it)break;if(itemSlot(it)){const on=eqToggle(ch,it);recalcAC(ch);persist(ch,true);render();toastMsg(on?`${it.name} on (${EQ_LABEL[wornSlot(it)]||'worn'}). AC is now ${ch.src.ac}.`:`${it.name} off. AC is now ${ch.src.ac}.`);break;}const on=!it.worn;if(on){if(armourSpec(it))inv.forEach(x=>{if(x!==it&&armourSpec(x))x.worn=false;});if(isShield(it))inv.forEach(x=>{if(x!==it&&isShield(x))x.worn=false;});}it.worn=on;recalcAC(ch);persist(ch,true);render();toastMsg(on?`${it.name} on. AC is now ${ch.src.ac}.`:`${it.name} off. AC is now ${ch.src.ac}.`);break;}
+  case 'gwear':{const inv=invOf(ch);const it=inv.find(x=>x.id===b.dataset.id);if(!it)break;if(itemSlot(it)){const on=eqToggle(ch,it);recalcAC(ch);persist(ch,true);render();toastMsg(on?`${it.name} on (${EQ_LABEL[wornSlot(it)]||'worn'}). AC is now ${ch.src.ac}.`:`${it.name} off. AC is now ${ch.src.ac}.`);break;}const on=!it.worn;if(on){if(armourSpec(it))inv.forEach(x=>{if(x!==it&&armourSpec(x))x.worn=false;});if(isShield(it))inv.forEach(x=>{if(x!==it&&isShield(x))x.worn=false;});}it.worn=on;recalcAC(ch);persist(ch,true);render();toastMsg(on?`${it.name} on. AC is now ${ch.src.ac}.`:`${it.name} off. AC is now ${ch.src.ac}.`);break;}
   case 'stow':case 'stake':case 'stakeall':case 'stashref':stashClick(a,b,ch);break;
-  case 'gpick':case 'gq':case 'gdel':case 'hbtoggle':case 'lootroll':case 'hbdel':case 'hbsave':case 'spare':case 'shot3':armouryClick(a,b,ch);break;
+  case 'gcat':case 'ginfo':case 'sinfo':case 'gpick':case 'gq':case 'gdel':case 'hbtoggle':case 'lootroll':case 'hbdel':case 'hbsave':case 'spare':case 'shot3':armouryClick(a,b,ch);break;
   case 'rage':st.raging=!st.raging;persist(ch);render();break;
   case 'res':{const k=b.dataset.k,j=+b.dataset.j;st.res=st.res||{};const u2=st.res[k]||0;st.res[k]=j<u2?j:j+1;persist(ch);render();break;}
   case 'respool':{const k=b.dataset.k;const r=resources(ch,d).find(x=>x.k===k);st.res=st.res||{};st.res[k]=Math.max(0,Math.min(r.max,(st.res[k]||0)+(+b.dataset.d)));persist(ch);render();break;}
