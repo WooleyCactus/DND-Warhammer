@@ -25,6 +25,29 @@
   }catch(e){CX.failed=true;}
   CX.at=Date.now();CX.busy=false;redraw();})();}
 
+ /* ---------- "new in your Codex" marker ----------
+  * While a sheet is open, the party codex is re-read every 20 s (knowledge.js only, no Bestiary), so a GM reveal makes the
+  * Codex tab pulse within seconds. Nothing opens by itself; the marker clears once the player looks (RTM_KNOW.seenAdd). */
+ let pollT=0,lastN=-1;
+ function poll(){if(!DB||!DB.client||S.view!=='sheet'||document.visibilityState!=='visible')return;if(fresh()||CX.busy)return;
+  CX.busy=true;(async()=>{try{if(!window.RTM_KNOW)await loadScript('knowledge.js');await RTM_KNOW.load(DB.client,DB.code);}catch(e){}
+   CX.at=Date.now();CX.busy=false;const ch=typeof cur==='function'&&cur();const prev=lastN;const n=ch?cdxBadge(ch):0;
+   if(S.shTab==='codex')redraw();else if(n!==prev&&S.view==='sheet'){const a=document.activeElement;if(a&&a.matches&&a.matches('input,select,textarea'))S.pending=true;else render();}})();}
+ function startPoll(){if(pollT)return;pollT=setInterval(poll,20000);setTimeout(poll,600);document.addEventListener('visibilitychange',()=>setTimeout(poll,300));}
+ const gearKeys=ch=>((ch.state||{}).gearSeen||[]).map(x=>'g:'+GK(x));
+ // Unseen keys per Codex view for this character on this device. The first time, the character's own gear counts as seen.
+ function unseenBy(ch){const code=DB&&DB.code;const out={people:[],beasts:[],gear:[]};if(!code||!ch||ch.example)return out;
+  if(!window.RTM_KNOW)return out;
+  if(!RTM_KNOW.seenGet(code,ch.id))RTM_KNOW.seenAdd(code,ch.id,gearKeys(ch));
+  const S0=new Set(RTM_KNOW.seenGet(code,ch.id)||[]);
+  if(RTM_KNOW.loaded){const K=RTM_KNOW.keys();out.people=K.people.filter(x=>!S0.has(x.key));
+   out.beasts=K.beasts.filter(x=>!S0.has(x.key)&&(!window.RTM_BESTIARY||RTM_BESTIARY.byId[x.id]));}
+  out.gear=gearKeys(ch).filter(k=>!S0.has(k)).map(k=>({id:k.slice(2),key:k}));return out;}
+ // Count for the sheet's Codex tab button. Called by index.html on every sheet draw.
+ function cdxBadge(ch,tab){if(!ch||ch.example||!DB)return 0;startPoll();
+  const C=S.cdx=S.cdx||{view:'beasts',open:null};if(tab&&tab!=='codex'){C.entered=false;C.fresh=null;}
+  const u=unseenBy(ch);const n=u.people.length+u.beasts.length+u.gear.length;lastN=n;return n;}
+
  /* ---------- arms & gear history ---------- */
  const GK=x=>x.k+':'+N(x.n);
  function wSnap(w){const k=wKeyOf(w)||'';const W=(k&&WEAPONS[k])||{};const b=(k&&W5E[k])||[];
@@ -56,11 +79,11 @@
   else if(x.acb)out.push(`+${x.acb} AC`);
   else{const m=String(x.desc||'').match(/(?:^|, |\. )\+(\d+) AC\b/);if(m)out.push(`+${m[1]} AC`);}
   if(x.pa)out.push('Power armour');return out.map(esc).join(' · ');}
- function gearCard(x,on){const rc=(RARITY[x.r]||RARITY.common)[1];const W=x.base&&WEAPONS[x.base];
+ function gearCard(x,on,nw){const rc=(RARITY[x.r]||RARITY.common)[1];const W=x.base&&WEAPONS[x.base];
   const f=imgFile(x.n,W&&W.to,x.from);const ph=x.k==='w'?(x.kind==='ranged'?'⌐':'†'):(SLOTN[x.slot]&&EQ_ICON[x.slot])||'✦';
   const q=x.q&&QUAL[x.q]?QUAL[x.q][0]+' ':'';const st=statOf(x);
-  return `<article class="cdx-g" style="--rc:${rc}">
-   <div class="cdx-gi">${picOr(f,`<span class="ph">${ph}</span>`,'')}</div>
+  return `<article class="cdx-g${nw?' cdx-new':''}" style="--rc:${rc}">
+   <div class="cdx-gi">${nw?'<span class="cdx-nb">New</span>':''}${picOr(f,`<span class="ph">${ph}</span>`,'')}</div>
    <div class="cdx-gb"><div class="cdx-gh"><b>${esc(q+x.n)}</b><span class="rr" style="color:${rc}">${esc(RLAB[x.r]||x.r||'Common')}</span></div>
     ${st?`<div class="cdx-st">${st}</div>`:''}
     ${(x.props||[]).length?`<div class="cdx-pp">${x.props.map(p=>`<span title="${esc(PROP_TEXT[p]||'')}">${esc(p)}</span>`).join('')}</div>`:''}
@@ -74,22 +97,29 @@
   return Object.keys(P).filter(id=>P[id]&&P[id].n).map(id=>Object.assign({id},P[id])).sort((a,b)=>a.n.localeCompare(b.n));}
  const initials=n=>String(n||'?').split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0]).join('').toUpperCase();
  function face(id,n){return (window.RTM_PORTRAITS&&RTM_PORTRAITS.url({id,name:n}))||null;}
- function tile(act,id,name,sub,pic,ph,sel){return `<button class="cdx-t${sel?' sel':''}" data-act="${act}" data-id="${esc(id)}"><span class="cdx-tp">${pic?`<img src="${esc(pic)}" alt="" loading="lazy">`:`<span class="ph">${esc(ph)}</span>`}</span><span class="cdx-tn"><b>${esc(name)}</b>${sub?`<small>${esc(sub)}</small>`:''}</span></button>`;}
+ function tile(act,id,name,sub,pic,ph,sel,nw){return `<button class="cdx-t${sel?' sel':''}${nw?' cdx-new':''}" data-act="${act}" data-id="${esc(id)}"><span class="cdx-tp">${nw?'<span class="cdx-nb">New</span>':''}${pic?`<img src="${esc(pic)}" alt="" loading="lazy">`:`<span class="ph">${esc(ph)}</span>`}</span><span class="cdx-tn"><b>${esc(name)}</b>${sub?`<small>${esc(sub)}</small>`:''}</span></button>`;}
 
  function tabCodex(ch){css();need();const C=S.cdx=S.cdx||{view:'beasts',open:null};
   const ready=window.RTM_KNOW&&window.RTM_BESTIARY&&RTM_KNOW.loaded;
   const F=ready?foes():[],P=ready?people():[];
+  // New things: on arriving at the tab, open the view that has them; mark what this view shows as seen, but keep the
+  // "New" marks on screen until the player leaves the Codex tab.
+  const U=ready?unseenBy(ch):{people:[],beasts:[],gear:[]};
+  if(ready&&!C.entered){C.entered=true;C.fresh={};const pick=['people','beasts','gear'].find(v=>U[v].length);if(pick&&!C.open)C.view=pick;}
+  C.fresh=C.fresh||{};if(ready&&U[C.view].length){U[C.view].forEach(x=>C.fresh[x.key]=1);if(DB&&!ch.example)RTM_KNOW.seenAdd(DB.code,ch.id,U[C.view].map(x=>x.key));U[C.view]=[];}
+  const K=ready?RTM_KNOW.keys():{people:[],beasts:[]};const keyOf={};K.people.forEach(x=>keyOf['n'+x.id]=x.key);K.beasts.forEach(x=>keyOf['b'+x.id]=x.key);
+  const isNew=(t,id)=>!!C.fresh[t==='g'?'g:'+id:keyOf[t+id]];
   const seen=((ch.state||{}).gearSeen||[]);const using=new Set(inUse(ch).map(GK));
   const tabs=[['beasts','Bestiary',F.length],['people','People met',P.length],['gear','Arms & gear',seen.length]];
-  const head=`<div class="cdx-v" role="tablist">${tabs.map(([k,l,n])=>`<button class="${C.view===k?'on':''}" data-act="cdxview" data-v="${k}" role="tab" aria-selected="${C.view===k}">${l}${ready||k==='gear'?` <small>${n}</small>`:''}</button>`).join('')}</div>`;
+  const head=`<div class="cdx-v" role="tablist">${tabs.map(([k,l,n])=>`<button class="${C.view===k?'on':''}${U[k]&&U[k].length?' cdx-nv':''}" data-act="cdxview" data-v="${k}" role="tab" aria-selected="${C.view===k}"${U[k]&&U[k].length?` title="${U[k].length} new"`:''}>${l}${ready||k==='gear'?` <small>${n}</small>`:''}</button>`).join('')}</div>`;
   const wait=!DB?`<p class="muted">Join the party to read its Codex.</p>`:CX.failed&&!ready?`<p class="muted">Couldn’t reach the Codex. It will try again in a moment.</p>`:`<p class="muted">Opening the Codex…</p>`;
   let body='';
   if(C.view==='gear'){
    const L=seen.slice().sort((a,b)=>(using.has(GK(b))-using.has(GK(a)))||(a.k===b.k?0:a.k==='w'?-1:1)||String(a.n).localeCompare(String(b.n)));
-   body=L.length?`<div class="cdx-gg">${L.map(x=>gearCard(x,using.has(GK(x)))).join('')}</div>`:`<p class="cdx-e">Nothing yet. Weapons you bond and gear you wear are recorded here, and stay here after you lose them.</p>`;}
+   body=L.length?`<div class="cdx-gg">${L.map(x=>gearCard(x,using.has(GK(x)),isNew('g',GK(x)))).join('')}</div>`:`<p class="cdx-e">Nothing yet. Weapons you bond and gear you wear are recorded here, and stay here after you lose them.</p>`;}
   else if(!ready)body=wait;
-  else if(C.view==='people')body=P.length?`<div class="cdx-tt">${P.map(p=>tile('cdxopen',p.id,p.n,[p.role,p.fac].filter(Boolean).join(' · '),face(p.id,p.n),initials(p.n),C.open&&C.open.t==='n'&&C.open.id===p.id).replace('data-act="cdxopen"','data-act="cdxopen" data-t="n"')).join('')}</div>`:`<p class="cdx-e">No one recorded yet. People you meet are added here by the GM.</p>`;
-  else body=F.length?`<div class="cdx-tt">${F.map(f=>{const fac=RTM_BESTIARY.faction(f.b.faction);return tile('cdxopen',f.id,f.b.name,fac?fac.name:'',RTM_BESTIARY.img(f.id),RTM_BESTIARY.glyph(f.b.faction),C.open&&C.open.t==='b'&&C.open.id===f.id).replace('data-act="cdxopen"','data-act="cdxopen" data-t="b"');}).join('')}</div>`:`<p class="cdx-e">No foes recorded yet. Enemies appear here once you have fought them.</p>`;
+  else if(C.view==='people')body=P.length?`<div class="cdx-tt">${P.map(p=>tile('cdxopen',p.id,p.n,[p.role,p.fac].filter(Boolean).join(' · '),face(p.id,p.n),initials(p.n),C.open&&C.open.t==='n'&&C.open.id===p.id,isNew('n',p.id)).replace('data-act="cdxopen"','data-act="cdxopen" data-t="n"')).join('')}</div>`:`<p class="cdx-e">No one recorded yet. People you meet are added here by the GM.</p>`;
+  else body=F.length?`<div class="cdx-tt">${F.map(f=>{const fac=RTM_BESTIARY.faction(f.b.faction);return tile('cdxopen',f.id,f.b.name,fac?fac.name:'',RTM_BESTIARY.img(f.id),RTM_BESTIARY.glyph(f.b.faction),C.open&&C.open.t==='b'&&C.open.id===f.id,isNew('b',f.id)).replace('data-act="cdxopen"','data-act="cdxopen" data-t="b"');}).join('')}</div>`:`<p class="cdx-e">No foes recorded yet. Enemies appear here once you have fought them.</p>`;
   const blurb={beasts:'Foes you have fought, and what you have learned about them.',people:'People you have met, and what you know of them.',gear:'Every weapon you have bonded and every piece you have worn.'}[C.view];
   return `<section class="sec cdx"><h2 class="sec-h">Codex<small>${esc(blurb)}</small></h2>${head}${body}</section>`;}
 
@@ -140,8 +170,16 @@
  .cdx-ds{font-size:13.5px;color:#cfc4aa;line-height:1.4}
  .cdx-when{margin-top:2px;font:600 10.5px var(--f-caps,Cinzel,serif);letter-spacing:.12em;text-transform:uppercase;color:#6f6656}.cdx-when.on{color:#9BD08A}
  .spd.cdx-side{padding:0;border-top:2px solid var(--blood,#5E0F12)}
- .cdx-ini{font:700 90px var(--f-caps,Cinzel,serif)!important;opacity:.3!important}`;
+ .cdx-ini{font:700 90px var(--f-caps,Cinzel,serif)!important;opacity:.3!important}
+ /* new since you last looked: a slow tarnished-gold breath on the card and a small "New" seal */
+ .cdx-t.cdx-new,.cdx-g.cdx-new{animation:cdxBreath 2.8s ease-in-out infinite}
+ @keyframes cdxBreath{0%,100%{box-shadow:0 0 0 1px rgba(200,162,74,.25),0 2px 0 #000}50%{box-shadow:0 0 0 1px rgba(200,162,74,.7),0 0 14px rgba(200,162,74,.22),0 2px 0 #000}}
+ .cdx-nb{position:absolute;z-index:2;left:6px;top:6px;font:700 10px var(--f-caps,Cinzel,serif);letter-spacing:.16em;text-transform:uppercase;color:#E6C878;background:linear-gradient(180deg,#4a1416,#2a0c0d);border:1px solid #7A5C1E;padding:2px 7px 1px;box-shadow:0 1px 0 #000}
+ .cdx-v button.cdx-nv:not(.on){color:#D9BE78}
+ .cdx-v button.cdx-nv::after{content:'';display:inline-block;width:6px;height:6px;margin-left:7px;vertical-align:2px;transform:rotate(45deg);background:#B8923F;box-shadow:0 0 6px rgba(200,162,74,.6);animation:cdxDot 2.2s ease-in-out infinite}
+ @keyframes cdxDot{0%,100%{opacity:.45}50%{opacity:1}}
+ @media (prefers-reduced-motion:reduce){.cdx-t.cdx-new,.cdx-g.cdx-new,.cdx-v button.cdx-nv::after{animation:none}}`;
  function css(){if(document.getElementById('cdx-css'))return;const s=document.createElement('style');s.id='cdx-css';s.textContent=CSS;document.head.appendChild(s);}
 
- window.tabCodex=tabCodex;window.cdxDrawer=cdxDrawer;window.cdxClick=cdxClick;window.codexTrack=codexTrack;
+ window.tabCodex=tabCodex;window.cdxDrawer=cdxDrawer;window.cdxClick=cdxClick;window.codexTrack=codexTrack;window.cdxBadge=cdxBadge;
 })();

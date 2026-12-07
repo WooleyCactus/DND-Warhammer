@@ -164,6 +164,12 @@ h2.fold:hover{color:var(--gold-hi)}
 .ans .who{min-width:90px;color:var(--muted)}
 details>summary{cursor:pointer;color:var(--muted);font-size:13px}
 .li.here{border-color:var(--gold-dk)}
+/* One-click "the party has met them" on each NPC row (and in the NPC token drawer). Unmet rows show it on hover. */
+.metb{font:600 11px var(--f-caps,Cinzel,serif);letter-spacing:.08em;text-transform:uppercase;padding:2px 8px;background:none;border:1px solid var(--line);color:var(--muted);cursor:pointer;white-space:nowrap;opacity:0;transition:opacity .12s}
+.li:hover .metb,.metb:focus-visible,.metb.on,.tk-foot .metb{opacity:1}
+.metb:hover{border-color:var(--gold-dk);color:var(--gold-hi)}
+.metb.on{color:var(--gold-hi);border-color:var(--gold-dk);background:rgba(200,162,74,.08)}
+button.sm.ghost.on{color:var(--gold-hi);border-color:var(--gold-dk)}
 .lore{display:flex;flex-direction:column;gap:8px;border-top:1px solid var(--line);padding-top:10px}
 .lore-h{display:flex;align-items:center;gap:8px;margin:0;font:700 14px var(--f-display);color:var(--gold-hi)}
 .lore-h .sp{flex:1}
@@ -560,13 +566,14 @@ function seedLore(D){if(typeof FOOTFALL_NPCS==='undefined')return false;let ch=f
  return ch;}
 // The Footfall location the battle map shows now (shown to players or not), or null.
 function mapLoc(){const t=G.map&&G.map.meta&&G.map.meta.cells&&G.map.meta.title;if(!t||typeof FOOTFALL_MAPS==='undefined')return null;return FOOTFALL_MAPS.find(f=>f.name===t)||null;}
-function npcRow(n,here){const att=ATT.find(a=>+a[0]===+n.attitude)||ATT[2];return`<div class="li${here?' here':''}" data-act="dnpc" data-id="${n.id}"><span class="t">${esc(n.name||'Unnamed')}<span class="sub">${esc([n.role,n.faction,n.where&&('seen: '+n.where)].filter(Boolean).join(' · '))}</span></span>${n.met?'<span class="tag" title="The party has met them: they are in the players\' Codex">Met</span>':''}<span class="tag ${+n.attitude<0?'bad':+n.attitude>0?'ok':''}">${att[1]}</span>${n.status&&n.status!=='alive'?`<span class="tag bad">${esc(NPCSTAT[n.status]||n.status)}</span>`:''}</div>`;}
-function vNpcs(){const q=G.npcq.toLowerCase();const list=G.data.npcs.filter(n=>!q||[n.name,n.faction,n.where,n.role].join(' ').toLowerCase().includes(q));
+function npcRow(n,here){const att=ATT.find(a=>+a[0]===+n.attitude)||ATT[2];return`<div class="li${here?' here':''}" data-act="dnpc" data-id="${n.id}"><span class="t">${esc(n.name||'Unnamed')}<span class="sub">${esc([n.role,n.faction,n.where&&('seen: '+n.where)].filter(Boolean).join(' · '))}</span></span>${n.loreKey==='Footfall nobodies (generic stat blocks)'?'':`<button class="metb${n.met?' on':''}" data-act="npcmet" data-id="${n.id}" title="${n.met?'In the players\' Codex (People met). Click to take them out.':'One click: the party has met them. Adds them to the players\' Codex and makes it pulse on their sheets.'}">${n.met?'✓ Met':'Mark met'}</button>`}<span class="tag ${+n.attitude<0?'bad':+n.attitude>0?'ok':''}">${att[1]}</span>${n.status&&n.status!=='alive'?`<span class="tag bad">${esc(NPCSTAT[n.status]||n.status)}</span>`:''}</div>`;}
+function vNpcs(){const q=G.npcq.toLowerCase();const metN=G.data.npcs.filter(n=>n.met).length;if(G.npcMet&&!metN)G.npcMet=false;
+ const list=G.data.npcs.filter(n=>(!G.npcMet||n.met)&&(!q||[n.name,n.faction,n.where,n.role].join(' ').toLowerCase().includes(q)));
  const loc=mapLoc();const isHere=n=>loc&&(n.maps||[]).includes(loc.key);
  // Generic stat blocks go last within the location group.
  const here=loc?list.filter(isHere).sort((a,b)=>(a.loreKey==='Footfall nobodies (generic stat blocks)')-(b.loreKey==='Footfall nobodies (generic stat blocks)')):[];const rest=list.filter(n=>!isHere(n));
- return`<h2>NPCs<span class="sp"></span><span class="n">${G.data.npcs.length}</span><button class="sm ghost" data-act="dfactions">Factions (${G.data.factions.length})</button></h2>
-  ${G.data.npcs.length>5?`<input id="npcq" value="${esc(G.npcq)}" placeholder="Search NPCs">`:''}
+ return`<h2>NPCs<span class="sp"></span><span class="n">${G.data.npcs.length}</span>${metN?`<button class="sm ghost${G.npcMet?' on':''}" data-act="npcmetf" title="Show only the NPCs in the players' Codex">Met ${metN}</button>`:''}<button class="sm ghost" data-act="dfactions">Factions (${G.data.factions.length})</button></h2>
+  ${G.data.npcs.length>5?`<input id="npcq" value="${esc(G.npcq)}" placeholder="Search NPCs, then Mark met">`:''}
   ${here.length?`<p class="muted here-h" style="margin:0">📍 At ${esc(loc.name)}</p><div class="lst">${here.map(n=>npcRow(n,true)).join('')}</div>${rest.length?'<p class="muted" style="margin:0">Everyone else</p>':''}`:''}
   ${rest.length?`<div class="lst">${rest.slice(0,12).map(n=>npcRow(n)).join('')}</div>${rest.length>12?`<p class="muted" style="margin:0">${rest.length-12} more — search to find them.</p>`:''}`:here.length?'':`<p class="empty">${q?'No matches.':'No NPCs yet.'}</p>`}
   <div class="row"><input class="grow" id="newNpc" placeholder="New NPC name"><button class="sm" data-act="addnpc">Add</button></div>`;}
@@ -675,7 +682,7 @@ function vTok(id){const t=mapToks()[id];if(!t){G.drawer=null;return'';}const ref
  ${t.typeId&&RTM_BESTIARY.byId[t.typeId]?RTM_KNOW.gmHTML(t.typeId):''}
  ${vTokSheet(t)}
  <div class="row" style="gap:14px"><label class="ck"><input type="checkbox" data-tf="hidden" ${t.hidden?'checked':''}> Hidden from players</label><label class="ck"><input type="checkbox" data-tf="free" ${t.free?'checked':''}> Players can move it</label></div>
- <div class="tk-foot">${ref?`<button class="sm" data-act="dnpc" data-id="${esc(ref.id)}">Open ${esc(ref.name)} in NPC list</button>`:`<button class="sm" data-act="tok2npc" data-id="${esc(id)}">Save to NPC list</button>`}<button class="sm" data-act="tokmenu" data-id="${esc(id)}" title="Colour, size, duplicate">🎨 Token options</button><span style="flex:1"></span><button class="sm bad" data-act="tdel" data-id="${esc(id)}">Remove from map</button></div>`;}
+ <div class="tk-foot">${ref?`<button class="sm" data-act="dnpc" data-id="${esc(ref.id)}">Open ${esc(ref.name)} in NPC list</button><button class="metb${ref.met?' on':''}" data-act="npcmet" data-id="${esc(ref.id)}" title="${ref.met?'In the players\' Codex. Click to take them out.':'Adds them to the players\' Codex (People met)'}">${ref.met?'✓ Met':'Mark met'}</button>`:`<button class="sm" data-act="tok2npc" data-id="${esc(id)}">Save to NPC list</button>`}<button class="sm" data-act="tokmenu" data-id="${esc(id)}" title="Colour, size, duplicate">🎨 Token options</button><span style="flex:1"></span><button class="sm bad" data-act="tdel" data-id="${esc(id)}">Remove from map</button></div>`;}
 /* Token options overlay (🎨 Token above the battle map): colour, size, hidden, players can move, duplicate. */
 const PC_COLORS=['#C8A24A','#4F8FD6','#7FA36A','#8E5BC4','#D08A2E','#3FB3A8','#D06A9C','#C9C9C9'];
 const tokName=t=>t.kind==='pc'&&t.charId?charName(t.charId):(t.name||'?');
@@ -1201,6 +1208,9 @@ root.addEventListener('click',async e=>{
   case'fold':toggleFold(b.dataset.k);break;
   case'dpc':openDrawer('pc',b.dataset.id);break;
   case'away':{const r=G.allChars.find(x=>x.id===b.dataset.id);if(!r)return;await setCharAway(r.id,!isAway(r));const n=D.npcs.find(x=>x.companion&&sameName(x.name,charInfo(r).name));if(n){if(isAway(r))n.away=true;else delete n.away;dirty();}render();break;}
+  case'npcmet':{const n=D.npcs.find(x=>x.id===b.dataset.id);if(!n)return;n.met=!n.met;dirty();render();
+   toast(n.met?`${n.name} added to the players' Codex. Their Codex tab will pulse.`:`${n.name} taken out of the players' Codex.`,n.met);break;}
+  case'npcmetf':G.npcMet=!G.npcMet;render();break;
   case'npcaway':{const n=D.npcs.find(x=>x.id===b.dataset.id);if(n)await setNpcAway(n,!npcAway(n));break;}
   case'dtok':openDrawer('tok',b.dataset.id);break;
   case'tkren':G.tkRen=b.dataset.id;$('#dBody')._h='';pend.delete('#dBody');render();setTimeout(()=>{const i=$('#tkName');if(i){i.focus();i.select();}},30);break;
