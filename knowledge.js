@@ -154,7 +154,7 @@
   The GM's own device keeps its own list, so a GM opening a sheet never clears a player's marker. */
  const hash=s=>{let h=0;s=String(s);for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))|0;return (h>>>0).toString(36);};
  function keys(){const out={people:[],beasts:[]};const P=data.npcs||{},T=data.types||{};
-  Object.keys(P).forEach(id=>{const p=P[id];if(p&&p.n)out.people.push({id,key:'n:'+id+'#'+hash([p.n,p.role,p.fac,p.look,p.know].concat(p.q&&p.q.length?[JSON.stringify(p.q)]:[]).join('|'))});});
+  Object.keys(P).forEach(id=>{const p=P[id];if(p&&p.n)out.people.push({id,key:'n:'+id+'#'+hash([p.n,p.role,p.fac,p.look,p.know].concat(p.q&&p.q.length?[JSON.stringify(p.q.map(x=>[x.t,x.s,x.o,x.r]))]:[]).join('|'))});});
   Object.keys(T).forEach(id=>{const t=T[id];if(t&&t.fought)out.beasts.push({id,key:'b:'+id+'#'+hash((t.e||[]).map(x=>x.id).sort().join(','))});});
   return out;}
  const seenKey=(party,cid)=>'rtm.cdx.seen.'+String(party||'').replace('-','')+'.'+cid;
