@@ -99,8 +99,8 @@
  function groups(P){const G={};P.forEach(p=>{const k=p.pl||'Elsewhere';(G[k]=G[k]||[]).push(p);});
   const last=L=>Math.max(0,...L.map(p=>+p.at||0));
   return Object.entries(G).sort((a,b)=>((a[0]==='Your crew')-(b[0]==='Your crew'))||(last(b[1])-last(a[1]))||a[0].localeCompare(b[0]));}
- const QS={active:'Active',done:'Completed',failed:'Failed'};
- function quests(Q){if(!Q||!Q.length)return '';const L=Q.slice().sort((a,b)=>((a.s||'active')!=='active')-((b.s||'active')!=='active'));
+ const QS={open:'Offered',active:'Active',done:'Completed',failed:'Failed'};
+ function quests(Q){if(!Q||!Q.length)return '';const rk=s=>({active:0,open:1})[s||'active']??2;const L=Q.slice().sort((a,b)=>rk(a.s)-rk(b.s));
   return `<h3 class="kw-h">Tasks they set you</h3><div class="cdx-qq">${L.map(q=>{const st=QS[q.s]?q.s:'active';
    return `<div class="cdx-q q-${st}"><div class="cdx-qh"><b>${esc(q.t)}</b><span class="cdx-qs">${QS[st]}</span></div>
     ${q.o?`<div class="cdx-qo"><span>Objective</span>${esc(q.o)}</div>`:''}${q.r?`<div class="cdx-qo"><span>Reward</span>${esc(q.r)}</div>`:''}</div>`;}).join('')}</div>`;}
@@ -184,7 +184,7 @@
  .cdx-pl:first-of-type{margin-top:2px}.cdx-pl small{font:600 11px 'Alegreya Sans',sans-serif;color:#8a8070;letter-spacing:0}
  .cdx-qq{display:flex;flex-direction:column;gap:8px}
  .cdx-q{border:1px solid #3B3229;border-left:3px solid #C8A24A;background:linear-gradient(180deg,#1d1813,#14110d);padding:9px 11px 10px;box-shadow:0 2px 0 #000}
- .cdx-q.q-done{border-left-color:#5d7a4a;opacity:.75}.cdx-q.q-failed{border-left-color:#7a1a1d;opacity:.7}
+ .cdx-q.q-open{border-left-color:#7A5C1E}.cdx-q.q-done{border-left-color:#5d7a4a;opacity:.75}.cdx-q.q-failed{border-left-color:#7a1a1d;opacity:.7}
  .cdx-qh{display:flex;align-items:baseline;gap:10px}.cdx-qh b{flex:1;font:700 15px/1.25 var(--f-caps,Cinzel,serif);color:#EBCB7A;letter-spacing:.02em}
  .cdx-q.q-done .cdx-qh b,.cdx-q.q-failed .cdx-qh b{color:#A0957D;text-decoration:line-through;text-decoration-color:rgba(160,149,125,.5)}
  .cdx-qs{font:600 10.5px var(--f-caps,Cinzel,serif);letter-spacing:.14em;text-transform:uppercase;color:#C8A24A;border:1px solid #7A5C1E;padding:1px 6px 0}
