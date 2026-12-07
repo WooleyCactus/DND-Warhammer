@@ -303,6 +303,73 @@ html{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:10
 @media (pointer:coarse){html :where(input:not([type=checkbox],[type=radio],[type=range]),select,textarea){font-size:16px}
  .inp,.dc-addrow .inp,#hpamt,#gq,.po input{font-size:16px}
  button,[data-act],[role=button],[role=tab]{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}}
+/* QUESTS-CSS: centre tabs (Map / Tonight's session / Quest log), styled like the player sheet's Loadout / Spells tabs */
+.ctabs{display:flex;gap:2px;border-bottom:1px solid var(--line);background:linear-gradient(180deg,#1a1613,#120f0d);padding:0 8px;margin-bottom:-4px}
+.ctab{background:none;border:0;border-bottom:2px solid transparent;border-radius:0;padding:10px 14px 8px;font:700 13px var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);white-space:nowrap}
+.ctab:hover{color:var(--ink);border-color:transparent transparent var(--gold-dk)}
+.ctab.on{color:var(--gold-hi);border-bottom-color:var(--blood)}
+.ctab i{font:700 11px/15px var(--f-mono);font-style:normal;letter-spacing:0;margin-left:6px;padding:1px 5px 0;color:#E6C878;background:#3a1012;border:1px solid var(--gold-dk)}
+.cc.bigmap.nomap{grid-template-columns:300px minmax(0,1fr) 350px;grid-template-areas:"L C R"}
+@media (max-width:1180px){.cc.bigmap.nomap{grid-template-columns:minmax(0,1fr) 340px;grid-template-areas:"L R" "C R"}}
+.lnk{color:var(--gold-hi);cursor:pointer;text-decoration:underline dotted;text-underline-offset:3px}.lnk:hover{color:#fff3d0}
+.qh{font:600 12px var(--f-display);letter-spacing:.1em;text-transform:uppercase;color:var(--gold-hi)}
+/* Quest log */
+.qfil{display:flex;flex-direction:column;gap:6px;padding:8px 10px;background:var(--sunk);border:1px solid var(--line)}
+.qfrow{display:flex;gap:5px;align-items:center;flex-wrap:wrap}
+.qfl{font:700 10.5px var(--f-mono);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);width:56px}
+.qchip{padding:2px 10px;font-size:13px;background:transparent;border:1px solid var(--line);color:var(--muted)}
+.qchip i{font:11px var(--f-mono);font-style:normal;color:var(--gold)}
+.qchip.on{border-color:var(--gold);color:var(--gold-hi);background:#2a2216}
+.qgrp{display:flex;flex-direction:column;gap:6px;margin-top:4px}
+.qgh{margin:6px 0 0;font:700 13px var(--f-display);letter-spacing:.14em;text-transform:uppercase;color:var(--gold);display:flex;gap:8px;align-items:baseline;border-bottom:1px solid var(--gold-dk);padding-bottom:3px}
+.qgh .n{font:12px var(--f-mono);color:var(--muted);letter-spacing:0}
+.qcard{background:linear-gradient(180deg,#1f1a15,#151210);border:1px solid var(--line);border-left:4px solid var(--gold-dk);padding:8px 12px;display:flex;flex-direction:column;gap:5px}
+.qcard.k-main{border-left-color:var(--blood);background:linear-gradient(180deg,#221715,#151110)}
+.qcard.k-personal{border-left-color:#6B4A9E}
+.qcard.st-done,.qcard.st-failed{opacity:.62}.qcard.st-done .qc-t,.qcard.st-failed .qc-t{text-decoration:line-through;text-decoration-color:rgba(160,149,125,.55)}
+.qcard.open{opacity:1;border-color:var(--gold-dk);box-shadow:0 0 0 1px #0008,0 8px 24px rgba(0,0,0,.4)}
+.qc-h{display:flex;gap:8px;align-items:center;cursor:pointer;min-width:0}
+.qc-t{font:700 16px var(--f-display);color:var(--gold-hi);flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.qcard.k-main .qc-t{color:#F1D28A}
+.qc-k,.qc-st,.qc-kn,.qc-pr{font:11px var(--f-mono);letter-spacing:.06em;text-transform:uppercase;border:1px solid var(--line);padding:1px 6px;white-space:nowrap;color:var(--muted)}
+.qc-k.k-main{color:#ff9a9c;border-color:var(--blood-dk);background:#2b1214}.qc-k.k-side{color:var(--gold)}.qc-k.k-personal{color:#c4a6ea;border-color:#45305f}
+.qc-st.s-active{color:#9BD08A;border-color:#3c5a2c}.qc-st.s-open{color:var(--gold)}.qc-st.s-done{color:#9BB88A}.qc-st.s-failed{color:#d98a8c;border-color:#5E0F12}
+.qc-kn.on{color:var(--ink);border-color:var(--gold-dk)}
+.qc-h .chev{width:8px;height:8px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);margin:0 4px 3px}
+.qcard.open .qc-h .chev{transform:rotate(-135deg);margin-bottom:-3px}
+.qc-m{display:flex;gap:4px 16px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+.qc-o{font-size:14px;color:var(--ink);font-style:italic;border-left:2px solid var(--line);padding-left:8px}
+.qc-steps{display:flex;flex-direction:column;gap:2px}.qc-steps label.ck{font-size:13.5px}.qc-steps label.ck input{width:15px;height:15px}
+label.ck.done{color:var(--muted);text-decoration:line-through}
+.qc-ed{display:flex;flex-direction:column;gap:8px;border-top:1px solid var(--line);padding-top:8px;margin-top:2px}
+.qc-ed .grid{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}
+/* Tonight's session run sheet */
+#pTonight h2 select{font:14px var(--f-body);text-transform:none;letter-spacing:0;color:var(--ink);max-width:340px}
+.rs-top{display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,38%);gap:12px}
+.rs-meta{display:flex;flex-direction:column;gap:6px;font-size:14px}
+.rs-played{background:#16200f;border:1px solid #3c5a2c;padding:6px 10px;font-size:13.5px}
+.rs-goals{background:var(--sunk);border:1px solid var(--gold-dk);padding:8px 10px;display:flex;flex-direction:column;gap:6px}
+.rs-goals .n{font:12px var(--f-mono);color:var(--muted)}
+.rs-goals label.ck{font-size:14px;align-items:flex-start}.rs-goals label.ck input{width:16px;height:16px;margin-top:2px}
+.rs{display:grid;grid-template-columns:230px minmax(0,1fr);gap:14px;align-items:start}
+.rs-toc{position:sticky;top:60px;display:flex;flex-direction:column;gap:3px;max-height:calc(100vh - 80px);overflow:auto;padding-right:4px}
+.rs-ti{display:flex;gap:6px;align-items:flex-start;font-size:13.5px;line-height:1.3;padding:3px 0}
+.rs-ti input{width:15px;height:15px;flex:none;margin-top:1px}.rs-ti .lnk{text-decoration:none;color:var(--ink)}.rs-ti .lnk:hover{color:var(--gold-hi)}
+.rs-ti.done .lnk{color:var(--muted);text-decoration:line-through}
+.rs-body{display:flex;flex-direction:column;gap:14px;min-width:0}
+.rs-sec{background:linear-gradient(180deg,#1c1814,#141110);border:1px solid var(--line);padding:10px 16px 12px;scroll-margin-top:70px;font-size:15px;line-height:1.5}
+.rs-sec.done{opacity:.6}
+.rs-st{display:flex;align-items:center;gap:10px;margin:0 0 6px;font:700 17px var(--f-display);letter-spacing:.06em;color:var(--gold-hi);border-bottom:1px solid var(--gold-dk);padding-bottom:6px}
+.rs-st .sp{flex:1}.rs-st label.ck{font:13px var(--f-body);letter-spacing:0;color:var(--muted)}
+.rs-h{margin:12px 0 4px;font:700 13.5px var(--f-display);letter-spacing:.1em;text-transform:uppercase;color:var(--gold)}
+.rs-sec p{margin:6px 0}.rs-sec ul,.rs-sec ol{margin:6px 0;padding-left:22px}.rs-sec li{margin:2px 0}
+.rs-read{margin:8px 0;padding:10px 14px;background:#211c15 linear-gradient(90deg,rgba(200,162,74,.08),transparent 40%);border-left:3px solid var(--gold);font-family:Georgia,'Alegreya Sans',serif;font-size:15.5px;color:#EFE4C8}
+.rs-gm{margin:8px 0;padding:8px 12px;background:#1b1012;border:1px solid var(--blood-dk);border-left:3px solid var(--blood);font-size:14px}
+.say{color:var(--gold-hi);font-style:italic}
+.rs-t{width:100%;border-collapse:collapse;margin:6px 0;font-size:14px}
+.rs-t th{font:700 11px var(--f-display);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);text-align:left;border-bottom:1px solid var(--gold-dk);padding:4px 6px}
+.rs-t td{border-bottom:1px solid var(--line);padding:4px 6px;vertical-align:top}.rs-t td:first-child{white-space:nowrap;color:var(--gold-hi)}
+@media (max-width:1180px){.rs{grid-template-columns:minmax(0,1fr)}.rs-toc{position:static;max-height:none}.rs-top{grid-template-columns:minmax(0,1fr)}}
 </style>
 </head>
 <body>
@@ -314,8 +381,10 @@ html{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:10
 <div class="cc" id="cc">
  <div class="colL"><section class="box" id="pParty"></section></div>
  <div class="colC">
-  <section class="box mapbox"><h2>Battle map<button class="sm" data-act="tokmenu" id="tokBtn" title="Recolour, resize, hide or duplicate a token" style="font:700 12px var(--f-display);letter-spacing:.08em">🎨 Token ▾</button><span class="sp"></span><button class="sm" data-act="bigmap" id="bigBtn">⤢ Bigger</button><a href="map.html" target="_blank" rel="noopener" style="text-transform:none;letter-spacing:0;font-family:var(--f-body);color:var(--gold-hi)">Full screen ↗</a></h2>
+  <nav class="ctabs" id="ctabs"></nav>
+  <section class="box mapbox" id="vMap"><h2>Battle map<button class="sm" data-act="tokmenu" id="tokBtn" title="Recolour, resize, hide or duplicate a token" style="font:700 12px var(--f-display);letter-spacing:.08em">🎨 Token ▾</button><span class="sp"></span><button class="sm" data-act="bigmap" id="bigBtn">⤢ Bigger</button><a href="map.html" target="_blank" rel="noopener" style="text-transform:none;letter-spacing:0;font-family:var(--f-body);color:var(--gold-hi)">Full screen ↗</a></h2>
    <iframe id="mapf" title="Battle map" loading="eager"></iframe><div id="tokMenu" hidden></div></section>
+  <section class="box" id="pTonight" hidden></section><section class="box" id="pQuests" hidden></section>
   <section class="box" id="pSession"></section>
  </div>
  <div class="colR"><section class="box" id="pNpcs"></section><section class="box" id="pGoals"></section><section class="box" id="pStory"></section><section class="box" id="pPolls"></section><section class="box" id="pClocks"></section></div>
@@ -341,6 +410,7 @@ html{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:10
 <script src="portraits.js"></script>
 <script src="knowledge.js"></script>
 <script src="ai.js"></script>
+<script src="session-plans.js"></script>
 <script>
 const SUPA_URL='https://xpljuyatduvrbhiwfbwn.supabase.co',SUPA_KEY='sb_publishable_zU8au39xaYFxmL3cZH09gQ_w95iJkD5',
  SUPA_LIB='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.3/dist/umd/supabase.js';
@@ -364,7 +434,7 @@ const G={code:'',pin:'',client:null,data:null,chars:[],allChars:[],showTest:!!ls
 /* ---------- connection ---------- */
 function loadScript(src){return new Promise((ok,no)=>{if(window.supabase)return ok();const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.appendChild(s);});}
 async function rpc(fn,args){const{data,error}=await G.client.rpc(fn,args);if(error)throw error;return data;}
-function blank(){return{v:1,story:{arcs:[],goals:[],clocks:[]},npcs:[],factions:[],sessions:[],notes:'',pcNotes:{},seen:{},voxReady:[]};}
+function blank(){return{v:1,story:{arcs:[],goals:[],clocks:[]},npcs:[],factions:[],sessions:[],notes:'',pcNotes:{},seen:{},voxReady:[],quests:[],planState:{}};}
 function norm(d){const b=blank();d=Object.assign(b,d||{});d.story=Object.assign(blank().story,d.story||{});d.pcNotes=d.pcNotes||{};d.seen=d.seen||{};d.voxReady=d.voxReady||[];return d;}
 async function unlock(code,pin){
  $('#lErr').textContent='';
@@ -396,16 +466,15 @@ async function loadAll(){await Promise.all([loadData(),loadChars(),loadMap(),loa
 function metNpcs(){const o={};((G.data&&G.data.npcs)||[]).filter(n=>n.met&&n.name).forEach(n=>{const x={n:String(n.name).trim()};
   [['role','role'],['fac','faction'],['look','look'],['know','notes']].forEach(([k,f])=>{const v=String(n[f]||'').trim();if(v)x[k]=v;});
   const pl=npcPlace(n);if(pl)x.pl=pl;if(n.metAt)x.at=+n.metAt;
-  // Quests this person gave the party: shown only on their Codex card (no global quest log, on purpose).
-  const q=(n.quests||[]).filter(z=>z&&String(z.title||'').trim()).map(z=>{const y={t:String(z.title).trim(),s:QSTAT[z.status]?z.status:'active'};
+  // Quests this person gave the party (gm_data.quests, giver = them, ticked known): shown only on their Codex card.
+  const q=questsOf(n.id).filter(z=>z.known&&String(z.title||'').trim()).map(z=>{const y={t:String(z.title).trim(),s:QSTAT_P[z.status]||'active'};
    if(String(z.obj||'').trim())y.o=String(z.obj).trim();if(String(z.reward||'').trim())y.r=String(z.reward).trim();return y;});if(q.length)x.q=q;
   o[n.id]=x;});return o;}
 /* Where the players know someone from: groups People met in their Codex. GM field "place", else the crew, else the first part of "Last seen". */
-const QSTAT={active:'Active',done:'Completed',failed:'Failed'};
 function npcPlace(n){const p=String(n.place||'').trim();if(p)return p;if(n.companion)return 'Your crew';const w=String(n.where||'').split(/[,·]/)[0].trim();return w;}
 function npcPlaces(){return [...new Set(G.data.npcs.map(npcPlace).filter(Boolean))].sort();}
 function syncMetNpcs(){try{if(G.data)RTM_KNOW.setNpcs(metNpcs());}catch(e){}}
-async function loadData(){try{const r=await rpc('gm_get',{p_party:G.code,p_pin:G.pin});G.data=norm(r.data);if(seedLore(G.data))dirty();}catch(e){toast(e.message);if(/PIN/.test(e.message||''))relock();}}
+async function loadData(){try{const r=await rpc('gm_get',{p_party:G.code,p_pin:G.pin});G.data=norm(r.data);if(seedLore(G.data))dirty();if(migrateQuests(G.data))dirty();}catch(e){toast(e.message);if(/PIN/.test(e.message||''))relock();}}
 function filterChars(){G.chars=G.allChars.filter(r=>G.showTest||!(r.data&&r.data.gmTest));const b=$('#testBtn');if(b){b.textContent='Test character: '+(G.showTest?'shown':'hidden');b.classList.toggle('on',G.showTest);}}
 async function loadChars(){try{G.allChars=(await rpc('party_list',{p_party:G.code}))||[];applyPending();filterChars();try{G.claims=(await rpc('char_claims',{p_party:G.code}))||[];}catch(e){}render();}catch(e){}}
 async function loadMap(){try{G.map=await rpc('map_get',{p_party:G.code,p_pin:G.pin});render();}catch(e){}}
@@ -445,6 +514,7 @@ function paint(sel,html){const el=$(sel);if(!el)return;const a=document.activeEl
 document.addEventListener('focusout',()=>setTimeout(()=>{const a=document.activeElement;[...pend].forEach(sel=>{const el=$(sel);if(!(a&&el&&el.contains(a)&&a.matches('input,textarea,select'))){pend.delete(sel);render();}});},0));
 let rT=0;function render(){if(rT)return;rT=requestAnimationFrame(()=>{rT=0;if(!G.data)return;
  paint('#cmd',vCmd());paint('#pParty',vParty());paint('#pSession',vSession());paint('#pGoals',vGoals());paint('#pStory',vStory());paint('#pPolls',vPolls());paint('#pNpcs',vNpcs());paint('#pClocks',vClocks());
+ paint('#ctabs',vCtabs());if(G.view==='quests')paint('#pQuests',vQuests());if(G.view==='tonight')paint('#pTonight',vTonight());
  paint('#tabs',vTabs());{const tv=$('#tabView');const onCC=G.tab==='cc';$('#cc').hidden=!onCC;tv.hidden=onCC;if(!onCC)paint('#tabView',G.tab==='items'?`<section class="box"><h2>Give items</h2>${vItemsDrawer()}</section>`:G.tab==='codex'?`<section class="box"><h2>${G.cx.view==='beasts'?'Codex · Bestiary':'Codex · every weapon, armour and item'}</h2>${vCodex()}</section>`:G.tab==='vox'?vVoxTab():vShops());}
  if(G.drawer){$('#drawer').hidden=false;$('#drawer').classList.toggle('wide',G.drawer.type==='codex');$('#drawer').classList.toggle('mid',G.drawer.type==='pc'||G.drawer.type==='beast');$('#drawer').classList.toggle('peek',G.drawer.type==='tok'||G.drawer.type==='pc');$('#drawer').classList.toggle('tokp',G.drawer.type==='tok');$('#dTitle').textContent=drawerTitle();paint('#dBody',vDrawer());}else $('#drawer').hidden=true;
  {const m=$('#tokMenu');m.hidden=!G.tokMenu;if(G.tokMenu)paint('#tokMenu',vTokMenu());$('#tokBtn').classList.toggle('on',!!G.tokMenu);}});}
@@ -609,14 +679,6 @@ function vNpcPics(n){loadVoxPicts();const c={id:n.id,name:n.name};
 function picBig(u,l){let o=$('#picBig');if(!o){o=document.createElement('div');o.id='picBig';document.body.appendChild(o);
   o.addEventListener('click',()=>o.hidden=true);document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!o.hidden)o.hidden=true;});}
  o.innerHTML=`<figure><img src="${esc(u)}" alt=""><figcaption>${esc(l||'')}</figcaption></figure>`;o.hidden=false;}
-// Quests an NPC gave the party. Players see them only on that person's card in their Codex (People met).
-function vNpcQuests(n,i){const Q=n.quests||[];
- return`<div class="qbox"><div class="row"><b class="qh">Quests they gave</b><span class="muted" style="font-size:12px;flex:1">${n.met?'On their card in the players\' Codex; a change makes it glow.':'Players see these once you mark them met.'}</span><button class="sm" data-act="qadd" data-i="${i}">+ Quest</button></div>
-  ${Q.map((q,j)=>`<div class="qrow q-${esc(q.status||'active')}"><div class="row"><input class="grow" data-k="npcs.${i}.quests.${j}.title" value="${esc(q.title||'')}" placeholder="Quest name, e.g. Strip the Lament">
-   <select data-ch="npcs.${i}.quests.${j}.status" aria-label="Status">${Object.entries(QSTAT).map(([k,v])=>`<option value="${k}" ${(q.status||'active')===k?'selected':''}>${v}</option>`).join('')}</select>
-   <button class="sm ghost" data-act="rmconfirm" data-p="npcs.${i}.quests" data-i="${j}" data-name="${esc(q.title||'this quest')}" aria-label="Remove quest">✕</button></div>
-   <input data-k="npcs.${i}.quests.${j}.obj" value="${esc(q.obj||'')}" placeholder="Objective, as they said it">
-   <input data-k="npcs.${i}.quests.${j}.reward" value="${esc(q.reward||'')}" placeholder="Reward offered"></div>`).join('')}</div>`;}
 function vNpcs(){const q=G.npcq.toLowerCase();const metN=G.data.npcs.filter(n=>n.met).length;if(G.npcMet&&!metN)G.npcMet=false;
  const list=G.data.npcs.filter(n=>(!G.npcMet||n.met)&&(!q||[n.name,n.faction,n.where,n.role].join(' ').toLowerCase().includes(q)));
  const loc=mapLoc();const isHere=n=>loc&&(n.maps||[]).includes(loc.key);
@@ -630,6 +692,110 @@ function vNpcs(){const q=G.npcq.toLowerCase();const metN=G.data.npcs.filter(n=>n
 function vClocks(){const cs=G.data.story.clocks;
  return`<h2>Pressure clocks</h2>${cs.length?`<div class="lst">${cs.map((c,i)=>`<div class="row"><input class="grow" data-k="story.clocks.${i}.name" value="${esc(c.name)}"><div class="pips">${Array.from({length:c.size},(_,k)=>`<button class="${k<c.filled?'f':''}" data-act="pip" data-i="${i}" data-k="${k}" aria-label="Segment ${k+1}"></button>`).join('')}</div><button class="sm ghost" data-act="rm" data-p="story.clocks" data-i="${i}" aria-label="Remove">✕</button></div>`).join('')}</div>`:'<p class="empty">Clocks tick toward trouble when players ignore something.</p>'}
   <div class="row"><input class="grow" id="newClock" placeholder="e.g. Ledgerer debt comes due"><select id="newClockSize" aria-label="Segments"><option>4</option><option selected>6</option><option>8</option></select><button class="sm" data-act="addclock">Add</button></div>`;}
+
+/* ---------- QUESTS-START: GM quest log + Tonight's session run sheet (centre tabs) ---------- */
+/* One list of quests in gm_data.quests: {id,title,kind,place,giver (NPC id),status,known,obj,steps[{t,done}],reward,notes,from}.
+   The NPC drawer's "Quests they gave" is this list filtered by giver. Players see a quest only on its giver's Codex card,
+   once the giver is marked met AND the quest is ticked "Known to the party". */
+const QKIND={main:'Main story',side:'Side quest',personal:'Personal'};
+const QSTAT={open:'Not taken yet',active:'Active',done:'Completed',failed:'Failed'};
+const QSTAT_P={open:'open',active:'active',done:'done',failed:'failed'};
+function migrateQuests(d){let ch=false;d.quests=Array.isArray(d.quests)?d.quests:[];
+ (d.npcs||[]).forEach(n=>{if(!Array.isArray(n.quests))return;n.quests.forEach(q=>{if(!q)return;const id=q.id||uid();
+   if(!d.quests.some(x=>x.id===id))d.quests.push({id,title:q.title||'',kind:'side',place:npcPlace(n)||'',giver:n.id,status:q.status||'active',known:true,obj:q.obj||'',steps:[],reward:q.reward||'',notes:''});});
+  delete n.quests;ch=true;});
+ d.planState=d.planState&&typeof d.planState==='object'?d.planState:{};return ch;}
+const npcById=id=>(G.data.npcs||[]).find(n=>n.id===id)||null;
+const questsOf=npcId=>G.data.quests.filter(q=>q.giver===npcId);
+const qPlace=q=>String(q.place||'').trim()||(q.giver&&npcById(q.giver)?npcPlace(npcById(q.giver)):'')||'';
+const qPlaces=()=>[...new Set(G.data.quests.map(qPlace).filter(Boolean))].sort();
+const QF=Object.assign({kind:'',place:'',status:'live',known:'',sort:'kind',q:''},(()=>{try{return JSON.parse(lsGet('rtm.gm.qf')||'{}');}catch(e){return{};}})());
+function qfSave(){lsSet('rtm.gm.qf',JSON.stringify(QF));}
+function qMatch(q){if(QF.kind&&(q.kind||'side')!==QF.kind)return false;if(QF.place&&qPlace(q)!==QF.place)return false;
+ const st=q.status||'active';if(QF.status==='live'?!(st==='open'||st==='active'):QF.status&&st!==QF.status)return false;
+ if(QF.known==='yes'&&!q.known)return false;if(QF.known==='no'&&q.known)return false;
+ const s=QF.q.trim().toLowerCase();if(s){const g=npcById(q.giver);if(![q.title,q.obj,q.notes,q.reward,qPlace(q),g&&g.name].join(' ').toLowerCase().includes(s))return false;}return true;}
+const QORD={kind:['main','side','personal'],status:['active','open','done','failed']};
+function qGroupKey(q){const s=QF.sort;if(s==='kind')return q.kind||'side';if(s==='status')return q.status||'active';if(s==='place')return qPlace(q)||'~';if(s==='giver'){const g=npcById(q.giver);return g?g.name||'?':'~';}return '';}
+function qGroupName(k){const s=QF.sort;if(s==='kind')return QKIND[k]||k;if(s==='status')return QSTAT[k]||k;if(k==='~')return s==='place'?'No location':'No quest-giver';return k;}
+function qCmp(a,b){const o=QORD[QF.sort];const ka=qGroupKey(a),kb=qGroupKey(b);
+ const g=o?(o.indexOf(ka)-o.indexOf(kb)):String(ka).localeCompare(String(kb));if(g)return g;
+ const sa=QORD.status.indexOf(a.status||'active'),sb=QORD.status.indexOf(b.status||'active');if(sa!==sb)return sa-sb;
+ return QORD.kind.indexOf(a.kind||'side')-QORD.kind.indexOf(b.kind||'side');}
+const chip=(k,v,cur,lbl,n)=>`<button class="qchip${cur===v?' on':''}" data-act="qf" data-k="${k}" data-v="${esc(v)}">${esc(lbl)}${n!=null?` <i>${n}</i>`:''}</button>`;
+function vQuests(){const Q=G.data.quests;const L=Q.filter(qMatch).sort(qCmp);
+ const cnt=(f)=>Q.filter(f).length;const live=q=>['open','active'].includes(q.status||'active');
+ let groups=[],cur=null;L.forEach(q=>{const k=qGroupKey(q);if(!cur||cur.k!==k){cur={k,list:[]};groups.push(cur);}cur.list.push(q);});
+ return`<h2>Quest log<span class="sp"></span><span class="n">${cnt(q=>(q.status||'active')==='active')} active · ${cnt(q=>q.status==='open')} not taken · ${Q.length} in all</span><button class="sm pri" data-act="qnew">+ New quest</button></h2>
+  <div class="qfil">
+   <div class="qfrow"><span class="qfl">Type</span>${chip('kind','',QF.kind,'All')}${Object.entries(QKIND).map(([k,v])=>chip('kind',k,QF.kind,v,cnt(q=>(q.kind||'side')===k&&live(q)))).join('')}</div>
+   <div class="qfrow"><span class="qfl">Status</span>${chip('status','live',QF.status,'In play')}${Object.entries(QSTAT).map(([k,v])=>chip('status',k,QF.status,v)).join('')}${chip('status','',QF.status,'All')}</div>
+   <div class="qfrow"><span class="qfl">Party</span>${chip('known','',QF.known,'Everything')}${chip('known','yes',QF.known,'Known to them')}${chip('known','no',QF.known,'Not yet known')}</div>
+   <div class="qfrow"><span class="qfl">Where</span><select id="qfPlace" aria-label="Location"><option value="">Every location</option>${qPlaces().map(p=>`<option ${QF.place===p?'selected':''}>${esc(p)}</option>`).join('')}</select>
+    <span class="qfl" style="margin-left:10px">Sort by</span><select id="qfSort" aria-label="Sort by">${[['kind','Type'],['place','Location'],['status','Status'],['giver','Quest-giver']].map(([k,v])=>`<option value="${k}" ${QF.sort===k?'selected':''}>${v}</option>`).join('')}</select>
+    <input id="qfQ" class="grow" value="${esc(QF.q)}" placeholder="Search quests, givers, notes"></div></div>
+  ${groups.length?groups.map(g=>`<div class="qgrp"><h3 class="qgh">${esc(qGroupName(g.k))}<span class="n">${g.list.length}</span></h3><div class="lst">${g.list.map(vQuestCard).join('')}</div></div>`).join(''):`<p class="empty">${Q.length?'No quests match these filters.':'No quests yet. Add one, or add it from the quest-giver\'s NPC panel.'}</p>`}`;}
+function vQuestCard(q){const i=G.data.quests.indexOf(q);const open=G.qOpen===q.id;const g=npcById(q.giver);const st=q.status||'active';const k=q.kind||'side';
+ const S=q.steps||[];const sd=S.filter(s=>s.done).length;const pv=q.known&&g&&g.met;
+ const head=`<div class="qc-h" data-act="qopen" data-id="${esc(q.id)}"><span class="qc-k k-${k}">${esc(QKIND[k]||k)}</span><b class="qc-t">${esc(q.title||'Untitled quest')}</b>
+   <span class="qc-st s-${st}">${esc(QSTAT[st]||st)}</span>${S.length?`<span class="qc-pr" title="Objectives done">${sd}/${S.length}</span>`:''}
+   <span class="qc-kn${q.known?' on':''}" title="${q.known?(pv?'Known to the party, and on '+esc(g.name)+'\'s card in their Codex':'Known to the party'+(g?' (shows in their Codex once '+esc(g.name)+' is marked met)':'')):'The party doesn\'t know about this yet'}">${q.known?(pv?'Known · in Codex':'Known'):'Secret'}</span><span class="chev"></span></div>
+  <div class="qc-m">${qPlace(q)?`<span>📍 ${esc(qPlace(q))}</span>`:''}${g?`<span>Given by <span class="lnk" data-act="dnpc" data-id="${esc(g.id)}">${esc(g.name)}</span></span>`:''}${q.reward?`<span>Reward: ${esc(q.reward)}</span>`:''}</div>
+  ${!open&&q.obj?`<div class="qc-o">${esc(q.obj)}</div>`:''}
+  ${!open&&S.length?`<div class="qc-steps">${S.map((s,j)=>`<label class="ck${s.done?' done':''}"><input type="checkbox" data-ck="quests.${i}.steps.${j}.done" ${s.done?'checked':''}>${esc(s.t)}</label>`).join('')}</div>`:''}`;
+ if(!open)return`<div class="qcard st-${st} k-${k}">${head}</div>`;
+ return`<div class="qcard open st-${st} k-${k}">${head}<div class="qc-ed">
+  <div class="grid"><label>Name<input data-k="quests.${i}.title" value="${esc(q.title||'')}"></label>
+   <label>Type<select data-ch="quests.${i}.kind">${Object.entries(QKIND).map(([v,l])=>`<option value="${v}" ${k===v?'selected':''}>${l}</option>`).join('')}</select></label>
+   <label>Status<select data-ch="quests.${i}.status">${Object.entries(QSTAT).map(([v,l])=>`<option value="${v}" ${st===v?'selected':''}>${l}</option>`).join('')}</select></label>
+   <label>Location<input data-k="quests.${i}.place" value="${esc(q.place||'')}" placeholder="${esc(g?npcPlace(g)||'':'e.g. Footfall · the Pit')}" list="qPlaceList"></label>
+   <label>Quest-giver<select data-ch="quests.${i}.giver"><option value="">Nobody (a lead or their own plan)</option>${G.data.npcs.filter(n=>n.name).map(n=>`<option value="${esc(n.id)}" ${q.giver===n.id?'selected':''}>${esc(n.name)}</option>`).join('')}</select></label>
+   <label>Reward<input data-k="quests.${i}.reward" value="${esc(q.reward||'')}"></label></div>
+  <datalist id="qPlaceList">${[...new Set(qPlaces().concat(npcPlaces()))].map(p=>`<option value="${esc(p)}">`).join('')}</datalist>
+  <label class="ck"><input type="checkbox" data-ck="quests.${i}.known" ${q.known?'checked':''}> Known to the party${g?` <span class="muted">(players see it on ${esc(g.name)}'s Codex card${g.met?'':' once you mark them met'})</span>`:' <span class="muted">(no giver, so it never shows in the players\' Codex)</span>'}</label>
+  <label>Objective, as the players heard it<textarea data-k="quests.${i}.obj" style="min-height:50px">${esc(q.obj||'')}</textarea></label>
+  <div><span class="muted">Objectives (GM checklist)</span><div class="lst" style="margin-top:4px">${S.map((s,j)=>`<div class="ck-row ${s.done?'done':''}"><input type="checkbox" data-ck="quests.${i}.steps.${j}.done" ${s.done?'checked':''} aria-label="Done"><input type="text" data-k="quests.${i}.steps.${j}.t" value="${esc(s.t)}"><button class="sm ghost" data-act="rm" data-p="quests.${i}.steps" data-i="${j}" aria-label="Remove">✕</button></div>`).join('')}</div>
+   <div class="row" style="margin-top:4px"><input class="grow" id="qStepIn" data-i="${i}" placeholder="Add an objective"><button class="sm" data-act="qstep" data-i="${i}">Add</button></div></div>
+  <label>GM notes (secret: twists, enemies, maps, payoff)<textarea data-k="quests.${i}.notes" style="min-height:80px">${esc(q.notes||'')}</textarea></label>
+  <div class="row"><span class="muted">${q.from?'From '+esc(q.from):''}</span><span style="flex:1"></span><button class="sm bad" data-act="rmconfirm" data-p="quests" data-i="${i}" data-name="${esc(q.title||'this quest')}">Delete quest</button><button class="sm" data-act="qopen" data-id="${esc(q.id)}">Done</button></div></div></div>`;}
+// NPC drawer: the quests this person gave, from the same list. Full editing lives in the Quest log.
+function vNpcQuests(n){const Q=questsOf(n.id);
+ return`<div class="qbox"><div class="row"><b class="qh">Quests they gave</b><span class="muted" style="font-size:12px;flex:1">${n.met?'Ones marked known show on their card in the players\' Codex.':'Players see known ones once you mark them met.'}</span><button class="sm" data-act="qadd" data-id="${esc(n.id)}">+ Quest</button></div>
+  ${Q.map(q=>{const st=q.status||'active';return`<div class="qrow q-${esc(st)}"><div class="row"><b class="grow" style="min-width:0">${esc(q.title||'Untitled quest')}</b><span class="tag">${esc(QKIND[q.kind||'side'])}</span><span class="tag">${esc(QSTAT[st])}</span><span class="tag${q.known?' ok':''}">${q.known?'Known':'Secret'}</span></div>
+   ${q.obj?`<div class="muted">${esc(q.obj)}</div>`:''}<div class="row"><button class="sm ghost" data-act="qgoto" data-id="${esc(q.id)}">Open in the quest log ›</button></div></div>`;}).join('')}</div>`;}
+
+/* Tonight's session: the prep packet / PDF as a run sheet. Plans come from session-plans.js (RTM_PLANS);
+   ticks and table notes are saved per plan in gm_data.planState[planId] = {done:{sectionId:true}, notes}. */
+const PLANS=()=>(window.RTM_PLANS||[]).slice().sort((a,b)=>(b.n||0)-(a.n||0)||String(b.date||'').localeCompare(String(a.date||'')));
+function curPlan(){const P=PLANS();return P.find(p=>p.id===G.planId)||P.find(p=>p.id===G.data.tonight)||P[0]||null;}
+function planSt(id){const S=G.data.planState;return S[id]=S[id]||{done:{},notes:''};}
+function rich(t){return esc(t).replace(/\{\{(.+?)\}\}/gs,'<span class="say">$1</span>').replace(/\*\*(.+?)\*\*/gs,'<b>$1</b>').replace(/\*(.+?)\*/gs,'<i>$1</i>').replace(/\n/g,'<br>');}
+function vBlock(b){if(b.h!=null)return`<h4 class="rs-h">${rich(b.h)}</h4>`;if(b.p!=null)return`<p>${rich(b.p)}</p>`;
+ if(b.read!=null)return`<div class="rs-read">${rich(b.read)}</div>`;if(b.gm!=null)return`<div class="rs-gm">${rich(b.gm)}</div>`;
+ if(b.ul)return`<ul>${b.ul.map(x=>`<li>${rich(x)}</li>`).join('')}</ul>`;if(b.ol)return`<ol>${b.ol.map(x=>`<li>${rich(x)}</li>`).join('')}</ol>`;
+ if(b.table){const[h,...r]=b.table;return`<table class="rs-t"><tr>${h.map(x=>`<th>${rich(x)}</th>`).join('')}</tr>${r.map(row=>`<tr>${row.map(x=>`<td>${rich(x)}</td>`).join('')}</tr>`).join('')}</table>`;}return'';}
+function vTonight(){const P=PLANS();const p=curPlan();
+ if(!p)return`<h2>Tonight's session</h2><p class="empty">No session plans yet. A prep packet becomes a plan with tools/session_plan.py (see session-plans.js).</p>`;
+ const st=planSt(p.id);const S=p.sections||[];const dn=S.filter(s=>st.done[s.id]).length;const isT=G.data.tonight===p.id;
+ const g=G.data.story.goals;const gd=g.filter(x=>x.done).length;const pg=p.goals||[];
+ const same=pg.length&&pg.every(t=>g.some(x=>x.text===t));
+ return`<h2>Tonight's session<span class="sp"></span><select id="planSel" aria-label="Session plan">${P.map(x=>`<option value="${esc(x.id)}" ${x.id===p.id?'selected':''}>${esc(x.title)}${G.data.tonight===x.id?' (tonight)':''}</option>`).join('')}</select>
+   ${isT?'<span class="tag ok">Running tonight</span>':`<button class="sm pri" data-act="plantonight" data-id="${esc(p.id)}" title="Mark it as tonight's plan and load its goals into Tonight's goals">Run this tonight</button>`}</h2>
+  <div class="rs-top"><div class="rs-meta">${p.sub?`<div>${rich(p.sub)}</div>`:''}<div class="muted">${[p.date&&('Session date '+p.date),p.pdf&&('PDF: '+p.pdf),`${dn}/${S.length} sections run`].filter(Boolean).map(esc).join(' · ')}</div>${p.played?`<div class="rs-played">${rich(p.played)}</div>`:''}</div>
+   <div class="rs-goals"><b class="qh">Tonight's goals <span class="n">${gd}/${g.length}</span></b>${g.length?`<div class="lst">${g.map((x,i)=>`<label class="ck${x.done?' done':''}"><input type="checkbox" data-ck="story.goals.${i}.done" ${x.done?'checked':''}>${esc(x.text)}</label>`).join('')}</div>`:'<p class="empty">None set.</p>'}
+    ${pg.length&&!same?`<button class="sm" data-act="plangoals" data-id="${esc(p.id)}">Load this plan's ${pg.length} goals</button>`:''}</div></div>
+  <div class="rs"><nav class="rs-toc">${S.map(s=>`<div class="rs-ti${st.done[s.id]?' done':''}"><input type="checkbox" data-pdone="${esc(s.id)}" ${st.done[s.id]?'checked':''} aria-label="Ran this section"><span class="lnk" data-act="rsjump" data-id="${esc(s.id)}">${esc(s.title)}</span></div>`).join('')}
+    <label style="margin-top:8px">Table notes for this session<textarea data-pnotes="${esc(p.id)}" style="min-height:110px" placeholder="What changed at the table">${esc(st.notes||'')}</textarea></label></nav>
+   <div class="rs-body">${S.map(s=>`<section class="rs-sec${st.done[s.id]?' done':''}" id="rs-${esc(s.id)}"><h3 class="rs-st"><span>${esc(s.title)}</span><span class="sp"></span><label class="ck"><input type="checkbox" data-pdone="${esc(s.id)}" ${st.done[s.id]?'checked':''}> Ran it</label></h3>${(s.blocks||[]).map(vBlock).join('')}</section>`).join('')}</div></div>`;}
+
+/* Centre tabs over the map column: Map (default, combat), Tonight's session, Quest log. The map iframe stays loaded. */
+G.view=(()=>{const v=lsGet('rtm.gm.view');return ['map','tonight','quests'].includes(v)?v:'map';})();
+function vCtabs(){const a=G.data.quests.filter(q=>(q.status||'active')==='active').length;const p=curPlan();const st=p&&planSt(p.id);const S=(p&&p.sections)||[];
+ return [['map','Map'],['tonight',`Tonight's session${p?` <i>${S.filter(s=>st.done[s.id]).length}/${S.length}</i>`:''}`],['quests',`Quest log${a?` <i>${a}</i>`:''}`]].map(([k,l])=>`<button class="ctab${G.view===k?' on':''}" data-act="cview" data-v="${k}">${l}</button>`).join('');}
+function applyView(){const v=G.view;$('#vMap').hidden=v!=='map';$('#pTonight').hidden=v!=='tonight';$('#pQuests').hidden=v!=='quests';$('#cc').classList.toggle('nomap',v!=='map');}
+function setView(v){const was=G.view;G.view=v;lsSet('rtm.gm.view',v==='map'?null:v);applyView();render();
+ if(v==='map'&&was!=='map')setTimeout(()=>{try{$('#mapf').contentWindow.dispatchEvent(new Event('resize'));}catch(e){}},30);}
+/* ---------- QUESTS-END ---------- */
 
 /* ---------- drawer ---------- */
 function drawerTitle(){const d=G.drawer;if(!d)return'';
@@ -672,7 +838,7 @@ function vDrawer(){const d=G.drawer;
    ${(()=>{const t=npcToken(n);if(t)return`<div class="row"><span class="tag ok">On the battle map</span><button class="sm" data-act="dtok" data-id="${esc(t.id)}">Combat controls</button></div>`;
      return G.map&&G.map.meta&&G.map.meta.cells?`<div class="row"><button data-act="npc2map" data-i="${i}">Put on the battle map</button><label class="ck"><input type="checkbox" id="n2mHid"> hidden</label></div>`:'';})()}
    <label>What the players know<textarea data-k="npcs.${i}.notes">${esc(n.notes||'')}</textarea></label>
-   ${vNpcQuests(n,i)}
+   ${vNpcQuests(n)}
    <label>Secret (GM only)<textarea data-k="npcs.${i}.secret">${esc(n.secret||'')}</textarea></label>
    ${vNpcLore(n,i)}
    <datalist id="facList">${G.data.factions.map(f=>`<option value="${esc(f.name)}">`).join('')}</datalist>
@@ -1217,6 +1383,8 @@ async function voxSend(m){if(!m.text){toast('Write the message first.');return f
 const root=document.body;
 root.addEventListener('input',e=>{const el=e.target;if(el.closest('#lock'))return;
  if(el.dataset.k){setPath(G.data,el.dataset.k,el.value);dirty();return;}
+ if(el.dataset.pnotes){planSt(el.dataset.pnotes).notes=el.value;dirty();return;}
+ if(el.id==='qfQ'){QF.q=el.value;qfSave();const pos=el.selectionStart;const box=$('#pQuests');pend.delete('#pQuests');box.innerHTML=box._h=vQuests();const n=$('#qfQ');if(n){n.focus();n.setSelectionRange(pos,pos);}return;}
  if(el.id==='npcq'){G.npcq=el.value;const pos=el.selectionStart;const box=$('#pNpcs');pend.delete('#pNpcs');box.innerHTML=box._h=vNpcs();const n=$('#npcq');if(n){n.focus();n.setSelectionRange(pos,pos);}return;}
  if(el.id==='vFrom')G.voxDraft.from=el.value;if(el.id==='vText')G.voxDraft.text=el.value;if(el.id==='vLabel')G.voxDraft.label=el.value;
  if(el.id==='pQ')G.pollDraft.q=el.value;if(el.id==='pO')G.pollDraft.o=el.value;
@@ -1224,6 +1392,9 @@ root.addEventListener('input',e=>{const el=e.target;if(el.closest('#lock'))retur
 });
 root.addEventListener('change',e=>{const el=e.target;if(el.closest('#lock'))return;
  if(el.dataset.ck){setPath(G.data,el.dataset.ck,el.checked);if(el.checked&&/^npcs\.\d+\.met$/.test(el.dataset.ck)){const n=getPath(G.data,el.dataset.ck.replace(/\.met$/,''));if(n&&!n.metAt)n.metAt=Date.now();}const r=el.closest('.ck-row');if(r)r.classList.toggle('done',el.checked);dirty();render();return;}
+ if(el.dataset.pdone){const p=curPlan();if(!p)return;const st=planSt(p.id);if(el.checked)st.done[el.dataset.pdone]=true;else delete st.done[el.dataset.pdone];dirty();render();return;}
+ if(el.id==='qfPlace'||el.id==='qfSort'){QF[el.id==='qfPlace'?'place':'sort']=el.value;qfSave();el.blur();pend.delete('#pQuests');render();return;}
+ if(el.id==='planSel'){G.planId=el.value;el.blur();pend.delete('#pTonight');render();return;}
  if(el.dataset.ch){let v=el.value;if(/attitude|standing/.test(el.dataset.ch))v=+v;setPath(G.data,el.dataset.ch,v);dirty();render();return;}
  if(el.dataset.t&&G.drawer&&G.drawer.type==='tok'){const t=mapToks()[G.drawer.id];if(!t)return;let v=el.value;
   if(el.dataset.t==='name'){v=v.trim();G.tkRen=null;if(!v||v===t.name){el.blur();render();return;}el.blur();tokPut(Object.assign({},t,{name:v,label:''}));return;}
@@ -1237,7 +1408,7 @@ root.addEventListener('change',e=>{const el=e.target;if(el.closest('#lock'))retu
  if((el.id==='gTheme'||el.id==='gSize')&&G.gen){G.gen.theme=$('#gTheme').value;G.gen.size=$('#gSize').value;}
 });
 root.addEventListener('keydown',e=>{
- if(e.key!=='Enter'||e.target.tagName!=='INPUT')return;const map={newGoal:'addgoal',newArc:'addarc',newClock:'addclock',newFac:'addfac',newNpc:'addnpc',pcCondIn:'pccond',pcTitleIn:'pctitle',newMs:'addms',lPin:null};
+ if(e.key!=='Enter'||e.target.tagName!=='INPUT')return;const map={newGoal:'addgoal',newArc:'addarc',newClock:'addclock',newFac:'addfac',newNpc:'addnpc',pcCondIn:'pccond',pcTitleIn:'pctitle',newMs:'addms',qStepIn:'qstep',lPin:null};
  const a=map[e.target.id];if(a){e.preventDefault();const b=e.target.parentElement.querySelector(`[data-act=${a}]`);if(b)b.click();}});
 $('#drawer').addEventListener('click',e=>{if(e.target.id==='drawer')closeDrawer();});
 $('#drawer').addEventListener('focusout',e=>{if(e.target.id==='tkName')setTimeout(()=>{if(G.tkRen&&document.activeElement!==$('#tkName')){G.tkRen=null;render();}},0);});
@@ -1262,8 +1433,22 @@ root.addEventListener('click',async e=>{
   case'dpc':openDrawer('pc',b.dataset.id);break;
   case'away':{const r=G.allChars.find(x=>x.id===b.dataset.id);if(!r)return;await setCharAway(r.id,!isAway(r));const n=D.npcs.find(x=>x.companion&&sameName(x.name,charInfo(r).name));if(n){if(isAway(r))n.away=true;else delete n.away;dirty();}render();break;}
   case'picbig':picBig(b.dataset.u,b.dataset.l);break;
-  case'qadd':{const n=D.npcs[+b.dataset.i];if(!n)return;(n.quests=n.quests||[]).push({id:uid(),title:'',obj:'',reward:'',status:'active'});dirty();render();
-   setTimeout(()=>{const a=document.querySelectorAll(`[data-k^="npcs.${b.dataset.i}.quests."][data-k$=".title"]`);if(a.length)a[a.length-1].focus();},0);break;}
+  case'qadd':{const n=D.npcs.find(x=>x.id===b.dataset.id);if(!n)return;const id=uid();D.quests.push({id,title:'',kind:'side',place:npcPlace(n)||'',giver:n.id,status:'active',known:true,obj:'',steps:[],reward:'',notes:''});
+   QF.kind='';QF.place='';QF.status='';QF.known='';QF.q='';qfSave();G.qOpen=id;closeDrawer();setView('quests');dirty();
+   setTimeout(()=>{const el=document.querySelector(`[data-k="quests.${D.quests.length-1}.title"]`);if(el){el.scrollIntoView({block:'center'});el.focus();}},60);break;}
+  case'qnew':{const id=uid();D.quests.push({id,title:'',kind:'side',place:'',giver:'',status:'open',known:false,obj:'',steps:[],reward:'',notes:'',from:''});
+   QF.kind='';QF.place='';QF.status='';QF.known='';QF.q='';qfSave();G.qOpen=id;dirty();render();
+   setTimeout(()=>{const el=document.querySelector(`[data-k="quests.${D.quests.length-1}.title"]`);if(el){el.scrollIntoView({block:'center'});el.focus();}},60);break;}
+  case'qopen':G.qOpen=G.qOpen===b.dataset.id?null:b.dataset.id;render();break;
+  case'qgoto':{const q=D.quests.find(x=>x.id===b.dataset.id);if(!q)return;if(!qMatch(q)){QF.kind='';QF.place='';QF.status='';QF.known='';QF.q='';qfSave();}G.qOpen=q.id;closeDrawer();setView('quests');
+   setTimeout(()=>{const el=document.querySelector('.qcard.open');if(el)el.scrollIntoView({block:'center'});},60);break;}
+  case'qf':QF[b.dataset.k]=b.dataset.v;qfSave();render();break;
+  case'qstep':{const inp=$('#qStepIn');const t=inp&&inp.value.trim();if(!t)return;const q=D.quests[+b.dataset.i];if(!q)return;(q.steps=q.steps||[]).push({t,done:false});inp.value='';dirty();render();setTimeout(()=>{const n=$('#qStepIn');if(n)n.focus();},30);break;}
+  case'cview':setView(b.dataset.v);break;
+  case'plantonight':{const p=(window.RTM_PLANS||[]).find(x=>x.id===b.dataset.id);if(!p)return;D.tonight=p.id;G.planId=p.id;
+   if((p.goals||[]).length)D.story.goals=p.goals.map(t=>({id:uid(),text:t,done:false}));dirty();render();toast(`${p.title}: set as tonight's plan${(p.goals||[]).length?', goals loaded':''}.`,true);break;}
+  case'plangoals':{const p=(window.RTM_PLANS||[]).find(x=>x.id===b.dataset.id);if(!p)return;D.story.goals=(p.goals||[]).map(t=>({id:uid(),text:t,done:false}));dirty();render();break;}
+  case'rsjump':{const el=document.getElementById('rs-'+b.dataset.id);if(el)el.scrollIntoView({behavior:'smooth',block:'start'});break;}
   case'npcmet':{const n=D.npcs.find(x=>x.id===b.dataset.id);if(!n)return;n.met=!n.met;if(n.met&&!n.metAt)n.metAt=Date.now();dirty();render();
    toast(n.met?`${n.name} added to the players' Codex. Their Codex tab will pulse.`:`${n.name} taken out of the players' Codex.`,n.met);break;}
   case'npcmetf':G.npcMet=!G.npcMet;render();break;
@@ -1474,6 +1659,7 @@ $('#lPin').addEventListener('keydown',e=>{if(e.key==='Enter')$('#lGo').click();}
 $('#lockBtn').onclick=()=>{lsSet('rtm.map.pin.'+G.code,null);location.reload();};
 document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(e.target.id==='tkName'){e.target.value=e.target.defaultValue;G.tkRen=null;e.target.blur();render();return;}if(G.tokMenu){G.tokMenu=false;render();return;}if(G.drawer)closeDrawer();});
 (function init(){
+ applyView();
  if(lsGet('rtm.gm.bigmap')){$('#cc').classList.add('bigmap');$('#bigBtn').textContent='⤡ Smaller';}
  const code=normCode(lsGet('rtm.party.code'));const pin=code.length===9?lsGet('rtm.map.pin.'+code):null;
  if(code.length===9&&pin)unlock(code,pin).then(()=>{if(!G.data)relock();});

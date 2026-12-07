@@ -11,7 +11,7 @@
  * After a GM write the map channel gets a broadcast 'know' event, and maps reload the codex.
  * NPCs the party has met (GM ticks "met" in gm.html's NPC drawer) are copied here as PUBLIC info only:
  *   data.npcs = {<gm npc id>:{n (name), role, fac, look, know ("What the players know"), pl (place, groups People met), at (met time),
- *     q (quests they gave: [{t title, o objective, r reward, s active|done|failed}])}}. Never the GM secret or lore sheet.
+ *     q (quests they gave: [{t title, o objective, r reward, s open|active|done|failed}])}}. Never the GM secret or lore sheet.
  *   RTM_KNOW.setNpcs(obj) (GM) writes it when it changed; the player sheet's Codex tab reads it.
  */
 (function(){
