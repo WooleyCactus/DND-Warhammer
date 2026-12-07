@@ -164,6 +164,19 @@ h2.fold:hover{color:var(--gold-hi)}
 .ans .who{min-width:90px;color:var(--muted)}
 details>summary{cursor:pointer;color:var(--muted);font-size:13px}
 .li.here{border-color:var(--gold-dk)}
+.npcpics{display:grid;grid-template-columns:1fr 1.25fr 1fr;gap:8px;margin-bottom:10px}
+.npcpic{position:relative;display:flex;flex-direction:column;padding:0;background:radial-gradient(circle at 50% 40%,rgba(120,26,22,.3),transparent 70%),#0b0a08;border:1px solid var(--line);cursor:zoom-in;overflow:hidden;aspect-ratio:3/4}
+.npcpic:hover{border-color:var(--gold-dk)}
+.npcpic img{flex:1;min-height:0;width:100%;object-fit:contain}
+.npcpic.vox img{filter:none}.npcpic.none{cursor:default;display:grid;place-items:center;border-style:dashed}
+.npcpic.none i{color:var(--muted);font-size:12px}
+.npcpic span{position:absolute;left:0;right:0;bottom:0;padding:3px 6px;font:600 10.5px var(--f-caps,Cinzel,serif);letter-spacing:.12em;text-transform:uppercase;color:var(--gold-hi);background:linear-gradient(0deg,rgba(0,0,0,.85),transparent);text-align:left}
+.npcpic-none{margin:0 0 8px;font-size:13px}
+#picBig{position:fixed;inset:0;z-index:200;background:rgba(5,4,3,.9);display:grid;place-items:center;cursor:zoom-out;padding:24px}
+#picBig[hidden]{display:none}
+#picBig figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:8px;max-height:100%}
+#picBig img{max-width:92vw;max-height:86vh;object-fit:contain;border:1px solid #7A5C1E;box-shadow:0 0 0 4px #1b1612,0 20px 60px #000}
+#picBig figcaption{font:600 13px var(--f-caps,Cinzel,serif);letter-spacing:.14em;text-transform:uppercase;color:#C8A24A}
 .qbox{display:flex;flex-direction:column;gap:6px;padding:8px;border:1px solid var(--line);background:var(--sunk)}
 .qbox .qh{font:600 12px var(--f-caps,Cinzel,serif);letter-spacing:.1em;text-transform:uppercase;color:var(--gold-hi)}
 .qrow{display:flex;flex-direction:column;gap:4px;padding:6px;border:1px solid var(--line);border-left:3px solid var(--gold-dk)}
@@ -580,6 +593,22 @@ function seedLore(D){if(typeof FOOTFALL_NPCS==='undefined')return false;let ch=f
 // The Footfall location the battle map shows now (shown to players or not), or null.
 function mapLoc(){const t=G.map&&G.map.meta&&G.map.meta.cells&&G.map.meta.title;if(!t||typeof FOOTFALL_MAPS==='undefined')return null;return FOOTFALL_MAPS.find(f=>f.name===t)||null;}
 function npcRow(n,here){const att=ATT.find(a=>+a[0]===+n.attitude)||ATT[2];return`<div class="li${here?' here':''}" data-act="dnpc" data-id="${n.id}"><span class="t">${esc(n.name||'Unnamed')}<span class="sub">${esc([n.role,n.faction,n.where&&('seen: '+n.where)].filter(Boolean).join(' · '))}</span></span>${n.loreKey==='Footfall nobodies (generic stat blocks)'?'':`<button class="metb${n.met?' on':''}" data-act="npcmet" data-id="${n.id}" title="${n.met?'In the players\' Codex (People met). Click to take them out.':'One click: the party has met them. Adds them to the players\' Codex and makes it pulse on their sheets.'}">${n.met?'✓ Met':'Mark met'}</button>`}<span class="tag ${+n.attitude<0?'bad':+n.attitude>0?'ok':''}">${att[1]}</span>${n.status&&n.status!=='alive'?`<span class="tag bad">${esc(NPCSTAT[n.status]||n.status)}</span>`:''}</div>`;}
+/* NPC pictures in the drawer: bust and full body from character-images (portraits.js), the green Vox pict from vox-portraits.
+ * Vox picts match like vox.js does: any name word of 3+ letters, most matching words wins. Click a picture to see it large. */
+let voxPicts=null,voxPictsBusy=false;
+function loadVoxPicts(){if(voxPicts||voxPictsBusy||!G.client)return;voxPictsBusy=true;
+ G.client.rpc('vox_portraits').then(({data})=>{voxPicts={};(data||[]).forEach(f=>{const m=String(f).match(/^(.+)\.(webp|png|jpe?g)$/i);if(m)voxPicts[m[1].toLowerCase()]=SUPA_URL+'/storage/v1/object/public/vox-portraits/'+encodeURIComponent(f);});})
+  .catch(()=>{voxPicts={};}).then(()=>{voxPictsBusy=false;if(G.drawer&&G.drawer.type==='npc')render();});}
+function voxPict(name){if(!voxPicts)return null;const ws=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').split(/[^a-z0-9]+/).filter(Boolean);
+ const have=new Set(ws(name));let best=null,score=0,bl=99;for(const k in voxPicts){const w=ws(k);const s=w.filter(x=>x.length>2&&have.has(x)).length;if(s>score||(s===score&&s&&w.length<bl)){score=s;best=voxPicts[k];bl=w.length;}}return best;}
+function vNpcPics(n){loadVoxPicts();const c={id:n.id,name:n.name};
+ const P=[['Portrait',RTM_PORTRAITS.url(c)],['Full body',RTM_PORTRAITS.full(c)],['Vox',voxPict(n.name)]];
+ if(!P.some(x=>x[1]))return`<p class="muted npcpic-none">No pictures uploaded for ${esc(n.name||'this NPC')} yet.</p>`;
+ return`<div class="npcpics">${P.map(([l,u])=>u?`<button class="npcpic${l==='Vox'?' vox':''}" data-act="picbig" data-u="${esc(u)}" data-l="${esc((n.name||'')+' · '+l)}" title="${esc(l)}: click to enlarge"><img src="${esc(u)}" alt="${esc(l)}" loading="lazy"><span>${esc(l)}</span></button>`
+  :`<div class="npcpic none"><i>none yet</i><span>${esc(l)}</span></div>`).join('')}</div>`;}
+function picBig(u,l){let o=$('#picBig');if(!o){o=document.createElement('div');o.id='picBig';document.body.appendChild(o);
+  o.addEventListener('click',()=>o.hidden=true);document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!o.hidden)o.hidden=true;});}
+ o.innerHTML=`<figure><img src="${esc(u)}" alt=""><figcaption>${esc(l||'')}</figcaption></figure>`;o.hidden=false;}
 // Quests an NPC gave the party. Players see them only on that person's card in their Codex (People met).
 function vNpcQuests(n,i){const Q=n.quests||[];
  return`<div class="qbox"><div class="row"><b class="qh">Quests they gave</b><span class="muted" style="font-size:12px;flex:1">${n.met?'On their card in the players\' Codex; a change makes it glow.':'Players see these once you mark them met.'}</span><button class="sm" data-act="qadd" data-i="${i}">+ Quest</button></div>
@@ -629,7 +658,7 @@ function vDrawer(){const d=G.drawer;
    <div class="row"><input class="grow" id="newMs" placeholder="Add a milestone"><button class="sm" data-act="addms" data-i="${i}">Add</button></div>
    <div class="row" style="margin-top:10px"><button class="sm" data-act="up" data-p="story.arcs" data-i="${i}" ${i?'':'disabled'}>Move up in list</button><span style="flex:1"></span><button class="sm bad" data-act="rmconfirm" data-p="story.arcs" data-i="${i}" data-name="${esc(a.title)}">Delete arc</button></div>`;}
  if(d.type==='npc'){const i=G.data.npcs.findIndex(x=>x.id===d.id);if(i<0){G.drawer=null;return'';}const n=G.data.npcs[i];
-  return`<div class="grid"><label>Name<input data-k="npcs.${i}.name" value="${esc(n.name)}"></label><label>Faction<input data-k="npcs.${i}.faction" value="${esc(n.faction||'')}" list="facList"></label>
+  return`${vNpcPics(n)}<div class="grid"><label>Name<input data-k="npcs.${i}.name" value="${esc(n.name)}"></label><label>Faction<input data-k="npcs.${i}.faction" value="${esc(n.faction||'')}" list="facList"></label>
    <label>Role<input data-k="npcs.${i}.role" value="${esc(n.role||'')}" placeholder="Ledgerer agent, Navigator…"></label>
    <label>Attitude to party<select data-ch="npcs.${i}.attitude">${ATT.map(([v,l])=>`<option value="${v}" ${String(n.attitude??0)===v?'selected':''}>${l}</option>`).join('')}</select></label>
    <label>Status<select data-ch="npcs.${i}.status">${Object.entries(NPCSTAT).map(([k,v])=>`<option value="${k}" ${(n.status||'alive')===k?'selected':''}>${v}</option>`).join('')}</select></label>
@@ -1232,6 +1261,7 @@ root.addEventListener('click',async e=>{
   case'fold':toggleFold(b.dataset.k);break;
   case'dpc':openDrawer('pc',b.dataset.id);break;
   case'away':{const r=G.allChars.find(x=>x.id===b.dataset.id);if(!r)return;await setCharAway(r.id,!isAway(r));const n=D.npcs.find(x=>x.companion&&sameName(x.name,charInfo(r).name));if(n){if(isAway(r))n.away=true;else delete n.away;dirty();}render();break;}
+  case'picbig':picBig(b.dataset.u,b.dataset.l);break;
   case'qadd':{const n=D.npcs[+b.dataset.i];if(!n)return;(n.quests=n.quests||[]).push({id:uid(),title:'',obj:'',reward:'',status:'active'});dirty();render();
    setTimeout(()=>{const a=document.querySelectorAll(`[data-k^="npcs.${b.dataset.i}.quests."][data-k$=".title"]`);if(a.length)a[a.length-1].focus();},0);break;}
   case'npcmet':{const n=D.npcs.find(x=>x.id===b.dataset.id);if(!n)return;n.met=!n.met;if(n.met&&!n.metAt)n.metAt=Date.now();dirty();render();

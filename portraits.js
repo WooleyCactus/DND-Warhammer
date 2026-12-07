@@ -18,16 +18,20 @@
    (data||[]).forEach(f=>{const m=String(f).match(/^(.+)\.(webp|png|jpe?g)$/i);if(m)files[m[1].toLowerCase()]=url+'/storage/v1/object/public/'+BUCKET+'/'+encodeURIComponent(f);});
   }catch(e){files={};}return files;})();return loading;}
  const memo={};
- // c: {id, name} (a character). Returns the portrait URL or null.
- function url(c){if(!files||!c)return null;const id=String(c.id||'').toLowerCase();if(id&&files[id])return files[id];
+ // The file name (without extension) of the bust that fits c, or null.
+ function fileKey(c){if(!files||!c)return null;const id=String(c.id||'').toLowerCase();if(id&&files[id])return id;
   const key=id+'|'+(c.name||'');if(key in memo)return memo[key];
   const have=new Set(words(c.name));let best=null,score=0;
   for(const k in files){if(/-full$/.test(k))continue;const w=words(k);if(!w.length||!have.has(w[0]))continue;
-   const s=w.filter(x=>have.has(x)).length;if(s>score){score=s;best=files[k];}}
+   const s=w.filter(x=>have.has(x)).length;if(s>score){score=s;best=k;}}
   return memo[key]=best;}
+ // c: {id, name} (a character). Returns the portrait URL or null.
+ function url(c){const k=fileKey(c);return k?files[k]:null;}
+ // The full-body version (<bust name>-full.png) of the same person, or null.
+ function full(c){const k=fileKey(c);return k&&files[k+'-full']||null;}
  // Loaded <img> for canvas drawing, or null until it has loaded (onReady fires then).
  function image(c){const u=url(c);if(!u)return null;let e=els[u];
   if(!e){e=els[u]=new Image();e.decoding='async';e.onload=()=>{e.ok=true;onReady&&onReady();};e.onerror=()=>{e.bad=true;};e.src=u;}
   return e.ok?e:null;}
- window.RTM_PORTRAITS={load,url,image,get loaded(){return!!files;},set onReady(f){onReady=f;}};
+ window.RTM_PORTRAITS={load,url,full,image,get loaded(){return!!files;},set onReady(f){onReady=f;}};
 })();
