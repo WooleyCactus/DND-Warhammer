@@ -3813,13 +3813,14 @@ let chartUnsub=null,chartSrc=null,chartSaveT=null,chartDrag=null,chartPointers=n
 
 function blankChart(){return {v:1,nodes:[],routes:[],ship:null,gmHash:'',updatedAt:Date.now()};}
 function starterChart(){
- const H={pw:10,maw:40,ff:-20,wr:0,fw:60,ed:-50,bs:90,uut:30,pd:-80,in:120};
+ const H={pw:10,maw:40,ff:-20,pk:-10,wr:0,fw:60,ed:-50,bs:90,uut:30,pd:-80,in:120};
  const N=(id,name,type,x,y,shown,desc,services)=>({id,name,type,x,y,h:H[id]||0,shown,desc:desc||'',notes:'',gm:'',services:services||[]});
  const R=(a,b,days,danger,shown)=>({id:'r'+a+b,a,b,days,danger,shown});
  const c=blankChart();
  c.nodes=[N('pw','Port Wander','starport',180,360,true,'Fortified Imperial void station at the mouth of the Maw. The last place where law, the Navy and fair prices exist.',['Refuel','Repair','Trade','Recruit crew','Astropath relay','Shrine','Imperial Navy']),
   N('maw','The Maw','anomaly',330,360,true,'The Koronus Passage: the only stable Warp route through the storms into the Expanse.'),
-  N('ff','Footfall','starport',480,330,true,'Lawless station of tethered rock and ship hulls. Anything can be bought here, including you.',['Refuel','Repair','Trade','Recruit crew','Black market']),
+  N('ff','Footfall (Mortis Anchor)','starport',480,330,true,'Lawless station of welded ship hulls on the planet Mortis Anchor, at the Expanse end of the Maw. Capital ships wait at the picket; smaller craft are towed down to the Claw. Anything can be bought here, including you.',['Refuel','Repair','Trade','Recruit crew','Black market']),
+  N('pk','The Footfall Picket','station',445,282,true,'Holding ground a few hundred miles out from Mortis Anchor. Capital ships can\'t dock at Footfall, so they wait here. Armed tugs and toll gunboats work the line, and raiders hide among the parked ships. Expect a shakedown.'),
   N('wr','Winterscale\'s Realm','label',640,200,false,''),
   N('fw','Foundling Worlds','world',560,480,false,'Storm-wracked cluster of failed colonies and Warp anomalies.'),
   N('ed','Egarian Dominion','ruin',760,420,false,'Desert worlds of empty xenos labyrinth-cities.'),
