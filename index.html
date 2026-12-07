@@ -232,6 +232,16 @@ textarea{min-height:90px;resize:vertical;line-height:1.4}
 .feat small{color:var(--muted);font-size:13px}
 .feat.subc b{color:var(--gold-hi);font-family:var(--f-caps);letter-spacing:.04em}
 .feat .ftx{font-size:14px;line-height:1.45;margin-top:3px;color:var(--ink,inherit)}
+.fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px}
+.fcard{border:1px solid var(--line);border-left:3px solid var(--gold-dk);background:var(--plate-bg);padding:10px 12px;display:flex;flex-direction:column;gap:5px}
+.fcard.subf{border-left-color:var(--gold-hi)}
+.fc-h{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.fc-h b{font-size:16px}.fcard.subf .fc-h b{color:var(--gold-hi)}
+.fc-k{font-family:var(--f-mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--gold);border:1px solid var(--gold-dk);padding:1px 6px;white-space:nowrap}
+.fc-t{font-size:14px;line-height:1.45}
+.fc-m{font-size:12px;color:var(--muted);margin-top:auto}
+.fsub{padding:8px 12px;margin-bottom:10px;border:1px solid var(--gold-dk);background:rgba(200,162,74,.06)}
+.fsub b{font-family:var(--f-caps);letter-spacing:.04em;color:var(--gold-hi)}
 .feat.subf b{color:var(--gold-hi)}
 .trait{padding:7px 0;border-bottom:1px solid var(--line)}
 .trait b{font-weight:700;color:var(--parch)}
@@ -2177,7 +2187,7 @@ const SUBDESC={
 function subDesc(name){return SUBDESC[name]||'';}
 /* ===== Class & subclass feature rules text (short summaries in our own words) for the Features tab ===== */
 const FEATURE_TEXT={
- 'Spellcasting':'You cast powers using your casting characteristic. Your powers, slots, save DC and attack bonus are on the Powers tab.',
+ 'Spellcasting':'You cast powers using your casting characteristic. Your powers, slots, save DC and attack bonus are on the Spells tab.',
  'Magical Tinkering':'Imbue a Tiny object with a minor effect: light, a recorded message, a smell or a sound.',
  'Infuse Item':'On a long rest, infuse a few items with machine blessings (the infusions you know).',
  'The Right Tool for the Job':'Spend an hour to fabricate one set of artisan\'s tools.',
@@ -4627,7 +4637,7 @@ function resRowHtml(r,used){const u=used[r.k]||0;
  if(r.pool)return `<div class="res"><div><b>${esc(r.label)}</b><div class="muted" style="font-size:13px">${esc(r.note)}</div></div><div class="row"><button class="step" data-act="respool" data-k="${r.k}" data-d="1" aria-label="Spend 1">−</button><span class="mono">${r.max-u}/${r.max}</span><button class="step" data-act="respool" data-k="${r.k}" data-d="-1" aria-label="Restore 1">+</button></div></div>`;
  return `<div class="res"><div><b>${esc(r.label)}</b> <small class="muted">${r.reset==='short'?'short rest':'long rest'}</small><div class="muted" style="font-size:13px">${esc(r.note)}</div></div><div class="pips">${Array.from({length:r.max},(_,j)=>`<button class="pip${j<u?' used':''}" data-act="res" data-k="${r.k}" data-j="${j}" aria-label="${esc(r.label)} use ${j+1}${j<u?' (used)':''}"></button>`).join('')}</div></div>`;}
 function shTabs(ch,d){const T=[['loadout','Loadout']];if(canSpell(d))T.push(['spells','Spells']);
- T.push(['powers','Powers'],['stims','Stims'],['features','Features'],['gear','Gear'],['vox','Vox'],['codex','Codex'],['notes','Notes']);if(narrowSheet())T.unshift(['skills','Skills']);return T;}
+ T.push(['powers','Powers & features'],['stims','Stims'],['gear','Gear'],['vox','Vox'],['codex','Codex'],['notes','Notes']);if(narrowSheet())T.unshift(['skills','Skills']);return T;}
 function shTabNow(ch,d){const T=shTabs(ch,d).map(x=>x[0]);let t=S.shTab;if(!t||!T.includes(t))t=!d.weapons.length&&canSpell(d)?'spells':'loadout';return t;}
 function sheetHead(ch,d){const s=ch.src;const ex=!!ch.example;const gm=gmNow();const cs=s.classes.find(x=>spellListFor(x.cls,x.sub));
  const L=(act,label,extra)=>`<button class="lnk" data-act="${act}"${extra||''}>${label}</button>`;
@@ -4716,17 +4726,26 @@ function tabPowers(ch,d){const st=ch.state||{};const res=resources(ch,d);const T
   <section class="sec turn"><h2 class="sec-h">Your turn<small>what you can do</small></h2>
   ${barb?`<label class="chip rage-t"${ex?' style="opacity:.6"':''}><input type="checkbox" data-act="rage"${st.raging?' checked':''}${ex?' disabled':''}> Raging now (adds +${rollCtx(ch,d).rageDmg} to Str melee damage and advantage on Str rolls)</label>`:''}
   <div class="tk-grid">${list('Action',T.A)}${list('Bonus action',T.B)}${list('Reaction',T.R)}${list('Once per turn',T.O)}${list('Also',T.F)}</div></section>`;}
+function featKind(f){const x=f.text||'';
+ if(/^Bonus action/i.test(x))return 'Bonus action';if(/^Reaction/i.test(x))return 'Reaction';if(/^Action/i.test(x))return 'Action';
+ if(/during a short rest/i.test(x))return 'Short rest'; if(/^Channel Divinity/i.test(x))return 'Channel Divinity';if(/when you hit|on a (melee |weapon )?hit|once per turn|when you take the attack action/i.test(x))return 'On your attacks';
+ if(/per (short|long) rest|recharge|once per|\bminute\b|spend /i.test(x))return 'Limited use';return '';}
+function featCard(f,d){const k=featKind(f);return `<div class="fcard${f.subf?' subf':''}"><div class="fc-h"><b>${esc(f.to)}</b>${k?`<span class="fc-k">${esc(k)}</span>`:''}</div><div class="fc-t">${esc(f.text||'')}</div><div class="fc-m">Level ${f.lvl} · ${esc(f.from)}${f.subf?' · subclass':''}${d.careers.length>1?' · '+esc(f.cls):''}</div></div>`;}
 function tabFeatures(ch,d){const s=ch.src;
- return `<section class="sec"><h2 class="sec-h">Origin &amp; role</h2>
+ const subs=d.feats.filter(f=>f.sub);const rest=d.feats.filter(f=>!f.sub);
+ const play=rest.filter(f=>featKind(f));const passive=rest.filter(f=>!featKind(f));
+ return `<section class="sec"><h2 class="sec-h">Career features<small>what your career lets you do</small></h2>
+   ${subs.map(f=>`<div class="fsub"><b>${esc(f.to)}</b> <small class="muted">${esc(f.from)}</small>${f.text?` <span>${esc(f.text)}</span>`:''}</div>`).join('')}
+   ${play.length?`<div class="fgrid">${play.map(f=>featCard(f,d)).join('')}</div>`:(rest.length?'':'<p class="muted">No class set.</p>')}
+  </section><!--FSPLIT-->
+  ${passive.length?`<section class="sec"><h2 class="sec-h">Always on<small>passive career features</small></h2><div class="fgrid">${passive.map(f=>featCard(f,d)).join('')}</div></section>`:''}
+  ${(s.feats&&s.feats.length)||s.style?`<section class="sec"><h2 class="sec-h">Feats &amp; doctrine</h2>${s.style&&STYLES[s.style]?`<div class="trait"><b>${esc(STYLES[s.style][1])}</b> <small class="muted">${esc(STYLES[s.style][0])}</small>: ${esc(STYLES[s.style][2])}</div>`:''}${(s.feats||[]).map(f=>`<div class="trait"><b>${esc(f.w40)}</b> <small class="muted">${esc(f.name)}${f.origin?' · origin':' · level '+f.level}</small>: ${esc(f.text)}</div>`).join('')}</section>`:''}
+  ${optionsSheet(s).length?`<section class="sec"><h2 class="sec-h">Career choices</h2>${s.opts&&(s.opts.maneuvers||[]).length?`<p class="note" style="margin-top:0">${superiority((s.classes.find(x=>x.cls==='fighter')||{level:3}).level).dice} superiority dice, d${superiority((s.classes.find(x=>x.cls==='fighter')||{level:3}).level).size}.</p>`:''}${optionsSheet(s).map(o=>`<div class="trait"><b>${esc(o[0])}</b> <small class="muted">${esc(o[1])}</small>: ${esc(o[2])}</div>`).join('')}</section>`:''}
+  <section class="sec"><h2 class="sec-h">Origin &amp; role</h2>
    ${d.origin.traits.map(t=>`<div class="trait"><b>${esc(t[0])}.</b> ${esc(t[1])}</div>`).join('')}
    ${d.origin.xenos?'<div class="trait"><b>Xenos.</b> Disadvantage on Persuasion with Imperial authorities.</div>':''}
    ${d.homeworld?`<div class="trait"><b>${esc(d.homeworld[0])}.</b> ${esc(d.homeworld[1])}</div>`:''}
    <div class="trait"><b>${esc(d.crew[0])}, ship action.</b> ${esc(d.crew[1])} <span class="muted">Downtime: ${esc(d.crew[2])}</span></div>
-  </section>
-  ${(s.feats&&s.feats.length)||s.style?`<section class="sec"><h2 class="sec-h">Feats &amp; doctrine</h2>${s.style&&STYLES[s.style]?`<div class="trait"><b>${esc(STYLES[s.style][1])}</b> <small class="muted">${esc(STYLES[s.style][0])}</small>: ${esc(STYLES[s.style][2])}</div>`:''}${(s.feats||[]).map(f=>`<div class="trait"><b>${esc(f.w40)}</b> <small class="muted">${esc(f.name)}${f.origin?' · origin':' · level '+f.level}</small>: ${esc(f.text)}</div>`).join('')}</section>`:''}
-  ${optionsSheet(s).length?`<section class="sec"><h2 class="sec-h">Career choices</h2>${s.opts&&(s.opts.maneuvers||[]).length?`<p class="note" style="margin-top:0">${superiority((s.classes.find(x=>x.cls==='fighter')||{level:3}).level).dice} superiority dice, d${superiority((s.classes.find(x=>x.cls==='fighter')||{level:3}).level).size}.</p>`:''}${optionsSheet(s).map(o=>`<div class="trait"><b>${esc(o[0])}</b> <small class="muted">${esc(o[1])}</small>: ${esc(o[2])}</div>`).join('')}</section>`:''}
-  <section class="sec"><h2 class="sec-h">Career features<small>lvl · 40k · 5e</small></h2>
-   ${d.feats.map(f=>`<div class="feat${f.sub?' subc':''}${f.subf?' subf':''}"><span class="l">${f.lvl}</span><span><b>${esc(f.to)}</b> <small>${esc(f.from)}${d.careers.length>1?' · '+esc(f.cls):''}${f.subf?' · subclass':''}</small>${f.text?`<div class="ftx">${esc(f.text)}</div>`:''}</span></div>`).join('')||'<p class="muted">No class set.</p>'}
   </section>
   ${d.features40?`<section class="sec"><h2 class="sec-h">Traits from the import</h2><p class="prose">${esc(d.features40)}</p></section>`:''}`;}
 function tabNotes(ch,d){const st=ch.state||{};const ex=!!ch.example;
@@ -4737,9 +4756,8 @@ function tabBody(ch,d,t){
  if(t==='vox')return tabVox(ch);
  if(t==='codex')return window.tabCodex?tabCodex(ch):'';
  if(t==='spells')return vSpellbook(ch,d);
- if(t==='powers')return tabPowers(ch,d);
+ if(t==='powers'||t==='features'){const [fp,fr]=tabFeatures(ch,d).split('<!--FSPLIT-->');const pw=tabPowers(ch,d);const k=pw.indexOf('<section class="sec turn"><h2 class="sec-h">Your turn');return pw.slice(0,k)+fp+pw.slice(k)+fr;}
  if(t==='stims')return vKit(ch,'stim')||`<p class="muted" style="margin-top:6px">No stims or medicae kits carried. Pick them up in the Gear tab or from the GM.</p>`;
- if(t==='features')return tabFeatures(ch,d);
  if(t==='gear')return vGear(ch,d);
  if(t==='notes')return tabNotes(ch,d);
  return `<div class="lo-split"><div>${vLoadout(ch,d)}${vKit(ch,'grenade')}</div><div>${vEquip(ch,d)}</div></div>`;}
