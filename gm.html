@@ -370,6 +370,21 @@ label.ck.done{color:var(--muted);text-decoration:line-through}
 .rs-t th{font:700 11px var(--f-display);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);text-align:left;border-bottom:1px solid var(--gold-dk);padding:4px 6px}
 .rs-t td{border-bottom:1px solid var(--line);padding:4px 6px;vertical-align:top}.rs-t td:first-child{white-space:nowrap;color:var(--gold-hi)}
 @media (max-width:1180px){.rs{grid-template-columns:minmax(0,1fr)}.rs-toc{position:static;max-height:none}.rs-top{grid-template-columns:minmax(0,1fr)}}
+/* Quest briefing ("Running it") */
+.qrun{display:flex;flex-direction:column;gap:6px;border-top:1px solid var(--line);padding-top:8px;margin-top:2px}
+details.qg{border:1px solid var(--line);background:rgba(10,9,8,.55)}
+details.qg>summary{list-style:none;cursor:pointer;padding:5px 10px;font:700 12px var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--gold);display:flex;align-items:center;gap:8px}
+details.qg>summary::-webkit-details-marker{display:none}
+details.qg>summary::before{content:'';width:6px;height:6px;border-right:2px solid var(--gold-dk);border-bottom:2px solid var(--gold-dk);transform:rotate(-45deg);transition:transform .15s}
+details.qg[open]>summary::before{transform:rotate(45deg)}
+details.qg>summary:hover{color:var(--gold-hi)}
+.qg-b{padding:2px 14px 10px;font-size:14.5px;line-height:1.5}
+.qg-b p{margin:5px 0}.qg-li{margin:3px 0 3px 4px;padding-left:14px;position:relative}.qg-li:not(.n)::before{content:'';position:absolute;left:2px;top:.6em;width:5px;height:5px;background:var(--gold-dk);transform:rotate(45deg)}
+.qg-li.sub{margin-left:22px}.qg-li.n{padding-left:4px}.qg-li.n b{color:var(--gold)}
+.qg-sh{margin:10px 0 3px;font:700 13px var(--f-display);letter-spacing:.06em;color:var(--gold-hi)}
+details.qg-pitch .qg-b{font-family:Georgia,'Alegreya Sans',serif;color:#EFE4C8;border-left:3px solid var(--gold);margin:0 10px 8px;padding:6px 12px;background:#211c15}
+details.qg-twists{border-color:var(--blood-dk)}details.qg-truth{border-color:#45305f}
+.qrun-h{margin:6px 0 0;font:700 13px var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--gold)}.qrun-h .muted{font:12px var(--f-body);letter-spacing:0;text-transform:none}
 </style>
 </head>
 <body>
@@ -411,6 +426,7 @@ label.ck.done{color:var(--muted);text-decoration:line-through}
 <script src="knowledge.js"></script>
 <script src="ai.js"></script>
 <script src="session-plans.js"></script>
+<script src="quest-briefs.js"></script>
 <script>
 const SUPA_URL='https://xpljuyatduvrbhiwfbwn.supabase.co',SUPA_KEY='sb_publishable_zU8au39xaYFxmL3cZH09gQ_w95iJkD5',
  SUPA_LIB='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.117.3/dist/umd/supabase.js';
@@ -474,7 +490,7 @@ function metNpcs(){const o={};((G.data&&G.data.npcs)||[]).filter(n=>n.met&&n.nam
 function npcPlace(n){const p=String(n.place||'').trim();if(p)return p;if(n.companion)return 'Your crew';const w=String(n.where||'').split(/[,·]/)[0].trim();return w;}
 function npcPlaces(){return [...new Set(G.data.npcs.map(npcPlace).filter(Boolean))].sort();}
 function syncMetNpcs(){try{if(G.data)RTM_KNOW.setNpcs(metNpcs());}catch(e){}}
-async function loadData(){try{const r=await rpc('gm_get',{p_party:G.code,p_pin:G.pin});G.data=norm(r.data);if(seedLore(G.data))dirty();if(migrateQuests(G.data))dirty();}catch(e){toast(e.message);if(/PIN/.test(e.message||''))relock();}}
+async function loadData(){try{const r=await rpc('gm_get',{p_party:G.code,p_pin:G.pin});G.data=norm(r.data);if(seedLore(G.data))dirty();if(migrateQuests(G.data))dirty();if(seedQuestGM(G.data))dirty();}catch(e){toast(e.message);if(/PIN/.test(e.message||''))relock();}}
 function filterChars(){G.chars=G.allChars.filter(r=>G.showTest||!(r.data&&r.data.gmTest));const b=$('#testBtn');if(b){b.textContent='Test character: '+(G.showTest?'shown':'hidden');b.classList.toggle('on',G.showTest);}}
 async function loadChars(){try{G.allChars=(await rpc('party_list',{p_party:G.code}))||[];applyPending();filterChars();try{G.claims=(await rpc('char_claims',{p_party:G.code}))||[];}catch(e){}render();}catch(e){}}
 async function loadMap(){try{G.map=await rpc('map_get',{p_party:G.code,p_pin:G.pin});render();if(G.data)fixNpcTokens();}catch(e){}}
@@ -511,6 +527,7 @@ let toastT=0;function toast(m,ok){const t=$('#toast');t.textContent=m;t.classNam
 /* ---------- render: each panel separately so typing and the map iframe are never disturbed ---------- */
 const pend=new Set();
 function paint(sel,html){const el=$(sel);if(!el)return;const a=document.activeElement;if(a&&el.contains(a)&&a.matches('input,textarea,select')){pend.add(sel);return;}if(el._h!==html){el.innerHTML=html;el._h=html;}}
+document.addEventListener('toggle',e=>{const d=e.target;if(!d.matches||!d.matches('details.qg'))return;const f=d.dataset.qf;const shut=!d.open;if(!!QFOLD[f]===shut)return;QFOLD[f]=shut;lsSet('rtm.gm.qfold',JSON.stringify(QFOLD));},true);
 document.addEventListener('focusout',()=>setTimeout(()=>{const a=document.activeElement;[...pend].forEach(sel=>{const el=$(sel);if(!(a&&el&&el.contains(a)&&a.matches('input,textarea,select'))){pend.delete(sel);render();}});},0));
 let rT=0;function render(){if(rT)return;rT=requestAnimationFrame(()=>{rT=0;if(!G.data)return;
  paint('#cmd',vCmd());paint('#pParty',vParty());paint('#pSession',vSession());paint('#pGoals',vGoals());paint('#pStory',vStory());paint('#pPolls',vPolls());paint('#pNpcs',vNpcs());paint('#pClocks',vClocks());
@@ -705,6 +722,10 @@ function migrateQuests(d){let ch=false;d.quests=Array.isArray(d.quests)?d.quests
    if(!d.quests.some(x=>x.id===id))d.quests.push({id,title:q.title||'',kind:'side',place:npcPlace(n)||'',giver:n.id,status:q.status||'active',known:true,obj:q.obj||'',steps:[],reward:q.reward||'',notes:''});});
   delete n.quests;ch=true;});
  d.planState=d.planState&&typeof d.planState==='object'?d.planState:{};return ch;}
+// Run notes shipped in quest-briefs.js fill a quest's empty "Running it" once; the GM's own edits are never overwritten.
+function seedQuestGM(d){const B=window.RTM_QUEST_GM;if(!B)return false;let ch=false;d.gmSeeded=d.gmSeeded||[];
+ d.quests.forEach(q=>{const b=B[q.id];if(!b||d.gmSeeded.includes(q.id))return;const has=q.gm&&Object.values(q.gm).some(v=>String(v||'').trim());
+  if(!has)q.gm=Object.assign({},b);d.gmSeeded.push(q.id);ch=true;});return ch;}
 const npcById=id=>(G.data.npcs||[]).find(n=>n.id===id)||null;
 const questsOf=npcId=>G.data.quests.filter(q=>q.giver===npcId);
 const qPlace=q=>String(q.place||'').trim()||(q.giver&&npcById(q.giver)?npcPlace(npcById(q.giver)):'')||'';
@@ -714,7 +735,7 @@ function qfSave(){lsSet('rtm.gm.qf',JSON.stringify(QF));}
 function qMatch(q){if(QF.kind&&(q.kind||'side')!==QF.kind)return false;if(QF.place&&qPlace(q)!==QF.place)return false;
  const st=q.status||'active';if(QF.status==='live'?!(st==='open'||st==='active'):QF.status&&st!==QF.status)return false;
  if(QF.known==='yes'&&!q.known)return false;if(QF.known==='no'&&q.known)return false;
- const s=QF.q.trim().toLowerCase();if(s){const g=npcById(q.giver);if(![q.title,q.obj,q.notes,q.reward,qPlace(q),g&&g.name].join(' ').toLowerCase().includes(s))return false;}return true;}
+ const s=QF.q.trim().toLowerCase();if(s){const g=npcById(q.giver);if(![q.title,q.obj,q.notes,q.reward,qPlace(q),g&&g.name,...Object.values(q.gm||{})].join(' ').toLowerCase().includes(s))return false;}return true;}
 const QORD={kind:['main','side','personal'],status:['active','open','done','failed']};
 function qGroupKey(q){const s=QF.sort;if(s==='kind')return q.kind||'side';if(s==='status')return q.status||'active';if(s==='place')return qPlace(q)||'~';if(s==='giver'){const g=npcById(q.giver);return g?g.name||'?':'~';}return '';}
 function qGroupName(k){const s=QF.sort;if(s==='kind')return QKIND[k]||k;if(s==='status')return QSTAT[k]||k;if(k==='~')return s==='place'?'No location':'No quest-giver';return k;}
@@ -744,6 +765,7 @@ function vQuestCard(q){const i=G.data.quests.indexOf(q);const open=G.qOpen===q.i
   ${!open&&q.obj?`<div class="qc-o">${esc(q.obj)}</div>`:''}
   ${!open&&S.length?`<div class="qc-steps">${S.map((s,j)=>`<label class="ck${s.done?' done':''}"><input type="checkbox" data-ck="quests.${i}.steps.${j}.done" ${s.done?'checked':''}>${esc(s.t)}</label>`).join('')}</div>`:''}`;
  if(!open)return`<div class="qcard st-${st} k-${k}">${head}</div>`;
+ if(G.qEdit!==q.id)return`<div class="qcard open st-${st} k-${k}">${head}${vQuestRun(q,i)}</div>`;
  return`<div class="qcard open st-${st} k-${k}">${head}<div class="qc-ed">
   <div class="grid"><label>Name<input data-k="quests.${i}.title" value="${esc(q.title||'')}"></label>
    <label>Type<select data-ch="quests.${i}.kind">${Object.entries(QKIND).map(([v,l])=>`<option value="${v}" ${k===v?'selected':''}>${l}</option>`).join('')}</select></label>
@@ -756,8 +778,22 @@ function vQuestCard(q){const i=G.data.quests.indexOf(q);const open=G.qOpen===q.i
   <label>Objective, as the players heard it<textarea data-k="quests.${i}.obj" style="min-height:50px">${esc(q.obj||'')}</textarea></label>
   <div><span class="muted">Objectives (GM checklist)</span><div class="lst" style="margin-top:4px">${S.map((s,j)=>`<div class="ck-row ${s.done?'done':''}"><input type="checkbox" data-ck="quests.${i}.steps.${j}.done" ${s.done?'checked':''} aria-label="Done"><input type="text" data-k="quests.${i}.steps.${j}.t" value="${esc(s.t)}"><button class="sm ghost" data-act="rm" data-p="quests.${i}.steps" data-i="${j}" aria-label="Remove">✕</button></div>`).join('')}</div>
    <div class="row" style="margin-top:4px"><input class="grow" id="qStepIn" data-i="${i}" placeholder="Add an objective"><button class="sm" data-act="qstep" data-i="${i}">Add</button></div></div>
-  <label>GM notes (secret: twists, enemies, maps, payoff)<textarea data-k="quests.${i}.notes" style="min-height:80px">${esc(q.notes||'')}</textarea></label>
-  <div class="row"><span class="muted">${q.from?'From '+esc(q.from):''}</span><span style="flex:1"></span><button class="sm bad" data-act="rmconfirm" data-p="quests" data-i="${i}" data-name="${esc(q.title||'this quest')}">Delete quest</button><button class="sm" data-act="qopen" data-id="${esc(q.id)}">Done</button></div></div></div>`;}
+  <h3 class="qrun-h">Running it <span class="muted">(GM only. Line breaks show; "- " makes a bullet, "### " a sub-heading, **bold**, {{a line to say}})</span></h3>
+  ${QGM.map(([f,l])=>`<label>${l}<textarea data-k="quests.${i}.gm.${f}" style="min-height:${f==='scenes'?180:70}px">${esc((q.gm||{})[f]||'')}</textarea></label>`).join('')}
+  <label>Other GM notes<textarea data-k="quests.${i}.notes" style="min-height:60px">${esc(q.notes||'')}</textarea></label>
+  <div class="row"><span class="muted">${q.from?'From '+esc(q.from):''}</span><span style="flex:1"></span><button class="sm bad" data-act="rmconfirm" data-p="quests" data-i="${i}" data-name="${esc(q.title||'this quest')}">Delete quest</button><button class="sm pri" data-act="qedit" data-id="${esc(q.id)}">Done editing</button></div></div></div>`;}
+// GM briefing for an open quest: what to run, in order. Each part folds; the fold state is kept per device.
+const QGM=[['hook','How it reaches them'],['pitch','What the quest-giver says'],['truth','What\'s really going on'],['scenes','Scenes, step by step'],['checks','Checks and DCs'],['foes','Enemies (Bestiary) and maps'],['ways','If the players…'],['twists','Complications'],['payoff','Reward, explained'],['fallout','Afterwards']];
+const QFOLD=(()=>{try{return JSON.parse(lsGet('rtm.gm.qfold')||'{}')||{};}catch(e){return{};}})();
+function gmFmt(t){return String(t||'').split('\n').map(l0=>{const r=x=>rich(x);const ind=/^\s+- /.test(l0);const l=l0.replace(/^\s+/,'');
+  if(/^### /.test(l))return`<h5 class="qg-sh">${r(l.slice(4))}</h5>`;if(/^- /.test(l))return`<div class="qg-li${ind?' sub':''}">${r(l.slice(2))}</div>`;
+  const m=l.match(/^(\d+)\. (.*)$/);if(m)return`<div class="qg-li n"><b>${m[1]}.</b> ${r(m[2])}</div>`;return l.trim()?`<p>${r(l)}</p>`:'';}).join('');}
+function vQuestRun(q,i){const S=q.steps||[];const G2=q.gm||{};const has=QGM.some(([f])=>String(G2[f]||'').trim());
+ return`<div class="qrun">${q.obj?`<div class="qc-o">${esc(q.obj)}</div>`:''}
+  ${S.length?`<div class="qc-steps">${S.map((s,j)=>`<label class="ck${s.done?' done':''}"><input type="checkbox" data-ck="quests.${i}.steps.${j}.done" ${s.done?'checked':''}>${esc(s.t)}</label>`).join('')}</div>`:''}
+  ${has?QGM.filter(([f])=>String(G2[f]||'').trim()).map(([f,l])=>`<details class="qg qg-${f}" data-qf="${f}" ${QFOLD[f]?'':'open'}><summary>${l}</summary><div class="qg-b">${gmFmt(G2[f])}</div></details>`).join(''):'<p class="empty">No run notes yet. Click Edit quest to write the hook, scenes, checks and payoff.</p>'}
+  ${String(q.notes||'').trim()?`<details class="qg" data-qf="notes" ${QFOLD.notes?'':'open'}><summary>Other GM notes</summary><div class="qg-b">${gmFmt(q.notes)}</div></details>`:''}
+  <div class="row"><span class="muted">${q.from?'From '+esc(q.from):''}</span><span style="flex:1"></span><button class="sm" data-act="qedit" data-id="${esc(q.id)}">Edit quest</button><button class="sm ghost" data-act="qopen" data-id="${esc(q.id)}">Close</button></div></div>`;}
 // NPC drawer: the quests this person gave, from the same list. Full editing lives in the Quest log.
 function vNpcQuests(n){const Q=questsOf(n.id);
  return`<div class="qbox"><div class="row"><b class="qh">Quests they gave</b><span class="muted" style="font-size:12px;flex:1">${n.met?'Ones marked known show on their card in the players\' Codex.':'Players see known ones once you mark them met.'}</span><button class="sm" data-act="qadd" data-id="${esc(n.id)}">+ Quest</button></div>
@@ -1438,12 +1474,13 @@ root.addEventListener('click',async e=>{
   case'away':{const r=G.allChars.find(x=>x.id===b.dataset.id);if(!r)return;await setCharAway(r.id,!isAway(r));const n=D.npcs.find(x=>x.companion&&sameName(x.name,charInfo(r).name));if(n){if(isAway(r))n.away=true;else delete n.away;dirty();}render();break;}
   case'picbig':picBig(b.dataset.u,b.dataset.l);break;
   case'qadd':{const n=D.npcs.find(x=>x.id===b.dataset.id);if(!n)return;const id=uid();D.quests.push({id,title:'',kind:'side',place:npcPlace(n)||'',giver:n.id,status:'active',known:true,obj:'',steps:[],reward:'',notes:''});
-   QF.kind='';QF.place='';QF.status='';QF.known='';QF.q='';qfSave();G.qOpen=id;closeDrawer();setView('quests');dirty();
+   QF.kind='';QF.place='';QF.status='';QF.known='';QF.q='';qfSave();G.qOpen=id;G.qEdit=id;closeDrawer();setView('quests');dirty();
    setTimeout(()=>{const el=document.querySelector(`[data-k="quests.${D.quests.length-1}.title"]`);if(el){el.scrollIntoView({block:'center'});el.focus();}},60);break;}
   case'qnew':{const id=uid();D.quests.push({id,title:'',kind:'side',place:'',giver:'',status:'open',known:false,obj:'',steps:[],reward:'',notes:'',from:''});
-   QF.kind='';QF.place='';QF.status='';QF.known='';QF.q='';qfSave();G.qOpen=id;dirty();render();
+   QF.kind='';QF.place='';QF.status='';QF.known='';QF.q='';qfSave();G.qOpen=id;G.qEdit=id;dirty();render();
    setTimeout(()=>{const el=document.querySelector(`[data-k="quests.${D.quests.length-1}.title"]`);if(el){el.scrollIntoView({block:'center'});el.focus();}},60);break;}
-  case'qopen':G.qOpen=G.qOpen===b.dataset.id?null:b.dataset.id;render();break;
+  case'qopen':G.qOpen=G.qOpen===b.dataset.id?null:b.dataset.id;G.qEdit=null;render();break;
+  case'qedit':G.qOpen=b.dataset.id;G.qEdit=G.qEdit===b.dataset.id?null:b.dataset.id;render();break;
   case'qgoto':{const q=D.quests.find(x=>x.id===b.dataset.id);if(!q)return;if(!qMatch(q)){QF.kind='';QF.place='';QF.status='';QF.known='';QF.q='';qfSave();}G.qOpen=q.id;closeDrawer();setView('quests');
    setTimeout(()=>{const el=document.querySelector('.qcard.open');if(el)el.scrollIntoView({block:'center'});},60);break;}
   case'qf':QF[b.dataset.k]=b.dataset.v;qfSave();render();break;
