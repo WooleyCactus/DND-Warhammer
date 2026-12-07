@@ -188,6 +188,7 @@ details>summary{cursor:pointer;color:var(--muted);font-size:13px}
 .metb.on{color:var(--gold-hi);border-color:var(--gold-dk);background:rgba(200,162,74,.08)}
 button.sm.ghost.on{color:var(--gold-hi);border-color:var(--gold-dk)}
 .lore{display:flex;flex-direction:column;gap:8px;border-top:1px solid var(--line);padding-top:10px}
+.st-row{display:flex;flex-direction:column;gap:6px;border:1px solid var(--line);border-left:3px solid var(--line);padding:8px;border-radius:4px}.st-row.on{border-left-color:var(--gold-hi)}
 .lore-h{display:flex;align-items:center;gap:8px;margin:0;font:700 14px var(--f-display);color:var(--gold-hi)}
 .lore-h .sp{flex:1}
 .lore-s{font-size:14px;line-height:1.45}
@@ -493,6 +494,8 @@ async function loadAll(){await Promise.all([loadData(),loadSlog(),loadChars(),lo
 function metNpcs(){const o={};((G.data&&G.data.npcs)||[]).filter(n=>n.met&&n.name).forEach(n=>{const x={n:String(n.name).trim()};
   [['role','role'],['fac','faction'],['look','look'],['know','notes']].forEach(([k,f])=>{const v=String(n[f]||'').trim();if(v)x[k]=v;});
   const pl=npcPlace(n);if(pl)x.pl=pl;if(n.metAt)x.at=+n.metAt;
+  // Backstory stages the GM ticked "Revealed": player text only, never the GM notes.
+  const st=(n.story||[]).filter(z=>z&&z.on&&String(z.pl||'').trim()).map(z=>{const y={x:String(z.pl).trim()};if(String(z.t||'').trim())y.t=String(z.t).trim();return y;});if(st.length)x.st=st;
   // Quests this person gave the party (gm_data.quests, giver = them, ticked known): shown only on their Codex card.
   const q=questsOf(n.id).filter(z=>z.known&&String(z.title||'').trim()).map(z=>{const y={t:String(z.title).trim(),s:QSTAT_P[z.status]||'active'};
    if(String(z.obj||'').trim())y.o=String(z.obj).trim();if(String(z.reward||'').trim())y.r=String(z.reward).trim();return y;});if(q.length)x.q=q;
@@ -900,6 +903,17 @@ function drawerTitle(){const d=G.drawer;if(!d)return'';
  return{codex:'Codex · every weapon, armour and item',items:'Give items',vox:'Vox transmissions',poll:'Polls',factions:'Factions',import:'Import / export story',sessions:'All sessions',newmap:'New battle map'}[d.type]||'';}
 const LORE_L=[['tagline','In one line'],['look','Look'],['personality','Personality & voice'],['background','Background'],['wants','Wants'],['lever','Secret / lever'],['howto','How to run them'],['attacked','If attacked'],['stats','Stat block (5e 2024)'],['loot','Loot']];
 function loreFmt(t){return esc(t).split('\n').map(l=>{l=l.replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\*(.+?)\*/g,'<i>$1</i>');return /^- /.test(l)?`<div class="lb">• ${l.slice(2)}</div>`:`<div>${l}</div>`;}).join('');}
+/* Backstory reveals: GM-only stages of an NPC's story. Ticking "Revealed" puts that stage's player text on the
+   players' Codex card for this person (metNpcs -> codex_known.data.npcs[id].st). The GM notes never leave gm_data. */
+function vNpcStory(n,i){const L=n.story||[];const on=L.filter(s=>s.on).length;
+ return`<div class="lore npc-story"><h3 class="lore-h">Backstory reveals<span class="sp"></span>${L.length?`<span class="n">${on} of ${L.length} revealed</span>`:''}</h3>
+  <p class="muted" style="margin:0">GM only. When the players learn a part, tick <b>Revealed</b>: the "Players read" text then shows on this person's card in their Codex.${n.met?'':' (They only see it once the party has met them.)'}</p>
+  ${L.map((s,j)=>`<div class="st-row${s.on?' on':''}"><div class="row"><label class="ck"><input type="checkbox" data-ck="npcs.${i}.story.${j}.on" ${s.on?'checked':''}> Revealed</label>
+    <input class="grow" type="text" data-k="npcs.${i}.story.${j}.t" value="${esc(s.t||'')}" placeholder="Stage title" aria-label="Stage title">
+    <button class="sm ghost" data-act="up" data-p="npcs.${i}.story" data-i="${j}" aria-label="Move up" ${j?'':'disabled'}>↑</button><button class="sm ghost" data-act="rm" data-p="npcs.${i}.story" data-i="${j}" aria-label="Remove stage">✕</button></div>
+   <label>GM notes (never shown to players)<textarea data-k="npcs.${i}.story.${j}.gm" style="min-height:80px">${esc(s.gm||'')}</textarea></label>
+   <label>Players read (once revealed)<textarea data-k="npcs.${i}.story.${j}.pl" style="min-height:60px" placeholder="What the players learn, in their words">${esc(s.pl||'')}</textarea></label></div>`).join('')||'<p class="empty">No stages yet.</p>'}
+  <div class="row"><button class="sm" data-act="addstage" data-i="${i}">Add a stage</button></div></div>`;}
 function vNpcLore(n,i){const ed=!!G.loreEdit;const has=LORE_L.some(([k])=>n[k]);
  const mapsRow=typeof FOOTFALL_MAPS==='undefined'?'':`<div><span class="muted">Belongs at (ranks them first when that map is loaded):</span><div class="row" style="flex-wrap:wrap;gap:4px;margin-top:4px">${FOOTFALL_MAPS.map(f=>{const on=(n.maps||[]).includes(f.key);return`<button class="sm ${on?'pri':'ghost'}" data-act="npcmap" data-i="${i}" data-key="${f.key}" title="${esc(f.name)}">${esc(f.name.replace(/^Footfall: /,'').replace(/ \(.*\)$/,''))}</button>`;}).join('')}</div></div>`;
  return`<div class="lore"><h3 class="lore-h">Roleplay &amp; stats<span class="sp"></span><button class="sm ghost" data-act="loreedit">${ed?'Done editing':'Edit'}</button></h3>
@@ -933,6 +947,7 @@ function vDrawer(){const d=G.drawer;
    <label>What the players know<textarea data-k="npcs.${i}.notes">${esc(n.notes||'')}</textarea></label>
    ${vNpcQuests(n)}
    <label>Secret (GM only)<textarea data-k="npcs.${i}.secret">${esc(n.secret||'')}</textarea></label>
+   ${vNpcStory(n,i)}
    ${vNpcLore(n,i)}
    <datalist id="facList">${G.data.factions.map(f=>`<option value="${esc(f.name)}">`).join('')}</datalist>
    <div class="row"><span style="flex:1"></span><button class="sm bad" data-act="rmconfirm" data-p="npcs" data-i="${i}" data-name="${esc(n.name)}">Delete NPC</button></div>`;}
@@ -1664,6 +1679,7 @@ root.addEventListener('click',async e=>{
   case'addgoal':{const t=val('newGoal');if(t){D.story.goals.push({id:uid(),text:t,done:false});dirty();render();setTimeout(()=>{const n=$('#newGoal');if(n)n.focus();},30);}break;}
   case'cleargoals':D.story.goals=D.story.goals.filter(g=>!g.done);dirty();render();break;
   case'addarc':{const t=val('newArc');if(!t)return;const id=uid();D.story.arcs.push({id,title:t,kind:$('#newKind').value,status:'active',summary:'',milestones:[]});dirty();openDrawer('arc',id);setTimeout(()=>{const n=$('#newMs');if(n)n.focus();},60);break;}
+  case'addstage':{const n=D.npcs[+b.dataset.i];(n.story=n.story||[]).push({id:uid(),t:'',gm:'',pl:'',on:false});dirty();render();break;}
   case'addms':{const t=val('newMs');if(!t)return;D.story.arcs[+b.dataset.i].milestones.push({id:uid(),text:t,done:false});dirty();render();setTimeout(()=>{const n=$('#newMs');if(n)n.focus();},30);break;}
   case'addclock':{const t=val('newClock');if(!t)return;D.story.clocks.push({id:uid(),name:t,size:+$('#newClockSize').value,filled:0});dirty();render();break;}
   case'pip':{const c=D.story.clocks[+b.dataset.i];const k=+b.dataset.k;c.filled=c.filled===k+1?k:k+1;dirty();render();break;}

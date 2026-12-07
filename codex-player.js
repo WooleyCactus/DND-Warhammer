@@ -3,7 +3,8 @@
  *  - Bestiary: enemy types the GM marked "Fought before" (knowledge.js, Supabase codex_known). Picture, name, faction,
  *    description, lore and the records the GM revealed. Never stats, attacks or rolls. Not fought = not listed.
  *  - People: NPCs the GM ticked "The party has met them" in gm.html. Public info only (codex_known.data.npcs:
- *    name, role, faction, look, "What the players know"). Never the secret or the roleplay sheet.
+ *    name, role, faction, look, "What the players know", backstory stages the GM ticked "Revealed" (player text only)).
+ *    Never the secret, the stage GM notes or the roleplay sheet.
  *  - Arms & gear: every weapon this character has ever bonded and every item they have ever worn.
  *    Kept in character state.gearSeen (a snapshot per item, so it stays after the item is sold or lost).
  *    codexTrack(ch) adds new ones; index.html calls it from persist() and when the sheet is drawn.
@@ -142,6 +143,7 @@
     <div class="kw-txt"><h2 class="kw-nm">${esc(p.n)}</h2><div class="kw-sub">${[p.role,p.fac].filter(Boolean).map(esc).join(' · ')||'&nbsp;'}</div>
      ${p.look?`<p class="kw-desc">${esc(p.look)}</p>`:''}
      <h3 class="kw-h">What you know</h3>${p.know?`<p class="kw-lore" style="white-space:pre-line">${esc(p.know)}</p>`:`<p class="kw-none">Little more than a name and a face.</p>`}
+     ${p.st&&p.st.length?`<h3 class="kw-h">Their story so far</h3>${p.st.map(z=>`<div class="cdx-st">${z.t?`<b>${esc(z.t)}</b>`:''}<p class="kw-lore" style="white-space:pre-line">${esc(z.x)}</p></div>`).join('')}`:''}
      ${quests(p.q)}
      <div class="kw-foot">The GM adds what you learn.</div></div></div>`;}
   return `<div class="spd-scrim" data-act="cdxclose"></div><aside class="spd cdx-side kw-side" role="dialog">${h}</aside>`;}
@@ -183,6 +185,7 @@
  .cdx-pl{display:flex;align-items:baseline;gap:8px;margin:14px 0 8px;padding-bottom:4px;border-bottom:1px solid var(--line,#3B3229);font:700 14px var(--f-caps,Cinzel,serif);letter-spacing:.14em;text-transform:uppercase;color:#C8A24A}
  .cdx-pl:first-of-type{margin-top:2px}.cdx-pl small{font:600 11px 'Alegreya Sans',sans-serif;color:#8a8070;letter-spacing:0}
  .cdx-qq{display:flex;flex-direction:column;gap:8px}
+ .cdx-st{border-left:2px solid #5a4a33;padding:2px 0 2px 10px;margin:0 0 10px}.cdx-st b{display:block;font:600 13px var(--f-caps,Cinzel,serif);letter-spacing:.06em;color:#EBCB7A;margin-bottom:2px}.cdx-st .kw-lore{margin:0}
  .cdx-q{border:1px solid #3B3229;border-left:3px solid #C8A24A;background:linear-gradient(180deg,#1d1813,#14110d);padding:9px 11px 10px;box-shadow:0 2px 0 #000}
  .cdx-q.q-open{border-left-color:#7A5C1E}.cdx-q.q-done{border-left-color:#5d7a4a;opacity:.75}.cdx-q.q-failed{border-left-color:#7a1a1d;opacity:.7}
  .cdx-qh{display:flex;align-items:baseline;gap:10px}.cdx-qh b{flex:1;font:700 15px/1.25 var(--f-caps,Cinzel,serif);color:#EBCB7A;letter-spacing:.02em}
