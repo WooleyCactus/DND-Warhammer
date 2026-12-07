@@ -164,6 +164,10 @@ h2.fold:hover{color:var(--gold-hi)}
 .ans .who{min-width:90px;color:var(--muted)}
 details>summary{cursor:pointer;color:var(--muted);font-size:13px}
 .li.here{border-color:var(--gold-dk)}
+.qbox{display:flex;flex-direction:column;gap:6px;padding:8px;border:1px solid var(--line);background:var(--sunk)}
+.qbox .qh{font:600 12px var(--f-caps,Cinzel,serif);letter-spacing:.1em;text-transform:uppercase;color:var(--gold-hi)}
+.qrow{display:flex;flex-direction:column;gap:4px;padding:6px;border:1px solid var(--line);border-left:3px solid var(--gold-dk)}
+.qrow.q-done{border-left-color:#3c5a2c;opacity:.8}.qrow.q-failed{border-left-color:var(--blood-dk);opacity:.8}
 /* One-click "the party has met them" on each NPC row (and in the NPC token drawer). Unmet rows show it on hover. */
 .metb{font:600 11px var(--f-caps,Cinzel,serif);letter-spacing:.08em;text-transform:uppercase;padding:2px 8px;background:none;border:1px solid var(--line);color:var(--muted);cursor:pointer;white-space:nowrap;opacity:0;transition:opacity .12s}
 .li:hover .metb,.metb:focus-visible,.metb.on,.tk-foot .metb{opacity:1}
@@ -377,7 +381,16 @@ function setStatus(st){G.status=st==='SUBSCRIBED'?'live':st==='CHANNEL_ERROR'||s
 async function loadAll(){await Promise.all([loadData(),loadChars(),loadMap(),loadPolls(),loadVox(),RTM_KNOW.load(G.client,G.code)]);syncMetNpcs();render();}
 /* NPCs ticked "met" go to the players' Codex (codex_known.data.npcs, via knowledge.js) as public info only: never secret, lore sheet or stats. */
 function metNpcs(){const o={};((G.data&&G.data.npcs)||[]).filter(n=>n.met&&n.name).forEach(n=>{const x={n:String(n.name).trim()};
-  [['role','role'],['fac','faction'],['look','look'],['know','notes']].forEach(([k,f])=>{const v=String(n[f]||'').trim();if(v)x[k]=v;});o[n.id]=x;});return o;}
+  [['role','role'],['fac','faction'],['look','look'],['know','notes']].forEach(([k,f])=>{const v=String(n[f]||'').trim();if(v)x[k]=v;});
+  const pl=npcPlace(n);if(pl)x.pl=pl;if(n.metAt)x.at=+n.metAt;
+  // Quests this person gave the party: shown only on their Codex card (no global quest log, on purpose).
+  const q=(n.quests||[]).filter(z=>z&&String(z.title||'').trim()).map(z=>{const y={t:String(z.title).trim(),s:QSTAT[z.status]?z.status:'active'};
+   if(String(z.obj||'').trim())y.o=String(z.obj).trim();if(String(z.reward||'').trim())y.r=String(z.reward).trim();return y;});if(q.length)x.q=q;
+  o[n.id]=x;});return o;}
+/* Where the players know someone from: groups People met in their Codex. GM field "place", else the crew, else the first part of "Last seen". */
+const QSTAT={active:'Active',done:'Completed',failed:'Failed'};
+function npcPlace(n){const p=String(n.place||'').trim();if(p)return p;if(n.companion)return 'Your crew';const w=String(n.where||'').split(/[,·]/)[0].trim();return w;}
+function npcPlaces(){return [...new Set(G.data.npcs.map(npcPlace).filter(Boolean))].sort();}
 function syncMetNpcs(){try{if(G.data)RTM_KNOW.setNpcs(metNpcs());}catch(e){}}
 async function loadData(){try{const r=await rpc('gm_get',{p_party:G.code,p_pin:G.pin});G.data=norm(r.data);if(seedLore(G.data))dirty();}catch(e){toast(e.message);if(/PIN/.test(e.message||''))relock();}}
 function filterChars(){G.chars=G.allChars.filter(r=>G.showTest||!(r.data&&r.data.gmTest));const b=$('#testBtn');if(b){b.textContent='Test character: '+(G.showTest?'shown':'hidden');b.classList.toggle('on',G.showTest);}}
@@ -567,6 +580,14 @@ function seedLore(D){if(typeof FOOTFALL_NPCS==='undefined')return false;let ch=f
 // The Footfall location the battle map shows now (shown to players or not), or null.
 function mapLoc(){const t=G.map&&G.map.meta&&G.map.meta.cells&&G.map.meta.title;if(!t||typeof FOOTFALL_MAPS==='undefined')return null;return FOOTFALL_MAPS.find(f=>f.name===t)||null;}
 function npcRow(n,here){const att=ATT.find(a=>+a[0]===+n.attitude)||ATT[2];return`<div class="li${here?' here':''}" data-act="dnpc" data-id="${n.id}"><span class="t">${esc(n.name||'Unnamed')}<span class="sub">${esc([n.role,n.faction,n.where&&('seen: '+n.where)].filter(Boolean).join(' · '))}</span></span>${n.loreKey==='Footfall nobodies (generic stat blocks)'?'':`<button class="metb${n.met?' on':''}" data-act="npcmet" data-id="${n.id}" title="${n.met?'In the players\' Codex (People met). Click to take them out.':'One click: the party has met them. Adds them to the players\' Codex and makes it pulse on their sheets.'}">${n.met?'✓ Met':'Mark met'}</button>`}<span class="tag ${+n.attitude<0?'bad':+n.attitude>0?'ok':''}">${att[1]}</span>${n.status&&n.status!=='alive'?`<span class="tag bad">${esc(NPCSTAT[n.status]||n.status)}</span>`:''}</div>`;}
+// Quests an NPC gave the party. Players see them only on that person's card in their Codex (People met).
+function vNpcQuests(n,i){const Q=n.quests||[];
+ return`<div class="qbox"><div class="row"><b class="qh">Quests they gave</b><span class="muted" style="font-size:12px;flex:1">${n.met?'On their card in the players\' Codex; a change makes it glow.':'Players see these once you mark them met.'}</span><button class="sm" data-act="qadd" data-i="${i}">+ Quest</button></div>
+  ${Q.map((q,j)=>`<div class="qrow q-${esc(q.status||'active')}"><div class="row"><input class="grow" data-k="npcs.${i}.quests.${j}.title" value="${esc(q.title||'')}" placeholder="Quest name, e.g. Strip the Lament">
+   <select data-ch="npcs.${i}.quests.${j}.status" aria-label="Status">${Object.entries(QSTAT).map(([k,v])=>`<option value="${k}" ${(q.status||'active')===k?'selected':''}>${v}</option>`).join('')}</select>
+   <button class="sm ghost" data-act="rmconfirm" data-p="npcs.${i}.quests" data-i="${j}" data-name="${esc(q.title||'this quest')}" aria-label="Remove quest">✕</button></div>
+   <input data-k="npcs.${i}.quests.${j}.obj" value="${esc(q.obj||'')}" placeholder="Objective, as they said it">
+   <input data-k="npcs.${i}.quests.${j}.reward" value="${esc(q.reward||'')}" placeholder="Reward offered"></div>`).join('')}</div>`;}
 function vNpcs(){const q=G.npcq.toLowerCase();const metN=G.data.npcs.filter(n=>n.met).length;if(G.npcMet&&!metN)G.npcMet=false;
  const list=G.data.npcs.filter(n=>(!G.npcMet||n.met)&&(!q||[n.name,n.faction,n.where,n.role].join(' ').toLowerCase().includes(q)));
  const loc=mapLoc();const isHere=n=>loc&&(n.maps||[]).includes(loc.key);
@@ -612,7 +633,9 @@ function vDrawer(){const d=G.drawer;
    <label>Role<input data-k="npcs.${i}.role" value="${esc(n.role||'')}" placeholder="Ledgerer agent, Navigator…"></label>
    <label>Attitude to party<select data-ch="npcs.${i}.attitude">${ATT.map(([v,l])=>`<option value="${v}" ${String(n.attitude??0)===v?'selected':''}>${l}</option>`).join('')}</select></label>
    <label>Status<select data-ch="npcs.${i}.status">${Object.entries(NPCSTAT).map(([k,v])=>`<option value="${k}" ${(n.status||'alive')===k?'selected':''}>${v}</option>`).join('')}</select></label>
-   <label>Last seen<input data-k="npcs.${i}.where" value="${esc(n.where||'')}"></label></div>
+   <label>Last seen<input data-k="npcs.${i}.where" value="${esc(n.where||'')}"></label>
+   <label title="The players' Codex groups People met by this. Leave empty to use the first part of Last seen.">Place (players' Codex group)<input data-k="npcs.${i}.place" value="${esc(n.place||'')}" placeholder="${esc(npcPlace(Object.assign({},n,{place:''}))||'e.g. Footfall')}" list="placeList"></label></div>
+   <datalist id="placeList">${npcPlaces().map(p=>`<option value="${esc(p)}">`).join('')}</datalist>
    <label class="ck"><input type="checkbox" data-ck="npcs.${i}.companion" ${n.companion?'checked':''}> Travels with the party (shows under Companions)</label>
    <label class="ck" title="Players see this NPC in the Codex tab of their sheets: picture, name, role, faction, look and 'What the players know'. Never the secret or the roleplay sheet."><input type="checkbox" data-ck="npcs.${i}.met" ${n.met?'checked':''}> The party has met them (shows in the players' Codex)</label>
    <div class="grid"><label>HP<input type="number" data-n="hp" data-i="${i}" value="${esc(n.hp??'')}"></label><label>Max HP<input type="number" data-n="maxHp" data-i="${i}" value="${esc(n.maxHp??'')}"></label>
@@ -620,6 +643,7 @@ function vDrawer(){const d=G.drawer;
    ${(()=>{const t=npcToken(n);if(t)return`<div class="row"><span class="tag ok">On the battle map</span><button class="sm" data-act="dtok" data-id="${esc(t.id)}">Combat controls</button></div>`;
      return G.map&&G.map.meta&&G.map.meta.cells?`<div class="row"><button data-act="npc2map" data-i="${i}">Put on the battle map</button><label class="ck"><input type="checkbox" id="n2mHid"> hidden</label></div>`:'';})()}
    <label>What the players know<textarea data-k="npcs.${i}.notes">${esc(n.notes||'')}</textarea></label>
+   ${vNpcQuests(n,i)}
    <label>Secret (GM only)<textarea data-k="npcs.${i}.secret">${esc(n.secret||'')}</textarea></label>
    ${vNpcLore(n,i)}
    <datalist id="facList">${G.data.factions.map(f=>`<option value="${esc(f.name)}">`).join('')}</datalist>
@@ -1170,7 +1194,7 @@ root.addEventListener('input',e=>{const el=e.target;if(el.closest('#lock'))retur
  if(el.id==='gSeed'&&G.gen)G.gen.seed=el.value;
 });
 root.addEventListener('change',e=>{const el=e.target;if(el.closest('#lock'))return;
- if(el.dataset.ck){setPath(G.data,el.dataset.ck,el.checked);const r=el.closest('.ck-row');if(r)r.classList.toggle('done',el.checked);dirty();render();return;}
+ if(el.dataset.ck){setPath(G.data,el.dataset.ck,el.checked);if(el.checked&&/^npcs\.\d+\.met$/.test(el.dataset.ck)){const n=getPath(G.data,el.dataset.ck.replace(/\.met$/,''));if(n&&!n.metAt)n.metAt=Date.now();}const r=el.closest('.ck-row');if(r)r.classList.toggle('done',el.checked);dirty();render();return;}
  if(el.dataset.ch){let v=el.value;if(/attitude|standing/.test(el.dataset.ch))v=+v;setPath(G.data,el.dataset.ch,v);dirty();render();return;}
  if(el.dataset.t&&G.drawer&&G.drawer.type==='tok'){const t=mapToks()[G.drawer.id];if(!t)return;let v=el.value;
   if(el.dataset.t==='name'){v=v.trim();G.tkRen=null;if(!v||v===t.name){el.blur();render();return;}el.blur();tokPut(Object.assign({},t,{name:v,label:''}));return;}
@@ -1208,7 +1232,9 @@ root.addEventListener('click',async e=>{
   case'fold':toggleFold(b.dataset.k);break;
   case'dpc':openDrawer('pc',b.dataset.id);break;
   case'away':{const r=G.allChars.find(x=>x.id===b.dataset.id);if(!r)return;await setCharAway(r.id,!isAway(r));const n=D.npcs.find(x=>x.companion&&sameName(x.name,charInfo(r).name));if(n){if(isAway(r))n.away=true;else delete n.away;dirty();}render();break;}
-  case'npcmet':{const n=D.npcs.find(x=>x.id===b.dataset.id);if(!n)return;n.met=!n.met;dirty();render();
+  case'qadd':{const n=D.npcs[+b.dataset.i];if(!n)return;(n.quests=n.quests||[]).push({id:uid(),title:'',obj:'',reward:'',status:'active'});dirty();render();
+   setTimeout(()=>{const a=document.querySelectorAll(`[data-k^="npcs.${b.dataset.i}.quests."][data-k$=".title"]`);if(a.length)a[a.length-1].focus();},0);break;}
+  case'npcmet':{const n=D.npcs.find(x=>x.id===b.dataset.id);if(!n)return;n.met=!n.met;if(n.met&&!n.metAt)n.metAt=Date.now();dirty();render();
    toast(n.met?`${n.name} added to the players' Codex. Their Codex tab will pulse.`:`${n.name} taken out of the players' Codex.`,n.met);break;}
   case'npcmetf':G.npcMet=!G.npcMet;render();break;
   case'npcaway':{const n=D.npcs.find(x=>x.id===b.dataset.id);if(n)await setNpcAway(n,!npcAway(n));break;}
