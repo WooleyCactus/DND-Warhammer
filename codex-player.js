@@ -95,6 +95,15 @@
   return Object.keys(T).filter(id=>T[id]&&T[id].fought&&RTM_BESTIARY.byId[id]).map(id=>({id,b:RTM_BESTIARY.byId[id],k:T[id]})).sort((a,b)=>a.b.name.localeCompare(b.b.name));}
  function people(){if(!window.RTM_KNOW)return [];const P=RTM_KNOW.data.npcs||{};
   return Object.keys(P).filter(id=>P[id]&&P[id].n).map(id=>Object.assign({id},P[id])).sort((a,b)=>a.n.localeCompare(b.n));}
+ // People met, grouped by place (GM sets it per NPC). The place where they met someone most recently comes first; the crew goes last.
+ function groups(P){const G={};P.forEach(p=>{const k=p.pl||'Elsewhere';(G[k]=G[k]||[]).push(p);});
+  const last=L=>Math.max(0,...L.map(p=>+p.at||0));
+  return Object.entries(G).sort((a,b)=>((a[0]==='Your crew')-(b[0]==='Your crew'))||(last(b[1])-last(a[1]))||a[0].localeCompare(b[0]));}
+ const QS={active:'Active',done:'Completed',failed:'Failed'};
+ function quests(Q){if(!Q||!Q.length)return '';const L=Q.slice().sort((a,b)=>((a.s||'active')!=='active')-((b.s||'active')!=='active'));
+  return `<h3 class="kw-h">Tasks they set you</h3><div class="cdx-qq">${L.map(q=>{const st=QS[q.s]?q.s:'active';
+   return `<div class="cdx-q q-${st}"><div class="cdx-qh"><b>${esc(q.t)}</b><span class="cdx-qs">${QS[st]}</span></div>
+    ${q.o?`<div class="cdx-qo"><span>Objective</span>${esc(q.o)}</div>`:''}${q.r?`<div class="cdx-qo"><span>Reward</span>${esc(q.r)}</div>`:''}</div>`;}).join('')}</div>`;}
  const initials=n=>String(n||'?').split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0]).join('').toUpperCase();
  function face(id,n){return (window.RTM_PORTRAITS&&RTM_PORTRAITS.url({id,name:n}))||null;}
  function tile(act,id,name,sub,pic,ph,sel,nw){return `<button class="cdx-t${sel?' sel':''}${nw?' cdx-new':''}" data-act="${act}" data-id="${esc(id)}"><span class="cdx-tp">${nw?'<span class="cdx-nb">New</span>':''}${pic?`<img src="${esc(pic)}" alt="" loading="lazy">`:`<span class="ph">${esc(ph)}</span>`}</span><span class="cdx-tn"><b>${esc(name)}</b>${sub?`<small>${esc(sub)}</small>`:''}</span></button>`;}
@@ -118,7 +127,7 @@
    const L=seen.slice().sort((a,b)=>(using.has(GK(b))-using.has(GK(a)))||(a.k===b.k?0:a.k==='w'?-1:1)||String(a.n).localeCompare(String(b.n)));
    body=L.length?`<div class="cdx-gg">${L.map(x=>gearCard(x,using.has(GK(x)),isNew('g',GK(x)))).join('')}</div>`:`<p class="cdx-e">Nothing yet. Weapons you bond and gear you wear are recorded here, and stay here after you lose them.</p>`;}
   else if(!ready)body=wait;
-  else if(C.view==='people')body=P.length?`<div class="cdx-tt">${P.map(p=>tile('cdxopen',p.id,p.n,[p.role,p.fac].filter(Boolean).join(' · '),face(p.id,p.n),initials(p.n),C.open&&C.open.t==='n'&&C.open.id===p.id,isNew('n',p.id)).replace('data-act="cdxopen"','data-act="cdxopen" data-t="n"')).join('')}</div>`:`<p class="cdx-e">No one recorded yet. People you meet are added here by the GM.</p>`;
+  else if(C.view==='people')body=P.length?groups(P).map(([pl,L])=>`<h3 class="cdx-pl">${esc(pl)}<small>${L.length}</small></h3><div class="cdx-tt">${L.map(p=>tile('cdxopen',p.id,p.n,[p.role,p.fac].filter(Boolean).join(' · '),face(p.id,p.n),initials(p.n),C.open&&C.open.t==='n'&&C.open.id===p.id,isNew('n',p.id)).replace('data-act="cdxopen"','data-act="cdxopen" data-t="n"')).join('')}</div>`).join(''):`<p class="cdx-e">No one recorded yet. People you meet are added here by the GM.</p>`;
   else body=F.length?`<div class="cdx-tt">${F.map(f=>{const fac=RTM_BESTIARY.faction(f.b.faction);return tile('cdxopen',f.id,f.b.name,fac?fac.name:'',RTM_BESTIARY.img(f.id),RTM_BESTIARY.glyph(f.b.faction),C.open&&C.open.t==='b'&&C.open.id===f.id,isNew('b',f.id)).replace('data-act="cdxopen"','data-act="cdxopen" data-t="b"');}).join('')}</div>`:`<p class="cdx-e">No foes recorded yet. Enemies appear here once you have fought them.</p>`;
   const blurb={beasts:'Foes you have fought, and what you have learned about them.',people:'People you have met, and what you know of them.',gear:'Every weapon you have bonded and every piece you have worn.'}[C.view];
   return `<section class="sec cdx"><h2 class="sec-h">Codex<small>${esc(blurb)}</small></h2>${head}${body}</section>`;}
@@ -133,6 +142,7 @@
     <div class="kw-txt"><h2 class="kw-nm">${esc(p.n)}</h2><div class="kw-sub">${[p.role,p.fac].filter(Boolean).map(esc).join(' · ')||'&nbsp;'}</div>
      ${p.look?`<p class="kw-desc">${esc(p.look)}</p>`:''}
      <h3 class="kw-h">What you know</h3>${p.know?`<p class="kw-lore" style="white-space:pre-line">${esc(p.know)}</p>`:`<p class="kw-none">Little more than a name and a face.</p>`}
+     ${quests(p.q)}
      <div class="kw-foot">The GM adds what you learn.</div></div></div>`;}
   return `<div class="spd-scrim" data-act="cdxclose"></div><aside class="spd cdx-side kw-side" role="dialog">${h}</aside>`;}
 
@@ -170,6 +180,16 @@
  .cdx-ds{font-size:13.5px;color:#cfc4aa;line-height:1.4}
  .cdx-when{margin-top:2px;font:600 10.5px var(--f-caps,Cinzel,serif);letter-spacing:.12em;text-transform:uppercase;color:#6f6656}.cdx-when.on{color:#9BD08A}
  .spd.cdx-side{padding:0;border-top:2px solid var(--blood,#5E0F12)}
+ .cdx-pl{display:flex;align-items:baseline;gap:8px;margin:14px 0 8px;padding-bottom:4px;border-bottom:1px solid var(--line,#3B3229);font:700 14px var(--f-caps,Cinzel,serif);letter-spacing:.14em;text-transform:uppercase;color:#C8A24A}
+ .cdx-pl:first-of-type{margin-top:2px}.cdx-pl small{font:600 11px 'Alegreya Sans',sans-serif;color:#8a8070;letter-spacing:0}
+ .cdx-qq{display:flex;flex-direction:column;gap:8px}
+ .cdx-q{border:1px solid #3B3229;border-left:3px solid #C8A24A;background:linear-gradient(180deg,#1d1813,#14110d);padding:9px 11px 10px;box-shadow:0 2px 0 #000}
+ .cdx-q.q-done{border-left-color:#5d7a4a;opacity:.75}.cdx-q.q-failed{border-left-color:#7a1a1d;opacity:.7}
+ .cdx-qh{display:flex;align-items:baseline;gap:10px}.cdx-qh b{flex:1;font:700 15px/1.25 var(--f-caps,Cinzel,serif);color:#EBCB7A;letter-spacing:.02em}
+ .cdx-q.q-done .cdx-qh b,.cdx-q.q-failed .cdx-qh b{color:#A0957D;text-decoration:line-through;text-decoration-color:rgba(160,149,125,.5)}
+ .cdx-qs{font:600 10.5px var(--f-caps,Cinzel,serif);letter-spacing:.14em;text-transform:uppercase;color:#C8A24A;border:1px solid #7A5C1E;padding:1px 6px 0}
+ .cdx-q.q-done .cdx-qs{color:#9BB88A;border-color:#3c5a2c}.cdx-q.q-failed .cdx-qs{color:#d98a8c;border-color:#5E0F12}
+ .cdx-qo{margin-top:5px;font-size:14px;line-height:1.4;color:#cfc4aa}.cdx-qo span{display:block;font:600 10.5px var(--f-caps,Cinzel,serif);letter-spacing:.14em;text-transform:uppercase;color:#8a8070;margin-bottom:1px}
  .cdx-ini{font:700 90px var(--f-caps,Cinzel,serif)!important;opacity:.3!important}
  /* new since you last looked: a slow tarnished-gold breath on the card and a small "New" seal */
  .cdx-t.cdx-new,.cdx-g.cdx-new{animation:cdxBreath 2.8s ease-in-out infinite}
