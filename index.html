@@ -867,6 +867,7 @@ html.panel .sh-tabs{top:63px}
 .spb-pact{font-size:11px;color:var(--warp,#8e5bc4);margin-left:6px}.spb-left{margin-left:auto;color:var(--muted);font-size:11.5px}
 .spb-tabs{margin-top:4px}
 .spb-row{align-items:center}.spb-cast{flex:none;align-self:center}
+.spb-feat{color:var(--gold,#c9a44c)}.spb-fpick{margin:6px 0 10px;padding:8px 10px;border:1px dashed var(--gold,#c9a44c);border-radius:6px;font-size:14px}.spb-fpick select{margin-left:6px}
 .spb-will{flex:none;font-size:11.5px;color:var(--muted);font-family:var(--f-mono,monospace);text-transform:uppercase;letter-spacing:.08em}
 .spb-up{margin-top:16px;padding:6px 10px 4px;border:1px dashed var(--upc);border-radius:6px;background:rgba(63,184,168,.06)}
 .spb-up-h{font-family:var(--f-mono,monospace);font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--upc);margin-bottom:2px}
@@ -1405,7 +1406,8 @@ function derive(ch){
  const weapons=s.weapons.map((w,i)=>{const cw=convertWeapon(w,cast.primaryTrad);cw.calc=!!w.calc;return typeof applyWeaponMods==='function'?applyWeaponMods(cw,((ch.state||{}).wx||{})[i]||{}):cw;});
  const armor=s.armor?armorTo(s.armor):null;
  const trad=cast.primaryTrad||'psyker';
- const spells=s.spells.map(n=>{const sp=SPELLS[N(n)];const r=spell40k(sp?sp.name:n,trad);return {src:sp?sp.name:n,lvl:sp?sp.lvl:null,school:sp?SCHOOL[sp.school]:null,...r,perils:trad==='psyker'&&!!sp&&sp.lvl>0};})
+ const fsp=featSpellList(s);const spSeen=new Set();const spNames=[...(s.spells||[]),...fsp.map(x=>x.name)].filter(n=>{const k=N((SPELLS[N(n)]||{}).name||n);if(spSeen.has(k))return false;spSeen.add(k);return true;});
+ const spells=spNames.map(n=>{const sp=SPELLS[N(n)];const r=spell40k(sp?sp.name:n,trad);const fx=fsp.find(y=>N(y.name)===N(sp?sp.name:n));return {src:sp?sp.name:n,lvl:sp?sp.lvl:null,school:sp?SCHOOL[sp.school]:null,...r,perils:trad==='psyker'&&!!sp&&sp.lvl>0,feat:fx?fx.feat:null,free:fx?fx.free:false};})
   .sort((a,b)=>(a.lvl??99)-(b.lvl??99)||a.name40k.localeCompare(b.name40k));
  const feats=[];careers.forEach(c=>{CLASSES[c.cls].feats.forEach(f=>{if(f[0]<=c.level)feats.push({cls:c.name,lvl:f[0],from:f[1],to:f[1]==='Spellcasting'?(TRAD[cast.list.find(x=>x.cls===c.cls)?.trad||CLASSES[c.cls].trad]?.power||f[2]):f[2],text:typeof featText==='function'?featText(c.cls,f[1]):''});});
   if(c.sub){const sl=c.cls==='cleric'||c.cls==='sorcerer'||c.cls==='warlock'?1:c.cls==='druid'||c.cls==='wizard'?2:3;feats.push({cls:c.name,lvl:sl,from:c.sub,to:c.sub40,sub:true,text:typeof subDesc==='function'?subDesc(c.sub):''});
@@ -1718,6 +1720,14 @@ function styleLevel(cls){return cls==='fighter'?1:(cls==='paladin'||cls==='range
 function featLevels(cls,level){const base=[4,8,12,16,19];if(cls==='fighter')base.push(6,14);if(cls==='rogue')base.push(10);return base.filter(l=>l<=level).sort((a,b)=>a-b);}
 function featBonus(pick){const o={};if(!pick)return o;if(pick.type==='asi'){if(pick.a1)o[pick.a1]=(o[pick.a1]||0)+(pick.a2&&pick.a2!==pick.a1?1:2);if(pick.a2&&pick.a2!==pick.a1)o[pick.a2]=(o[pick.a2]||0)+1;}else if(pick.type==='feat'&&pick.abil)o[pick.abil]=1;return o;}
 function featLabel(pick){if(!pick)return '';if(pick.type==='asi'){const b=featBonus(pick);return 'Characteristic Advance ('+Object.entries(b).map(([a,v])=>`${a.toUpperCase()} +${v}`).join(', ')+')';}const F=FEATS[pick.key];return F?`${F.w40} (${F.name})${pick.abil?` · ${pick.abil.toUpperCase()} +1`:''}`:'';}
+/* feats that grant powers (2024 rules): fixed powers plus, for some, one chosen level 1 power from given schools.
+   The chosen one is stored on the feat record as f.spell; feat powers are added to the sheet in derive(), not to src.spells. */
+const FEAT_SPELLS={feytouched:{fixed:['Misty Step'],pick:{lvl:1,schools:['D','E'],label:'Divination or Enchantment'}},
+ shadowtouched:{fixed:['Invisibility'],pick:{lvl:1,schools:['I','N'],label:'Illusion or Necromancy'}},
+ telepathic:{fixed:['Detect Thoughts']},telekinetic:{fixed:['Mage Hand']}};
+function featPickOptions(fs){const seen=new Set();return Object.values(SPELLS).filter(x=>x.lvl===fs.pick.lvl&&fs.pick.schools.includes(x.school)&&!seen.has(x.name)&&seen.add(x.name)).map(x=>x.name).sort();}
+function featSpellList(src){const out=[];(src.feats||[]).forEach((f,i)=>{const fs=FEAT_SPELLS[f.key];if(!fs)return;
+ [...fs.fixed,...(fs.pick&&f.spell?[f.spell]:[])].forEach(n=>{const sp=SPELLS[N(n)];out.push({name:sp?sp.name:n,feat:f.w40||f.name,fi:i,free:!!(sp&&sp.lvl>0)});});});return out;}
 function featRecord(pick,level){if(!pick)return null;if(pick.type==='asi')return {level,key:'asi',name:'Ability Score Improvement',w40:'Characteristic Advance',text:featLabel(pick)};const F=FEATS[pick.key];if(!F)return null;return {level,key:pick.key,name:F.name,w40:F.w40,text:F.text+(pick.abil?` (${pick.abil.toUpperCase()} +1)`:''),abil:pick.abil||null};}
 function spellbookSize(level){return 6+2*(Math.max(1,level)-1);}
 function spellLimits(cls,level,sub,opts){
@@ -2851,6 +2861,7 @@ function resources(ch,d){
  if(L('sorcerer')>=2)r.push({k:'sp',label:'Warp Points (Sorcery Points)',max:L('sorcerer'),reset:'long',note:'Fuel Warp Shaping, or convert to and from power slots.'});
  if(L('sorcerer'))r.push({k:'is',label:'Innate Sorcery',max:2,reset:'long',note:'Bonus action for 1 minute: +1 power save DC and advantage on power attacks.'});
  if(L('wizard'))r.push({k:'ar',label:'Psychic Recovery (Arcane Recovery)',max:1,reset:'long',note:`After a short rest, recover slots totalling up to ${Math.ceil(L('wizard')/2)} levels.`});
+ d.spells.filter(x=>x.free).forEach(x=>r.push({k:'fs:'+N(x.src),fsp:x.src,label:`${x.name40k} (free cast)`,max:1,reset:'long',note:`${x.feat}: cast once without a slot, then again after a long rest. You can also cast it with your slots.`}));
  if(c.lucky)r.push({k:'luck',label:'The Emperor\'s Favour (Luck points)',max:pb,reset:'long',note:'Gain advantage on a d20 roll, or impose disadvantage on an attack against you.'});
  return r;
 }
@@ -3624,11 +3635,13 @@ function vSpellbook(ch,d){const st=ch.state||{};const used=st.slots||{};const tr
  const PA=powerAttacks(ch,d);const ex=!!ch.example;
  const rolls=x=>{const i=PA.findIndex(p=>p.src===x.src);if(i<0)return '';const p=PA[i];return `<span class="spb-rl">${p.atk!=null?`<button class="roll" data-act="how" data-kind="patk" data-k="${i}">${sgn(p.atk)}</button>`:p.save?`<span class="mono">${esc(p.save.slice(0,3).toUpperCase())} ${p.dc}</span>`:''}<button class="roll" data-act="how" data-kind="pdmg" data-k="${i}">${esc(p.dice)}${p.flat?' '+sgn(p.flat):''}</button></span>`;};
  const row=(x,castL,up)=>{const left=castL?slotsLeft(ch,d,castL).total:0;const hi=up?spHigher(x,trad):'';
-  return `<div class="sp sheet-sp spb-row${up?' up':''}${x.perils?' per':''}${S.spOpen===x.src?' sel':''}" data-act="spopen" data-sp="${esc(x.src)}" role="button" tabindex="0" title="Show the full power"><div class="spb-nm"><span class="sp-n">${esc(x.name40k)}${x.perils?' <span class="perils">PERILS</span>':''}${up?` <span class="spb-lv">${ORD[x.lvl]} → ${ORD[castL]}</span>`:''}</span><span class="sp-m">${esc(x.src)}${x.discipline?' · '+esc(x.discipline):''}</span>${up&&hi?`<span class="spb-hi">▲ ${esc(hi.length>150?hi.slice(0,150)+'…':hi)}</span>`:`<span class="sp-q">${esc(powerSummary(powerMeta(x.src,trad)))}</span>`}${rolls(x)}${PANEL&&spellAim(x.src)?`<span class="spb-aim">${aimBtn('s',x.src)}</span>`:''}</div>
+  return `<div class="sp sheet-sp spb-row${up?' up':''}${x.perils?' per':''}${S.spOpen===x.src?' sel':''}" data-act="spopen" data-sp="${esc(x.src)}" role="button" tabindex="0" title="Show the full power"><div class="spb-nm"><span class="sp-n">${esc(x.name40k)}${x.perils?' <span class="perils">PERILS</span>':''}${up?` <span class="spb-lv">${ORD[x.lvl]} → ${ORD[castL]}</span>`:''}</span><span class="sp-m">${esc(x.src)}${x.discipline?' · '+esc(x.discipline):''}${x.feat?` · <span class="spb-feat">${esc(x.feat)}${x.free?' · 1 free cast per long rest':''}</span>`:''}</span>${up&&hi?`<span class="spb-hi">▲ ${esc(hi.length>150?hi.slice(0,150)+'…':hi)}</span>`:`<span class="sp-q">${esc(powerSummary(powerMeta(x.src,trad)))}</span>`}${rolls(x)}${PANEL&&spellAim(x.src)?`<span class="spb-aim">${aimBtn('s',x.src)}</span>`:''}</div>
    ${spEff(x,trad,up?hi:'')}
-   ${castL?`<button class="btn sm${left?' primary':''} spb-cast" data-act="spcast" data-l="${castL}" data-n="${esc(x.name40k)}"${left&&!ex?'':' disabled'}>${left?(up?`Cast at ${ORD[castL]}`:'Cast'):'No slots'}</button>`:x.lvl===0?'<span class="spb-will">At will</span>':''}</div>`;};
+   ${castL?`<button class="btn sm${left?' primary':''} spb-cast" data-act="spcast" data-l="${castL}" data-n="${esc(x.name40k)}"${left&&!ex?'':' disabled'}>${left?(up?`Cast at ${ORD[castL]}`:'Cast'):'No slots'}</button>`:x.lvl===0?'<span class="spb-will">At will</span>':x.free?'<span class="spb-will">1 / long rest</span>':''}</div>`;};
  const res=resources(ch,d);const resTop=res.length?`<div class="slvl">Limited-use powers</div><div class="spb-res">${res.map(r=>resRowHtml(r,st.res||{})).join('')}</div>`:'';
  const psy=d.cast.trads.some(t=>t.trad==='psyker');
+ const fpick=(ch.src.feats||[]).map((f,i)=>({f,i,fs:FEAT_SPELLS[f.key]})).filter(z=>z.fs&&z.fs.pick&&(!z.f.spell||S.fspEdit===z.i));
+ const fpickHtml=fpick.map(z=>`<div class="spb-fpick"><b>${esc(z.f.w40||z.f.name)}</b> <small class="muted">(${esc(z.f.name)})</small>: choose your level ${z.fs.pick.lvl} ${esc(z.fs.pick.label)} power. <select data-fsp="${z.i}"${ex?' disabled':''} aria-label="${esc(z.f.w40||z.f.name)} power"><option value="">Choose…</option>${featPickOptions(z.fs).map(n=>{const r=spell40k(n,trad);return `<option value="${esc(n)}"${z.f.spell===n?' selected':''}>${esc(r.name40k)}${r.name40k!==n?' ('+esc(n)+')':''}</option>`;}).join('')}</select></div>`).join('');
  let list='';
  if(tab==='all'){const by={};spells.forEach(x=>{const k=x.lvl==null?'?':x.lvl;(by[k]=by[k]||[]).push(x);});
   list=resTop+Object.keys(by).sort((a,b)=>(a==='?'?99:+a)-(b==='?'?99:+b)).map(k=>`<div class="slvl">${k==='?'?'Unlisted':k==='0'?'Cantrips':ORD[k]+' level'}</div>${by[k].map(x=>row(x,x.lvl>0&&SL.includes(x.lvl)?x.lvl:0,false)).join('')}`).join('')
@@ -3642,6 +3655,7 @@ function vSpellbook(ch,d){const st=ch.state||{};const used=st.slots||{};const tr
  return `<section class="sec loadout spb"><h2 class="sec-h">${esc(TRAD[trad].power)}<small>tap a power for the full text · tap a spent slot to restore it</small></h2>
   ${d.cast.trads.map(t=>`<div class="trad"><b>${esc(TRAD[t.trad].name)}</b><span>Save DC <span class="mono">${t.dc+dcBonus(ch,d)}</span>${dcBonus(ch,d)?` <small class="muted">(gear +${dcBonus(ch,d)})</small>`:''}</span><span>Attack <button class="roll" data-act="d20" data-l="${esc(TRAD[t.trad].name)} attack" data-m="${t.atk}">${sgn(t.atk)}</button></span></div>`).join('')}
   ${slotRows?`<div class="spb-slots">${slotRows}</div>`:''}
+  ${fpickHtml}
   ${psy?`<div class="row" style="margin-bottom:6px"><button class="btn sm perils-b" data-act="perils">Perils of the Warp check</button><span class="muted" style="font-size:13px">Wis save DC 10 when casting at Corruption 10+, at your highest slot, or on a natural 1.${corrPerilsD10(ch)?' The warp is watching you: the save is rolled on a d10.':''}</span></div>${S.perils?`<div class="perils-out">${S.perils}</div>`:''}`:''}
   <div class="pk-tabs spb-tabs">${tabs}</div>
   <div class="spb-list">${list||'<p class="muted">No powers known yet.</p>'}</div></section>`;}
@@ -4798,7 +4812,7 @@ function spDrawer(ch,d){const o=S.spOpen;if(!o)return '';const x=d.spells.find(z
  const pa=powerAttacks(ch,d).map((p,i)=>({p,i})).find(z=>z.p.src===x.src);
  return `<div class="spd-scrim" data-act="spclose"></div><aside class="spd" role="dialog" aria-label="${esc(x.name40k)}">
   <div class="spd-h"><div><div class="eyebrow">${esc(x.discipline||TRAD[trad].name)}</div><h3>${esc(x.name40k)}${x.perils?' <span class="perils">PERILS</span>':''}</h3><div class="muted" style="font-size:13px">${esc(x.src)}${info?` · ${lv===0?'Cantrip':ORD[lv]+' level'}${info.conc?' · Concentration':''}${info.ritual?' · Ritual':''}`:''}</div></div><button class="step" data-act="spclose" aria-label="Close">×</button></div>
-  <div class="spd-act">${PANEL&&spellAim(x.src)?aimBtn('s',x.src):''}${lv===0?'<span class="spb-will">At will</span>':casts||'<span class="muted" style="font-size:13px">No slots of this level.</span>'}
+  <div class="spd-act">${PANEL&&spellAim(x.src)?aimBtn('s',x.src):''}${lv===0?'<span class="spb-will">At will</span>':casts||(x.free?'':'<span class="muted" style="font-size:13px">No slots of this level.</span>')}${x.free?(()=>{const k='fs:'+N(x.src);const u=((ch.state||{}).res||{})[k]||0;return `<button class="btn sm${u?'':' primary'}" data-act="res" data-k="${esc(k)}" data-j="0"${ex?' disabled':''} title="${esc(x.feat)}: once per long rest without a slot${u?' (tap to restore)':''}">${u?'Free cast used':'Cast free (1 / long rest)'}</button>`;})():''}${(()=>{const fi=(ch.src.feats||[]).findIndex(f=>FEAT_SPELLS[f.key]&&FEAT_SPELLS[f.key].pick&&f.spell&&N(f.spell)===N(x.src));return fi>=0&&!ex?`<button class="lnk" data-act="fspedit" data-i="${fi}">Change ${esc(ch.src.feats[fi].w40||'feat')} power</button>`:'';})()}
    ${pa?`${pa.p.atk!=null?`<button class="roll" data-act="how" data-kind="patk" data-k="${pa.i}">Hit ${sgn(pa.p.atk)}</button>`:pa.p.save?`<span class="mono" style="font-size:13px">${esc(pa.p.save.slice(0,3).toUpperCase())} save DC ${pa.p.dc}</span>`:''}<button class="roll" data-act="how" data-kind="pdmg" data-k="${pa.i}">${esc(pa.p.dice)}${pa.p.flat?' '+sgn(pa.p.flat):''} ${esc(pa.p.type.toLowerCase())}</button>`:''}</div>
   <div class="spd-b sp-body">${powerBody(x.src,trad)}</div></aside>`;}
 function vSheet(ch){
@@ -5080,6 +5094,7 @@ document.addEventListener('click',e=>{
   case 'stow':case 'stake':case 'stakeall':case 'stashref':stashClick(a,b,ch);break;
   case 'gcat':case 'ginfo':case 'sinfo':case 'gpick':case 'gq':case 'gdel':case 'hbtoggle':case 'lootroll':case 'hbdel':case 'hbsave':case 'spare':case 'shot3':armouryClick(a,b,ch);break;
   case 'rage':st.raging=!st.raging;persist(ch);render();break;
+  case 'fspedit':S.fspEdit=+b.dataset.i;S.spOpen=null;render();break;
   case 'res':{const k=b.dataset.k,j=+b.dataset.j;st.res=st.res||{};const u2=st.res[k]||0;st.res[k]=j<u2?j:j+1;persist(ch);render();break;}
   case 'respool':{const k=b.dataset.k;const r=resources(ch,d).find(x=>x.k===k);st.res=st.res||{};st.res[k]=Math.max(0,Math.min(r.max,(st.res[k]||0)+(+b.dataset.d)));persist(ch);render();break;}
   case 'condadd':case 'condput':case 'conddel':case 'defadd':case 'defsave':case 'defdel':condClick(a,b,ch);break;
@@ -5116,6 +5131,7 @@ document.addEventListener('change',e=>{
  if(t.dataset.how!=null&&S.how){howToggle(+t.dataset.how,t.checked);return;}
  if(S.view==='build'&&(t.dataset.b||t.dataset.fp)){buildInput(t,true);return;}
  if(S.view==='levelup'&&t.dataset.fp){luInput(t,true);return;}
+ if(t.dataset.fsp!=null){const ch=cur();const f=ch&&(ch.src.feats||[])[+t.dataset.fsp];if(f){f.spell=t.value||undefined;if(f.spell){S.fspEdit=null;S.spOpen=null;}persist(ch,true);render();toastMsg(f.spell?'Power added to your spells.':'Power cleared.');}return;}
  if(t.dataset.c){
   if(S.view==='review'){S.draft.choices[t.dataset.c]=t.value;const pv=$('#preview');if(pv)pv.innerHTML=previewHtml();}
   else if(S.view==='sheet'){const ch=cur();if(ch){ch.choices=ch.choices||{};ch.choices[t.dataset.c]=t.value;persist(ch,true);render();}}
