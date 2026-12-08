@@ -774,5 +774,1050 @@ window.RTM_PLANS=/*PLANS*/[
     ]
    }
   ]
+ },
+ {
+  "id": "s4",
+  "n": 4,
+  "title": "Session 4 — Salvage, Squigs and Sin",
+  "date": "2026-12-08",
+  "pdf": "session-4-salvage-squigs-and-sin.pdf",
+  "sub": "GM cheat sheet · Tue 8 Dec, 7–10 PM · Party: Antonio Sopranius (Bard 6, Whispers), Garrus Rook (Eldritch Knight 6), Quintavion (new) + Captain Talia + cousins Gaius, Silvian, Paulie (GM-run) · Prisoner: Dask · Ship: *Reckoner's Due*, first berth, crippled · 1 gp = 10 Thrones (₮)",
+  "goals": [
+   "Morning in the first berth: Talia's news, Oskar's writ, start the Strand clock",
+   "Free roam: shops, NPCs, random events (tick Strand's clock per stop)",
+   "Strip the Saint Ossian's Lament: Nix, the tour pod, the drive, the Navigator's chamber",
+   "Bring Ironjaw her son's message",
+   "Fight night at the Pit (9th bell): Snazz Paulz wants an opponent"
+  ],
+  "sections": [
+   {
+    "id": "0-read-this-first",
+    "title": "0 · Read this first",
+    "blocks": [
+     {
+      "h": "Where we are (from the Session 3 log)"
+     },
+     {
+      "ul": [
+       "Landed at **Footfall** (the station on the planet **Mortis Anchor**). The *Reckoner's Due* sits in **Docking Port One**, free, because the dock thinks Antonio is an Inquisitor.",
+       "**Ironjaw's job is accepted in spirit, not started:** strip the *Saint Ossian's Lament* for a drive, before House Strand does. Pay: **free repairs + a free month's berth**. Garrus gave his word to look for her son in the logs.",
+       "**Dask** is gagged in the cargo bay, Paulie on guard. Venn offered 500₮.",
+       "Money: Garrus **1,600₮**, Antonio **1,500₮**. Repairs if they pay: **6,000–8,000₮**.",
+       "Antonio carries the forged **Rosette** in his badge wallet. Ironjaw knows it's fake. Oskar and Venn believe it. **Word is spreading** (see §6D).",
+       "Talia went to ask what became of the original Warrant holder. She comes back tonight (§1)."
+      ]
+     },
+     {
+      "h": "Tonight's shape (they'll wander; that's fine)"
+     },
+     {
+      "table": [
+       [
+        "Time",
+        "What"
+       ],
+       [
+        "0:00–0:15",
+        "§1 Morning in the first berth: Talia's news, Oskar with the writ, the **Strand clock** starts"
+       ],
+       [
+        "0:15–1:15",
+        "§5–6 Free roam: shopping, NPCs, random events. Every stop ticks the Strand clock."
+       ],
+       [
+        "1:15–2:30",
+        "§2 **The *Saint Ossian's Lament*** (the big one)"
+       ],
+       [
+        "2:30–3:00",
+        "§3 **Fight night at the Pit** (9th bell), or save it for next week"
+       ]
+      ]
+     },
+     {
+      "p": "If they go to the Pit first and the yacht last, that works too: the Strand clock just runs hotter."
+     },
+     {
+      "h": "The six open quests (all in the app's Quest log)"
+     },
+     {
+      "table": [
+       [
+        "Quest",
+        "Tonight",
+        "§"
+       ],
+       [
+        "Strip the *Saint Ossian's Lament* (Ironjaw)",
+        "The main event. Fully keyed below.",
+        "2"
+       ],
+       [
+        "Mother Sabine's missing flock (MAIN)",
+        "Dangle; run if they go to the Shrine",
+        "4A"
+       ],
+       [
+        "Read the Codebook's verses",
+        "The *Lament* gives the next piece",
+        "4B"
+       ],
+       [
+        "Decide Dask's fate",
+        "Four buyers now, one of them an Ork influencer",
+        "4C"
+       ],
+       [
+        "Get the *Reckoner's Due* flying",
+        "Solved by the *Lament*, the Pit's purse, or both",
+        "4D"
+       ],
+       [
+        "The Ashgrave debt",
+        "Venn wants a meeting. The Ledgerers have a new payment plan.",
+        "4E"
+       ]
+      ]
+     },
+     {
+      "p": "New tonight (not in the app's quest log yet): **Fight night at the Pit** (§3)."
+     },
+     {
+      "h": "Clocks"
+     },
+     {
+      "p": "**Strand's race 0/4** (new, §1) · Ledgerer debt 0/8 · Footfall **Heat 0/6** · Maw collapses 0/12."
+     },
+     {
+      "h": "The new player: Quintavion"
+     },
+     {
+      "p": "Seiler's Saint-touched (Aasimar) void-born soldier. **His sheet says Fighter 1;** the others are 6. Level him to 6 before play if you want him to survive the Pit. Three ways in (pick one):"
+     },
+     {
+      "ol": [
+       "**The man in the cargo hold.** He's one of the two hired guns barricaded in the *Lament*'s hold (§2, room 5). Nix hired him for the job, then left him there. The party finds him with a lasgun, no food, and a faint glow he can't turn off. Best for a dramatic entrance.",
+       "**Ironjaw's man.** Ironjaw sends him along as her eyes on the salvage: \"He doesn't drink, doesn't steal, and he glows a bit. Don't ask.\" Easiest.",
+       "**\"Opponent TBA\".** He's on tonight's Pit poster (§3), booked to fight Snazz Paulz, and has just realised what that means. Funniest."
+      ]
+     },
+     {
+      "gm": "**Rules from you (always on):** every enemy tonight is in the Bestiary (names in bold), and every fight has a ready-made map under **Map → Footfall locations**. No statblocks in this sheet on purpose."
+     }
+    ]
+   },
+   {
+    "id": "1-morning-in-the-first-berth-10-15-min",
+    "title": "1 · Morning in the first berth (10–15 min)",
+    "blocks": [
+     {
+      "read": "**Read aloud:** There's no sunrise on Footfall. The Furnace Core just glows a little brighter when the day shift starts, and the whole Claw turns the colour of a bad bruise. Somewhere above you a crane drops a cargo pallet, and somebody screams at somebody else for it. Through the hull you can hear the Orks next door singing. Badly. Not the three notes. Something about teeth."
+     },
+     {
+      "h": "Talia comes back (she's been out all night)"
+     },
+     {
+      "p": "She smells of amasec and engine grease and isn't in the mood. What she learned, if they ask:"
+     },
+     {
+      "ul": [
+       "{{\"Nobody's seen the Lord-Captain since the}} Fortune {{left. Officially he's dead. Unofficially, someone's been buying Ashgrave star charts in old dynasty coin. A lot of them.\"}}",
+       "{{\"Strand's people are fuelling a shuttle at the Bazaar end of the Claw. Guess where it's going.\"}} (Starts the clock below.)",
+       "If Antonio asks what she's hiding (he caught her eyeing the Rosette): {{\"Plenty. Get me off this rock and I'll tell you some of it.\"}}"
+      ]
+     },
+     {
+      "h": "Oskar Vay brings the writ"
+     },
+     {
+      "p": "Oskar knocks on the hull with a rolled-up salvage writ (Ironjaw's permission to strip the yacht), sweating, servo-skull short by one. {{\"Dockmaster says the tug's yours whenever you want it, Your... Your Inquisitorship. She also says, and I quote, 'tell them to move their arses.'\"}}"
+     },
+     {
+      "h": "The Strand clock (0/4): lets them roam, keeps the pressure on"
+     },
+     {
+      "p": "Tick it **once for every stop in town** before they go to the yacht (a shop, a bar, a long talk), or about every 45 real minutes."
+     },
+     {
+      "table": [
+       [
+        "Ticks",
+        "What happens"
+       ],
+       [
+        "1",
+        "Oskar on the Vox: {{\"Strand's shuttle is fuelled.\"}}"
+       ],
+       [
+        "2",
+        "Oskar: {{\"It just left.\"}} Nix starts asking Strand for more money (her price in §2 goes up 200₮)."
+       ],
+       [
+        "3",
+        "Strand's crew is aboard. They meet the **House Strand twist** (§2) for sure, in the gallery."
+       ],
+       [
+        "4",
+        "Strand's crew has the drive half out of its housing. The party has to talk, buy or fight it back. If they still don't go, the yacht is stripped by morning (see \"If they never go\")."
+       ]
+      ]
+     },
+     {
+      "p": "The **Dock Stop** street event (§6A, roll 3) freezes the clock for a while: nobody launches, Strand included."
+     },
+     {
+      "h": "Dask, before they leave the ship"
+     },
+     {
+      "p": "Paulie has slept four hours in two days and his foot thing is acting up. Ask: {{\"What are we doing with the helmsman?\"}} Now there are four buyers (§4C). If they keep him, Dask hums all day. If someone mentions the Pit, Dask stops humming for a second."
+     }
+    ]
+   },
+   {
+    "id": "2-the-saint-ossian-s-lament-ironjaw-s-sa",
+    "title": "2 · The *Saint Ossian's Lament* (Ironjaw's salvage, the big one)",
+    "blocks": [
+     {
+      "h": "The truth (GM only)"
+     },
+     {
+      "ul": [
+       "A minor Navigator house's yacht. It came through the Maw last week with nobody alive on board and drifted to the edge of the Claw, 40 minutes out by tug.",
+       "**The Navigator, Ilsabet Ashgrave-Vey**, used to steer for the Ashgrave dynasty. She was **murdered** in her chamber (throat cut). Her log proves the Ashgrave Navigator's death last year was murder too, on Oriel's orders. Her log holds the **next coordinate fragment**.",
+       "The yacht passed close to \"the singing in the void\". Something came back with it: **Warp Reflections** live in the black glass of the Navigator's dome. They copy whoever looks.",
+       "**Factor Iolo Strand** paid **Crowmother Nix** and her Rustcrows to strip it first. Nix sent four in. Two are dead (smiling at a mirror). Two are barricaded in the cargo hold. Nix is on her barge, scared to go in.",
+       "**Nix's side hustle (the dark joke):** she sold four rich idiots tickets for a \"Haunted Wreck Experience\" in a homemade tour pod (see Scene 2). That went exactly how you think.",
+       "**Ironjaw's son:** the astropath's \"signals heard\" log includes a 20-year-old distress call from the scout ship *Hesper's Due*, signed **Lt. Cael Mabrenn**, with rough coordinates."
+      ]
+     },
+     {
+      "h": "Scene 1 · The tug out (5 min)"
+     },
+     {
+      "p": "Ironjaw is on the tug herself, at the controls, chewing a bolt. She doesn't say why she came. She'll go as far as Nix's barge and no further: {{\"Somebody has to keep the engine warm. And I'm not going in there. I've heard that song before.\"}}"
+     },
+     {
+      "read": "**Read aloud:** The *Saint Ossian's Lament* hangs at the edge of the Claw's lights like something that crawled out of a church and died there. A long, pale hull with gilded ribs, a saint carved on the prow with her hands over her eyes. Every window is dark except one: a round dome of black glass at the top, and in it, very faintly, something moves when you move. Clamped to her side is a scrapper's barge with its lights off. And clamped to *that*, swinging gently, is a little brass ball with portholes and a hand-painted sign: **WRECK TOURS · NIX'S HAUNTED EXPERIENCE · NO REFUNDS**."
+     },
+     {
+      "p": "If they fly the *Reckoner* instead of taking the tug: Talia, Piloting DC 12, or the drive coughs (a scary minute, +300₮ on repairs)."
+     },
+     {
+      "h": "Scene 2 · Nix's barge (talk, deal or fight)"
+     },
+     {
+      "p": "Nix on the Vox, lights off: {{\"Morning, sweethearts. Salvage law: whoever's still breathing. Problem is, I'm not sure who that is in there.\"}}"
+     },
+     {
+      "p": "**What she wants:** to get paid and get away. **What she'll admit** (any friendly talk): her crew went quiet after singing; \"the rich man\" is paying her. **What she won't mention until asked:** the tour pod."
+     },
+     {
+      "ul": [
+       "**Deal:** Persuasion DC 15, or **300–500₮** (+200 if the Strand clock is at 2+), or a share of the scrap. She admits Strand hired her, hands over the yacht's deck plan (advantage on the first Investigation aboard), and leaves.",
+       "**The Rosette:** Deception with advantage. She's terrified, and she'll throw in her Strand contract (proof he hired her).",
+       "**Antonio reads her:** she's terrified of the chamber, and she's counting Strand's purse in her head.",
+       "**Fight:** if they insult or attack her, her crew fights from the barge (Bestiary below). She surrenders at half HP."
+      ]
+     },
+     {
+      "h": "The Haunted Wreck Experience (the tour pod)"
+     },
+     {
+      "p": "Nix, when asked about the brass ball, very defensive: {{\"It's a premium experience. They signed a waiver. It mentions death thirty-seven times. I counted.\"}}"
+     },
+     {
+      "ul": [
+       "The pod is the *Gilded Sardine*: a brass ball bolted together from a lifeboat and a diving bell. Its pilot, a Rustcrow called **Kettle**, steers it with a grox-hide controller with two buttons, one of which doesn't do anything. Kettle is asleep in it.",
+       "Four paying tourists went aboard the yacht nine hours ago. **They paid 2,000₮ each.** Three are alive, barricaded in the comms nook (room 4). The fourth is in the mirror lounge with the dead Rustcrows, also smiling.",
+       "**The tourists:Percival Strand** (Factor Strand's nephew, 19, wants to be \"taken seriously\"), **Junia Quill** (Lady Merrow Quill's niece; a Ledgerer heiress with a quill tattoo), and **Tobble Wrent**, who has been narrating everything to a vox-recorder for his \"followers\" the entire time, including the death.",
+       "**Why it matters:** rescuing Percival makes Strand owe them (he hates owing). Rescuing Junia makes Lady Quill owe them: **Ledgerer debt clock −1**. Tobble's recording, played in any bar, makes the party famous for a day (advantage on one Persuasion on Footfall)."
+      ]
+     },
+     {
+      "h": "Room by room (map: \"The Saint Ossian's Lament\")"
+     },
+     {
+      "table": [
+       [
+        "#",
+        "Room",
+        "What's there"
+       ],
+       [
+        "1",
+        "Nix's barge",
+        "Party starts here. Salvage crates (100₮ of copper wire if they're cheeky). Nix's cockpit."
+       ],
+       [
+        "2",
+        "Boarding tube",
+        "Frost inside. Faint hymn-music from a broken vox somewhere ahead. Antonio hears it louder."
+       ],
+       [
+        "3",
+        "Gallery corridor",
+        "Toppled statues of the saint. An open duct grille: a **Shadowkith** takes whoever lags behind (optional scare). The House Strand twist happens here."
+       ],
+       [
+        "3b",
+        "Mirror lounge",
+        "Two dead Rustcrows and one dead tourist on couches, facing a long mirror, smiling. Their reflections are still smiling a beat after you look away. Perception DC 13 or Arcana/Religion DC 12: \"your reflection is late\". Smashing or covering this mirror gives the Reflections **disadvantage on their first attack** in room 7."
+       ],
+       [
+        "4",
+        "Comms nook",
+        "The three tourists, barricaded, one very loud. The astropath's empty cradle and the **signals log** (Ironjaw's son, below)."
+       ],
+       [
+        "5",
+        "Cargo hold",
+        "The two live Rustcrows (or one, and Quintavion) behind a barricade of wine crates. They shoot at anything that moves. Persuasion DC 12 to talk them down. A crate of yacht wine (200₮)."
+       ],
+       [
+        "6",
+        "Engine room",
+        "The drive core: the prize. Plasma vents (hazard squares). The lights flicker in time with the singing while they work."
+       ],
+       [
+        "7",
+        "Navigator's chamber",
+        "Starts hidden. A round room under the black dome. Ilsabet dead on her throne, third eye wrapped in cloth, throat cut, a data-slate in her lap. **The fight.**"
+       ]
+      ]
+     },
+     {
+      "h": "Scene 3 · Stripping the drive (skill challenge, ~1 hour in game)"
+     },
+     {
+      "p": "**3 successes before 2 failures.** Any mix: **Athletics DC 13** (haul the core), **Tinker's tools or Int DC 14** (disconnect it safely), **Investigation DC 12** (find the coolant cut-off; Silvian's marks from Dask's sabotage help here, advantage if they bring him). The cousins can help (give advantage, once each)."
+     },
+     {
+      "ul": [
+       "**Success:** the drive comes out clean.",
+       "**Two failures:** it comes out damaged. Repairs still free, but the *Reckoner* flies at half speed until Wazbolt or a shipwright fixes it (500₮).",
+       "Each failure also makes noise: the Reflections in room 7 know they're there (no surprise for the party)."
+      ]
+     },
+     {
+      "h": "Scene 4 · The Navigator's chamber (the fight)"
+     },
+     {
+      "read": "**Read aloud:** The dome is black glass, and in it are all of you, a little smaller, a little late. The Navigator sits on her throne with a strip of cloth over her third eye. Someone cut her throat neatly, like they'd practised. The singing is loud now, and it isn't coming from a vox. It's coming from the glass. Your reflection stops copying you. It smiles. Then it steps out."
+     },
+     {
+      "ul": [
+       "Each **Warp Reflection** goes for the PC it copied. They look exactly like the PCs, a heartbeat late, smiling.",
+       "**Antonio** hears the voice under the song: {{\"Welcome, guests. We kept your room.\"}} Wisdom save DC 12 or 1 Insanity.",
+       "**Garrus's reflection** can do what he can do. If you want to hint at his secret, it raises a hand and the air bends. Don't explain it.",
+       "When the last one breaks, the dome cracks from side to side and the singing stops, mid-note."
+      ]
+     },
+     {
+      "h": "What they find (read these out)"
+     },
+     {
+      "p": "**Ilsabet's log** (Navigator code: Investigation DC 14, or Talia helps):"
+     },
+     {
+      "read": "\"Day 311. The Lord-Captain's man came aboard at Port Wander with a letter in the old hand. He asked for the Ashgrave route. I told him the Ashgrave Navigator took that route to his grave. He smiled and said, 'Yes. He did.'\"\n\"Day 318. Something is singing past the Maw. My eye won't close. The verse in the letter is a course: seventh light, three to the dark. At the hundred and twelfth, the Singer waits, under an eye that never blinks.\"\n\"Day 320. He wants me to steer for the singing star. I won't. If you're reading this, I didn't.\""
+     },
+     {
+      "p": "This is the next **coordinate fragment**: \"under an eye that never blinks\" (a star that doesn't flicker, past the 112th bearing). Laid next to the hymn-book verse, it gives the first full leg of a course (§4B). Garrus touching the slate: the same faint pull from the Warp he felt from the hymn-book."
+     },
+     {
+      "p": "**The signals log** (automatic if they search room 4 and mention her son; otherwise Investigation DC 12):"
+     },
+     {
+      "read": "\"Scout ship *Hesper's Due*, Lieutenant Cael Mabrenn. Position follows. We've found the source of the singing. It's not a signal. It's a voice. It's beautiful. We're following it in. Tell Mother I'm sorry. Tell her I'll be home for—\" (static)"
+     },
+     {
+      "h": "The House Strand twist (if the clock hits 3, or they're slow or loud)"
+     },
+     {
+      "p": "A sleek shuttle clamps on the far side of the gallery. Four **House Trooper**s in cream-and-gold armour walk out. Strand on the Vox, all charm: {{\"Gentlemen. I have a writ that says this is mine. Shall we not be tiresome about it?\"}}"
+     },
+     {
+      "ul": [
+       "Ironjaw's writ beats his, but only on paper. Persuasion or Intimidation DC 14 makes the troopers wait for orders (Strand won't order a fight with a \"real Inquisitor\": the Rosette works on his men, not on him).",
+       "**If they rescued Percival:** Strand withdraws, very politely, through his teeth. {{\"Do give my nephew back. I'll... consider us even.\"}}",
+       "If it comes to a fight: fight in the gallery. The troopers fall back to their shuttle at half strength."
+      ]
+     },
+     {
+      "h": "Scene 5 · Back to Ironjaw"
+     },
+     {
+      "p": "The drive goes on the tug. If Garrus brings the son's message, play it straight and quiet. She reads it twice. She doesn't cry in front of them. {{\"Get out of my office.\"}} Later that night a bottle of real amasec arrives at the berth with a note: {{\"Thank you. Find me those coordinates when you fly. — M.\"}}"
+     },
+     {
+      "h": "Rewards in plain terms"
+     },
+     {
+      "ul": [
+       "**Free repairs**: her shipwrights fit the drive (3 days). **Free berth** for a month.",
+       "**Carry-out salvage:** Navigator's jewel-set throne fittings (600₮ to Granny Ferris), a crate of yacht wine (200₮), Ilsabet's ring (her house seal: worth more as a clue).",
+       "**The coordinate fragment** (milestone) and **the son's coordinates** (a future quest: Ironjaw wants to go there when they fly).",
+       "**Ironjaw's friendship:** from now on she warns them whenever someone asks about their ship.",
+       "**Tourists:** Junia Quill = debt clock −1. Percival = Strand owes them. Tobble = one famous day. Kettle, the pod pilot, will sell them the *Gilded Sardine* for 300₮ (it holds 3 people and has 2 buttons)."
+      ]
+     },
+     {
+      "h": "Bestiary & maps for this job"
+     },
+     {
+      "table": [
+       [
+        "Where",
+        "Who (Bestiary)"
+       ],
+       [
+        "Barge (only if the deal fails)",
+        "**Crowmother Nix** + 4 **Rustcrow Scavenger**"
+       ],
+       [
+        "Cargo hold (they surrender easily)",
+        "2 **Rustcrow Scavenger**"
+       ],
+       [
+        "Gallery (optional scare)",
+        "1 **Shadowkith**"
+       ],
+       [
+        "Gallery (House Strand twist)",
+        "4 **House Trooper** (+ Strand on the Vox)"
+       ],
+       [
+        "Navigator's chamber",
+        "3 **Warp Reflection**, +1 per cousin who comes along"
+       ]
+      ]
+     },
+     {
+      "p": "Map: **Map → Footfall locations → \"The Saint Ossian's Lament (derelict yacht)\"**. The chamber starts hidden."
+     },
+     {
+      "h": "If they skip it, or sell out"
+     },
+     {
+      "ul": [
+       "**Sell the drive to Strand**: he pays 3,000₮. Ironjaw hears within a day: repairs and berth are off, and she charges full price forever.",
+       "**Buy Nix out completely** (she brings the drive out): 1,000₮ on top of her deal. They miss the logs. Ironjaw is polite and disappointed.",
+       "**Never go:** Strand's crew strips it in 3 days. The tourists die (Tobble's last recording turns up in the Ghost Market). Repairs cost 6,000–8,000₮."
+      ]
+     }
+    ]
+   },
+   {
+    "id": "3-fight-night-at-the-pit-da-last-waaagh",
+    "title": "3 · Fight night at the Pit: DA LAST WAAAGH",
+    "blocks": [
+     {
+      "gm": "**The joke:** two ancient Ork champions who have been \"about to fight\" each other for twelve years finally do it, streamed on a vox-feed that keeps crashing (yes, it's Fury–Joshua this Thursday). On the undercard, an Ork influencer with a perfect record against pensioners needs an \"Opponent TBA\" (yes, it's Jake Paul's Christmas Eve fight with no opponent). The betting is run by the bank. Losers who can't pay go in the debtor cages. Everyone thinks this is normal."
+     },
+     {
+      "h": "How they hear about it"
+     },
+     {
+      "p": "Posters are slapped on every bulkhead in the Claw and the Spine. A Gretchin with a vox-horn walks past the berth shouting the card. Or Snazz Paulz calls Antonio out by name on the vox-feed (see \"Ways in\")."
+     },
+     {
+      "read": "**The poster (read it in your best fight-promo voice):** TONITE! NINTH BELL! DA PIT PRESENTS: **DA LAST WAAAGH!!!** Twelve years in da makin'! Gutrot \"DA GROT KING\" FURI versus \"BIG ANT\" JAWSHA! FOR DA BELT (it's a tank tread)! Co-main: SNAZZ PAULZ (undefeated!!) versus **OPPONENT TBA**!!! Live and EXCLUSIVE on **GROTFLIX**. Bets by **DRAFTSQUIGZ**, a Ledgerer Guild company. When da fun stops, da squig starts."
+     },
+     {
+      "h": "The fight card"
+     },
+     {
+      "table": [
+       [
+        "Bout",
+        "The story"
+       ],
+       [
+        "**Main event**: Gutrot Furi vs. Big Ant Jawsha",
+        "Twelve years of shouting. Furi is enormous, ancient and mostly staples; the Mad Dok replaced so much of him that some Orks argue he's a different Ork. Jawsha has the best body on Footfall and a chin made of wet paper. Both are paid more for talking about the fight than for having it."
+       ],
+       [
+        "**Co-main**: Snazz Paulz vs. Opponent TBA",
+        "Snazz is undefeated against: a retired tech-priest, a 112-year-old ex-champion in a hover-chair, a Gretchin in a blindfold, and a grox (disputed). He films everything with a servo-skull and sells his own fungus-brew, **PRYME** (\"tastes like a battery that's been crying\"). He needs an opponent *tonight*, and he wants one with \"clout\"."
+       ],
+       [
+        "Undercard",
+        "Skabrak arm-wrestles anyone for teef (he wants Garrus). A squig race. A debtor from the cages fights a squig for a week off his sentence (nobody's won yet; he's on his fourth week)."
+       ]
+      ]
+     },
+     {
+      "h": "Grotflix and DraftSquigz (the furniture)"
+     },
+     {
+      "ul": [
+       "**Grotflix:** the fight is beamed to every cogitator on Footfall by a Gretchin cranking a generator on a bicycle. When he gets tired, the feed freezes and the whole station boos. It always freezes at the knockout.",
+       "**Tickets:** 10₮. Plus a 25₮ \"convenience fee\", a 15₮ \"squig handling fee\", and a 5₮ \"fee fee\". Ringside: 200₮ and you might get hit.",
+       "**DraftSquigz** is the Ledgerers' betting slate. Grubnatz the Gretchin bookie runs it. Boosted odds! Parlays! \"Bet now, owe forever.\" Every bet slip has the debtor-cage terms printed on the back in very small writing.",
+       "If any PC loses a bet they can't cover: a polite Ledgerer clerk adds it to their debt (debt clock +1 per 500₮)."
+      ]
+     },
+     {
+      "h": "Ways in (pick what fits; they stack)"
+     },
+     {
+      "ol": [
+       "**\"I want da Inkwizitor.\"** Word of Antonio's Rosette has reached the Pit. Snazz calls him out on the feed: {{\"Oi, Inkwizitor! Ya fink ya scary? I've beaten a GRANDAD! Get in da ring an' let's see dat badge! CLIP DAT!\"}} Refusing is fine, but the station sees it (lose the Rosette's fear on the Spine for a day: no advantage on Deception with it).",
+       "**The Battle of the Pauls.** Paulie has been watching Snazz's feed all week and hates him personally. {{\"There's only room on this station for one Paul.\"}} If the table lets Paulie fight, run him like a PC. The crowd adores it.",
+       "**Sell Dask as \"Opponent TBA\".** Snazz's promoter offers **600₮** for him, \"or two thousand in exposure\". Dask goes in the ring still duct-taped. Snazz knocks him out in round 1 and calls it \"da KO of da year\". Halfway through, Dask starts singing the three notes into the vox-feed, live, to the whole station. Every Choir member on Footfall hears it. (Choir comes for the party within the week. Tick Heat +1 for the scene.)",
+       "**Quintavion is already on the poster.** (If you used that intro.) The Orks love that he glows. They call him \"Da Shiny Man\".",
+       "**Grubnatz wants it fixed.** The bookie has a fortune on the main event going to round 3 exactly. He'll pay **2,000₮** to make sure it does (keep Jawsha's chin safe until round 3, then knock it), or **1,500₮** for their fighter to take a dive against Snazz in round 2.",
+       "**Just bet** (see odds) and watch the carnage from ringside."
+      ]
+     },
+     {
+      "h": "Pit rules (Gitgrabba reads them out, proudly)"
+     },
+     {
+      "ul": [
+       "No guns. No blades on the undercard. Fists, knuckles and \"friendly\" weapons only.",
+       "No \"weird stuff\" (spells). Casting where the crowd can see: the Gretchin referee spots it on a **Perception DC 12** (Subtle spells can't be spotted). Spotted = disqualified and the crowd throws squigs.",
+       "You win at 0 HP (knocked out, not killed: Ork rules, everyone gets up), by ring-out, or when they yell \"ENUFF\".",
+       "10 rounds max. Then the crowd decides: **Performance or Intimidation contest**, loudest wins."
+      ]
+     },
+     {
+      "h": "The odds (DraftSquigz slate)"
+     },
+     {
+      "table": [
+       [
+        "Bet",
+        "Pays"
+       ],
+       [
+        "Furi wins",
+        "evens (1 to 1)"
+       ],
+       [
+        "Jawsha wins",
+        "evens"
+       ],
+       [
+        "Main event ends in round 3 exactly",
+        "5 to 1"
+       ],
+       [
+        "Snazz beats a PC or Paulie",
+        "1 to 4 (bet 400 to win 100)"
+       ],
+       [
+        "A PC or Paulie beats Snazz",
+        "3 to 1"
+       ],
+       [
+        "Grotflix freezes during the knockout",
+        "1 to 10 (it always does)"
+       ]
+      ]
+     },
+     {
+      "p": "The house cap is 500₮ a head per bet. Grubnatz takes a 10% \"vig\" off winnings."
+     },
+     {
+      "h": "How the main event goes (roll d6, or pick)"
+     },
+     {
+      "ol": [
+       "Furi leans on Jawsha for nine rounds. Both fall asleep standing up. The crowd riots (brawl, §6B roll 1).",
+       "Jawsha drops Furi in round 1 with a beautiful combination. Furi gets up. Jawsha drops him again. Furi gets up. Jawsha, exhausted, is knocked out by a stray elbow in round 3.",
+       "Furi's bionic eye pops out and lands in a PC's drink. He wants it back. He asks very nicely.",
+       "Grotflix freezes. When it comes back, both fighters are on the floor and nobody knows what happened. Grubnatz declares the result that pays him best.",
+       "A clean, brutal, honestly great fight. The whole Pit goes silent at the end, then sings (not the three notes). Gitgrabba cries.",
+       "Jawsha wins, gives a gracious speech, thanks his sponsors, and is then challenged by Snazz Paulz, live. The crowd boos Snazz so loudly the Grotflix bicycle Gretchin falls off."
+      ]
+     },
+     {
+      "h": "Payouts and fallout"
+     },
+     {
+      "ul": [
+       "**Beat Snazz:** 1,000₮ purse + bets. Snazz demands a rematch \"on Emperor's Day Eve, at a neutral venue, opponent TBA\". Gitgrabba is delighted with them: he brings up his lost banner (unlocks *Gitgrabba's banner*).",
+       "**Lose to Snazz:** 200₮ \"loser's purse\". Snazz posts the clip for a week. Everyone on the Spine has seen it.",
+       "**Take the dive:** 1,500₮ from Grubnatz. Gitgrabba can smell a dive (Insight 15): if he notices, they're banned from the Pit until they win one honestly.",
+       "**Fix the main event:** 2,000₮ from Grubnatz. If Gitgrabba finds out, the Pit turns on Grubnatz, not them. Probably.",
+       "**Skabrak arm-wrestle:** Athletics contest. Garrus wins = Skabrak follows him everywhere, a loyal Ork friend who can't whisper."
+      ]
+     },
+     {
+      "h": "Bestiary & map"
+     },
+     {
+      "table": [
+       [
+        "Who",
+        "Bestiary"
+       ],
+       [
+        "Snazz Paulz (the co-main)",
+        "**Snazz Paulz** (The Pit, CR 3)"
+       ],
+       [
+        "The two legends (if a PC ends up in the main event, or it all kicks off)",
+        "**Gutrot \"Da Grot King\" Furi**, **\"Big Ant\" Jawsha** (CR 5 each)"
+       ],
+       [
+        "The squig fight / squig race gone wrong",
+        "3 **Attack Squig**"
+       ],
+       [
+        "If the crowd riots",
+        "4 **Ork Boy** + 6 **Gretchin**; Kaptin Gitgrabba stops it after 3 rounds"
+       ],
+       [
+        "People",
+        "**Kaptin Gitgrabba**, **Grubnatz**, **Skabrak** (Named NPCs)"
+       ]
+      ]
+     },
+     {
+      "p": "Map: **Map → Footfall locations → \"The Pit (Ork bar and fight ring)\"**. The ring's low wall has gaps; climbing out is difficult terrain."
+     }
+    ]
+   },
+   {
+    "id": "4-the-other-open-quests-tonight-s-angle",
+    "title": "4 · The other open quests (tonight's angle)",
+    "blocks": [
+     {
+      "p": "Full detail for each lives in the app (Quest log → the quest → \"Running it\"). This is what's new or likely tonight."
+     },
+     {
+      "h": "4A · Mother Sabine's missing flock (MAIN)"
+     },
+     {
+      "ul": [
+       "**Hook tonight:** barefoot **Ennie** (14, hums) tugs a sleeve on the Spine: {{\"Are you the ship from the Breach? Mother Sabine prays for people like you.\"}} Or Talia: {{\"Dask said half her flock sings. I'd rather know which half before they come for the book.\"}}",
+       "**Sabine's pitch:** 12 of her congregation went into the Hush; the rest hum when they pray. 3,000₮, everything the shrine has.",
+       "**Parody beat at the Shrine:** the Ecclesiarchy has just ruled that hymns composed by servitors earn no tithe; only \"human-made worship\" counts. Sabine's servitor organ has been unplugged in protest. In the silence you can hear the congregation humming the three notes, perfectly in tune. Nobody taught them.",
+       "**Acolyte Bram** (Saints & Sundries) is the Choir's courier, paid with Dario Vell's money. He's also selling **Saint Ozzimpia's Blessed Drops**: \"You stop being hungry. Then you stop being.\" (They're harmless. Mostly.)",
+       "**Path:** Shrine → the Hush (Stealth DC 13 or 4 **Hush Mutant**) → the singing room: **Remade Preacher** (Brother Hollis), 2 **Choir Whisperer**, 4 **Choir Cultist**, 2 **Remade** rise in round 2.",
+       "**Maps:** \"Shrine of the Last Light & Saints and Sundries\", \"The Hush (dark lower decks)\", \"The singing room (flooded reactor hall)\".",
+       "**Bonus buyer:** Calcus Calinnicus (Black Brotherhood) pays 1,000₮ for a dead Choir preacher."
+      ]
+     },
+     {
+      "h": "4B · Read the Codebook's verses"
+     },
+     {
+      "ul": [
+       "With Ilsabet's log (§2) they have two pieces: \"Seventh Light, then Three to the Dark, then the Singer at the 112th\" + \"under an eye that never blinks\".",
+       "**Who can read stars:Attar Soloket**, the blind astropath by the Wall of Names (300₮): {{\"Not prayers. A path. It ends where something sings. I've been dreaming it for a month. There's a man standing on it, in a captain's coat.\"}} Or Ironjaw's charts (free, after the *Lament*). Or **Gaunt-Ghhul**, who wants what's sewn in the spine.",
+       "**Check:** Investigation DC 15, or DC 12 with Talia, Soloket or Ironjaw's charts. Success: the first leg of the course, pointing past the Maw into a region the chart marks \"Forbidden\".",
+       "**Second buyer for the log:Vladaym Tocara** (Kasballica Tower) pays **3,000₮** for proof Ilsabet was murdered. The Navigator houses want a name. Selling it doesn't lose the clue if they copy the key line first (Investigation DC 12)."
+      ]
+     },
+     {
+      "h": "4C · Decide Dask's fate (four buyers now)"
+     },
+     {
+      "table": [
+       [
+        "Buyer",
+        "Offer",
+        "What happens to him"
+       ],
+       [
+        "Auditor Venn (Ledger House)",
+        "500₮ (Persuasion DC 15: 700)",
+        "Ledger House cells. Venn lets them question him later, 50₮ a visit."
+       ],
+       [
+        "Snazz Paulz (the Pit)",
+        "600₮, \"or 2,000 in exposure\"",
+        "Opponent TBA. Sings on the live feed (§3)."
+       ],
+       [
+        "The Pit's Orks",
+        "300₮ in teef (Intimidation DC 12: 450)",
+        "\"Good distraction, dis one. In da ring wiv a squig.\""
+       ],
+       [
+        "Talia's \"friend\"",
+        "800₮",
+        "It's House Strand. Strand learns everything Dask knows."
+       ]
+      ]
+     },
+     {
+      "p": "Or let him go and tail him (Stealth DC 14): straight down to the singing room. If they keep him past tonight, the Choir tries to take him back from the berth at night: **Choir Whisperer** + 2 **Choir Cultist**, map \"The Claw docks & Ironjaw's office\". Antonio still hasn't read his mind: {{\"The Prophet's voice speaks in the dark under Footfall. He'll remake us all.\"}}"
+     },
+     {
+      "h": "4D · Get the *Reckoner's Due* flying (the money maths)"
+     },
+     {
+      "table": [
+       [
+        "Route",
+        "Cost or gain"
+       ],
+       [
+        "Ironjaw's *Lament* job",
+        "Free repairs (best value)"
+       ],
+       [
+        "Wazbolt fixes it free if they \"lose\" his debt paperwork (Venn's collection)",
+        "Free, Orky: +1 to Piloting for speed, on a natural 1 something falls off (100₮)"
+       ],
+       [
+        "Pay a proper refit / partial fix",
+        "6,000–8,000₮ / 2,000₮ (half speed)"
+       ],
+       [
+        "Sell the servo motor",
+        "+1,500₮ (Granny Ferris)"
+       ],
+       [
+        "Beat Snazz / fix a fight / take a dive",
+        "+1,000 / +2,000 / +1,500₮"
+       ],
+       [
+        "Sell Ilsabet's log to Tocara",
+        "+3,000₮"
+       ]
+      ]
+     },
+     {
+      "h": "4E · The Ashgrave debt (Venn)"
+     },
+     {
+      "ul": [
+       "Venn sends a clerk to the berth: {{\"The Auditor would be delighted to see you at the Ledger House. Today is the... well. He'll tell you.\"}} Debt clock +1 if they ignore him two days running.",
+       "**New at the Ledger House (parody beat):** the Guild has launched **Pay-in-Four**. \"Split any debt into four interest-free payments. Collateral: one organ per payment. Choose your organs from our convenient menu.\" Venn is very proud of it. There's a queue.",
+       "**Also new:** the Ledgerers bought the Gallows Crane. Debtors in the cages can now upgrade to **Cage+** for 10₮ a day: you get a little roof.",
+       "**The schedule:** 2,000₮ a month, first payment in 30 days. Persuasion DC 15: 1,500 a month and clock −1. Making Venn look good (bring Dask, do his collection, Junia Quill rescued) = clock −1 each.",
+       "**The Rosette on Lady Quill:** Deception DC 18. If it fails, Heat +2 and she quietly sends for a real Inquisitor.",
+       "Fight only if they fight their way out: 4 **Claw Warden** + a **Ledgerer Collector** in 1d4 rounds. Map: \"The Ledger House\"."
+      ]
+     }
+    ]
+   },
+   {
+    "id": "5-free-roam-where-did-they-go",
+    "title": "5 · Free roam: where did they go?",
+    "blocks": [
+     {
+      "p": "Every stop gives **one hook and one clue**, and ticks the **Strand clock** (§1). If they stall for 5 minutes, roll on §6A."
+     },
+     {
+      "table": [
+       [
+        "They go to…",
+        "Who / what's new tonight",
+        "Map"
+       ],
+       [
+        "**The Gilded Grox** (Spine)",
+        "Ma Ketta (\"pet\"). Rumours (§6C) for a round. A Vell boy leaves a caged bird on their table: dinner invite, eight bells (the sit-down).",
+        "The Gilded Grox"
+       ],
+       [
+        "**The Pit**",
+        "Fight-night posters, Snazz filming in the bar, Gitgrabba's empty banner pole, Wazbolt drunk on the floor.",
+        "The Pit"
+       ],
+       [
+        "**The Claw** / Ironjaw's crane cab",
+        "The tug, the writ, the gallows cages (Cage+), Oskar sweating.",
+        "The Claw docks"
+       ],
+       [
+        "**Bazaar of Hulls**",
+        "Brass Uncle's \"GUNS GUNS GUNS\" vs Strand's \"MORE GUNS MORE GUNS\": they've started a price war. One is selling a lasgun for 1₮ with a 300₮ \"activation subscription\".",
+        "Brass Uncle's Arms"
+       ],
+       [
+        "**Shrine of the Last Light**",
+        "Sabine, Ennie, Bram, the unplugged servitor organ (§4A).",
+        "Shrine"
+       ],
+       [
+        "**Ledger House**",
+        "Venn, Pay-in-Four, Lady Quill (if clock 5+).",
+        "The Ledger House"
+       ],
+       [
+        "**Gaunt-Ghhul's stall**",
+        "His geode hums when the hymn-book is near. He wants \"what's sewn in the spine\".",
+        "Gaunt-Ghhul's Memory Stall"
+       ],
+       [
+        "**Junk Tithe** (Granny Ferris)",
+        "Curios 200₮ a roll. A man is digging through her scrap for his lottery chit (§6A).",
+        "The Junk Tithe"
+       ],
+       [
+        "**Flophouse Row**",
+        "Contract work (guard 100₮/day). The \"job interview\" scam (§6A).",
+        "Flophouse Row"
+       ],
+       [
+        "**The Hush**",
+        "Dark, damp, humming. Sabine's quest, the Drowned Saint bar, the Ghost Market after lights-down.",
+        "The Hush"
+       ],
+       [
+        "**Wall of Names**",
+        "A widow adds the *Penitent Fortune*. Attar Soloket's booth (§4B).",
+        "Footfall: the Spine"
+       ]
+      ]
+     },
+     {
+      "h": "Quick voices"
+     },
+     {
+      "table": [
+       [
+        "Who",
+        "First line"
+       ],
+       [
+        "Ma Ketta",
+        "\"Sit down, pet. You look like a man who owes somebody.\""
+       ],
+       [
+        "Kaptin Gitgrabba",
+        "\"Oi! Fresh meat! You 'ere to fight, bet, or cry? All three is allowed.\""
+       ],
+       [
+        "Snazz Paulz",
+        "\"Smile for da skull! Dis is CONTENT, ya gits!\""
+       ],
+       [
+        "Grubnatz",
+        "\"Bets, bets, lovely bets! Odds for everyfing! Even you dyin'!\""
+       ],
+       [
+        "Auditor Venn",
+        "\"Today is the... oh, it's a wonderful day for paperwork.\""
+       ],
+       [
+        "Factor Strand",
+        "\"Let me take this burden off your hands. Truly, it's no trouble.\""
+       ],
+       [
+        "Mother Sabine",
+        "\"Emperor keep you. I haven't slept. Please, sit.\""
+       ],
+       [
+        "Brass Uncle",
+        "(three arms folded) \"I've met a real Inquisitor, son. You want to try that again?\""
+       ],
+       [
+        "Granny Ferris",
+        "\"Everything's scrap, dearie. Some of it just doesn't know yet.\""
+       ]
+      ]
+     },
+     {
+      "h": "Shopping in 30 seconds"
+     },
+     {
+      "ul": [
+       "Open the GM screen's Shops tab and hit **📣 Show wares**. Five minutes of browsing, then something happens (§6A).",
+       "Haggle: one Persuasion. DC 12 = 10% off, DC 16 = 20%. Fail by 5+ = price up 10%.",
+       "Back rooms: bribe (50₮ is a doorman, 100 steps, 500 top tier), intimidate, fast-talk or a favour.",
+       "**The Rosette:** advantage on fast-talk, except with Brass Uncle and Sister Gristle, who've seen real ones (hostile, Heat +2).",
+       "Prices: room 20/100 · stew 5 · berth 50/day · Healing Potion 500 · curio crate 200 · deckhand/armsman/tech-adept 20/50/200 a week."
+      ]
+     }
+    ]
+   },
+   {
+    "id": "6-footfall-random-events-expanded",
+    "title": "6 · Footfall random events (expanded)",
+    "blocks": [
+     {
+      "p": "Roll when they wander, stall, or after anything loud. **6A** is street life (some of it parody), **6B** is when it turns into a fight, **6C** is what they overhear, **6D** is the Inquisitor lie catching up with Antonio."
+     },
+     {
+      "h": "6A · Street events (d20)"
+     },
+     {
+      "ol": [
+       "**Deck-quake.** Gravity drops to half for a minute. Everything loose floats, including a stall of live squigs.",
+       "**Pickpocket** (Sleight of Hand +5) goes for the hymn-book. Perception DC 14 to catch a grubby kid with a three-note charm round her neck.",
+       "**Dock Stop.** A tech-priest contractor's \"copper-to-holy-optic upgrade\" crashes Oskar's dock cogitator. Every berth clamp on Footfall freezes for four hours; nothing launches. Strand's shuttle is stuck too (Strand clock paused), unless they're already out.",
+       "**Press-gang** tries to \"recruit\" a cousin (Gaius volunteers to be recruited so he can beat them up inside). Can become brawl 3.",
+       "**The job interview.** A smiling recruiter on Flophouse Row: \"Senior Void-Engineer, fully remote, unlimited leave, equity in the ship!\" Step one of the interview is giving him your ship's access codes to \"run a quick skills test\". (He's a thief. The last crew who took the test woke up with no ship.) Insight DC 12 spots it. Can become brawl 8.",
+       "**The petition.** 165,000 signatures, mostly servitors, demanding the tech-priests bring back the old Fabricator \"in the leather robe\". The council of the Furnace Core has rejected it. A servitor sobs, which servitors can't do.",
+       "**Ork brawl** spills out of a corridor. Join in, bet on it, or walk round. (Brawl 1.)",
+       "**A Ledgerer clerk** follows them taking notes. If confronted: \"Just a routine valuation of your kidneys, sir.\"",
+       "**Lights die** across the deck. In the dark, a hundred people hum three notes. The lights come back. Nobody mentions it.",
+       "**A beggar** sees the Ashgrave crest: {{\"Your lot left us all to die.\"}} Spits. Walks off. Has an old dynasty coin.",
+       "**The lottery chit.** A weeping man is digging through Granny Ferris's scrap for the Ledgerer lottery chit he binned by accident. It's worth 12,000₮. He'll give 10% to anyone who finds it (Investigation DC 15, an hour). If they find it: the Ledgerers honour it \"in convenient instalments over four hundred years\".",
+       "**The streamer.** Claw Wardens are arresting a vox-streamer who rode a cargo pallet down the coolant canal for views. His visa ran out three years ago. He begs the party to film it. Tobble Wrent (if rescued) is furious he didn't think of it.",
+       "**Tip screen.** A servitor at a stew stall asks for a tip: 20%, 25%, 30%, or \"a finger\". Ma Ketta, if she hears: {{\"We don't do that here, pet. Yet.\"}}",
+       "**The Spine-Line tram** rattles past and a door panel falls off it, mid-run. The tram company's vox: \"Within tolerances.\" A PC on board: Dex save DC 12 or dangles.",
+       "**Bricked arm.** A dock worker's bionic arm locks up mid-handshake with a PC: his Omnissiah+ subscription lapsed. 10₮ unlocks it. He can't reach his wallet; it's in the other hand.",
+       "**A Vell boy** with a caged bird finds Antonio: dinner, eight bells, the Grox back room. (The sit-down.)",
+       "**Street preacher:** \"The Maw is closing!\" People laugh, a bit too nervously. He's right (Maw clock, if you want it, +1).",
+       "**Snazz Paulz** walks past filming. He points the skull at a PC: \"Who's dis? Are you famous? Say PRYME.\" (Hook for §3.)",
+       "**Squig loose.** A runaway Attack Squig from the Pit races down the Spine with a Gretchin hanging onto the chain. Catch it (Athletics DC 13): Gitgrabba owes them a drink. (Brawl 2 if they fail.)",
+       "**Vox from the singer** (Antonio only): {{\"You found the Navigator. She sang beautifully, at the end.\"}} Use only after the *Lament*."
+      ]
+     },
+     {
+      "h": "6B · When it turns into a fight (d8)"
+     },
+     {
+      "table": [
+       [
+        "d8",
+        "How it starts",
+        "Bestiary",
+        "Map"
+       ],
+       [
+        "1",
+        "Ork brawl / post-fight riot. Nobody's angry; it's how Orks say hello.",
+        "4 **Ork Boy** + 4 **Gretchin**",
+        "The Pit, or Footfall: the Spine"
+       ],
+       [
+        "2",
+        "Escaped squigs in the Spine market.",
+        "3 **Attack Squig**",
+        "Footfall: the Spine"
+       ],
+       [
+        "3",
+        "The press-gang won't take no.",
+        "2 **Claw Warden** + **Warden Sergeant** (bribe: 300₮)",
+        "The Claw docks"
+       ],
+       [
+        "4",
+        "Jory Kell picks a fight at the bar: \"Inquisitor, eh? Prove it.\"",
+        "**Jory Kell (and the Kell brothers)** + 2 **Spine Knuckle**",
+        "The Gilded Grox, or Spine dive"
+       ],
+       [
+        "5",
+        "A Choir snatch team goes for the hymn-book in a crowd.",
+        "**Choir Whisperer** + 2 **Choir Cultist**",
+        "Footfall: the Spine"
+       ],
+       [
+        "6",
+        "Vell rent collectors lean on the stall the party is shopping at.",
+        "2 **Vell Family Soldier** + **Vell Capo**",
+        "Spine dive, or Brass Uncle's"
+       ],
+       [
+        "7",
+        "Blackout: Hush mutants come up through a floor grate.",
+        "4 **Hush Mutant**",
+        "The Hush"
+       ],
+       [
+        "8",
+        "The \"recruiter\" (7A, roll 5) and his crew try it the hard way at night.",
+        "**Bounty Hunter** + 3 **Underhive Ganger**",
+        "Flophouse Row"
+       ]
+      ]
+     },
+     {
+      "p": "**Heat:** public brawl with no deaths +0 · public killing +2 · killing a Warden or shopkeeper +3. Whistle = 1d4 **Claw Warden** in 1d4 rounds."
+     },
+     {
+      "h": "6C · Overheard on Footfall (d12, one per drink, bribe or favour)"
+     },
+     {
+      "ol": [
+       "\"Ships that go near the singing in the void don't come back.\"",
+       "\"Strand hired the Rustcrows for something on a dead yacht. Then Nix started selling tickets to it.\"",
+       "\"Furi's been dead for two years. The Mad Dok just keeps him moving.\"",
+       "\"Never bet DraftSquigz on credit. My brother's in a cage. He got Cage+, at least.\"",
+       "\"There's an Inquisitor on the station. Wears his seal in a little leather wallet. Very modern.\"",
+       "\"Somebody's buying Ashgrave star charts in old dynasty coin. Lots of them.\"",
+       "\"A preacher in the Hush can make you new. Remade.\"",
+       "\"Gitgrabba lost his banner at dice. Fixed dice, if you ask Grubnatz. Don't ask Grubnatz.\"",
+       "\"Old Soloket by the Wall of Names keeps dreaming the same star. Says there's a man standing on it.\"",
+       "\"The Kasballica pay good money for anything about a dead Navigator.\"",
+       "\"An unmarked shuttle docks at Berth Null every nine days. The Wardens don't log it.\"",
+       "\"Snazz Paulz wanted to fight Big Ant. Big Ant's people said he should fight someone his own age. So he fought someone's grandad.\""
+      ]
+     },
+     {
+      "h": "6D · The Inquisitor rumour (d6, roll once a session or when Antonio flashes the badge)"
+     },
+     {
+      "ol": [
+       "A shopkeeper slides Antonio 50₮ \"for the Emperor's work\", unasked, and begs him not to look in the back room.",
+       "A sobbing man falls to his knees in the Spine and confesses to heresy (he once ate a xenos fruit). Crowd gathers. What does the Inquisitor do?",
+       "Snazz Paulz calls him out on the vox-feed (§3, way in 1).",
+       "Three ships try to leave Footfall at once \"for unrelated reasons\". The Claw jams for an hour. Ironjaw sends a one-word Vox: {{\"Really?\"}}",
+       "Brass Uncle sends a polite note: he's met a real one, and he'd like to \"compare seals sometime\". Heat +1 if Antonio ignores it.",
+       "A quiet woman in grey asks Antonio which Ordo he's with, then leaves without waiting for the answer. (Seed: a real Witch Hunter is on Footfall. Use her later, not tonight.)"
+      ]
+     }
+    ]
+   },
+   {
+    "id": "7-table-tools",
+    "title": "7 · Table tools",
+    "blocks": [
+     {
+      "h": "Heat (0/6)"
+     },
+     {
+      "p": "2 prices up 10% · 3 Warden squad on their trail (Warden-Captain Hesk Damarr) · 4 bounty posted + a **Bounty Hunter** · 5 the *Reckoner* is clamped · 6 the station turns on them."
+     },
+     {
+      "h": "Clocks to track tonight"
+     },
+     {
+      "table": [
+       [
+        "Clock",
+        "Moves when"
+       ],
+       [
+        "Strand's race 0/4",
+        "Each town stop before the *Lament* (§1)"
+       ],
+       [
+        "Ledgerer debt 0/8",
+        "+1 ignoring Venn two days, +1 per 500₮ of lost bets on credit · −1 Junia Quill rescued, −1 soft schedule, −1 making Venn look good"
+       ],
+       [
+        "Heat 0/6",
+        "See §6B"
+       ]
+      ]
+     },
+     {
+      "h": "Names on the fly (d12)"
+     },
+     {
+      "p": "1 Jory Kell · 2 Mags Ottenbrau · 3 Brother Fenn · 4 Lurk · 5 \"Two-Shots\" Darr · 6 Pell Hask · 7 Old Sorrow · 8 Kettle · 9 Grubnatz · 10 Skabrak · 11 Teska Vane · 12 \"Rat-King\" Ollo"
+     },
+     {
+      "h": "Ending the night (pick one)"
+     },
+     {
+      "ul": [
+       "**After the *Lament*:** as the tug pulls away, every light on the dead yacht comes on at once. On the Vox, the singer: {{\"Thank you for bringing her home.\"}} Cut.",
+       "**After the Pit:** the Grotflix feed freezes on the knockout. When it unfreezes, it isn't the fight. It's the singing room, and a hundred kneeling people, and one of them turns to look straight into the skull. Cut.",
+       "**Quiet night:** back at the berth, a note has been slid under the hatch. Three notes drawn on it, and: \"Return what you took from the Deacon.\""
+      ]
+     },
+     {
+      "h": "After the session"
+     },
+     {
+      "p": "Nothing to type: the Wednesday transcript run logs it. If you want to remember one thing, say it out loud at the table: which quests they took, what they did with Dask, who won the Pit, and whether Ironjaw got her son's message."
+     }
+    ]
+   }
+  ]
  }
 ]/*END*/;
