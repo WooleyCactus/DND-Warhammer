@@ -1726,8 +1726,15 @@ const FEAT_SPELLS={feytouched:{fixed:['Misty Step'],pick:{lvl:1,schools:['D','E'
  shadowtouched:{fixed:['Invisibility'],pick:{lvl:1,schools:['I','N'],label:'Illusion or Necromancy'}},
  telepathic:{fixed:['Detect Thoughts']},telekinetic:{fixed:['Mage Hand']}};
 function featPickOptions(fs){const seen=new Set();return Object.values(SPELLS).filter(x=>x.lvl===fs.pick.lvl&&fs.pick.schools.includes(x.school)&&!seen.has(x.name)&&seen.add(x.name)).map(x=>x.name).sort();}
+/* species that grant powers: [race pattern, [character level, power]...]. Added in derive() like feat powers; levelled ones get one free cast per long rest.
+   Drow Magic is left out on purpose: the Drukhari origin turns it into the Agonizer trait. Tiefling uses the Infernal legacy. */
+const SPECIES_SPELLS=[[/aasimar/i,[[1,'Light']]],[/tiefling/i,[[1,'Thaumaturgy'],[3,'Hellish Rebuke'],[5,'Darkness']]],
+ [/rock gnome/i,[[1,'Mending'],[1,'Prestidigitation']]],[/forest gnome/i,[[1,'Minor Illusion'],[1,'Speak with Animals']]]];
+function speciesSpellList(src){const r=String(src.race||'');const hit=SPECIES_SPELLS.find(([rx])=>rx.test(r));if(!hit)return [];
+ const lvl=(src.classes||[]).reduce((a,x)=>a+(+x.level||0),0)||1;const tag=r.trim()+' heritage';
+ return hit[1].filter(([l])=>l<=lvl).map(([,n])=>{const sp=SPELLS[N(n)];return {name:sp?sp.name:n,feat:tag,species:true,free:!!(sp&&sp.lvl>0)};});}
 function featSpellList(src){const out=[];(src.feats||[]).forEach((f,i)=>{const fs=FEAT_SPELLS[f.key];if(!fs)return;
- [...fs.fixed,...(fs.pick&&f.spell?[f.spell]:[])].forEach(n=>{const sp=SPELLS[N(n)];out.push({name:sp?sp.name:n,feat:f.w40||f.name,fi:i,free:!!(sp&&sp.lvl>0)});});});return out;}
+ [...fs.fixed,...(fs.pick&&f.spell?[f.spell]:[])].forEach(n=>{const sp=SPELLS[N(n)];out.push({name:sp?sp.name:n,feat:f.w40||f.name,fi:i,free:!!(sp&&sp.lvl>0)});});});return out.concat(speciesSpellList(src));}
 function featRecord(pick,level){if(!pick)return null;if(pick.type==='asi')return {level,key:'asi',name:'Ability Score Improvement',w40:'Characteristic Advance',text:featLabel(pick)};const F=FEATS[pick.key];if(!F)return null;return {level,key:pick.key,name:F.name,w40:F.w40,text:F.text+(pick.abil?` (${pick.abil.toUpperCase()} +1)`:''),abil:pick.abil||null};}
 function spellbookSize(level){return 6+2*(Math.max(1,level)-1);}
 function spellLimits(cls,level,sub,opts){
