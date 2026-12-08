@@ -781,7 +781,7 @@ window.RTM_PLANS=/*PLANS*/[
   "title": "Session 4 — Salvage, Squigs and Sin",
   "date": "2026-12-08",
   "pdf": "session-4-salvage-squigs-and-sin.pdf",
-  "sub": "GM cheat sheet · Tue 8 Dec, 7–10 PM · Party: Antonio Sopranius (Bard 6, Whispers), Garrus Rook (Eldritch Knight 6), Quintavion (new) + Captain Talia + cousins Gaius, Silvian, Paulie (GM-run) · Prisoner: Dask · Ship: *Reckoner's Due*, first berth, crippled · 1 gp = 10 Thrones (₮)",
+  "sub": "GM cheat sheet · Tue 8 Dec, 7–10 PM · Party: Antonio Sopranius (Bard 6, Whispers), Garrus Rook (Eldritch Knight 6) + Captain Talia + cousins Gaius, Silvian, Paulie (GM-run) · Prisoner: Dask · Ship: *Reckoner's Due*, first berth, crippled · 1 gp = 10 Thrones (₮)",
   "goals": [
    "Morning in the first berth: Talia's news, Oskar's writ, start the Strand clock",
    "Free roam: shops, NPCs, random events (tick Strand's clock per stop)",
@@ -887,19 +887,6 @@ window.RTM_PLANS=/*PLANS*/[
      },
      {
       "p": "**Strand's race 0/4** (new, §1) · Ledgerer debt 0/8 · Footfall **Heat 0/6** · Maw collapses 0/12."
-     },
-     {
-      "h": "The new player: Quintavion"
-     },
-     {
-      "p": "Seiler's Saint-touched (Aasimar) void-born soldier. **His sheet says Fighter 1;** the others are 6. Level him to 6 before play if you want him to survive the Pit. Three ways in (pick one):"
-     },
-     {
-      "ol": [
-       "**The man in the cargo hold.** He's one of the two hired guns barricaded in the *Lament*'s hold (§2, room 5). Nix hired him for the job, then left him there. The party finds him with a lasgun, no food, and a faint glow he can't turn off. Best for a dramatic entrance.",
-       "**Ironjaw's man.** Ironjaw sends him along as her eyes on the salvage: \"He doesn't drink, doesn't steal, and he glows a bit. Don't ask.\" Easiest.",
-       "**\"Opponent TBA\".** He's on tonight's Pit poster (§3), booked to fight Snazz Paulz, and has just realised what that means. Funniest."
-      ]
      },
      {
       "gm": "**Rules from you (always on):** every enemy tonight is in the Bestiary (names in bold), and every fight has a ready-made map under **Map → Footfall locations**. No statblocks in this sheet on purpose."
@@ -1071,7 +1058,7 @@ window.RTM_PLANS=/*PLANS*/[
        [
         "5",
         "Cargo hold",
-        "The two live Rustcrows (or one, and Quintavion) behind a barricade of wine crates. They shoot at anything that moves. Persuasion DC 12 to talk them down. A crate of yacht wine (200₮)."
+        "The two live Rustcrows behind a barricade of wine crates. They shoot at anything that moves. Persuasion DC 12 to talk them down. A crate of yacht wine (200₮)."
        ],
        [
         "6",
@@ -1265,7 +1252,6 @@ window.RTM_PLANS=/*PLANS*/[
        "**\"I want da Inkwizitor.\"** Word of Antonio's Rosette has reached the Pit. Snazz calls him out on the feed: {{\"Oi, Inkwizitor! Ya fink ya scary? I've beaten a GRANDAD! Get in da ring an' let's see dat badge! CLIP DAT!\"}} Refusing is fine, but the station sees it (lose the Rosette's fear on the Spine for a day: no advantage on Deception with it).",
        "**The Battle of the Pauls.** Paulie has been watching Snazz's feed all week and hates him personally. {{\"There's only room on this station for one Paul.\"}} If the table lets Paulie fight, run him like a PC. The crowd adores it.",
        "**Sell Dask as \"Opponent TBA\".** Snazz's promoter offers **600₮** for him, \"or two thousand in exposure\". Dask goes in the ring still duct-taped. Snazz knocks him out in round 1 and calls it \"da KO of da year\". Halfway through, Dask starts singing the three notes into the vox-feed, live, to the whole station. Every Choir member on Footfall hears it. (Choir comes for the party within the week. Tick Heat +1 for the scene.)",
-       "**Quintavion is already on the poster.** (If you used that intro.) The Orks love that he glows. They call him \"Da Shiny Man\".",
        "**Grubnatz wants it fixed.** The bookie has a fortune on the main event going to round 3 exactly. He'll pay **2,000₮** to make sure it does (keep Jawsha's chin safe until round 3, then knock it), or **1,500₮** for their fighter to take a dive against Snazz in round 2.",
        "**Just bet** (see odds) and watch the carnage from ringside."
       ]
