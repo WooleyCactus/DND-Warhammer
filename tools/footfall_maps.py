@@ -110,7 +110,7 @@ MAPS = []
 TAGS = {
     'town': 'overview district street spine chase riot whole station',
     'grox': 'bar tavern inn pub drink rooms ma ketta home base vell sit-down rumours',
-    'pit': 'bar orks ork fight ring arena gitgrabba banner squig',
+    'pit': 'bar orks ork fight ring arena gitgrabba banner squig fight night snazz paulz furi jawsha grotflix boxing bout session 4',
     'den': 'bar dive gambling dice cards thugs bookie spine',
     'brass': 'guns gunsmith ammo weapons grenades brass uncle bazaar shop',
     'hacksaw': 'melee armour armor shields forge sister gristle shop',
@@ -121,7 +121,7 @@ TAGS = {
     'claw': 'docks dock berth ship ironjaw salvage press-gang crane hangar',
     'ledger': 'bank debt auditor venn ledgerers vault collection',
     'hush': 'lower decks dark sewer smugglers mutants choir cell cult sump',
-    'lament': 'yacht derelict ironjaw salvage nix rustcrows barge navigator ilsabet ashgrave drive warp reflections ship boarding saint ossian',
+    'lament': 'yacht derelict ironjaw salvage nix rustcrows barge navigator ilsabet ashgrave drive warp reflections ship boarding saint ossian tourists wreck tour pod session 4',
     'singing': 'singing room hush choir hollis sabine flooded reactor water faithful remade whisperers star map wall cult',
     'fangz': 'rusty fangz orks ork bunk hull lander gorbad banner gitgrabba squig gretchin boyz steal',
     'flophouse': 'flophouse row vosk rooftops snipers ambush night street',

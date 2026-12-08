@@ -392,3 +392,79 @@ look: A hunched human mutant scavenger with grey skin, oversized eyes, claw-like
 trait Light Sensitivity | While in Bright Light, the mutant has Disadvantage on attack rolls.
 act Multiattack | The mutant makes two Claws attacks. A creature hit by both in one turn takes {1d4 slashing} at the start of its next turn.
 atk Claws | M +3 | 5 ft | 1d6+1 slashing |
+
+@ff-snazz-paulz
+name: Snazz Paulz
+faction: footfall
+group: The Pit
+type: Medium humanoid (ork)
+cr: 3
+ac: 14 (spray-painted flak, very shiny)
+hp: 60 (8d8+24)
+speed: 30 ft.
+abil: 17 14 16 9 8 18
+skills: Athletics +5, Deception +6, Performance +6
+senses: darkvision 60 ft., passive Perception 9
+lang: Orkish, Low Gothic
+src: Campaign: Session 4 prep (the Pit's fight night)
+desc: The Pit's loudest undercard fighter: an Ork who films himself fighting, sells his own fungus-brew and has never lost.
+lore: Snazz Paulz is small for an Ork and loud for anything. A servo-skull with a vox-pict lens follows him everywhere, beaming his fights, his breakfasts and his feuds to every cogitator on Footfall. His record is perfect. His opponents so far: a retired tech-priest, a 112-year-old ex-champion in a hover-chair, a Gretchin wearing a blindfold, and a grox (result disputed). Every fight is sponsored by PRYME, his own fungus-brew, which tastes like a battery that's been crying.
+tactics: Talks more than he hits. Picks the weakest-looking opponent he can find and calls it a "super-fight". Stays near his cam-skull so it gets his good side. If he drops below half HP he starts negotiating for a rematch "for da fans". If he's losing badly, Grubnatz's Gretchin rig the fight (see Rigged).
+look: A lean, flashy Ork fighter with dyed red mohawk spikes, gold chains, spray-painted chrome flak with sponsor glyphs, boxing wraps over brass knuckles, a hovering servo-skull camera filming him, holding a glowing green can of fungus-brew.
+trait Content (1/Fight) | The first time Snazz Paulz would drop to 0 Hit Points while his servo-skull can see him, he drops to 1 Hit Point instead and shouts "CLIP DAT!"
+trait Rigged | Once per round, when an enemy in the ring hits Snazz Paulz, the GM can have a Gretchin in the crowd throw something: the attacker makes a DC 12 Dexterity save or the hit becomes a miss. Spotting the Gretchin: Perception DC 14.
+act Multiattack | Snazz Paulz makes two Brass Knuckle attacks.
+atk Brass Knuckles | M +5 | 5 ft | 1d8+3 bludgeoning |
+act Callout | One creature within 30 feet that can hear Snazz Paulz makes a DC 14 Wisdom save. On a failure it has the Frightened condition until the end of its next turn, mostly from embarrassment.
+bonus Sip o' PRYME (3/Fight) | Snazz Paulz regains {1d8+3} Hit Points and burps the sponsor's name.
+
+@ff-gutrot-furi
+name: Gutrot "Da Grot King" Furi
+faction: footfall
+group: The Pit
+type: Large humanoid (ork)
+cr: 5
+ac: 13 (mostly scar tissue)
+hp: 114 (12d10+48)
+speed: 25 ft.
+abil: 21 8 19 6 9 14
+saves: Str +8, Con +7
+skills: Athletics +8, Intimidation +5
+senses: darkvision 60 ft., passive Perception 9
+lang: Orkish
+src: Campaign: Session 4 prep (the Pit's fight night)
+desc: Half of the Pit's fight of the century: an ancient, enormous Ork champion who has been "about to fight" Big Ant Jawsha for twelve years.
+lore: Gutrot Furi was the Pit's champion back when the Pit was a hole someone fell into. He retired four times, un-retired five, and once lost a fight to a stair. He and Big Ant Jawsha have been shouting at each other about a title fight for twelve years. Tonight it finally happens, on the vox-feed, in front of everyone. The Mad Dok has replaced so many parts of him that some Orks argue it's technically a different Ork.
+tactics: Slow, huge and stubborn. Leans on opponents to tire them out. Talks constantly, mostly about himself in the third person. Never falls over on purpose; occasionally falls over by accident.
+look: A colossal, very old Ork prizefighter with a grey-green hide covered in scars and surgical staples, a gold tooth crown, a mismatched bionic eye, a faded championship belt made from a tank tread, a huge belly, bandaged fists.
+trait Held Together by Staples | When Furi takes a critical hit, something falls off (roll d4: 1 an ear, 2 a tooth, 3 a finger, 4 the bionic eye). The crowd goes wild. He doesn't notice.
+trait Too Old for Dis | At the start of each of Furi's turns after the third round, he makes a DC 10 Constitution save. On a failure he has the Poisoned condition until the end of his turn (he's tired).
+act Multiattack | Furi makes two Haymaker attacks.
+atk Haymaker | M +8 | 5 ft | 2d8+5 bludgeoning |
+act Big Lean | Furi leans his whole weight on one creature within 5 feet: DC 16 Strength save or it has the Prone condition and Furi gains 10 Temporary Hit Points.
+
+@ff-big-ant-jawsha
+name: "Big Ant" Jawsha
+faction: footfall
+group: The Pit
+type: Large humanoid (ork)
+cr: 5
+ac: 15 (carved-up flak)
+hp: 102 (12d10+36)
+speed: 30 ft.
+abil: 20 12 17 7 10 15
+saves: Str +8, Con +6
+skills: Athletics +8, Performance +5
+senses: darkvision 60 ft., passive Perception 10
+lang: Orkish, Low Gothic
+src: Campaign: Session 4 prep (the Pit's fight night)
+desc: The other half of the fight of the century: a sculpted, crowd-pleasing old champion with a glass jaw everyone pretends not to know about.
+lore: Big Ant Jawsha has the best body on Footfall and a chin made of wet paper. He's been knocked out by an Ork boy, a cargo crane and, once, a light breeze. He always gets up and gives a very gracious speech. He and Gutrot Furi have spent twelve years promising this fight. Both of them are paid more for the promising than they ever will be for the fight.
+tactics: Starts fast and beautiful. Throws big combinations in the first two rounds, then gets nervous. Fights clean. Shakes hands after, win or lose.
+look: A tall, heavily muscled Ork prizefighter with a sculpted physique, a neatly shaved head with a single topknot, a bandaged chin, a long robe with a stitched title belt, very white tusks, serious expression.
+trait Glass Jaw | A critical hit against Jawsha forces a DC 15 Constitution save; on a failure he has the Unconscious condition for 1 minute or until he takes damage (he gets up after; he always gets up).
+trait Gracious in Defeat | When Jawsha is reduced to 0 Hit Points he isn't killed. He sits up, asks for a vox-horn, and thanks the fans.
+act Multiattack | Jawsha makes three Jab attacks, or two Hook attacks.
+atk Jab | M +8 | 5 ft | 1d8+5 bludgeoning |
+atk Hook | M +8 | 5 ft | 2d8+5 bludgeoning | On a hit, the target has Disadvantage on its next attack roll.
+react Clinch | When a creature hits Jawsha with a melee attack, he grabs it: it has the Grappled condition (escape DC 15) and Jawsha takes half damage from that attack.
