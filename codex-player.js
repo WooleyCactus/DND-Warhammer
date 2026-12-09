@@ -86,7 +86,7 @@
  function wSpecs(x){const P=x.props||[];const W=(x.base&&WEAPONS[x.base])||{};const rows=[];const r=String(x.range||'');
   if(x.dice)rows.push(['Damage',`${x.dice} ${String(x.dt||'').toLowerCase()}`.trim()+(P.includes('Versatile')?' (one size up two-handed)':'')]);
   if(!r){const m=P.includes('Reach')?'Melee, reach 10 ft':'Melee, reach 5 ft';rows.push(['Range',P.includes('Thrown')?m+'; thrown 20 ft (long 60 ft)':m]);}
-  else{const [a,b]=r.split('/');rows.push(['Range',P.includes('Flame')?`${a}-ft cone (no attack roll)`:b?`${a} ft (long ${b} ft, disadvantage)`:`${a} ft`]);}
+  else{const [a,b]=r.split('/');rows.push(['Range',P.includes('Flame')||P.includes('Spray')?`${a}-ft cone (no attack roll)`:b?`${a} ft (long ${b} ft, disadvantage)`:`${a} ft`]);}
   if(x.clip)rows.push(['Clip',`${x.clip} shot${x.clip>1?'s':''}, reload is an action`]);
   const two=W.cls==='heavy'||P.includes('Two-handed');rows.push(['Type',`${WCLS[W.cls]||'Weapon'} · ${two?'two hands, 2 bond slots':'one hand, 1 bond slot'}`]);
   return dl(rows);}

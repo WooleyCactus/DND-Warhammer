@@ -59,6 +59,11 @@ U = {
  'Hot-shot cells':      {'dmg':'+2', 'eff':'Clip size halved'},
  'Monomolecular edge':  {'dmg':'+1'},
 }
+import sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from armoury_more_items import USE2  # gear expansion grenades (2026-12-09)
+for _k in USE2: assert _k not in U, _k
+U.update(USE2)
 N = lambda s: re.sub(r'[^a-z0-9]', '', s.lower())
 BLOCK = ('/* USE40K-START */\nconst ITEM_USE=' + json.dumps({N(k): v for k, v in U.items()}, ensure_ascii=False, separators=(',', ':')) +
  ';\nfunction useOf(it){return it?(it.use||ITEM_USE[N(it.name)]||null):null;}\n'
