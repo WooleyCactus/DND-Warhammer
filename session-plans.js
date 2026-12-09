@@ -1265,9 +1265,9 @@ window.RTM_PLANS=/*PLANS*/[
      },
      {
       "ul": [
-       "No guns. No blades. Fists, knuckles, \"friendly\" weapons only. (Ladder fights 6–10: anything goes except guns.)",
-       "No \"weird stuff\" (spells) where the crowd can see: the Gretchin ref spots it on Perception DC 12 (Subtle spells can't be spotted). Spotted = disqualified, the crowd throws squigs.",
-       "Win at 0 HP (knocked out, not killed), by ring-out, or when they yell \"ENUFF\"."
+       "**ANYTHING GOES.** Guns, blades, grenades, spells, stims, \"weird stuff\": all legal in every Pit fight, main card and all ten ladder fights. \"If ya brought it, ya can use it.\" The crowd loves a flamer.",
+       "No disqualifications. The Gretchin ref only counts KOs and hides behind the turnbuckle.",
+       "Win at 0 HP, by ring-out, or when they yell \"ENUFF\". Grot medics drag anyone at 0 HP out and stabilise them, so it's usually a KO, not a funeral. The only foul: shooting someone after they yelled \"ENUFF\"."
       ]
      }
     ]
