@@ -1076,11 +1076,11 @@ const WEAPONS={
  heavycrossbow:{to:'Boltgun',dice:'2d6',type:'piercing',range:'120/360',clip:10,props:['Two-handed','Explosive','Burst']},
  shortbow:{to:'Autogun',dice:'1d8',type:'piercing',range:'100/300',clip:20,props:['Two-handed','Burst']},
  longbow:{to:'Hellgun',dice:'1d10',type:'radiant',range:'120/360',clip:20,props:['Two-handed','Burst']},
- blowgun:{to:'Needle pistol',dice:'1d4',type:'piercing + poison',range:'60/180',clip:6,props:['Light','Silent']},
+ blowgun:{to:'Needle pistol',dice:'1d4',type:'piercing',range:'60/180',clip:6,props:['Light','Silent','Toxic']},
  sling:{to:'Stub pistol',dice:'1d6',type:'piercing',range:'50/150',clip:6,props:['Light']},
  dart:{to:'Throwing knife',dice:'1d4',type:'piercing',range:'20/60',props:['Finesse','Thrown']},
  javelin:{to:'Throwing spear',dice:'1d6',type:'piercing',range:'30/120',props:['Thrown']},
- net:{to:'Grav-net',range:'5/15',props:['Special']},
+ net:{to:'Grav-net',range:'5/15',props:['Net']},
  longsword:{to:'Chainsword',props:['Versatile','Chain (crit +1d6)']},
  greatsword:{to:'Eviscerator',props:['Heavy','Two-handed','Chain (crit +1d6)']},
  greataxe:{to:'Heavy chain-axe',props:['Heavy','Two-handed','Chain (crit +1d6)']},
@@ -1099,7 +1099,7 @@ const WEAPONS={
  glaive:{to:'Power glaive',props:['Heavy','Reach','Two-handed','Power']},
  halberd:{to:'Power halberd',props:['Heavy','Reach','Two-handed','Power']},
  pike:{to:'Power pike',props:['Heavy','Reach','Two-handed']},
- lance:{to:'Power lance',props:['Reach','Special']},
+ lance:{to:'Power lance',props:['Reach','Lance']},
  trident:{to:'Trident',props:['Thrown','Versatile']},
  whip:{to:'Neural whip',props:['Finesse','Reach']},
  quarterstaff:{to:'Force stave',props:['Versatile']},
@@ -1122,7 +1122,9 @@ const PROP_TEXT={
  'Power':'Ignores resistance to slashing/bludgeoning/piercing from mundane armour.',
  'Shock':'On a hit, the target can\'t take reactions until its next turn.',
  'Clip':'Shots before reloading; reload is an action (bonus action with Crossbow Expert).',
- 'Jam':'Non-Reliable guns jam on a natural 1; clear with an action.'
+ 'Jam':'Non-Reliable guns jam on a natural 1; clear with an action.',
+ 'Lance':'Disadvantage on attacks against a target within 5 ft of you. Needs two hands unless you are mounted.',
+ 'Net':'A Large or smaller creature you hit is restrained until freed: an action and a DC 10 Str check, or 5 slashing damage to the net (AC 10). One throw per action, however many attacks you have.'
 };
 const ARMOR=[
  ['studdedleather','Studded leather','Mesh armour','12 + Dex'],['halfplate','Half plate','Storm-trooper carapace','15 + Dex (max 2)'],
