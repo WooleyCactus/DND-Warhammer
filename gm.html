@@ -603,6 +603,17 @@ async function setNpcAway(n,away){if(away)n.away=true;else delete n.away;dirty()
  const r=npcChar(n);
  if(r)await setCharAway(r.id,away);else toast(away?`${n.name||'They'} stays on the ship.`:`${n.name||'They'} is back with the party.`,true);
  if(away)await dropTok(npcToken(n));render();}
+/* A companion's sheet (player "GM (NPC)") can be handed to a player for a fight: character data.ctrl = that player's character id.
+   On the battle map that player can then move the token and click it for the companion's weapons, powers, features and skills. */
+const isCompChar=r=>!!r&&!(r.data||{}).gmTest&&/\bgm\b|npc/i.test(String(((r.data||{}).src||{}).player||''));
+const pcRows=()=>G.allChars.filter(r=>!isCompChar(r)&&!(r.data||{}).gmTest);
+const ctrlOf=r=>{const c=isCompChar(r)&&(r.data||{}).ctrl;return c&&pcRows().some(x=>x.id===c)?c:'';};
+function ctrlRow(r){if(!isCompChar(r))return'';const cur=ctrlOf(r);
+ const taken=id=>G.allChars.filter(x=>x.id!==r.id&&ctrlOf(x)===id).map(x=>charInfo(x).name.split(/\s+/)[0]);
+ return`<div class="row" style="align-items:center;flex-wrap:wrap"><b style="font:700 12px var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--gold)">Run in combat by</b>
+  <select data-ctrl="${esc(r.id)}" style="flex:1;min-width:160px"><option value="">You (GM)</option>${pcRows().map(x=>{const c=charInfo(x);const tk=taken(x.id);
+   return`<option value="${esc(x.id)}" ${cur===x.id?'selected':''}>${esc(c.name)}${c.player?` (${esc(c.player)})`:''}${isAway(x)?' · on ship':''}${tk.length?` · already runs ${esc(tk.join(', '))}`:''}</option>`;}).join('')}</select></div>
+  <p class="muted" style="margin:0;font-size:13px">${cur?`${esc(charName(cur))}'s player can move this token and click it on the map for weapons, powers, features and skills. Their rolls show in this drawer.`:'Hand this companion to a player for a fight: they move the token and roll its attacks and powers from the map.'}${cur&&isAway(r)?' They are on the ship right now, so there is no token until you bring them back.':''}</p>`;}
 function npcToken(n){return Object.values(mapToks()).find(t=>t.npcRef===n.id)||null;}
 // One card for anything with HP that the GM runs: quick damage/heal, conditions, initiative.
 const tokType=t=>t&&t.type&&t.type!==(t.name||'').replace(/\s*\d+$/,'')?t.type:'';
@@ -669,12 +680,12 @@ function foldGroup(k,title,list,empty){const here=list.filter(x=>!x.away),ship=l
 function vParty(){
  const pcList=[...G.chars].map(r=>{const c=charInfo(r);const t=tokenFor(c.id);const cur=t&&curTurn()===t.id;const away=isAway(r);
   return{away,chip:foldChip('dpc',c.id,c.name,RTM_PORTRAITS.url({id:c.id,name:c.name}),c.hp,c.max,cur),html:`<div class="pc" data-act="dpc" data-id="${esc(c.id)}" style="${cur?'border-color:var(--gold);background:#2a2216;':''}${away?'opacity:.55;':''}"><div class="top">${avatar(RTM_PORTRAITS.url({id:c.id,name:c.name}))}<b>${esc(c.name)}${c.title?`<span class="ntitle">${esc(c.title)}</span>`:''}</b>${away?'<span class="tag" title="Out of the party for combat">On ship</span>':''}${((r.data||{}).state||{}).insp?'<span title="Has Heroic Inspiration" style="color:var(--gold-hi)">★</span>':''}${(r.data||{}).gmTest?'<span class="tag">test</span>':''}${cur?'<span class="tag main">Turn</span>':''}${G.claims.includes(c.id)?'<span title="Player PIN set">🔒</span>':'<span class="tag" title="No player PIN yet">unclaimed</span>'}</div>
-   <div class="muted sub2"><span>${esc(c.player?c.player+' · ':'')}${esc(c.cls)}</span>${awayBtn('away',c.id,away)}</div>
+   <div class="muted sub2"><span>${ctrlOf(r)?`<b style="color:var(--gold)">Run by ${esc(charName(ctrlOf(r)).split(/\s+/)[0])}</b> · `:esc(c.player?c.player+' · ':'')}${esc(c.cls)}</span>${awayBtn('away',c.id,away)}</div>
    ${hpBar(c.hp,c.max)}
    <div class="stats"><span>HP <b>${c.hp}/${c.max}${c.temp?' +'+c.temp:''}</b></span><span>AC <b>${esc(c.ac==null?'–':c.ac)}</b></span><span>PP <b>${c.pp}</b></span>${t&&t.init!=null&&t.init!==''?`<span>Init <b>${esc(t.init)}</b></span>`:''}${c.corruption?`<span>Corr <b style="${c.corruption>=25?'color:#ff8487':''}">${c.corruption}</b></span>`:''}${c.insanity?`<span>Ins <b>${c.insanity}</b></span>`:''}${c.thrones!=null?`<span>₮ <b style="${c.thrones<0?'color:#ff8487':''}">${c.thrones.toLocaleString()}</b></span>`:''}</div>
    ${(()=>{const cs=[...new Set([...pcConds(r),...((t&&t.cond)||[])])];return cs.length?`<div class="row">${cs.map(x=>`<span class="tag bad">${esc(x)}</span>`).join('')}</div>`:'';})()}
    ${G.data.pcNotes[c.id]?`<div class="muted" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">📝 ${esc(G.data.pcNotes[c.id])}</div>`:''}</div>`};});
- const compList=G.data.npcs.filter(n=>n.companion).map(n=>{const t=npcToken(n);const st=t||n;const o={act:t?'dtok':'dnpc',id:t?t.id:n.id,name:n.name||'Unnamed',sub:[n.role,n.faction].filter(Boolean).join(' · '),kind:t?'t':'n',onMap:!!t,away:npcAway(n),npcId:n.id,pic:RTM_PORTRAITS.url({id:n.id,name:n.name})};
+ const compList=G.data.npcs.filter(n=>n.companion).map(n=>{const t=npcToken(n);const st=t||n;const rb=ctrlOf(npcChar(n));const o={act:t?'dtok':'dnpc',id:t?t.id:n.id,name:n.name||'Unnamed',sub:[n.role,n.faction,rb?'run by '+charName(rb).split(/\s+/)[0]:''].filter(Boolean).join(' · '),kind:t?'t':'n',onMap:!!t,away:npcAway(n),npcId:n.id,pic:RTM_PORTRAITS.url({id:n.id,name:n.name})};
   return{away:o.away,chip:foldChip(o.act,o.id,o.name,o.pic,st.hp,st.maxHp,t&&curTurn()===t.id),html:combatCard(st,o)};});
  const I=G.map&&G.map.meta&&G.map.meta.init;const order=I&&I.on?I.order||[]:[];
  const foes=Object.values(mapToks()).filter(t=>t.kind!=='pc'&&!(t.npcRef&&(G.data.npcs.find(n=>n.id===t.npcRef)||{}).companion))
@@ -944,6 +955,7 @@ function vDrawer(){const d=G.drawer;
    <label title="The players' Codex groups People met by this. Leave empty to use the first part of Last seen.">Place (players' Codex group)<input data-k="npcs.${i}.place" value="${esc(n.place||'')}" placeholder="${esc(npcPlace(Object.assign({},n,{place:''}))||'e.g. Footfall')}" list="placeList"></label></div>
    <datalist id="placeList">${npcPlaces().map(p=>`<option value="${esc(p)}">`).join('')}</datalist>
    <label class="ck"><input type="checkbox" data-ck="npcs.${i}.companion" ${n.companion?'checked':''}> Travels with the party (shows under Companions)</label>
+   ${n.companion?ctrlRow(npcChar(n)):''}
    <label class="ck" title="Players see this NPC in the Codex tab of their sheets: picture, name, role, faction, look and 'What the players know'. Never the secret or the roleplay sheet."><input type="checkbox" data-ck="npcs.${i}.met" ${n.met?'checked':''}> The party has met them (shows in the players' Codex)</label>
    <div class="grid"><label>HP<input type="number" data-n="hp" data-i="${i}" value="${esc(n.hp??'')}"></label><label>Max HP<input type="number" data-n="maxHp" data-i="${i}" value="${esc(n.maxHp??'')}"></label>
     <label>AC<input type="number" data-n="ac" data-i="${i}" value="${esc(n.ac??'')}"></label><label>Speed (ft)<input type="number" step="5" data-n="speed" data-i="${i}" value="${esc(n.speed??30)}"></label></div>
@@ -1100,6 +1112,7 @@ function vRolls(r){const L=((r.data&&r.data.state)||{}).rollLog||[];
 function vPc(id){const r=G.chars.find(x=>x.id===id);if(!r){G.drawer=null;return'';}const c=charInfo(r);const st=(r.data&&r.data.state)||{};const cs=pcConds(r);const pu=RTM_PORTRAITS.url({id:c.id,name:c.name});
  return`${pu?`<img src="${esc(pu)}" alt="" style="float:right;width:84px;height:84px;border-radius:8px;object-fit:cover;object-position:50% 25%;border:1px solid var(--line);margin:0 0 6px 8px">`:''}<div class="muted" style="margin-top:-4px">${esc(c.player?c.player+' · ':'')}${esc(c.cls)}</div>
   <div class="row" style="align-items:center">${isAway(r)?'<span class="tag">On the ship · not in combat</span>':'<span class="tag ok">In the party</span>'}<span class="sp" style="flex:1"></span>${awayBtn('away',c.id,isAway(r))}</div>
+  ${ctrlRow(r)}
   <div class="ghp">${hpBar(c.hp,c.max)}<div class="row"><span class="ghpn mono">${c.hp}<small>/${c.max}</small>${c.temp?` <span style="color:#8fc7e8">+${c.temp} temp</span>`:''}</span><span class="sp" style="flex:1"></span>
    <span class="stats"><span>AC <b>${esc(c.ac==null?'–':c.ac)}</b></span><span>Speed <b>${c.speed}</b></span><span>PP <b>${c.pp}</b></span></span>
    <button class="ginsp${st.insp?' on':''}" data-act="pcinsp" data-id="${esc(id)}" title="${st.insp?'Take away':'Give'} Heroic Inspiration">${st.insp?'★ Inspired':'☆ Inspiration'}</button></div></div>
@@ -1602,6 +1615,8 @@ root.addEventListener('change',e=>{const el=e.target;if(el.closest('#lock'))retu
  if(el.dataset.n!=null&&el.dataset.i!=null){const n=G.data.npcs[+el.dataset.i];if(!n)return;n[el.dataset.n]=el.value===''?null:+el.value;dirty();const t=npcToken(n);
   if(t&&['hp','maxHp','ac','speed'].includes(el.dataset.n))tokPut(Object.assign({},t,{[el.dataset.n]:n[el.dataset.n]}));render();return;}
  if(el.id==='pF')G.pollDraft.free=el.checked;
+ if(el.dataset.ctrl){const id=el.dataset.ctrl,v=el.value;el.blur();const nm=charName(id).split(/\s+/)[0];
+  pcWrite(id,d=>{if(v)d.ctrl=v;else delete d.ctrl;},v?`${nm} is now run by ${charName(v).split(/\s+/)[0]}'s player.`:`${nm} is back under your control.`);return;}
  if(el.id==='pcSneaky')G.sneaky=el.checked;
  if(el.id==='vStyle')G.voxDraft.style=el.value;
  if((el.id==='gTheme'||el.id==='gSize')&&G.gen){G.gen.theme=$('#gTheme').value;G.gen.size=$('#gSize').value;}

@@ -215,6 +215,13 @@ body:not(.player) #rtm-voxfab{--rtm-fab-lift:50px}
 .pm .hpb i{position:absolute;inset:0 auto 0 0}
 .pm .st{display:flex;gap:10px;font-size:12px;color:var(--muted)}.pm .st b{color:var(--ink);font-weight:700}
 .pm .cn{display:flex;flex-wrap:wrap;gap:3px}.pm .cn span{font-size:11px;padding:0 6px;border:1px solid var(--blood-dk);color:#f0b8b8;background:#2b1214}
+/* a companion the GM gave you to run, and who runs the others */
+.pm.ctl{border-color:var(--gold-dk);box-shadow:inset 3px 0 0 #8a6a2a}
+.pm .run{display:flex;align-items:center;gap:6px;font:600 11px var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--gold)}
+.pm .run em{font-style:normal;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pm .run button{font:700 11px var(--f-display);letter-spacing:.1em;text-transform:uppercase;padding:2px 8px;background:#2a2216;border:1px solid var(--gold-dk);color:var(--gold-hi);cursor:pointer}
+.pm .run button:hover{border-color:var(--gold)}
+.pm .run.oth{color:var(--muted)}
 #party .empty{color:var(--muted);font-size:13px;margin:0 2px}
 @media (min-width:540px){body.embed main{grid-template-columns:1fr 290px;grid-template-rows:minmax(0,1fr)}
  body.embed aside{max-height:none;border-top:0;border-left:1px solid var(--gold-dk)}
@@ -339,7 +346,7 @@ async function loadChars(){
   (rows||[]).forEach(r=>{const d=r.data||{},src=d.src||{},st=d.state||{};const max=+src.maxHp||0;
    if(d.gmTest){test.add(r.id);if(!S.pin)return;}
    out[r.id]={id:r.id,name:src.name||'Unnamed',maxHp:max,hp:st.hp==null?max:+st.hp,ac:src.ac,speed:+src.speed||30,test:!!d.gmTest,away:!!d.away,npc:/\bgm\b|npc/i.test(String(src.player||'')),lvl:(src.classes||[]).reduce((a,c)=>a+(+c.level||1),0),cls:String(((src.classes||[]).slice().sort((a,b)=>(+b.level||1)-(+a.level||1))[0]||{}).cls||'').toLowerCase(),corr:+st.corruption||0,ins:+st.insanity||0,titles:Array.isArray(st.titles)?st.titles.filter(x=>typeof x==='string'&&x):[],
-    title:src.title||'',clsTxt:(src.classes||[]).map(c=>[c.cls,c.level].filter(Boolean).join(' ')).join(' / '),temp:+st.temp||0,cond:Array.isArray(st.cond)?st.cond.filter(x=>typeof x==='string'&&x):[]};});
+    title:src.title||'',clsTxt:(src.classes||[]).map(c=>[c.cls,c.level].filter(Boolean).join(' ')).join(' / '),temp:+st.temp||0,ctrl:typeof d.ctrl==='string'?d.ctrl:'',cond:Array.isArray(st.cond)?st.cond.filter(x=>typeof x==='string'&&x):[]};});
   S.chars=out;S.testIds=test;
   if(S.wantRole){const w=S.wantRole;S.wantRole=null;const c=out[w];
    if(c&&w!==S.role&&(lsGet('rtm.key.'+S.code+'.'+w)||c.test&&S.pin)){S.role=w;lsSet('rtm.map.role.'+S.code,w);S.gm=false;if(S.tab==='gm')S.tab='token';loadMap();}}renderRole();ensureMyToken();ensurePartyTokens();changed();
@@ -392,8 +399,12 @@ const hostPanel=()=>EMBED&&S.gm;
 function tellHost(id){if(!hostPanel())return;try{window.parent.postMessage({rtm:'pick',id:id||null},location.origin);}catch(e){}}
 window.addEventListener('message',e=>{if(e.source!==window.parent||e.origin!==location.origin)return;const d=e.data||{};
  if(d.rtm==='sel'){const id=d.id&&S.tokens[d.id]?d.id:null;if(S.sel===id)return;S.sel=id;S.cardOn=false;if(id&&d.center)centerOn(S.tokens[id]);changed();}});
-const canMove=t=>S.gm||!!t.free||(t.kind==='pc'&&!!S.role&&t.charId===S.role);
-const canEdit=t=>S.gm||(t.kind==='pc'&&!!S.role&&t.charId===S.role);
+// A companion the GM handed to a player (character data.ctrl = the player's character id, set in the Command Center's party drawer).
+const runBy=t=>{const c=t&&t.kind==='pc'&&t.charId&&S.chars[t.charId];return c&&c.npc&&c.ctrl&&S.chars[c.ctrl]?c.ctrl:'';};
+// Your own token, or a companion you've been given to run.
+const mine=t=>!!t&&t.kind==='pc'&&!!S.role&&S.role!=='gm'&&(t.charId===S.role||runBy(t)===S.role);
+const canMove=t=>S.gm||!!t.free||mine(t);
+const canEdit=t=>S.gm||mine(t);
 // Would players see this token right now? (hidden tokens, and enemies while the map is veiled, stay private)
 const shown=t=>!t.hidden&&(t.kind==='pc'||!S.meta||S.meta.live!==false);
 /*ROOMS-START*/
@@ -641,7 +652,7 @@ function addPing(x,y,c){S.pings.push({x,y,c,t:performance.now()});draw();}
 const ACT={id:null,aim:null,seen:{},hover:null,sent:0};
 const actFrame=()=>$('#actf');
 function actChar(t){if(!t||t.kind!=='pc'||!t.charId)return null;const c=S.chars[t.charId];
- if(!S.gm)return S.role&&t.charId===S.role?t.charId:null;return c&&(c.npc||c.test)?t.charId:null;}
+ if(!S.gm)return mine(t)?t.charId:null;return c&&(c.npc||c.test)?t.charId:null;}
 function openAct(id){const box=$('#act');if(!box)return;const f=actFrame();
  if(ACT.id!==id){aimOff(true);ACT.id=id;f.src='index.html?panel='+encodeURIComponent(id);}
  box.hidden=false;document.body.classList.add('acton');actLayout();}
@@ -875,15 +886,17 @@ function renderFoe(){const el=$('#foe');const t=isPlayerView()&&S.foe&&S.tokens[
  RTM_KNOW.show(el,{typeId:t.typeId||'',name:st.name,type:st.type||t.type||'',pic:faceUrl(t),color:t.color});}
 $('#foe').addEventListener('click',e=>{if(e.target.closest('[data-kwx]')){S.foe=null;renderFoe();}});
 // Who is actively in the party right now: characters not left on the ship (the test character only for its own player) and companions on the map.
+function runInfo(c){const r=c.npc&&c.ctrl&&S.chars[c.ctrl]?c.ctrl:'';return r?(r===S.role?{ctl:true}:{runBy:S.chars[r].name.split(/\s+/)[0]}):{};}
 function renderParty(){const el=$('#party');if(!isPlayerView()){if(el._h){el._h='';el.innerHTML='';}return;}
  const I=S.meta&&S.meta.init;const cur=I&&I.on?curTurnId():null;
  const hpRow=(hp,max,temp)=>{if(!max)return'';const f=Math.max(0,Math.min(1,hp/max));return`<div class="hpb"><i style="width:${f*100}%;background:${f>.5?'var(--ok)':f>.25?'var(--warn)':'var(--blood)'}"></i></div>`;};
- const card=o=>`<div class="pm${o.cur?' cur':''}${o.me?' me':''}${o.down?' down':''}" data-pick="${esc(o.tok||'')}" title="${o.tok?'Find on the map':'Not on the map'}">
+ const card=o=>`<div class="pm${o.cur?' cur':''}${o.me?' me':''}${o.ctl?' ctl':''}${o.down?' down':''}" data-pick="${esc(o.tok||'')}" title="${o.tok?'Find on the map':'Not on the map'}">
   <div class="top"><span class="av" style="${o.pic?`background-image:url('${esc(o.pic)}')`:''}">${o.pic?'':esc((o.name||'?').charAt(0))}</span><div class="id"><b>${esc(o.name)}</b>${o.title?`<small>${esc(o.title)}</small>`:''}${o.sub?`<span>${esc(o.sub)}</span>`:''}</div></div>
   ${hpRow(o.hp,o.max)}${o.max||o.ac!=null?`<div class="st">${o.max?`<span>HP <b>${esc(o.hp)}/${esc(o.max)}${o.temp?' +'+esc(o.temp):''}</b></span>`:''}${o.ac!=null&&o.ac!==''?`<span>AC <b>${esc(o.ac)}</b></span>`:''}</div>`:''}
+  ${o.ctl?`<div class="run"><em>Yours to command</em>${o.tok?`<button data-actc="${esc(o.tok)}" title="Weapons, powers, features and skills">Actions</button>`:''}</div>`:o.runBy?`<div class="run oth"><em>Run by ${esc(o.runBy)}</em></div>`:''}
   ${o.cond&&o.cond.length?`<div class="cn">${o.cond.map(c=>`<span>${esc(c)}</span>`).join('')}</div>`:''}</div>`;
- const pcs=Object.values(S.chars).filter(c=>!c.away&&(!c.test||c.id===S.role)).sort((a,b)=>(b.id===S.role)-(a.id===S.role)||a.name.localeCompare(b.name)).map(c=>{const t=S.tokens['pc-'+c.id];
-  return card({name:c.name,title:c.title,sub:c.clsTxt,pic:RTM_PORTRAITS.url({id:c.id,name:c.name}),hp:c.hp,max:c.maxHp,temp:c.temp,ac:c.ac,cond:[...new Set([...(c.cond||[]),...((t&&t.cond)||[])])],tok:t&&t.id,cur:t&&t.id===cur,me:c.id===S.role,down:c.maxHp>0&&c.hp<=0});});
+ const pcs=Object.values(S.chars).filter(c=>!c.away&&(!c.test||c.id===S.role)).sort((a,b)=>(b.id===S.role)-(a.id===S.role)||(!!runInfo(b).ctl)-(!!runInfo(a).ctl)||a.name.localeCompare(b.name)).map(c=>{const t=S.tokens['pc-'+c.id];
+  return card({name:c.name,title:c.title,sub:c.clsTxt,pic:RTM_PORTRAITS.url({id:c.id,name:c.name}),hp:c.hp,max:c.maxHp,temp:c.temp,ac:c.ac,cond:[...new Set([...(c.cond||[]),...((t&&t.cond)||[])])],tok:t&&t.id,cur:t&&t.id===cur,me:c.id===S.role,down:c.maxHp>0&&c.hp<=0,...runInfo(c)});});
  const comps=Object.values(S.tokens).filter(t=>t.kind!=='pc'&&t.free&&shown(t)).sort((a,b)=>String(a.name).localeCompare(String(b.name))).map(t=>
   card({name:t.name||'Ally',sub:t.type||'',pic:faceUrl(t),hp:+t.hp||0,max:+t.maxHp||0,ac:t.ac,cond:t.cond||[],tok:t.id,cur:t.id===cur,down:+t.maxHp>0&&+t.hp<=0}));
  const html=`<h2>Party<span class="n">${pcs.length}</span></h2>${pcs.join('')||'<p class="empty">No one in the party yet.</p>'}${comps.length?`<h2 style="margin-top:6px">With you<span class="n">${comps.length}</span></h2>${comps.join('')}`:''}`;
@@ -1039,6 +1052,7 @@ function tokenPanel(){
  if(gm)h+=`<label class="ck"><input type="checkbox" data-flag="hidden" ${t.hidden?'checked':''}> Hidden from players</label>
   ${pc?'':`<label class="ck"><input type="checkbox" data-flag="free" ${t.free?'checked':''}> Players can move it (familiar, drone, ally)</label>`}
   <div class="row">${pc?'':'<button data-act="dup">Duplicate</button>'}<button class="bad" data-act="del">Remove from map</button></div>`;
+ const rb=runBy(t);if(rb)h+=`<p class="muted" style="margin:0">${rb===S.role?'You\'re running this companion. Click the token for its weapons, powers and skills.':`Run by ${esc(S.chars[rb].name)} this fight.`}</p>`;
  if(!canMove(t))h+=`<p class="muted" style="margin:0">${pc?'Only this character\'s player and the GM can move it.':'Only the GM can move this.'}</p>`;
  return h;
 }
@@ -1109,6 +1123,7 @@ function viewCenterCell(){const r=$('#stage').getBoundingClientRect();return cel
 function onPanelClick(e){
  if(e.target.matches('input,select,label'))return;
  const b=e.target.closest('button,[data-pick]');if(!b)return;
+ if(b.dataset.actc){const t=S.tokens[b.dataset.actc];const ai=actChar(t);if(ai){S.sel=t.id;centerOn(t);openAct(ai);changed();}return;}
  if(b.dataset.tab){S.tab=b.dataset.tab;S.min=false;renderPanel(true);return;}
  if(b.dataset.pick){const id=b.dataset.pick,fromStrip=e.currentTarget.id==='order';
   if(fromStrip&&hostPanel())S.cardOn=false;else if(fromStrip&&S.gm)S.cardOn=!(S.sel===id&&S.cardOn);else if(!S.gm&&isFoe(S.tokens[id])){openFoe(S.tokens[id]);S.sel=id;changed();return;}

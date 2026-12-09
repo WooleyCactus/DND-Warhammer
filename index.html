@@ -827,6 +827,8 @@ html.panel .dice{left:8px;right:8px;max-width:none}
 .pn-h img{width:44px;height:44px;border-radius:50%;object-fit:cover;object-position:50% 20%;border:1px solid var(--gold-dk);box-shadow:0 0 0 2px #000}
 .pn-id{flex:1;min-width:0}.pn-id b{display:block;font:700 16px var(--f-caps);color:var(--gold-hi);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pn-id small{color:var(--muted);font-size:12.5px}
 html.panel .sh-tabs{top:63px}
+html.panel .sh-tabs{flex-wrap:wrap;padding:0 6px}html.panel .sh-tab{padding:10px 8px 8px;font-size:12px;letter-spacing:.09em}
+.pn-id small a{color:var(--gold);text-decoration:none;border-bottom:1px solid var(--gold-dk)}.pn-id small a:hover{color:var(--gold-hi)}
 .aim-b{border-color:var(--blood-dk,#5E0F12)!important;color:#f0c9a0}
 .aim-b:hover{border-color:var(--blood,#B3262A)!important}
 .aimbar{margin:8px 10px 0;padding:9px 10px 10px;border:1px solid var(--blood,#B3262A);border-left-width:3px;background:linear-gradient(180deg,#2b1214,#1a0d0e);box-shadow:inset 0 0 18px rgba(0,0,0,.6)}
@@ -5002,13 +5004,14 @@ function aimRoll(ch,which){const a=S.aim;const r=a&&a[which];if(!r)return;openHo
  if(n)h.sub=(h.sub?h.sub+' · ':'')+'→ '+n;
  if(r[0]==='atk'&&(a.targets||[]).some(x=>x.far)){const d=h.addons.find(x=>x.k==='dis');if(d){d.on=true;d.why=(d.why?d.why+', ':'')+'Long range';}}
  drawHow();}
-function vPanel(ch){const d=derive(ch);const T=[['loadout','Loadout']];if(canSpell(d))T.push(['spells','Spells']);
+// Tabs: Loadout and Spells to fight with, plus Powers & features, Stims and Skills so a companion the GM hands a player can be run in full from the map.
+function vPanel(ch){const d=derive(ch);const T=[['loadout','Loadout']];if(canSpell(d))T.push(['spells','Spells']);T.push(['powers','Features'],['stims','Stims'],['skills','Skills']);
  let tab=S.shTab;if(!T.some(x=>x[0]===tab))tab=!d.weapons.length&&canSpell(d)?'spells':'loadout';S.shTab=tab;
  const u=RTM_PORTRAITS.url({id:ch.id,name:ch.src.name});
- return `<div class="pn-h">${u?`<img src="${esc(u)}" alt="">`:''}<div class="pn-id"><b>${esc(ch.src.name)}</b><small>HP ${hpOf(ch,d)}/${d.maxHp} · AC ${d.ac} · Speed ${speedOf(ch,d).v} ft</small></div><button class="step" data-act="pnclose" aria-label="Close" title="Close">×</button></div>
+ return `<div class="pn-h">${u?`<img src="${esc(u)}" alt="">`:''}<div class="pn-id"><b>${esc(ch.src.name)}</b><small>HP ${hpOf(ch,d)}/${d.maxHp} · AC ${d.ac} · Speed ${speedOf(ch,d).v} ft · <a href="./#sheet-${encodeURIComponent(ch.id)}" target="_blank" rel="noopener" title="Open the whole sheet in a new tab">Full sheet</a></small></div><button class="step" data-act="pnclose" aria-label="Close" title="Close">×</button></div>
  <div id="aimbar">${aimBar()}</div>
  <div class="sh-tabs" role="tablist">${T.map(([k,l])=>`<button class="sh-tab${k===tab?' on':''}" role="tab" aria-selected="${k===tab}" data-act="shtab" data-v="${k}">${l}</button>`).join('')}</div>
- <div class="sh-body">${tab==='spells'?vSpellbook(ch,d):(vLoadout(ch,d)+vKit(ch,'grenade'))||'<p class="muted">No weapons bonded. Bond them on your sheet.</p>'}</div>
+ <div class="sh-body">${tab==='spells'||tab==='powers'||tab==='stims'?tabBody(ch,d,tab):tab==='skills'?skillsList(ch,d)+passivesBox(ch,d):(vLoadout(ch,d)+vKit(ch,'grenade'))||'<p class="muted">No weapons bonded. Bond them on your sheet.</p>'}</div>
  ${tab==='spells'?spDrawer(ch,d):''}`;}
 function panelClick(a,b){if(!PANEL)return false;const ch=cur();
  if(a==='pnclose'){if(S.aim){S.aim=null;toMap({rtm:'aimx'});}toMap({rtm:'actclose'});return true;}
