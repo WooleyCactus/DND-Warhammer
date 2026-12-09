@@ -418,53 +418,53 @@ atk Brass Knuckles | M +5 | 5 ft | 1d8+3 bludgeoning |
 act Callout | One creature within 30 feet that can hear Snazz Paulz makes a DC 14 Wisdom save. On a failure it has the Frightened condition until the end of its next turn, mostly from embarrassment.
 bonus Sip o' PRYME (3/Fight) | Snazz Paulz regains {1d8+3} Hit Points and burps the sponsor's name.
 
-@ff-gutrot-furi
-name: Gutrot "Da Grot King" Furi
+@ff-rokky-balgrot
+name: Rokky "Da Stallion" Balgrot
 faction: footfall
 group: The Pit
-type: Large humanoid (ork)
-cr: 5
-ac: 13 (mostly scar tissue)
-hp: 114 (12d10+48)
-speed: 25 ft.
-abil: 21 8 19 6 9 14
-saves: Str +8, Con +7
-skills: Athletics +8, Intimidation +5
-senses: darkvision 60 ft., passive Perception 9
-lang: Orkish
-src: Campaign: Session 4 prep (the Pit's fight night)
-desc: Half of the Pit's fight of the century: an ancient, enormous Ork champion who has been "about to fight" Big Ant Jawsha for twelve years.
-lore: Gutrot Furi was the Pit's champion back when the Pit was a hole someone fell into. He retired four times, un-retired five, and once lost a fight to a stair. He and Big Ant Jawsha have been shouting at each other about a title fight for twelve years. Tonight it finally happens, on the vox-feed, in front of everyone. The Mad Dok has replaced so many parts of him that some Orks argue it's technically a different Ork.
-tactics: Slow, huge and stubborn. Leans on opponents to tire them out. Talks constantly, mostly about himself in the third person. Never falls over on purpose; occasionally falls over by accident.
-look: A colossal, very old Ork prizefighter with a grey-green hide covered in scars and surgical staples, a gold tooth crown, a mismatched bionic eye, a faded championship belt made from a tank tread, a huge belly, bandaged fists.
-trait Held Together by Staples | When Furi takes a critical hit, something falls off (roll d4: 1 an ear, 2 a tooth, 3 a finger, 4 the bionic eye). The crowd goes wild. He doesn't notice.
-trait Too Old for Dis | At the start of each of Furi's turns after the third round, he makes a DC 10 Constitution save. On a failure he has the Poisoned condition until the end of his turn (he's tired).
-act Multiattack | Furi makes two Haymaker attacks.
-atk Haymaker | M +8 | 5 ft | 2d8+5 bludgeoning |
-act Big Lean | Furi leans his whole weight on one creature within 5 feet: DC 16 Strength save or it has the Prone condition and Furi gains 10 Temporary Hit Points.
-
-@ff-big-ant-jawsha
-name: "Big Ant" Jawsha
-faction: footfall
-group: The Pit
-type: Large humanoid (ork)
-cr: 5
-ac: 15 (carved-up flak)
-hp: 102 (12d10+36)
+type: Medium humanoid (ork)
+cr: 4
+ac: 13 (hand wraps and attitude)
+hp: 97 (13d8+39)
 speed: 30 ft.
-abil: 20 12 17 7 10 15
-saves: Str +8, Con +6
-skills: Athletics +8, Performance +5
-senses: darkvision 60 ft., passive Perception 10
+abil: 18 13 17 7 9 14
+saves: Con +6, Wis +2
+skills: Athletics +7, Intimidation +5
+senses: darkvision 60 ft., passive Perception 9
 lang: Orkish, Low Gothic
 src: Campaign: Session 4 prep (the Pit's fight night)
-desc: The other half of the fight of the century: a sculpted, crowd-pleasing old champion with a glass jaw everyone pretends not to know about.
-lore: Big Ant Jawsha has the best body on Footfall and a chin made of wet paper. He's been knocked out by an Ork boy, a cargo crane and, once, a light breeze. He always gets up and gives a very gracious speech. He and Gutrot Furi have spent twelve years promising this fight. Both of them are paid more for the promising than they ever will be for the fight.
-tactics: Starts fast and beautiful. Throws big combinations in the first two rounds, then gets nervous. Fights clean. Shakes hands after, win or lose.
-look: A tall, heavily muscled Ork prizefighter with a sculpted physique, a neatly shaved head with a single topknot, a bandaged chin, a long robe with a stitched title belt, very white tusks, serious expression.
-trait Glass Jaw | A critical hit against Jawsha forces a DC 15 Constitution save; on a failure he has the Unconscious condition for 1 minute or until he takes damage (he gets up after; he always gets up).
-trait Gracious in Defeat | When Jawsha is reduced to 0 Hit Points he isn't killed. He sits up, asks for a vox-horn, and thanks the fans.
-act Multiattack | Jawsha makes three Jab attacks, or two Hook attacks.
-atk Jab | M +8 | 5 ft | 1d8+5 bludgeoning |
-atk Hook | M +8 | 5 ft | 2d8+5 bludgeoning | On a hit, the target has Disadvantage on its next attack roll.
-react Clinch | When a creature hits Jawsha with a melee attack, he grabs it: it has the Grappled condition (escape DC 15) and Jawsha takes half damage from that attack.
+desc: The Pit's underdog: a small, stubborn Ork debt-collector who punches frozen grox carcasses in a meat locker and runs up the Furnace Core steps every morning.
+lore: Rokky Balgrot breaks thumbs for a Spine loan shark and fights in the Pit for rent. Nobody gave him a chance until last month, when the Ledgerers' new fighter, Ivan Drakka, killed Rokky's old rival and best friend, Apollo Kreed, in an "exhibition". Rokky is fighting Drakka tonight for no purse at all. His girlfriend Adreen, a very shy Gretchin who works in a squig shop, has begged him not to.
+tactics: Walks forward and eats punches. Gets stronger the worse he looks. Never stays down. Shouts "ADREEEEN!" when he wins, and also sometimes when he's losing.
+look: A short, scarred, heavily muscled Ork boxer with a swollen eye, a grey sweat-hood, taped fists, a battered face with a stubborn underbite, standing in a meat locker between hanging grox carcasses.
+trait Can't Put Me Down (3/Fight) | When Rokky would drop to 0 Hit Points, he drops to 1 Hit Point instead and gains Advantage on his next attack roll.
+trait Eye of da Squig | While Rokky is Bloodied, his attacks deal an extra {1d6 bludgeoning}.
+act Multiattack | Rokky makes three Body Shot attacks.
+atk Body Shot | M +7 | 5 ft | 1d8+4 bludgeoning |
+bonus Yo, Adreen | Rokky regains {1d6+2} Hit Points. He can't do this again until he's been hit.
+
+@ff-ivan-drakka
+name: Ivan Drakka
+faction: footfall
+group: The Pit
+type: Large humanoid (ork)
+cr: 7
+ac: 16 (sub-dermal plating)
+hp: 142 (15d10+60)
+speed: 30 ft.
+abil: 22 12 19 8 12 10
+saves: Str +9, Con +7
+skills: Athletics +9, Intimidation +6
+senses: darkvision 60 ft., passive Perception 11
+lang: Orkish (says almost nothing)
+src: Campaign: Session 4 prep (the Pit's fight night)
+desc: The Ledgerer Guild's prize fighter: a huge, silent, lab-grown Ork with bionic fists, built to win and paid for on a four-hundred-year payment plan.
+lore: The Guild of Ledgerers paid a Mechanicus contractor to build them a fighter, and Wazbolt and the Mad Dok did the parts the Mechanicus wouldn't. Drakka was grown in a vat, trained on treadmills, and has a punch rated in kilotons on his sales slate. He killed Apollo Kreed in an exhibition last month. Asked about it afterwards, he shrugged: "If he dies, he dies." His handlers measure everything. He says one other thing, before every fight: "I must break you."
+tactics: Cold, efficient, silent. Picks the most dangerous target and hits it until it stops. Doesn't taunt. Doesn't celebrate. When he's finally hurt, he looks surprised, as if no one told him that could happen.
+look: A towering, pale-green, lab-grown Ork prizefighter with a flat-top mohawk, cold grey eyes, sub-dermal steel plating visible under the skin, chrome bionic fists, red and black Guild trunks, wired to monitoring cables.
+trait Built, Not Born | Drakka has Advantage on saving throws against the Frightened and Charmed conditions.
+trait Surprised He Bleeds | The first time Drakka is Bloodied, he has Disadvantage on attack rolls until the end of his next turn.
+act Multiattack | Drakka makes two Bionic Fist attacks.
+atk Bionic Fist | M +9 | 5 ft | 2d10+6 bludgeoning | If this hits a creature that is already Bloodied, it makes a DC 16 Constitution save or has the Stunned condition until the end of its next turn.
+act I Must Break You (Recharge 5-6) | Drakka makes one Bionic Fist attack with Advantage. On a hit it deals an extra {3d10 bludgeoning} and the target is pushed 10 feet.
+react Guard | Drakka adds 3 to his AC against one melee attack that would hit him.

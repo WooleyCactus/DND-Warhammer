@@ -110,7 +110,7 @@ MAPS = []
 TAGS = {
     'town': 'overview district street spine chase riot whole station',
     'grox': 'bar tavern inn pub drink rooms ma ketta home base vell sit-down rumours',
-    'pit': 'bar orks ork fight ring arena gitgrabba banner squig fight night snazz paulz furi jawsha grotflix boxing bout session 4',
+    'pit': 'bar orks ork fight ring arena gitgrabba banner squig fight night snazz paulz rokky balgrot ivan drakka ladder grotflix boxing bout betting session 4',
     'den': 'bar dive gambling dice cards thugs bookie spine',
     'brass': 'guns gunsmith ammo weapons grenades brass uncle bazaar shop',
     'hacksaw': 'melee armour armor shields forge sister gristle shop',

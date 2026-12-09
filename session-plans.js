@@ -787,7 +787,7 @@ window.RTM_PLANS=/*PLANS*/[
    "Free roam: shops, NPCs, random events (tick Strand's clock per stop)",
    "Strip the Saint Ossian's Lament: Nix, the tour pod, the drive, the Navigator's chamber",
    "Bring Ironjaw her son's message",
-   "Fight night at the Pit (9th bell): Snazz Paulz wants an opponent"
+   "Fight night at the Pit: Rokky vs. Drakka, betting, the 10-fight ladder"
   ],
   "sections": [
    {
@@ -830,7 +830,7 @@ window.RTM_PLANS=/*PLANS*/[
        ],
        [
         "2:30–3:00",
-        "§3 **Fight night at the Pit** (9th bell), or save it for next week"
+        "§3 **Fight night at the Pit** (9th bell): Rokky vs. Drakka, betting, the 10-fight ladder. If they go here first, run it first."
        ]
       ]
      },
@@ -1199,19 +1199,19 @@ window.RTM_PLANS=/*PLANS*/[
     "title": "3 · Fight night at the Pit: DA LAST WAAAGH",
     "blocks": [
      {
-      "gm": "**The joke:** two ancient Ork champions who have been \"about to fight\" each other for twelve years finally do it, streamed on a vox-feed that keeps crashing (yes, it's Fury–Joshua this Thursday). On the undercard, an Ork influencer with a perfect record against pensioners needs an \"Opponent TBA\" (yes, it's Jake Paul's Christmas Eve fight with no opponent). The betting is run by the bank. Losers who can't pay go in the debtor cages. Everyone thinks this is normal."
+      "gm": "**The joke:** it's Rocky IV. Rokky \"Da Stallion\" Balgrot is a small, stubborn Ork debt-collector who trains by punching frozen grox in a meat locker. Ivan Drakka is the Ledgerer Guild's lab-grown, bionic prize fighter, paid for on a 400-year payment plan. Last month Drakka killed Rokky's best friend, Apollo Kreed, in an \"exhibition\". He shrugged: {{\"If he dies, he dies.\"}} Tonight is the rematch nobody asked for, streamed on Grotflix off a Gretchin on a bicycle generator. The betting is run by the bank. Losers who can't pay go in a debtor cage. Everyone thinks this is normal."
      },
      {
       "h": "How they hear about it"
      },
      {
-      "p": "Posters are slapped on every bulkhead in the Claw and the Spine. A Gretchin with a vox-horn walks past the berth shouting the card. Or Snazz Paulz calls Antonio out by name on the vox-feed (see \"Ways in\")."
+      "p": "Posters on every bulkhead in the Claw and the Spine. A Gretchin with a vox-horn shouting the card past the berth. Or Snazz Paulz calls Antonio out on the vox-feed (way in 1)."
      },
      {
-      "read": "**The poster (read it in your best fight-promo voice):** TONITE! NINTH BELL! DA PIT PRESENTS: **DA LAST WAAAGH!!!** Twelve years in da makin'! Gutrot \"DA GROT KING\" FURI versus \"BIG ANT\" JAWSHA! FOR DA BELT (it's a tank tread)! Co-main: SNAZZ PAULZ (undefeated!!) versus **OPPONENT TBA**!!! Live and EXCLUSIVE on **GROTFLIX**. Bets by **DRAFTSQUIGZ**, a Ledgerer Guild company. When da fun stops, da squig starts."
+      "read": "**The poster (best fight-promo voice):** TONITE! NINTH BELL! DA PIT PRESENTS: **DA LAST WAAAGH!!!** ROKKY \"DA STALLION\" BALGROT versus IVAN DRAKKA, brought to you by DA LEDGERER GUILD! FOR KREED! FOR DA BELT (it's a tank tread)! Co-main: SNAZZ PAULZ (undefeated!!) versus **OPPONENT TBA**!!! Plus: DA LADDER, ten fights, ten purses, open to any git wiv a pulse. Live on **GROTFLIX**. Bets by **DRAFTSQUIGZ**. When da fun stops, da squig starts."
      },
      {
-      "h": "The fight card"
+      "h": "The card"
      },
      {
       "table": [
@@ -1220,118 +1220,273 @@ window.RTM_PLANS=/*PLANS*/[
         "The story"
        ],
        [
-        "**Main event**: Gutrot Furi vs. Big Ant Jawsha",
-        "Twelve years of shouting. Furi is enormous, ancient and mostly staples; the Mad Dok replaced so much of him that some Orks argue he's a different Ork. Jawsha has the best body on Footfall and a chin made of wet paper. Both are paid more for talking about the fight than for having it."
+        "**Main event**: Rokky Balgrot vs. Ivan Drakka",
+        "Rokky is short, scarred and fighting for no purse. His shy Gretchin girlfriend Adreen has begged him not to. Drakka is enormous, silent, wired to monitoring cables, and has said exactly one thing all week: {{\"I must break you.\"}} His Guild handlers read his heart rate off a slate between rounds."
        ],
        [
         "**Co-main**: Snazz Paulz vs. Opponent TBA",
-        "Snazz is undefeated against: a retired tech-priest, a 112-year-old ex-champion in a hover-chair, a Gretchin in a blindfold, and a grox (disputed). He films everything with a servo-skull and sells his own fungus-brew, **PRYME** (\"tastes like a battery that's been crying\"). He needs an opponent *tonight*, and he wants one with \"clout\"."
+        "The Ork influencer. Undefeated against: a retired tech-priest, a 112-year-old ex-champion in a hover-chair, a Gretchin in a blindfold, and a grox (disputed). Sells his own fungus-brew, PRYME. Wants an opponent with \"clout\". Run it as a real fight. **Beat him: 1,000₮ purse** and Gitgrabba brings up his lost banner. **Lose: 200₮** and Snazz posts the clip all week."
+       ],
+       [
+        "**Da Ladder**",
+        "Ten fights, rising purses. Any crew can sign up (§3B)."
        ],
        [
         "Undercard",
-        "Skabrak arm-wrestles anyone for teef (he wants Garrus). A squig race. A debtor from the cages fights a squig for a week off his sentence (nobody's won yet; he's on his fourth week)."
+        "Skabrak arm-wrestles anyone for teef (he wants Garrus). Squig race. A debtor fights a squig for a week off his sentence (he's on week four)."
        ]
       ]
      },
      {
-      "h": "Grotflix and DraftSquigz (the furniture)"
+      "h": "Furniture"
      },
      {
       "ul": [
-       "**Grotflix:** the fight is beamed to every cogitator on Footfall by a Gretchin cranking a generator on a bicycle. When he gets tired, the feed freezes and the whole station boos. It always freezes at the knockout.",
-       "**Tickets:** 10₮. Plus a 25₮ \"convenience fee\", a 15₮ \"squig handling fee\", and a 5₮ \"fee fee\". Ringside: 200₮ and you might get hit.",
-       "**DraftSquigz** is the Ledgerers' betting slate. Grubnatz the Gretchin bookie runs it. Boosted odds! Parlays! \"Bet now, owe forever.\" Every bet slip has the debtor-cage terms printed on the back in very small writing.",
-       "If any PC loses a bet they can't cover: a polite Ledgerer clerk adds it to their debt (debt clock +1 per 500₮)."
+       "**Grotflix** freezes whenever the bicycle Gretchin gets tired. It always freezes at the knockout.",
+       "**Tickets:** 10₮ + 25₮ \"convenience fee\" + 15₮ \"squig handling fee\" + 5₮ \"fee fee\". Ringside 200₮.",
+       "**DraftSquigz** is the Ledgerers' betting slate, run by **Grubnatz** the Gretchin bookie. \"Bet now, owe forever.\" The debtor-cage terms are on the back of every slip in very small writing. A bet they can't cover goes on their debt (debt clock +1 per 500₮).",
+       "Drakka's corner is the Ledgerers. Auditor Venn is ringside with a slate, cheering very quietly."
       ]
      },
      {
-      "h": "Ways in (pick what fits; they stack)"
+      "h": "Ways in (they stack)"
      },
      {
       "ol": [
-       "**\"I want da Inkwizitor.\"** Word of Antonio's Rosette has reached the Pit. Snazz calls him out on the feed: {{\"Oi, Inkwizitor! Ya fink ya scary? I've beaten a GRANDAD! Get in da ring an' let's see dat badge! CLIP DAT!\"}} Refusing is fine, but the station sees it (lose the Rosette's fear on the Spine for a day: no advantage on Deception with it).",
-       "**The Battle of the Pauls.** Paulie has been watching Snazz's feed all week and hates him personally. {{\"There's only room on this station for one Paul.\"}} If the table lets Paulie fight, run him like a PC. The crowd adores it.",
-       "**Sell Dask as \"Opponent TBA\".** Snazz's promoter offers **600₮** for him, \"or two thousand in exposure\". Dask goes in the ring still duct-taped. Snazz knocks him out in round 1 and calls it \"da KO of da year\". Halfway through, Dask starts singing the three notes into the vox-feed, live, to the whole station. Every Choir member on Footfall hears it. (Choir comes for the party within the week. Tick Heat +1 for the scene.)",
-       "**Grubnatz wants it fixed.** The bookie has a fortune on the main event going to round 3 exactly. He'll pay **2,000₮** to make sure it does (keep Jawsha's chin safe until round 3, then knock it), or **1,500₮** for their fighter to take a dive against Snazz in round 2.",
-       "**Just bet** (see odds) and watch the carnage from ringside."
+       "**\"I want da Inkwizitor.\"** Snazz calls Antonio out on the feed: {{\"Oi, Inkwizitor! I've beaten a GRANDAD! Get in da ring! CLIP DAT!\"}} Refusing is fine, but the station sees it (no advantage on Deception with the Rosette for a day).",
+       "**The Battle of the Pauls.** Paulie hates Snazz personally. {{\"There's only room on this station for one Paul.\"}}",
+       "**Sell Dask as \"Opponent TBA\"** for 600₮ \"or 2,000 in exposure\". Snazz KOs him in round 1. Dask sings the three notes into the live feed to the whole station (Heat +1; the Choir comes for the party this week).",
+       "**Grubnatz wants it fixed.** He has a fortune on Drakka. He pays **2,000₮** to make sure Rokky goes down (spike Rokky's water, Sleight of Hand DC 15). Or he pays **1,500₮** for their fighter to dive against Snazz in round 2.",
+       "**Bet** on anything (§3A). **Climb the ladder** (§3B)."
       ]
      },
      {
-      "h": "Pit rules (Gitgrabba reads them out, proudly)"
+      "h": "Pit rules (Gitgrabba reads them, proudly)"
      },
      {
       "ul": [
-       "No guns. No blades on the undercard. Fists, knuckles and \"friendly\" weapons only.",
-       "No \"weird stuff\" (spells). Casting where the crowd can see: the Gretchin referee spots it on a **Perception DC 12** (Subtle spells can't be spotted). Spotted = disqualified and the crowd throws squigs.",
-       "You win at 0 HP (knocked out, not killed: Ork rules, everyone gets up), by ring-out, or when they yell \"ENUFF\".",
-       "10 rounds max. Then the crowd decides: **Performance or Intimidation contest**, loudest wins."
+       "No guns. No blades. Fists, knuckles, \"friendly\" weapons only. (Ladder fights 6–10: anything goes except guns.)",
+       "No \"weird stuff\" (spells) where the crowd can see: the Gretchin ref spots it on Perception DC 12 (Subtle spells can't be spotted). Spotted = disqualified, the crowd throws squigs.",
+       "Win at 0 HP (knocked out, not killed), by ring-out, or when they yell \"ENUFF\"."
       ]
+     }
+    ]
+   },
+   {
+    "id": "3a-betting-and-the-10-roll-fight",
+    "title": "3A · Betting and the 10-roll fight",
+    "blocks": [
+     {
+      "h": "Wagers"
      },
      {
-      "h": "The odds (DraftSquigz slate)"
+      "p": "Grubnatz takes **100, 200 or 500₮** per bet, one bet per person per fight. He takes a 10% cut of winnings (\"da vig\")."
      },
      {
       "table": [
        [
-        "Bet",
-        "Pays"
+        "Odds",
+        "Bet 100",
+        "Bet 200",
+        "Bet 500"
        ],
        [
-        "Furi wins",
-        "evens (1 to 1)"
+        "Favourite (1 to 2)",
+        "wins 50",
+        "wins 100",
+        "wins 250"
        ],
        [
-        "Jawsha wins",
-        "evens"
+        "Even (1 to 1)",
+        "wins 100",
+        "wins 200",
+        "wins 500"
        ],
        [
-        "Main event ends in round 3 exactly",
-        "5 to 1"
+        "Underdog (2 to 1)",
+        "wins 200",
+        "wins 400",
+        "wins 1,000"
        ],
        [
-        "Snazz beats a PC or Paulie",
-        "1 to 4 (bet 400 to win 100)"
-       ],
-       [
-        "A PC or Paulie beats Snazz",
-        "3 to 1"
-       ],
-       [
-        "Grotflix freezes during the knockout",
-        "1 to 10 (it always does)"
+        "Long shot (5 to 1)",
+        "wins 500",
+        "wins 1,000",
+        "wins 2,500"
        ]
       ]
      },
      {
-      "p": "The house cap is 500₮ a head per bet. Grubnatz takes a 10% \"vig\" off winnings."
+      "p": "Main event: **Drakka is the favourite**, **Rokky the underdog**. Side bet: \"KO before exchange 5\", long shot."
      },
      {
-      "h": "How the main event goes (roll d6, or pick)"
+      "h": "How a fight is decided: 10 exchanges"
      },
      {
       "ol": [
-       "Furi leans on Jawsha for nine rounds. Both fall asleep standing up. The crowd riots (brawl, §6B roll 1).",
-       "Jawsha drops Furi in round 1 with a beautiful combination. Furi gets up. Jawsha drops him again. Furi gets up. Jawsha, exhausted, is knocked out by a stray elbow in round 3.",
-       "Furi's bionic eye pops out and lands in a PC's drink. He wants it back. He asks very nicely.",
-       "Grotflix freezes. When it comes back, both fighters are on the floor and nobody knows what happened. Grubnatz declares the result that pays him best.",
-       "A clean, brutal, honestly great fight. The whole Pit goes silent at the end, then sings (not the three notes). Gitgrabba cries.",
-       "Jawsha wins, gives a gracious speech, thanks his sponsors, and is then challenged by Snazz Paulz, live. The crowd boos Snazz so loudly the Grotflix bicycle Gretchin falls off."
+       "**Who rolls:** Gabe rolls for one fighter, Mateo for the other (let them pick sides, or make them roll for the fighter they bet against). Or you roll it all and narrate.",
+       "**Each exchange:** both roll **d20 + the fighter's bonus**. Higher wins the exchange. A tie is a clinch: nobody scores.",
+       "**Natural 20 = knockdown:** it counts as 2 exchanges won, and the fighter who went down gets −2 on the next roll.",
+       "**Three knockdowns on one fighter = KO.** The fight ends there.",
+       "After 10 exchanges, **most exchanges won** takes it. Still level: the crowd decides. Whoever's side shouts louder wins (a quick Performance or Intimidation roll from each player)."
       ]
      },
      {
-      "h": "Payouts and fallout"
+      "h": "Fighter bonuses"
+     },
+     {
+      "table": [
+       [
+        "Fighter",
+        "Bonus",
+        "Special"
+       ],
+       [
+        "Ivan Drakka",
+        "+5",
+        "From exchange 6, if he's behind: **−2** (\"surprised he bleeds\")"
+       ],
+       [
+        "Rokky Balgrot",
+        "+2",
+        "From exchange 7, if he's behind: **+3** (the training montage kicks in; play \"Eye of the Tiger\" if you've got it)"
+       ],
+       [
+        "Snazz Paulz",
+        "+3",
+        "vs. a PC, run a real fight instead"
+       ],
+       [
+        "Skabrak (arm-wrestling)",
+        "+5",
+        "vs. a PC: Athletics contest, best of 3"
+       ],
+       [
+        "Gorbad Bigmouf",
+        "+4",
+        "—"
+       ],
+       [
+        "The debtor vs. the squig",
+        "+0 vs +3",
+        "The debtor gets +2 per PC cheering for him"
+       ]
+      ]
+     },
+     {
+      "h": "The players can mess with it"
      },
      {
       "ul": [
-       "**Beat Snazz:** 1,000₮ purse + bets. Snazz demands a rematch \"on Emperor's Day Eve, at a neutral venue, opponent TBA\". Gitgrabba is delighted with them: he brings up his lost banner (unlocks *Gitgrabba's banner*).",
-       "**Lose to Snazz:** 200₮ \"loser's purse\". Snazz posts the clip for a week. Everyone on the Spine has seen it.",
-       "**Take the dive:** 1,500₮ from Grubnatz. Gitgrabba can smell a dive (Insight 15): if he notices, they're banned from the Pit until they win one honestly.",
-       "**Fix the main event:** 2,000₮ from Grubnatz. If Gitgrabba finds out, the Pit turns on Grubnatz, not them. Probably.",
-       "**Skabrak arm-wrestle:** Athletics contest. Garrus wins = Skabrak follows him everywhere, a loyal Ork friend who can't whisper."
+       "**Cheer a fighter:** Performance DC 13 = +2 on one roll.",
+       "**Heckle the other one:** Intimidation DC 14 = −2 on one roll.",
+       "**Spike a corner's water:** Sleight of Hand DC 15 = −3 on that fighter's next 3 rolls. Caught = Heat +1 and Grubnatz wants a word.",
+       "**Antonio, quietly** (Subtle magic): a nudge worth ±3 on one roll. The ref can't see it. Grubnatz can smell it (Insight 15) and wants a cut.",
+       "**Rokky's corner asks for help:** if a PC trains with Rokky before the fight (meat locker, Athletics DC 12), Rokky starts at +3 instead of +2."
       ]
      },
      {
-      "h": "Bestiary & map"
+      "h": "After the main event"
+     },
+     {
+      "ul": [
+       "**Rokky wins:** he grabs the vox-horn: {{\"If I can change, and you can change, everybody can change!\"}} Half the Pit cries. Venn quietly deletes a line on his slate. ADREEEEN.",
+       "**Drakka wins:** Rokky stays down. Drakka looks at the body, then at the crowd. {{\"If he dies, he dies.\"}} Rokky lives (the Mad Dok charges Adreen 400₮). The Ledgerers book Drakka for ladder fight 9.",
+       "Either way, Grotflix froze at the knockout, and half the station is arguing about it."
+      ]
+     }
+    ]
+   },
+   {
+    "id": "3b-da-ladder-ten-fights-rising-purses",
+    "title": "3B · Da Ladder: ten fights, rising purses",
+    "blocks": [
+     {
+      "p": "**How it works:** the crew signs up with Gitgrabba. They fight in order. After any win they can **walk away and keep every purse so far**. A loss ends the run (that fight's purse is lost; the earlier ones are kept). Ork rules: knocked out, not killed, unless someone refuses to yield."
+     },
+     {
+      "ul": [
+       "**Who fights:** built for Antonio and Garrus plus up to two of Talia or the cousins. If all six go in, add about a third more enemies.",
+       "**Rest:** the Mad Dok patches them up after fights 3, 6 and 8 (counts as a short rest; 50₮ each, \"plus parts\").",
+       "**Betting on yourselves:** fights 1–3 Grubnatz won't take it (\"too easy\"); 4–6 even; 7–8 underdog; 9–10 long shot.",
+       "**Map for every fight:Map → Footfall locations → \"The Pit (Ork bar and fight ring)\"**. Enemies come in from the ring gaps; the slick squares are promethium."
+      ]
+     },
+     {
+      "table": [
+       [
+        "#",
+        "Fight",
+        "Bestiary",
+        "Purse"
+       ],
+       [
+        "1",
+        "**Da Grot Rush.** Like the cultists on the opening ship: lots of them, all pushovers. Half try to run after the first one drops.",
+        "12 **Gretchin** + 2 **Snotling Mob**",
+        "100₮"
+       ],
+       [
+        "2",
+        "**Squig Stampede.** The gate opens and the squig pen empties. One of them is ticking.",
+        "6 **Attack Squig** + 1 **Bomb Squig**",
+        "200₮"
+       ],
+       [
+        "3",
+        "**Debtors' Night.** Ledgerer debtors from the cages, fighting for a week off their sentence. They beg not to be finished. Dark, and the crowd loves it.",
+        "2 **Rioting Mob** + 4 **Underhive Ganger**",
+        "300₮"
+       ],
+       [
+        "4",
+        "**Da Boyz.** A proper Ork mob with a herder and his grots.",
+        "5 **Ork Boy** + 1 **Runtherd** + 4 **Gretchin**",
+        "500₮"
+       ],
+       [
+        "5",
+        "**Snazz Paulz and his Hype Crew.** If they already beat Snazz in the co-main, it's his \"revenge tour\". He films it.",
+        "**Snazz Paulz** + 4 **Ork Boy**",
+        "700₮"
+       ],
+       [
+        "6",
+        "**Burna Night.** The ring floor is soaked in promethium. Anything that touches fire, burns.",
+        "2 **Burna Boy** + 3 **Ork Boy**",
+        "900₮"
+       ],
+       [
+        "7",
+        "**Da Rusty Fangz.** The rival Ork crew's champion and his Nob. Win and Gorbad respects them (Gitgrabba's banner hook).",
+        "**Gorbad Bigmouf** + 1 **Ork Nob** + 3 **Ork Boy**",
+        "1,200₮"
+       ],
+       [
+        "8",
+        "**Da Mad Dok's Masterpiece.** Two stitched-together brutes and the Dok himself, who keeps \"fixing\" them mid-fight.",
+        "1 **Mad Dok** + 2 **Mutant Brute**",
+        "1,500₮"
+       ],
+       [
+        "9",
+        "**Ivan Drakka.** If he won the main event, he wants more. If he lost, his handlers need him to win something tonight to save the brand. {{\"I must break you.\"}}",
+        "**Ivan Drakka**",
+        "2,000₮"
+       ],
+       [
+        "10",
+        "**Da Big Un.** Gitgrabba's prize: a squiggoth the size of a shuttle, with grot handlers on its back.",
+        "1 **Squiggoth** + 4 **Gretchin**",
+        "3,000₮ + the belt"
+       ]
+      ]
+     },
+     {
+      "p": "**The whole ladder pays 10,400₮**, enough for full repairs with change. **The belt** (a tank tread) makes them Pit champions: free drinks in the Pit forever, Gitgrabba's friendship, and every Ork on Footfall knows their names. Snazz Paulz asks for a collab."
+     },
+     {
+      "h": "Bestiary & map (main event and co-main)"
      },
      {
       "table": [
@@ -1340,29 +1495,22 @@ window.RTM_PLANS=/*PLANS*/[
         "Bestiary"
        ],
        [
-        "Snazz Paulz (the co-main)",
-        "**Snazz Paulz** (The Pit, CR 3)"
+        "The main event (if a PC ends up in it)",
+        "**Rokky \"Da Stallion\" Balgrot** (CR 4), **Ivan Drakka** (CR 7)"
        ],
        [
-        "The two legends (if a PC ends up in the main event, or it all kicks off)",
-        "**Gutrot \"Da Grot King\" Furi**, **\"Big Ant\" Jawsha** (CR 5 each)"
-       ],
-       [
-        "The squig fight / squig race gone wrong",
-        "3 **Attack Squig**"
+        "Co-main",
+        "**Snazz Paulz** (CR 3)"
        ],
        [
         "If the crowd riots",
-        "4 **Ork Boy** + 6 **Gretchin**; Kaptin Gitgrabba stops it after 3 rounds"
+        "4 **Ork Boy** + 6 **Gretchin**; Gitgrabba stops it after 3 rounds"
        ],
        [
         "People",
         "**Kaptin Gitgrabba**, **Grubnatz**, **Skabrak** (Named NPCs)"
        ]
       ]
-     },
-     {
-      "p": "Map: **Map → Footfall locations → \"The Pit (Ork bar and fight ring)\"**. The ring's low wall has gaps; climbing out is difficult terrain."
      }
     ]
    },
@@ -1461,6 +1609,10 @@ window.RTM_PLANS=/*PLANS*/[
        [
         "Beat Snazz / fix a fight / take a dive",
         "+1,000 / +2,000 / +1,500₮"
+       ],
+       [
+        "Climb the Pit ladder (§3B)",
+        "+100 up to +10,400₮ for all ten"
        ],
        [
         "Sell Ilsabet's log to Tocara",
@@ -1720,7 +1872,7 @@ window.RTM_PLANS=/*PLANS*/[
       "ol": [
        "\"Ships that go near the singing in the void don't come back.\"",
        "\"Strand hired the Rustcrows for something on a dead yacht. Then Nix started selling tickets to it.\"",
-       "\"Furi's been dead for two years. The Mad Dok just keeps him moving.\"",
+       "\"Drakka's heart rate never goes over sixty. The Ledgerers check it on a slate. Like a bill.\"",
        "\"Never bet DraftSquigz on credit. My brother's in a cage. He got Cage+, at least.\"",
        "\"There's an Inquisitor on the station. Wears his seal in a little leather wallet. Very modern.\"",
        "\"Somebody's buying Ashgrave star charts in old dynasty coin. Lots of them.\"",
@@ -1729,7 +1881,7 @@ window.RTM_PLANS=/*PLANS*/[
        "\"Old Soloket by the Wall of Names keeps dreaming the same star. Says there's a man standing on it.\"",
        "\"The Kasballica pay good money for anything about a dead Navigator.\"",
        "\"An unmarked shuttle docks at Berth Null every nine days. The Wardens don't log it.\"",
-       "\"Snazz Paulz wanted to fight Big Ant. Big Ant's people said he should fight someone his own age. So he fought someone's grandad.\""
+       "\"Snazz Paulz wanted to fight Drakka. Drakka's people said no. So he fought someone's grandad.\""
       ]
      },
      {
