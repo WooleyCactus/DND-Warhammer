@@ -1409,7 +1409,7 @@ window.RTM_PLANS=/*PLANS*/[
        "**Who fights:** built for Antonio and Garrus plus up to two of Talia or the cousins. If all six go in, add about a third more enemies.",
        "**Rest:** the Mad Dok patches them up after fights 3, 6 and 8 (counts as a short rest; 50₮ each, \"plus parts\").",
        "**Betting on yourselves:** fights 1–3 Grubnatz won't take it (\"too easy\"); 4–6 even; 7–8 underdog; 9–10 long shot.",
-       "**Each fight has its own map:Map → Footfall locations → \"Pit ladder 1: Da Grot Rush\"** through **\"Pit ladder 10: Da Big Un\"** (type \"ladder\" in the search). The party starts in the fighters' tunnel (south); enemies come through the pen gate (west) and the north door."
+       "**Each fight has its own map:Map → Footfall locations → \"Pit ladder 1: Da Grot Rush\"** through **\"Pit ladder 10: Da Big Un\"** (type \"ladder\" in the search). The arena changes every fight: a different size and shape each time, from a small 22×18 grot pen to an octagon cage, twin rings with a bridge, the Dok's sunken drain and a 42×30 grand arena for the Squiggoth. The party starts in the fighters' tunnel (south); enemies come through the pen gate (west) and the north door."
       ]
      },
      {
