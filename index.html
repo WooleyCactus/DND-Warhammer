@@ -1070,10 +1070,10 @@ function bgFor(bg){const n=N(bg);if(!n)return null;for(const [k,v] of BACKGROUND
 
 /* ---------- Weapons & armour ---------- */
 const WEAPONS={
- handcrossbow:{to:'Laspistol',dice:'1d6',type:'radiant',range:'60/180',clip:30,props:['Light','Reliable']},
- lightcrossbow:{to:'Lasgun',dice:'1d8',type:'radiant',range:'120/360',clip:60,props:['Two-handed','Reliable','Burst']},
+ handcrossbow:{to:'Laspistol',dice:'1d6',type:'radiant',range:'60/180',clip:15,props:['Light','Reliable']},
+ lightcrossbow:{to:'Lasgun',dice:'1d8',type:'radiant',range:'120/360',clip:30,props:['Two-handed','Reliable','Burst']},
  shotgun:{to:'Combat shotgun',dice:'1d10',type:'piercing',range:'30/90',clip:8,props:['Two-handed','Scatter']},
- heavycrossbow:{to:'Boltgun',dice:'2d6',type:'piercing',range:'120/360',clip:24,props:['Two-handed','Explosive','Burst']},
+ heavycrossbow:{to:'Boltgun',dice:'2d6',type:'piercing',range:'120/360',clip:10,props:['Two-handed','Explosive','Burst']},
  shortbow:{to:'Autogun',dice:'1d8',type:'piercing',range:'100/300',clip:20,props:['Two-handed','Burst']},
  longbow:{to:'Hellgun',dice:'1d10',type:'radiant',range:'120/360',clip:20,props:['Two-handed','Burst']},
  blowgun:{to:'Needle pistol',dice:'1d4',type:'piercing + poison',range:'60/180',clip:6,props:['Light','Silent']},
@@ -1114,7 +1114,7 @@ const WEAPON_KEYS=Object.keys(WEAPONS).sort((a,b)=>b.length-a.length);
 const PROP_TEXT={
  'Reliable':'Never jams.',
  'Scatter':'Within 10 ft, roll the damage dice twice and use the higher total.',
- 'Burst':'Spend 3 shots: 10-ft cube, Dex save (DC 8 + prof + Dex) or take weapon damage.',
+ 'Burst':'Uses your whole Attack action (no Extra Attack or bonus-action shot that turn) and 10 shots: 10-ft cube, Dex save (DC 8 + prof + Dex) or take the weapon\'s damage dice, no ability modifier.',
  'Explosive':'On a crit, roll damage dice three times instead of twice.',
  'Overheat':'On a natural 1, take the weapon\'s damage; unusable until a short rest.',
  'Silent':'Firing does not reveal your position.',
@@ -3250,7 +3250,7 @@ function vLoadout(ch,d){
  const s=ch.src;const st=ch.state||{};const ex=!!ch.example;const ammo=st.ammo||{};const wcs=weaponCalc(ch,d);const c=rollCtx(ch,d);
  if(!d.weapons.length)return '';
  const bs=bondState(ch,d);
- const cards=wcs.map((wc,i)=>{if(!bs.on[i])return '';const w=wc.w;const r=RARITY[w.rarity];const left=ammo[i]==null?w.clip:ammo[i];const sp=spareOf(ch,i,w);const pct=w.clip?Math.round(100*left/w.clip):0;
+ const cards=wcs.map((wc,i)=>{if(!bs.on[i])return '';const w=wc.w;const r=RARITY[w.rarity];const left=ammo[i]==null?w.clip:Math.min(ammo[i],w.clip);const sp=spareOf(ch,i,w);const pct=w.clip?Math.round(100*left/w.clip):0;
   const mk=wc.k&&((s.opts||{}).masteries||[]).includes(wc.k)&&MASTERY_KINDS.find(x=>x.key===wc.k);
   const editing=S.loEdit===i&&!ex;
   return `<article class="lo" style="--rc:${r[1]}">
@@ -3264,7 +3264,7 @@ function vLoadout(ch,d){
     </div>
     ${PANEL?`<div class="row" style="margin:6px 0 2px">${aimBtn('w',i)}</div>`:''}
     ${w.clip?`<div class="lo-ammo"><div class="gw-bar"><span style="width:${pct}%"${pct<=25?' class="low"':''}></span></div><span class="mono">${left}/${w.clip}</span>
-     <button class="btn sm" data-act="shot" data-i="${i}"${ex||!left?' disabled':''}>Fire</button>${(w.props||[]).includes('Burst')?`<button class="btn sm" data-act="shot3" data-i="${i}"${ex||left<3?' disabled':''}>Burst</button>`:''}<button class="btn sm" data-act="reload" data-i="${i}"${ex?' disabled':''}>Reload</button>
+     <button class="btn sm" data-act="shot" data-i="${i}"${ex||!left?' disabled':''}>Fire</button>${(w.props||[]).includes('Burst')?`<button class="btn sm" data-act="shot3" data-i="${i}"${ex||left<10?' disabled':''}>Burst</button>`:''}<button class="btn sm" data-act="reload" data-i="${i}"${ex?' disabled':''}>Reload</button>
      <span class="gw-spare" title="Spare clips">${gIcon('ammo','sm')}<button class="step" data-act="spare" data-i="${i}" data-d="-1" aria-label="Remove a spare clip"${ex?' disabled':''}>−</button><span class="mono">${sp}</span><button class="step" data-act="spare" data-i="${i}" data-d="1" aria-label="Add a spare clip"${ex?' disabled':''}>+</button></span></div>`:''}
     <div class="lo-tags">${mk?`<span class="lo-tag m" title="${esc(reskinText(MASTERY_PROPS[mk.prop]||''))}">Mastery: ${esc(mk.prop)}</span>`:''}${(w.att||[]).map(k=>{const D=attDef(k,w.wx);return D?`<span class="lo-tag" title="${esc(D.t)}">🔒 ${esc(D.n)}</span>`:'';}).join('')}<span class="lo-tag cap">${(w.att||[]).length}/${wSlots(w)} slots</span></div>
     ${editing?loEditor(ch,w,i):''}
@@ -3782,7 +3782,7 @@ function armouryClick(a,b,ch){
   case 'hbtoggle':S.hbOpen=!S.hbOpen;return true;
   case 'lootroll':if(!gm)return true;lootRoll(b.dataset.v);render();return true;
   case 'spare':{const i=+b.dataset.i;const d=derive(ch);st.spare=st.spare||{};st.spare[i]=Math.max(0,spareOf(ch,i,d.weapons[i])+(+b.dataset.d));break;}
-  case 'shot3':{const i=+b.dataset.i;const w=derive(ch).weapons[i];st.ammo=st.ammo||{};const left=st.ammo[i]==null?w.clip:st.ammo[i];st.ammo[i]=Math.max(0,left-3);if(left-3<=0)toastMsg(w.to+': clip empty, reload.');break;}
+  case 'shot3':{const i=+b.dataset.i;const w=derive(ch).weapons[i];st.ammo=st.ammo||{};const left=st.ammo[i]==null?w.clip:Math.min(st.ammo[i],w.clip);st.ammo[i]=Math.max(0,left-10);if(left-10<=0)toastMsg(w.to+': clip empty, reload.');break;}
   case 'hbdel':if(!gm)return true;S.chart.catalog=hbItems().filter(c=>c.id!==b.dataset.v);chartSave(true);render();return true;
   case 'hbsave':{if(!gm)return true;const f=S.hbForm;if(!(f.name||'').trim()){toastMsg('Give the item a name.');return true;}
    const id='hb:'+uid();const base={id,hb:true,name:f.name.trim(),rarity:f.rarity,desc:(f.desc||'').trim()};let c;
@@ -4266,7 +4266,7 @@ function gmSnap(ch){if(!ch||ch.example||!ch.src)return;try{const d=derive(ch);co
  const pact=d.cast&&d.cast.pact&&d.cast.pact[0]?[Math.max(0,d.cast.pact[0]-(st.pact||0)),d.cast.pact[0],d.cast.pact[1]]:null;
  const ru=st.res||{};const res=resources(ch,d).map(r=>({n:r.label,left:Math.max(0,r.max-(ru[r.k]||0)),max:r.max,reset:r.reset,pool:!!r.pool}));
  const bs=bondState(ch,d);const am=st.ammo||{};
- const wpn=d.weapons.map((w,i)=>bs.on[i]?{n:w.to,kind:w.kind,clip:+w.clip||0,left:w.clip?(am[i]==null?+w.clip:+am[i]):null,spare:w.clip?spareOf(ch,i,w):null}:null).filter(Boolean);
+ const wpn=d.weapons.map((w,i)=>bs.on[i]?{n:w.to,kind:w.kind,clip:+w.clip||0,left:w.clip?(am[i]==null?+w.clip:Math.min(+am[i],+w.clip)):null,spare:w.clip?spareOf(ch,i,w):null}:null).filter(Boolean);
  const ammo=(st.inv||[]).filter(x=>x.cat==='ammo'&&(+x.qty||0)>0).map(x=>({n:x.name,q:+x.qty||0}));
  ch.gmv={v:GMV,at:Date.now(),slots,pact,res,wpn,ammo,raging:!!st.raging};}catch(e){}}
 function logRoll(r){const ch=S.view==='sheet'&&cur();if(!ch||ch.example||r.total===''||r.total==null)return;const st=ch.state=ch.state||{};
@@ -5088,7 +5088,7 @@ document.addEventListener('click',e=>{
   case 'ladreveal':{const k=b.dataset.k;const L=LADS[k];if(!L)break;S[L.show]=[...(st[L.nw]||[])];st[L.nw]=[];persist(ch);render();clearTimeout(S[L.show+'T']);S[L.show+'T']=setTimeout(()=>{S[L.show]=[];},9000);break;}
   case 'slot':{const l=b.dataset.l,j=+b.dataset.j;st.slots=st.slots||{};const u=st.slots[l]||0;st.slots[l]=j<u?j:j+1;persist(ch);render();break;}
   case 'pact':{const j=+b.dataset.j;const u=st.pact||0;st.pact=j<u?j:j+1;persist(ch);render();break;}
-  case 'shot':{const i=+b.dataset.i;const w=d.weapons[i];st.ammo=st.ammo||{};const left=st.ammo[i]==null?w.clip:st.ammo[i];st.ammo[i]=Math.max(0,left-1);if(left-1<=0)toastMsg(w.to+': clip empty, reload.');persist(ch);render();break;}
+  case 'shot':{const i=+b.dataset.i;const w=d.weapons[i];st.ammo=st.ammo||{};const left=st.ammo[i]==null?w.clip:Math.min(st.ammo[i],w.clip);st.ammo[i]=Math.max(0,left-1);if(left-1<=0)toastMsg(w.to+': clip empty, reload.');persist(ch);render();break;}
   case 'reload':{const i=+b.dataset.i;const w=d.weapons[i];const sp=spareOf(ch,i,w);if(sp<=0){toastMsg(w.to+': no spare clips left.');break;}st.ammo=st.ammo||{};if((st.ammo[i]==null?w.clip:st.ammo[i])>=w.clip){toastMsg('Clip is already full.');break;}st.spare=st.spare||{};st.spare[i]=sp-1;st.ammo[i]=w.clip;persist(ch);render();toastMsg(`${w.to} reloaded. ${sp-1} spare clip${sp-1===1?'':'s'} left.`);break;}
   case 'loedit':case 'lopend':case 'lopendx':case 'loinst':case 'lorem':loClick(a,b,ch);break;
   case 'bdon':case 'bdoff':case 'bdswap':case 'bdcancel':bondClick(a,b,ch);break;
