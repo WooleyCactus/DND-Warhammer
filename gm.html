@@ -636,7 +636,7 @@ function vTokSheet(t){const sh=tokSheet(t);if(!sh)return'';const A=sh.abilities;
  const lr=G.tokRoll&&G.tokRoll.id===t.id?`<div class="bx-roll">🎲 ${esc(G.tokRoll.txt)}</div>`:'';
  return`<h2>Stat card<span class="sp"></span>${b?`<button class="sm ghost" data-act="dbeast" data-id="${esc(b.id)}">Full entry</button>`:''}<button class="sm ghost" data-act="treset" data-id="${esc(t.id)}" title="Clear every used counter (new encounter)">Reset uses</button></h2>
   ${pool?`<div class="row ts-leg"><b>Legendary actions</b>${Array.from({length:+pool.uses||0},(_,k)=>`<span class="pip ${k<left?'on':''}"></span>`).join('')}<span class="muted">${left}/${pool.uses} left</span><span class="sp" style="flex:1"></span><button class="sm" data-act="tlegfill" data-id="${esc(t.id)}" title="Its turn started: regain all legendary actions">↺ Its turn: refill</button></div>`:''}
-  ${lr}<div class="ts">${rows}</div>${sh.tactics?`<p class="muted" style="margin:6px 0 0;font-size:13px"><b>Tactics.</b> ${esc(sh.tactics)}</p>`:''}`;}
+  ${b?RTM_BESTIARY.tokExtras(b,esc):''}${lr}<div class="ts">${rows}</div>${sh.tactics?`<p class="muted" style="margin:6px 0 0;font-size:13px"><b>Tactics.</b> ${esc(sh.tactics)}</p>`:''}`;}
 function foeQuick(t){const sh=tokSheet(t);if(!sh)return'';const A=sh.abilities;const li=legIdx(sh);
  const atk=A.map((a,i)=>[a,i]).filter(([a])=>(a.t==='atk'||a.hit!=null)&&!/^(Legendary|Reaction|Lair)/.test(a.n)).slice(0,3);
  const pool=li>=0?A[li]:null;const left=pool?(+pool.uses||0)-(+pool.used||0):0;
