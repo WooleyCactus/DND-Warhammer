@@ -274,6 +274,7 @@ html{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:10
 
 <script src="mapgen.js"></script>
 <script src="footfall-maps.js"></script>
+<script src="ff-events.js"></script>
 <script src="ai.js"></script>
 <script src="bestiary-data.js"></script>
 <script src="bestiary.js"></script>
@@ -1049,6 +1050,8 @@ function gmPanel(){
  <label>Find a location<input id="ffQ" placeholder="Start typing: grox, pit, guns, docks, Sabine…" autocomplete="off"></label>
  <div id="ffRes" style="max-height:260px;overflow:auto">${ffResults('','ffload')}</div>
  <p class="muted" style="margin:0">Click a result to load it (Enter loads the top one). 🕘 = loaded recently. Back rooms stay hidden from players until you tap them.</p>`:''}
+ ${window.FF_EVENTS?`<h3>Footfall random events</h3><div class="chips">${FF_EVENTS.map(t=>`<button data-act="ffev" data-key="${t.key}" title="${esc(t.title)}">🎲 ${esc(t.title.split(' (')[0])} (${t.die})</button>`).join('')}</div>
+ ${S.ffEv?(()=>{const t=FF_EVENTS.find(x=>x.key===S.ffEv.k);return t?`<div style="background:var(--sunk);border:1px solid var(--line);padding:8px"><b>${esc(t.title)} · ${t.die} = ${S.ffEv.n}</b><br>${esc(t.rows[S.ffEv.n-1])}${t.note?`<p class="muted" style="margin:4px 0 0">${esc(t.note)}</p>`:''}</div>`:''})():'<p class="muted" style="margin:0">Roll when they wander, stall, or after anything loud. Only you see the result.</p>'}`:''}
  <label class="ck"><input type="checkbox" id="gClear" checked> Remove enemies from the last fight</label>
  <h3>Or generate a random map</h3>
  <div class="grid2"><label>Setting<select id="gTheme">${Object.entries(THEMES).map(([k,n])=>`<option value="${k}" ${g.theme===k?'selected':''}>${n}</option>`).join('')}</select></label>
@@ -1113,6 +1116,7 @@ function onPanelClick(e){
    go.forEach(x=>saveToken(Object.assign({},x,{init:1+Math.floor(Math.random()*20)+(+(x.sheet&&x.sheet.init)||0)})));toast(`Rolled initiative for ${go.length} enem${go.length>1?'ies':'y'}.`);break;}
   case'center':if(t)centerOn(t);break;
   case'pin':{const v=$('#pin').value;if(v.length<4){toast('PIN needs 4 or more characters.');return;}claimGM(v);break;}
+  case'ffev':{const t=(window.FF_EVENTS||[]).find(x=>x.key===b.dataset.key);if(!t)return;S.ffEv={k:t.key,n:1+Math.floor(Math.random()*t.rows.length)};renderPanel(true);break;}
   case'reroll':S.gen={theme:$('#gTheme').value,size:$('#gSize').value,seed:String(1000+Math.floor(Math.random()*9000))};renderPanel(true);break;
   case'gen':{S.gen={theme:$('#gTheme').value,size:$('#gSize').value,seed:$('#gSeed').value.trim()||'1'};
    if(S.meta&&!confirm('Replace the current map for everyone? Tokens stay and get moved to open squares.'))return;
