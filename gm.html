@@ -1144,7 +1144,7 @@ G.items={to:[],stash:false,q:'',cat:'',qty:1,roll:null,log:[],c:{name:'',cat:'ge
 const iN=x=>String(x??'').toLowerCase().replace(/[^a-z0-9]/g,'');const iSing=x=>iN(x).replace(/s$/,'');
 const niceKey=k=>k.replace(/(hand|light|heavy|short|long|great|battle|war|quarter|morning)(?=[a-z])/,'$1 ').replace(/^./,c=>c.toUpperCase());
 const RARC={common:'#A0957D',uncommon:'#7FA36A',rare:'#5B8FD0',veryrare:'#8E5BC4',legendary:'#D08A2E'};
-async function loadCatalog(){if(!G.catalog){try{const r=await fetch('catalog.json',{cache:'no-cache'});G.catalog=await r.json();}catch(e){G.catalog={items:[],cats:[],d20:[],d13:[]};}}
+async function loadCatalog(){if(!G.catalog){try{const r=await fetch('catalog.json',{cache:'no-cache'});G.catalog=await r.json();}catch(e){G.catalog={items:[],cats:[],d20:[],d13:[],d100:[]};}}
  try{const c=await rpc('chart_get',{p_party:G.code});G.hb=((c&&c.catalog)||[]).map(x=>Object.assign({},x,{hb:true}));}catch(e){}render();}
 function allItems(){return [...((G.catalog&&G.catalog.items)||[]),...G.hb].filter(x=>x.cat!=='money');}
 function itemById(id){return allItems().find(x=>x.id===id);}
@@ -1160,7 +1160,7 @@ function vItemsDrawer(){if(!G.catalog)loadCatalog();const I=G.items;const chars=
   <div class="row"><label class="ck">Quantity <input id="iQty" type="number" min="1" value="${esc(I.qty)}" style="width:5em"></label></div>
   <h2>Enemy drop (real Codex gear)</h2><div class="row"><label class="ck">Enemy CR <select id="lootCr">${[[.125,'⅛'],[.25,'¼'],[.5,'½'],[1,'1'],[2,'2'],[3,'3'],[4,'4'],[5,'5'],[6,'6'],[8,'8'],[10,'10'],[13,'13+']].map(([v,l])=>`<option value="${v}" ${(G.lootCr==null?1:G.lootCr)===v?'selected':''}>${l}</option>`).join('')}</select></label></div>${vLoot('items','Roll enemy drop')}
   <p class="muted" style="font-size:12px;margin:2px 0 0">Thrones and stims often, attachments sometimes, a Common weapon now and then, an Uncommon weapon rarely. Tip: the 💰 button on an enemy card or token rolls for that exact enemy.</p>
-  <h2>Joke loot</h2><div class="row"><button data-act="iroll" data-v="d20">Junk curio (d20)</button><button data-act="iroll" data-v="d13">Special curio (d13)</button></div>${roll}
+  <h2>Joke loot</h2><div class="row"><button data-act="iroll" data-v="d20">Junk curio (d20)</button><button data-act="iroll" data-v="d13">Special curio (d13)</button><button data-act="iroll" data-v="d100">Rare curio (d100)</button></div>${roll}
   <h2>Find an item</h2><input id="iQ" value="${esc(I.q)}" placeholder="lasgun, stimm, carapace, squig…" autocomplete="off">
   <div class="row">${cats.map(([k,l])=>`<button class="sm ${I.cat===k?'on':''}" data-act="icat" data-v="${esc(k)}">${esc(l)}</button>`).join('')}</div>
   <div id="iRes" class="lst">${itemResults()}</div>
@@ -1207,6 +1207,7 @@ document.addEventListener('change',e=>{const el=e.target;if(!G.items)return;cons
 /* ITEMS-END */
 /* LOOT-START: real enemy drops from the Codex (catalog.json). Thrones per body follow knowledge/claude/economy.md;
    stims (consumables) are common, attachments sometimes, Common weapons less often, Uncommon weapons rarely; all scale with CR.
+   Humanoids sometimes carry a grenade (half the stim odds); bosses (CR 6+) can drop Rare attachments and grenades.
    Beasts, daemons and machines carry nothing, except now and then the remains of someone they killed. */
 const LOOT_TIERS=[ // [max CR, label, Thrones dice, x, stim%, attach%, common weapon%, uncommon weapon%, uncommon odds for stims/attachments, rare stim odds]
  [0.5,'CR ½ or less (cultist, urchin)',[1,10],1, 15,5,5,1, 0,0],
@@ -1214,7 +1215,7 @@ const LOOT_TIERS=[ // [max CR, label, Thrones dice, x, stim%, attach%, common we
  [5,'CR 3–5 (capo, sergeant)',[2,6],25, 35,12,10,4, .25,0],
  [9,'CR 6–9 (boss)',[2,6],100, 45,15,12,6, .40,.10],
  [99,'CR 10+ (big boss)',[4,6],100, 55,20,15,8, .50,.20]];
-const ORKW=/\b(slugga|shoota|choppa|rokkit|stikkbomb)\b/i,KROOTW=/kroot/i;
+const ORKW=/\b(slugga|shoota|choppa|rokkit|stikkbomb|kannon|kustom|skorcha|krumpa|boomstikk)\b|da big/i,KROOTW=/kroot/i;
 const lootTier=cr=>LOOT_TIERS.find(t=>cr<=t[0])||LOOT_TIERS[LOOT_TIERS.length-1];
 const lootPick=a=>a.length?a[Math.floor(Math.random()*a.length)]:null;
 const lootD=(n,s)=>{let t=0;for(let i=0;i<n;i++)t+=1+Math.floor(Math.random()*s);return t;};
@@ -1233,7 +1234,8 @@ function rollLoot(who){const cr=+who.cr||0;const humanoid=!who.type||/humanoid/i
  const p=x=>Math.random()*100<x;
  if(Math.random()<(humanoid?.8:.5))out.thr=lootD(T[2][0],T[2][1])*T[3];
  if(p(T[4]))add(lootStim(T));if(cr>=3&&p(T[4]/3))add(lootStim(T));
- if(p(T[5]))add(lootPick(lootPool('attachment',Math.random()<T[8]?'uncommon':'common')));
+ if(p(T[5])){const r=Math.random();add(lootPick(lootPool('attachment',T[9]&&r<T[9]/2?'rare':r<T[8]?'uncommon':'common')));}
+ if(humanoid&&p(T[4]/2)){const r=Math.random();add(lootPick(lootPool('grenade',T[9]&&r<T[9]/2?'rare':r<T[8]?'uncommon':'common',who.faction)));}
  if(p(T[6]))add(lootPick(lootPool('weapon','common',who.faction)));
  if(p(T[7]))add(lootPick(lootPool('weapon','uncommon',who.faction)));
  if(!out.thr&&!out.items.length&&!out.note)out.note='Pockets empty.';
@@ -1295,7 +1297,7 @@ function codexItems(){const C=G.cx;const q=iN(C.q);
 function costText(c){if(c.hb)return 'Homebrew · price: your call';if(c.cat==='curio')return '';return c.cost==null?(c.rarity==='legendary'||c.rarity==='veryrare'?'Not for sale':''):'₮ '+Number(c.cost).toLocaleString();}
 function statLine(c){if(c.use){const u=c.use;return [u.dmg&&`${esc(u.dmg)} ${esc(u.dt||(/^\+/.test(u.dmg)?'damage':''))}`.trim(),u.heal&&`heals ${esc(u.heal)}`,u.temp&&`${esc(u.temp)} temp HP`,u.r&&esc(u.r),u.area&&esc(u.area),u.save&&`${esc(u.save)} save${u.half?' (half)':''}`,u.dur&&esc(u.dur)].filter(Boolean).join(' · ')||'';}if(c.cat==='weapon'&&c.dice){const b=+c.bonus||0;return `${b?`+${b} · `:''}${esc(c.dice)}${b?'+'+b:''} ${esc(c.dtype||'')}${c.range?` · ${esc(c.range)} ft`:' · melee'}${c.clip?` · clip ${esc(c.clip)}`:''}`;}
  if(Array.isArray(c.armour)){const [a,cap]=c.armour;return `AC ${a}${cap>=99?' + Dex':cap>0?` + Dex (max ${cap})`:''}`;}
- if(c.d20||c.d13)return c.d20?`Enemy loot d20: ${c.d20}`:`Special curio d13: ${c.d13}`;return descStat(c);}
+ if(c.d20||c.d13||c.d100)return c.d20?`Enemy loot d20: ${c.d20}`:c.d13?`Special curio d13: ${c.d13}`:`Rare curio d100: ${c.d100}`;return descStat(c);}
 /* headline for items with no structured stats: read the main number out of the rules text (shields, armour pieces, attachments, relics) */
 const SLOT_LABEL={helm:'Helm',pauldrons:'Pauldrons',bracers:'Bracers',gloves:'Gloves',belt:'Belt',ring:'Ring',legs:'Greaves',pants:'Greaves',greaves:'Greaves',boots:'Boots',chest:'Chest',curio:'Curio',shield:'Shield'};
 function descStat(c){const d=String(c.desc||'');const out=[];let x;
@@ -1331,7 +1333,7 @@ function cxForm(){const f=G.cx.form;if(!f)return '';const bases=(G.catalog&&G.ca
   <div class="row"><span style="flex:1" class="muted">Saved to this party's homebrew list: shows here, in Give items, and in the sheets app's armoury search in GM mode. Players get it when you give it.</span><button data-act="cxcancel">Cancel</button><button class="pri" data-act="cxsave">Save to codex</button></div></div>`;}
 const cxViewRow=()=>`<div class="row cx-view">${[['gear','Armoury'],['beasts','Bestiary ('+RTM_BESTIARY.list.length+')']].map(([k,l])=>`<button class="${G.cx.view===k?'on':''}" data-act="cxview" data-v="${k}">${l}</button>`).join('')}</div>`;
 function vCodex(){if(G.cx.view==='beasts')return cxViewRow()+vBestiary();if(!G.catalog)loadCatalog();const C=G.cx;const list=codexItems();const ro=c=>RORD.indexOf(c.rarity||'common');
- const secs=CX_SECTIONS.map(([k,label,fn])=>{const xs=list.filter(fn).sort((a,b)=>ro(a)-ro(b)||(a.d20||a.d13||0)-(b.d20||b.d13||0)||String(a.name).localeCompare(String(b.name)));if(!xs.length)return '';
+ const secs=CX_SECTIONS.map(([k,label,fn])=>{const xs=list.filter(fn).sort((a,b)=>ro(a)-ro(b)||(a.d20||a.d13||a.d100||0)-(b.d20||b.d13||b.d100||0)||String(a.name).localeCompare(String(b.name)));if(!xs.length)return '';
   const byR=RORD.map(r=>[r,xs.filter(c=>(c.rarity||'common')===r)]).filter(([,a])=>a.length);
   return `<details class="cx-sec" open><summary>${esc(label)}<span class="n">${xs.length}</span></summary>${byR.map(([r,a])=>`<div class="muted" style="margin:6px 0 4px;font-size:12px;color:${RARC[r]}">${RLAB[r]}</div><div class="cx-grid">${a.map(cxCard).join('')}</div>`).join('')}</details>`;}).join('');
  return cxViewRow()+`<div class="row"><input id="cxQ" class="grow" value="${esc(C.q)}" placeholder="Search: lasgun, Burst, healing, squig…" autocomplete="off"><button class="pri" data-act="cxnew">+ New homebrew item</button></div>
@@ -1398,11 +1400,12 @@ function vTabs(){return [['cc','Command center'],['items','Give items'],['codex'
 function setTab(t){G.tab=t;lsSet('rtm.gm.tab',t==='cc'?null:t);if(G.drawer&&['items','codex'].includes(G.drawer.type))G.drawer=null;if(t!=='cc')loadCatalog();if(t==='shops')ensureShops();window.scrollTo(0,0);render();}
 G.shop={sel:null,buyer:null,back:false,trusted:false,pct:0,cart:[],edit:false,q:'',deliver:'buyer',offers:{},cf:{name:'',cost:'',desc:'',service:false,back:false}};
 let shopsLoading=false;
-async function ensureShops(){if(!G.data||shopsLoading)return;if(Array.isArray(G.data.shops)&&G.data.shopsV>=2)return;shopsLoading=true;
+async function ensureShops(){if(!G.data||shopsLoading)return;if(Array.isArray(G.data.shops)&&G.data.shopsV>=3)return;shopsLoading=true;
  try{const r=await fetch('shops.json',{cache:'no-cache'});const j=await r.json();
   if(!Array.isArray(G.data.shops)){G.data.shops=j.shops||[];}
-  else (j.shops||[]).forEach(d=>{const s=G.data.shops.find(x=>x.id===d.id);if(!s)return;s.rules=s.rules||d.rules;['shelf','back'].forEach(k=>{s[k]=s[k]||[];(d[k]||[]).forEach(id=>{if(!s[k].includes(id))s[k].push(id);});});});
-  G.data.shopsV=2;dirty();}catch(e){if(!Array.isArray(G.data.shops))G.data.shops=[];}
+  else if(!(G.data.shopsV>=2))(j.shops||[]).forEach(d=>{const s=G.data.shops.find(x=>x.id===d.id);if(!s)return;s.rules=s.rules||d.rules;['shelf','back'].forEach(k=>{s[k]=s[k]||[];(d[k]||[]).forEach(id=>{if(!s[k].includes(id))s[k].push(id);});});});
+  else Object.entries((j.added||{})['3']||{}).forEach(([sid,d])=>{const s=G.data.shops.find(x=>x.id===sid);if(!s)return;['shelf','back'].forEach(k=>{s[k]=s[k]||[];(d[k]||[]).forEach(id=>{if(!s[k].includes(id))s[k].push(id);});});}); /* v3: gear expansion stock only */
+  G.data.shopsV=3;dirty();}catch(e){if(!Array.isArray(G.data.shops))G.data.shops=[];}
  shopsLoading=false;render();}
 function curShop(){const L=(G.data&&G.data.shops)||[];return L.find(x=>x.id===G.shop.sel)||L[0]||null;}
 function shopItem(s,id){return (s.custom||[]).find(x=>x.id===id)||itemById(id)||G.hb.find(x=>x.id===id)||null;}
