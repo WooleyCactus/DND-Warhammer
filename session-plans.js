@@ -1402,14 +1402,14 @@ window.RTM_PLANS=/*PLANS*/[
     "title": "3B · Da Ladder: ten fights, rising purses",
     "blocks": [
      {
-      "p": "**How it works:** the crew signs up with Gitgrabba. They fight in order. After any win they can **walk away and keep every purse so far**. A loss ends the run (that fight's purse is lost; the earlier ones are kept). Ork rules: knocked out, not killed, unless someone refuses to yield."
+      "p": "**How it works:** a standing arena ladder, like the fighting pits in the Elder Scrolls games. The crew signs up with Gitgrabba and fights in order. After any win they can **walk away and keep every purse so far**, and **come back any night to pick up at the next fight** (Grubnatz chalks their rank on the wall). A loss ends that night's run and that fight's purse; they can try it again next time. So when they need scratch, the Pit is always open. Ork rules: knocked out, not killed, unless someone refuses to yield."
      },
      {
       "ul": [
        "**Who fights:** built for Antonio and Garrus plus up to two of Talia or the cousins. If all six go in, add about a third more enemies.",
        "**Rest:** the Mad Dok patches them up after fights 3, 6 and 8 (counts as a short rest; 50₮ each, \"plus parts\").",
        "**Betting on yourselves:** fights 1–3 Grubnatz won't take it (\"too easy\"); 4–6 even; 7–8 underdog; 9–10 long shot.",
-       "**Map for every fight:Map → Footfall locations → \"The Pit (Ork bar and fight ring)\"**. Enemies come in from the ring gaps; the slick squares are promethium."
+       "**Each fight has its own map:Map → Footfall locations → \"Pit ladder 1: Da Grot Rush\"** through **\"Pit ladder 10: Da Big Un\"** (type \"ladder\" in the search). The party starts in the fighters' tunnel (south); enemies come through the pen gate (west) and the north door."
       ]
      },
      {
