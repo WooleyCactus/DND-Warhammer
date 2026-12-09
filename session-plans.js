@@ -1424,66 +1424,66 @@ window.RTM_PLANS=/*PLANS*/[
         "1",
         "**Da Grot Rush.** Like the cultists on the opening ship: lots of them, all pushovers. Half try to run after the first one drops.",
         "12 **Gretchin** + 2 **Snotling Mob**",
-        "300₮"
+        "500₮"
        ],
        [
         "2",
         "**Squig Stampede.** The gate opens and the squig pen empties. One of them is ticking.",
         "6 **Attack Squig** + 1 **Bomb Squig**",
-        "600₮"
+        "1,000₮"
        ],
        [
         "3",
         "**Debtors' Night.** Ledgerer debtors from the cages, fighting for a week off their sentence. They beg not to be finished. Dark, and the crowd loves it.",
         "2 **Rioting Mob** + 4 **Underhive Ganger**",
-        "1,000₮"
+        "1,500₮"
        ],
        [
         "4",
         "**Da Boyz.** A proper Ork mob with a herder and his grots.",
         "5 **Ork Boy** + 1 **Runtherd** + 4 **Gretchin**",
-        "1,500₮"
+        "2,000₮"
        ],
        [
         "5",
         "**Snazz Paulz and his Hype Crew.** If they already beat Snazz in the co-main, it's his \"revenge tour\". He films it.",
         "**Snazz Paulz** + 4 **Ork Boy**",
-        "2,000₮"
+        "3,000₮"
        ],
        [
         "6",
         "**Burna Night.** The ring floor is soaked in promethium. Anything that touches fire, burns.",
         "2 **Burna Boy** + 3 **Ork Boy**",
-        "3,000₮"
+        "4,000₮"
        ],
        [
         "7",
         "**Da Rusty Fangz.** The rival Ork crew's champion and his Nob. Win and Gorbad respects them (Gitgrabba's banner hook).",
         "**Gorbad Bigmouf** + 1 **Ork Nob** + 3 **Ork Boy**",
-        "4,000₮"
+        "5,000₮"
        ],
        [
         "8",
         "**Da Mad Dok's Masterpiece.** Two stitched-together brutes and the Dok himself, who keeps \"fixing\" them mid-fight.",
         "1 **Mad Dok** + 2 **Mutant Brute**",
-        "5,000₮"
+        "6,500₮"
        ],
        [
         "9",
         "**Ivan Drakka.** If he won the main event, he wants more. If he lost, his handlers need him to win something tonight to save the brand. {{\"I must break you.\"}}",
         "**Ivan Drakka**",
-        "7,500₮"
+        "8,500₮"
        ],
        [
         "10",
         "**Da Big Un.** Gitgrabba's prize: a squiggoth the size of a shuttle, with grot handlers on its back.",
         "1 **Squiggoth** + 4 **Gretchin**",
-        "10,000₮ + the belt"
+        "12,000₮ + the belt"
        ]
       ]
      },
      {
-      "p": "**The whole ladder pays 34,900₮**. The first four (3,400₮) cover a partial fix; by fight 6 (8,400₮) they can pay for full repairs. **The belt** (a tank tread) makes them Pit champions: free drinks in the Pit forever, Gitgrabba's friendship, and every Ork on Footfall knows their names. Snazz Paulz asks for a collab."
+      "p": "**The whole ladder pays 44,000₮**. The first two (1,500₮) nearly cover a partial fix; by fight 5 (8,000₮) they can pay for full repairs. **The belt** (a tank tread) makes them Pit champions: free drinks in the Pit forever, Gitgrabba's friendship, and every Ork on Footfall knows their names. Snazz Paulz asks for a collab."
      },
      {
       "h": "Bestiary & map (main event and co-main)"
@@ -1612,7 +1612,7 @@ window.RTM_PLANS=/*PLANS*/[
        ],
        [
         "Climb the Pit ladder (§3B)",
-        "+300 up to +34,900₮ for all ten"
+        "+500 up to +44,000₮ for all ten"
        ],
        [
         "Sell Ilsabet's log to Tocara",
