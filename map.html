@@ -274,6 +274,7 @@ html{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:10
 
 <script src="mapgen.js"></script>
 <script src="footfall-maps.js"></script>
+<script src="map-foes.js"></script>
 <script src="ff-events.js"></script>
 <script src="ai.js"></script>
 <script src="bestiary-data.js"></script>
@@ -1046,6 +1047,7 @@ function gmPanel(){
   <div class="row"><input id="pin" type="password" autocomplete="off" placeholder="PIN"><button class="pri" data-act="pin">${S.hasPin?'Unlock':'Set PIN'}</button></div>`;}
  const m=S.meta||{};const g=S.gen||(S.gen={theme:m.theme||'ship',size:'m',seed:m.seed||String(1000+Math.floor(Math.random()*9000))});
  return`${S.meta?`<div class="row" style="justify-content:space-between;background:var(--sunk);border:1px solid ${S.meta.live===false?'var(--blood-dk)':'var(--line)'};padding:8px"><span>${S.meta.live===false?'🔒 Map hidden from players':'👁 Players can see the map'}</span><button data-act="${S.meta.live===false?'reveal':'veil'}">${S.meta.live===false?'Reveal':'Hide'}</button></div>`+roomsPanel():''}
+ ${S.meta&&ffKeyOfMeta()&&!Object.values(S.tokens).some(t=>t.kind!=='pc')?`<button class="pri" data-act="ffseed" style="width:100%;margin-top:6px">⚔ Place this map's planned enemies</button>`:''}
  ${typeof FOOTFALL_MAPS!=='undefined'?`<h3>Footfall locations</h3>
  <label>Find a location<input id="ffQ" placeholder="Start typing: grox, pit, guns, docks, Sabine…" autocomplete="off"></label>
  <div id="ffRes" style="max-height:260px;overflow:auto">${ffResults('','ffload')}</div>
@@ -1053,6 +1055,7 @@ function gmPanel(){
  ${window.FF_EVENTS?`<h3>Footfall random events</h3><div class="chips">${FF_EVENTS.map(t=>`<button data-act="ffev" data-key="${t.key}" title="${esc(t.title)}">🎲 ${esc(t.title.split(' (')[0])} (${t.die})</button>`).join('')}</div>
  ${S.ffEv?(()=>{const t=FF_EVENTS.find(x=>x.key===S.ffEv.k);return t?`<div style="background:var(--sunk);border:1px solid var(--line);padding:8px"><b>${esc(t.title)} · ${t.die} = ${S.ffEv.n}</b><br>${esc(t.rows[S.ffEv.n-1])}${t.note?`<p class="muted" style="margin:4px 0 0">${esc(t.note)}</p>`:''}</div>`:''})():'<p class="muted" style="margin:0">Roll when they wander, stall, or after anything loud. Only you see the result.</p>'}`:''}
  <label class="ck"><input type="checkbox" id="gClear" checked> Remove enemies from the last fight</label>
+ ${window.FF_FOES?`<label class="ck"><input type="checkbox" id="ffFoes" ${lsGet('rtm.map.fffoes')==='0'?'':'checked'}> Place the planned enemies (Pit ladder and quest fights)</label>`:''}
  <h3>Or generate a random map</h3>
  <div class="grid2"><label>Setting<select id="gTheme">${Object.entries(THEMES).map(([k,n])=>`<option value="${k}" ${g.theme===k?'selected':''}>${n}</option>`).join('')}</select></label>
  <label>Size<select id="gSize">${Object.entries(SIZES).map(([k,v])=>`<option value="${k}" ${g.size===k?'selected':''}>${v[2]}</option>`).join('')}</select></label></div>
@@ -1076,6 +1079,18 @@ function gmPanel(){
  <p class="muted" style="margin:0">Party ${esc(S.code)} · Forgot the PIN? Ask Claude to reset it in the database.</p>`;
 }
 function clearFoesLocal(){for(const t of Object.values(S.tokens))if(t.kind!=='pc')delToken(t.id);}
+// Planned enemies (map-foes.js): drop each group's Bestiary tokens near its room (or the map's enemy start).
+function ffKeyOfMeta(){const t=S.meta&&S.meta.title;const f=t&&typeof FOOTFALL_MAPS!=='undefined'&&FOOTFALL_MAPS.find(x=>x.name===t);return f&&window.FF_FOES&&FF_FOES[f.key]?f.key:null;}
+function ffSeed(key){const G=(window.FF_FOES||{})[key],m=S.meta;if(!G||!m)return 0;let k=0;
+ G.forEach(g=>{const b=RTM_BESTIARY.byId[g.id];if(!b)return;let ax=m.foe.x,ay=m.foe.y;
+  if(g.at&&g.at!=='@foe'){const r=(m.rooms||[]).find(r=>r.name===g.at);if(r){ax=Math.floor((r.x0+r.x1)/2);ay=Math.floor((r.y0+r.y1)/2);}}
+  const col=NPC_COLORS[hashStr(b.name)%NPC_COLORS.length];
+  for(let i=0;i<g.n;i++){const s=b.size||1;const p=nearestWalk(m,ax,ay,s,(x,y,ss)=>occupied(x,y,ss));if(!p)break;
+   const num=Object.values(S.tokens).filter(x=>x.kind!=='pc'&&x.typeId===b.id).length+1;
+   const tk={id:'n-'+uid(),kind:'npc',name:`${b.name} ${num}`,color:col,x:p.x,y:p.y,size:s,hp:b.hp,maxHp:b.hp,ac:b.ac,speed:b.speed,hidden:!!g.hide,cond:[],type:b.name,typeId:b.id};
+   if(b.sheet)tk.sheet=JSON.parse(JSON.stringify(b.sheet));if(b.stat)tk.stat=b.stat;
+   S.tokens[tk.id]=tk;saveToken(tk);k++;}});
+ return k;}
 function readNpcForm(){const nm=$('#nName').value.trim()||'Enemy';S.npc={name:nm,typeId:RTM_BESTIARY.idFor(nm),count:Math.max(1,Math.min(20,+$('#nCount').value||1)),hp:+$('#nHp').value||1,ac:+$('#nAc').value||10,speed:+$('#nSp').value||30,size:+$('#nSize').value||1,hidden:$('#nHid').checked};
  if($('#nAi'))lsSet('rtm.map.ainames',$('#nAi').checked?'1':'0');return S.npc;}
 const aiNamesOn=()=>lsGet('rtm.map.ainames')!=='0';
@@ -1133,7 +1148,10 @@ function onPanelClick(e){
    const placed={};Object.values(S.tokens).forEach(tk=>{const s=tk.size||1;const anchor=tk.kind==='pc'?m.start:m.foe;
     const p=nearestWalk(m,anchor.x,anchor.y,s,(x,y,ss)=>Object.values(placed).some(o=>x<o.x+o.s&&x+ss>o.x&&y<o.y+o.s&&y+ss>o.y));
     if(p){placed[tk.id]={x:p.x,y:p.y,s};if(p.x!==tk.x||p.y!==tk.y)saveToken(Object.assign({},tk,{x:p.x,y:p.y}));}});
-   changed();toast(f.name+' loaded. It\u2019s hidden from players until you reveal it.');break;}
+   const wantFoes=$('#ffFoes')?$('#ffFoes').checked:true;if($('#ffFoes'))lsSet('rtm.map.fffoes',wantFoes?null:'0');
+   const nf=wantFoes&&window.FF_FOES&&FF_FOES[f.key]?ffSeed(f.key):0;
+   changed();toast(f.name+' loaded'+(nf?` with ${nf} planned enem${nf>1?'ies':'y'}`:'')+'. It\u2019s hidden from players until you reveal it.');break;}
+  case'ffseed':{const key=ffKeyOfMeta();if(!key)return;const nf=ffSeed(key);changed();toast(nf?`Placed ${nf} planned enem${nf>1?'ies':'y'}.`:'No room left on the map.');break;}
   case'room':toggleRoom(b.dataset.id);break;
   case'rinit':rollRoomInit(b.dataset.id);break;
   case'sroll':if(t&&t.sheet)sheetRoll(t,+b.dataset.i);break;
