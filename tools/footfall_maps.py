@@ -110,7 +110,7 @@ MAPS = []
 TAGS = {
     'town': 'overview district street spine chase riot whole station',
     'grox': 'bar tavern inn pub drink rooms ma ketta home base vell sit-down rumours',
-    'pit': 'bar orks ork fight ring arena gitgrabba banner squig fight night snazz paulz furi jawsha grotflix boxing bout session 4',
+    'pit': 'bar orks ork fight ring arena gitgrabba banner squig fight night snazz paulz rokky balgrot ivan drakka ladder grotflix boxing bout betting session 4',
     'den': 'bar dive gambling dice cards thugs bookie spine',
     'brass': 'guns gunsmith ammo weapons grenades brass uncle bazaar shop',
     'hacksaw': 'melee armour armor shields forge sister gristle shop',
@@ -125,6 +125,7 @@ TAGS = {
     'singing': 'singing room hush choir hollis sabine flooded reactor water faithful remade whisperers star map wall cult',
     'fangz': 'rusty fangz orks ork bunk hull lander gorbad banner gitgrabba squig gretchin boyz steal',
     'flophouse': 'flophouse row vosk rooftops snipers ambush night street',
+    **{f'ladder{i}': f'pit ladder {i} arena fight orks fight night session 4' for i in range(1, 11)},
     'picket': 'picket toll ambush boarding ship corvette reckoner dues pirates rustcrows krell nix orks rusty fangz wardens shakedown void session 3',
 }
 
@@ -709,6 +710,141 @@ function ffResults(q,act){const e=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp
  const rec=ffRecent(),list=ffFind(q);if(!list.length)return'<p class="muted" style="margin:0">No Footfall map matches that. Try "bar", "guns", "docks" or a name.</p>';
  return list.map(f=>`<button class="ffres" data-act="${act}" data-key="${e(f.key)}" title="${e(f.blurb)}" style="display:block;width:100%;text-align:left;margin:0 0 4px">${rec.includes(f.key)?'🕘 ':'🗺 '}${e(f.name)}</button>`).join('');}
 """
+
+
+# ---------------------------------------------------------------- PIT LADDER (Session 4: ten arena fights, ten different arenas)
+def arena(key, name, blurb, w, h, shape='square', inset=5):
+    """A Pit fighting arena. Every ladder fight uses a different size and shape: crowd stands round the edge,
+    a pen gate (west) where enemies come in, the fighters' tunnel (south) where the party starts."""
+    m = M(key, name, w, h, blurb)
+    m.box(0, 0, w - 1, h - 1)
+    m.room('Crowd stands', 1, 1, w - 2, h - 2)
+    x0, y0, x1, y1 = inset, inset - 1, w - 1 - inset, h - inset
+    cx, cy = (x0 + x1) // 2, (y0 + y1) // 2
+    for y in (2, h - 3):
+        m.hline(3, w - 4, y, 'c')
+    m.wallbox(x0, y0, x1, y1)
+    m.fill(x0 + 1, y0 + 1, x1 - 1, y1 - 1, '.')
+    if shape == 'octagon':  # cut the corners
+        k = max(2, min(x1 - x0, y1 - y0) // 4)
+        for i in range(k):
+            for j in range(k - i):
+                for (xx, yy) in ((x0 + 1 + i, y0 + 1 + j), (x1 - 1 - i, y0 + 1 + j), (x0 + 1 + i, y1 - 1 - j), (x1 - 1 - i, y1 - 1 - j)):
+                    m.put(xx, yy, '#')
+    elif shape == 'cross':  # four pillars carve a plus-shaped ring
+        qx, qy = (x1 - x0) // 3, (y1 - y0) // 3
+        for (ax, ay) in ((x0 + 1, y0 + 1), (x1 - qx + 1, y0 + 1), (x0 + 1, y1 - qy + 1), (x1 - qx + 1, y1 - qy + 1)):
+            m.fill(ax, ay, ax + qx - 2, ay + qy - 2, '#')
+    elif shape == 'twin':  # two rings joined by a bridge
+        m.vline(cx, y0 + 1, y1 - 1, '#')
+        m.fill(cx, cy - 1, cx, cy + 1, 'd')
+    elif shape == 'pit':  # a sunken pit in the middle of the ring (hazard edge)
+        m.fill(cx - 3, cy - 2, cx + 3, cy + 2, 'h')
+        m.fill(cx - 2, cy - 1, cx + 2, cy + 1, 'd')
+    m.room('The ring', x0 + 1, y0 + 1, x1 - 1, y1 - 1)
+    m.pts('+', (cx, y1), (cx + 1, y1), (x0, cy), (x1, cy), (cx, y0))
+    m.fill(cx - 1, y1 + 1, cx + 2, h - 2, '.')
+    m.room("Fighters' tunnel", cx - 1, y1 + 1, cx + 2, h - 2)
+    m.fill(1, cy - 2, x0 - 1, cy + 2, '.'); m.room('Pen gate', 1, cy - 2, x0 - 1, cy + 2)
+    m.start = (cx, h - 3); m.foe = (cx + (3 if shape == 'twin' else 0), y0 + 2)
+    return m, (x0, y0, x1, y1, cx, cy)
+
+
+@reg
+def ladder1():
+    m, (x0, y0, x1, y1, cx, cy) = arena('ladder1', 'Pit ladder 1: Da Grot Rush',
+        'Ladder fight 1 (small square ring, 22x18). Junk piles the grots hide behind; a snotling hole in each corner. Grots pour in from the pen gate and the north door.', 22, 18)
+    m.pts('c', (x0 + 2, y0 + 2), (x1 - 2, y0 + 2), (x0 + 2, y1 - 2), (x1 - 2, y1 - 2))
+    m.pts('d', (x0 + 1, y0 + 1), (x1 - 1, y0 + 1), (x0 + 1, y1 - 1), (x1 - 1, y1 - 1))
+    return m
+
+
+@reg
+def ladder2():
+    m, (x0, y0, x1, y1, cx, cy) = arena('ladder2', 'Pit ladder 2: Squig Stampede',
+        'Ladder fight 2 (long squig run, 36x16). The squig pen gate is wide open. Gnawed bones and squig dung (difficult); a feeding trough down the middle gives cover.', 36, 16, inset=4)
+    m.hline(cx - 5, cx + 5, cy, 'c')
+    for x in range(x0 + 2, x1 - 1, 3):
+        m.put(x, y0 + 1, 'd'); m.put(x + 1, y1 - 1, 'd')
+    return m
+
+
+@reg
+def ladder3():
+    m, (x0, y0, x1, y1, cx, cy) = arena('ladder3', "Pit ladder 3: Debtors' Night",
+        "Ladder fight 3 (octagon cage, 28x24). Empty debtor cages hang low over the ring (cover). The debtors come out of the cage pen at the pen gate, still in chains.", 28, 24, 'octagon')
+    for x, y in ((cx - 5, cy - 3), (cx + 4, cy - 3), (cx - 5, cy + 3), (cx + 4, cy + 3)):
+        m.fill(x, y, x + 1, y, 'c')
+    m.pts('d', (cx - 2, cy), (cx + 2, cy), (cx, cy + 2))
+    return m
+
+
+@reg
+def ladder4():
+    m, (x0, y0, x1, y1, cx, cy) = arena('ladder4', 'Pit ladder 4: Da Boyz',
+        'Ladder fight 4 (wide scrapyard ring, 34x22). Barricades of oil drums split the ring into lanes. The Runtherd stands on a crate by the north door with his grots.', 34, 22)
+    m.vline(cx - 5, y0 + 2, cy - 1, 'c'); m.vline(cx + 5, cy + 1, y1 - 2, 'c'); m.vline(cx, cy - 2, cy + 2, 'c')
+    m.fill(cx + 2, y0 + 1, cx + 3, y0 + 1, 'c')
+    return m
+
+
+@reg
+def ladder5():
+    m, (x0, y0, x1, y1, cx, cy) = arena('ladder5', 'Pit ladder 5: Snazz Paulz and his Hype Crew',
+        "Ladder fight 5 (Snazz's cross-shaped stage, 30x26). Four lumen towers carve the ring into a plus; sponsor banners (cover), PRYME crates, and blinding lumen rigs (hazard).", 30, 26, 'cross')
+    m.hline(cx - 3, cx + 3, cy, 'd')
+    m.pts('c', (cx - 2, y0 + 2), (cx + 2, y1 - 2), (x0 + 2, cy - 1), (x1 - 2, cy + 1))
+    m.pts('h', (cx - 1, y0 + 1), (cx + 1, y1 - 1))
+    return m
+
+
+@reg
+def ladder6():
+    m, (x0, y0, x1, y1, cx, cy) = arena('ladder6', 'Pit ladder 6: Burna Night',
+        'Ladder fight 6 (big burn pit, 32x26). The floor is soaked in promethium: the hazard squares burst into flame the first time fire touches them. Burnt-out vehicle hulks give cover.', 32, 26)
+    for x in range(x0 + 2, x1 - 1, 2):
+        for y in range(y0 + 2, y1 - 1, 3):
+            m.put(x, y, 'h')
+    m.fill(cx - 6, cy - 1, cx - 5, cy, 'c'); m.fill(cx + 5, cy, cx + 6, cy + 1, 'c'); m.fill(cx, y0 + 4, cx + 1, y0 + 4, 'c')
+    return m
+
+
+@reg
+def ladder7():
+    m, (x0, y0, x1, y1, cx, cy) = arena('ladder7', 'Pit ladder 7: Da Rusty Fangz',
+        "Ladder fight 7 (twin rings and a bridge, 38x22). Da Rusty Fangz hold the east ring, the party comes into the west. A wrecked trukk (cover) on their side and their banner pole; the bridge between is rubble.", 38, 22, 'twin')
+    m.fill(cx + 4, y0 + 2, cx + 7, y0 + 3, 'c')
+    m.pts('c', (x0 + 3, y1 - 3), (cx - 4, y0 + 3), (x1 - 3, y1 - 3))
+    return m
+
+
+@reg
+def ladder8():
+    m, (x0, y0, x1, y1, cx, cy) = arena('ladder8', "Pit ladder 8: Da Mad Dok's Masterpiece",
+        "Ladder fight 8 (the Dok's operating theatre, 26x26). Operating slabs (cover), spilled fluids (difficult) and a crackling resurrection rig in a sunken drain (hazard edge) he uses to jolt his brutes back up.", 26, 26, 'pit')
+    m.fill(cx - 1, y0 + 2, cx + 1, y0 + 2, 'c'); m.fill(x0 + 2, cy, x0 + 3, cy, 'c'); m.fill(x1 - 3, cy, x1 - 2, cy, 'c')
+    return m
+
+
+@reg
+def ladder9():
+    m, (x0, y0, x1, y1, cx, cy) = arena('ladder9', 'Pit ladder 9: Ivan Drakka',
+        "Ladder fight 9 (the Ledgerers' clean square, 24x24). An empty, white-painted ring: no cover except the monitoring station by the north door, and cables across the floor (difficult). Nowhere to hide.", 24, 24)
+    m.fill(cx - 1, y0 + 1, cx + 2, y0 + 1, 'c')
+    m.hline(x0 + 2, x1 - 2, y0 + 3, 'd')
+    return m
+
+
+@reg
+def ladder10():
+    m, (x0, y0, x1, y1, cx, cy) = arena('ladder10', 'Pit ladder 10: Da Big Un',
+        "Ladder fight 10 (the grand arena, 42x30). The ring's north wall is torn out so the Squiggoth fits. A sunken squig-pit in the middle (hazard edge), broken wall (cover), rubble (difficult), and grot handlers with long prods on the stands.", 42, 30, 'octagon', inset=6)
+    m.hline(x0 + 4, x1 - 4, y0, '.')
+    m.fill(cx - 2, y0 - 2, cx + 2, y0 - 1, '.')
+    m.fill(cx - 3, cy - 1, cx + 3, cy + 2, 'h'); m.fill(cx - 2, cy, cx + 2, cy + 1, 'd')
+    m.pts('c', (x0 + 4, y0 + 1), (x1 - 4, y0 + 1), (x0 + 4, cy + 4), (x1 - 4, cy - 4))
+    m.foe = (cx, y0 + 2)
+    return m
 
 
 def main():
