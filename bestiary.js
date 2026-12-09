@@ -86,6 +86,15 @@
    ${sec('Traits',traits,'traits')}${sec('Actions',b.actions,'actions')}${sec('Bonus Actions',b.bonus,'bonus')}${sec('Reactions',b.react,'react')}
    ${b.legendary?sec('Legendary Actions',b.legendary.items,'leg',b.legendary.intro||`Legendary Action Uses: ${b.legendary.uses}. Immediately after another creature's turn, it can expend a use to take one of these actions. It regains all expended uses at the start of each of its turns.`):''}
    ${sec('Lair Actions',b.lair,'lair','On initiative count 20 (losing ties), it can take one lair action.')}</div>`;}
+ /* Token panels (map + Command Center): the parts the clickable stat card leaves out. Saves/skills/senses/resists in one block,
+    then every passive trait (traits with a use or damage are already rollable rows on the card). */
+ function tokExtras(b,E){if(!b)return'';E=E||(s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])));
+  const AB=['Str','Dex','Con','Int','Wis','Cha'],mod=v=>Math.floor((v-10)/2),sg=n=>(n>=0?'+':'')+n;
+  const ab=(b.abil||[]).map((v,i)=>`${AB[i]} ${v} (${sg(mod(v))})`).join(' · ');
+  const ln=(k,v)=>v?`<div><b>${k}</b> ${E(v)}</div>`:'';
+  const T=(b.traits||[]).filter(r=>!(r.use||r.dmg));if(b.lres)T.push({n:`Legendary Resistance (${b.lres}/Day)`,text:'If it fails a saving throw, it can choose to succeed instead.'});
+  return`<div class="tok-x" style="font-size:13px;line-height:1.35;margin-top:6px">${ab?`<div>${ab}</div>`:''}${ln('Skills',b.skills)}${ln('Resists',b.res)}${ln('Immune',[b.imm,b.cimm].filter(Boolean).join('; '))}${ln('Vulnerable',b.vuln)}${ln('Senses',b.senses)}
+   ${T.length?`<div style="margin-top:6px"><b style="color:var(--gold,#c9a45c)">Traits</b>${T.map(r=>`<div style="margin-top:3px"><b><i>${E(r.n)}.</i></b> ${E(r.text||'')}</div>`).join('')}</div>`:''}</div>`;}
  const STYLE=`.sb{font:15px/1.4 var(--f-body,system-ui);color:var(--ink,#e8e0cf)}.sb hr{border:0;border-top:2px solid #8a2b22;margin:6px 0}
   .sb-name{font:700 22px var(--f-display,serif);color:var(--gold,#c9a45c);letter-spacing:.02em}.sb-type{font-style:italic;color:var(--muted,#a99f8c)}
   .sb-l{margin:2px 0}.sb-l b{color:#d27a68}.sb-gap{display:inline-block;width:18px}
@@ -113,5 +122,5 @@
   if(!e){e=urls[u]=new Image();e.decoding='async';e.onload=()=>{e.ok=true;onReady&&onReady();};e.onerror=()=>{e.bad=true;};e.src=u;}
   return e.ok?e:null;}
  window.RTM_BESTIARY={list:B,byId,factions:F,faction:id=>facById[id]||null,find,idFor,slug,glyph:f=>GLYPH[f]||GLYPH.other,
-  sheetOf,statBlock,css,ruleAt,rollRule,rollInit,roll,loadImages,img,image,set onReady(f){onReady=f;}};
+  sheetOf,statBlock,tokExtras,css,ruleAt,rollRule,rollInit,roll,loadImages,img,image,set onReady(f){onReady=f;}};
 })();

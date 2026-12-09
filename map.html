@@ -432,7 +432,7 @@ function statCard(){const t=S.gm&&S.sel&&S.tokens[S.sel];if(!t||!(t.stat||t.shee
   const use=a.t==='use'?`<button class="sm ${spent?'':'ghost'}" data-act="suse" data-i="${i}" style="flex:none" title="Mark used">${spent?'Used':used+'/'+max}</button>`:'';
   return`<div style="display:flex;gap:6px;align-items:flex-start;margin-top:6px;${spent?'opacity:.5':''}"><div style="flex:1;font-size:14px;line-height:1.35"><b>${esc(a.n)}</b>${spec}${a.text?`<div class="muted" style="font-size:13px">${esc(a.text)}</div>`:''}</div>${use}${btn}</div>`;}).join('');
  const lr=S.lastRoll&&S.lastRoll.id===t.id?`<div style="margin-top:8px;padding:6px 8px;background:#2b1214;border:1px solid var(--blood);font:600 14px 'Share Tech Mono',monospace">🎲 ${esc(S.lastRoll.txt)}</div>`:'';
- return box(rows+lr+(t.sheet.tactics?`<p class="muted" style="margin:8px 0 0;font-size:13px"><b>Tactics.</b> ${esc(t.sheet.tactics)}</p>`:'')+(anyUse?`<button class="sm ghost" data-act="sreset" style="margin-top:6px">Reset uses</button>`:''));}
+ const bx=beastOf(t);return box((bx?RTM_BESTIARY.tokExtras(bx,esc):'')+rows+lr+(t.sheet.tactics?`<p class="muted" style="margin:8px 0 0;font-size:13px"><b>Tactics.</b> ${esc(t.sheet.tactics)}</p>`:'')+(anyUse?`<button class="sm ghost" data-act="sreset" style="margin-top:6px">Reset uses</button>`:''));}
 // Roll initiative for every visible enemy in one room (d20 + sheet.init).
 function roomFoes(r){return Object.values(S.tokens).filter(t=>t.kind!=='pc'&&!t.hidden&&inRoom(r,t.x,t.y,0));}
 function rollRoomInit(id){const r=(S.meta.rooms||[]).find(x=>x.id===id);if(!r)return;const f=roomFoes(r);if(!f.length){toast('No visible enemies in '+r.name+'.');return;}
