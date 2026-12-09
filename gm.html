@@ -250,6 +250,8 @@ button.sm.ghost.on{color:var(--gold-hi);border-color:var(--gold-dk)}
 .ts-row>div:first-child{flex:1}.ts-row .muted{font-size:12.5px}.ts-b{display:flex;gap:4px;flex:none}
 .ts-leg{align-items:center;gap:6px;background:var(--sunk);border:1px solid var(--gold-dk);padding:4px 8px}.pip{width:12px;height:12px;border-radius:50%;border:1px solid var(--gold);display:inline-block}.pip.on{background:var(--gold)}
 .fq{gap:4px;flex-wrap:wrap}.fq button{font-size:12px;padding:1px 7px}
+.loot-box{margin-top:6px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:rgba(200,162,74,.05)}
+.loot-ln{display:block;width:100%;text-align:left;background:none;border:0;padding:3px 2px;font-size:14px;cursor:pointer;color:inherit}.loot-ln:not(.on){opacity:.45;text-decoration:line-through}
 .bx-roll{position:sticky;bottom:0;margin-top:8px;padding:8px 10px;background:#2b1214;border:1px solid var(--blood);font:600 14px var(--f-mono)}
 nav.tabs{display:flex;gap:4px;margin-left:10px;flex-wrap:wrap}
 nav.tabs button{font:700 12px var(--f-display);letter-spacing:.08em;text-transform:uppercase;padding:6px 10px;background:transparent;border:1px solid var(--line);color:var(--muted);cursor:pointer}
@@ -638,7 +640,7 @@ function vTokSheet(t){const sh=tokSheet(t);if(!sh)return'';const A=sh.abilities;
 function foeQuick(t){const sh=tokSheet(t);if(!sh)return'';const A=sh.abilities;const li=legIdx(sh);
  const atk=A.map((a,i)=>[a,i]).filter(([a])=>(a.t==='atk'||a.hit!=null)&&!/^(Legendary|Reaction|Lair)/.test(a.n)).slice(0,3);
  const pool=li>=0?A[li]:null;const left=pool?(+pool.uses||0)-(+pool.used||0):0;
- return`<div class="row fq">${atk.map(([a,i])=>`<button class="sm" data-act="troll" data-id="${esc(t.id)}" data-i="${i}" title="${esc(a.text||'')}">🎲 ${esc(a.n.replace(/\s*\(.*\)$/,''))}</button>`).join('')}${pool?`<span class="tag ${left?'main':''}" title="Legendary actions left">★ ${left}/${pool.uses}</span>`:''}</div>
+ return`<div class="row fq"><button class="sm" data-act="lootfoe" data-id="${esc(t.id)}" title="Roll loot for this enemy (real Codex gear)">💰</button>${atk.map(([a,i])=>`<button class="sm" data-act="troll" data-id="${esc(t.id)}" data-i="${i}" title="${esc(a.text||'')}">🎲 ${esc(a.n.replace(/\s*\(.*\)$/,''))}</button>`).join('')}${pool?`<span class="tag ${left?'main':''}" title="Legendary actions left">★ ${left}/${pool.uses}</span>`:''}</div>
   ${G.tokRoll&&G.tokRoll.id===t.id?`<div class="bx-roll" style="position:static;font-size:13px;padding:4px 6px;margin-top:0">🎲 ${esc(G.tokRoll.txt)}</div>`:''}`;}
 // Small round portrait for a party / companion / enemy card.
 const avatar=u=>u?`<img src="${esc(u)}" alt="" style="width:28px;height:28px;border-radius:50%;object-fit:cover;object-position:50% 25%;flex:none;border:1px solid var(--line)">`:'';
@@ -1013,6 +1015,7 @@ function vTok(id){const t=mapToks()[id];if(!t){G.drawer=null;return'';}const ref
   <div class="tk-tile"><span class="tk-k">Size</span><span class="tk-big" style="font-size:22px;padding-top:3px">${(t.size||1)}×${(t.size||1)}</span><small>${['','Medium','Large','Huge','Gargantuan'][t.size||1]||''}</small></div></div>
  ${b&&b.abil?`<div class="tk-ab">${['STR','DEX','CON','INT','WIS','CHA'].map((k,i)=>`<div><b>${k}</b><span>${sgnAb(b.abil[i])}</span><small>${esc(b.abil[i])}</small></div>`).join('')}</div>`:''}
  <h2>Conditions</h2><div class="row">${CONDS.map(c=>`<button class="sm ${(t.cond||[]).includes(c)?'on':''}" data-act="tcond" data-id="${esc(id)}" data-c="${c}">${c}</button>`).join('')}</div>
+ <h2>Loot</h2>${vLoot('tok:'+id,'Roll loot'+(max&&hp<=0?' (it’s down)':''))}
  ${t.typeId&&RTM_BESTIARY.byId[t.typeId]?RTM_KNOW.gmHTML(t.typeId):''}
  ${vTokSheet(t)}
  <div class="row" style="gap:14px"><label class="ck"><input type="checkbox" data-tf="hidden" ${t.hidden?'checked':''}> Hidden from players</label><label class="ck"><input type="checkbox" data-tf="free" ${t.free?'checked':''}> Players can move it</label></div>
@@ -1142,7 +1145,9 @@ function vItemsDrawer(){if(!G.catalog)loadCatalog();const I=G.items;const chars=
  return`<p class="muted" style="margin:0">Pick who gets it, then roll or find an item and tap Give. It goes straight onto their sheets (or into the Ship's armoury).</p>
   <div><div class="muted" style="margin-bottom:4px">Give to</div><div class="row">${chars.map(c=>`<button class="sm ${I.to.includes(c.id)?'on':''}" data-act="ito" data-id="${esc(c.id)}">${esc(c.name.split(',')[0])}</button>`).join('')}<button class="sm ${I.stash?'on':''}" data-act="ito" data-id="__stash">🛡 Ship's armoury</button><button class="sm ghost" data-act="itoall">All players</button></div></div>
   <div class="row"><label class="ck">Quantity <input id="iQty" type="number" min="1" value="${esc(I.qty)}" style="width:5em"></label></div>
-  <h2>Roll loot</h2><div class="row"><button data-act="iroll" data-v="d20">Enemy loot (d20)</button><button data-act="iroll" data-v="d13">Special curio (d13)</button></div>${roll}
+  <h2>Enemy drop (real Codex gear)</h2><div class="row"><label class="ck">Enemy CR <select id="lootCr">${[[.125,'⅛'],[.25,'¼'],[.5,'½'],[1,'1'],[2,'2'],[3,'3'],[4,'4'],[5,'5'],[6,'6'],[8,'8'],[10,'10'],[13,'13+']].map(([v,l])=>`<option value="${v}" ${(G.lootCr==null?1:G.lootCr)===v?'selected':''}>${l}</option>`).join('')}</select></label></div>${vLoot('items','Roll enemy drop')}
+  <p class="muted" style="font-size:12px;margin:2px 0 0">Thrones and stims often, attachments sometimes, a Common weapon now and then, an Uncommon weapon rarely. Tip: the 💰 button on an enemy card or token rolls for that exact enemy.</p>
+  <h2>Joke loot</h2><div class="row"><button data-act="iroll" data-v="d20">Junk curio (d20)</button><button data-act="iroll" data-v="d13">Special curio (d13)</button></div>${roll}
   <h2>Find an item</h2><input id="iQ" value="${esc(I.q)}" placeholder="lasgun, stimm, carapace, squig…" autocomplete="off">
   <div class="row">${cats.map(([k,l])=>`<button class="sm ${I.cat===k?'on':''}" data-act="icat" data-v="${esc(k)}">${esc(l)}</button>`).join('')}</div>
   <div id="iRes" class="lst">${itemResults()}</div>
@@ -1187,6 +1192,81 @@ document.addEventListener('input',e=>{const el=e.target;if(!G.items)return;const
  if(el.id==='icName')C.name=el.value;if(el.id==='icDesc')C.desc=el.value;if(el.id==='icAc')C.ac=el.value;if(el.id==='icCap')C.cap=el.value;});
 document.addEventListener('change',e=>{const el=e.target;if(!G.items)return;const C=G.items.c;if(el.id==='icCat'){C.cat=el.value;el.blur();pend.delete('#tabView');render();}if(el.id==='icRar')C.rarity=el.value;});
 /* ITEMS-END */
+/* LOOT-START: real enemy drops from the Codex (catalog.json). Thrones per body follow knowledge/claude/economy.md;
+   stims (consumables) are common, attachments sometimes, Common weapons less often, Uncommon weapons rarely; all scale with CR.
+   Beasts, daemons and machines carry nothing, except now and then the remains of someone they killed. */
+const LOOT_TIERS=[ // [max CR, label, Thrones dice, x, stim%, attach%, common weapon%, uncommon weapon%, uncommon odds for stims/attachments, rare stim odds]
+ [0.5,'CR ½ or less (cultist, urchin)',[1,10],1, 15,5,5,1, 0,0],
+ [2,'CR 1–2 (soldier, pirate, Warden)',[2,10],5, 25,8,8,2, .10,0],
+ [5,'CR 3–5 (capo, sergeant)',[2,6],25, 35,12,10,4, .25,0],
+ [9,'CR 6–9 (boss)',[2,6],100, 45,15,12,6, .40,.10],
+ [99,'CR 10+ (big boss)',[4,6],100, 55,20,15,8, .50,.20]];
+const ORKW=/\b(slugga|shoota|choppa|rokkit|stikkbomb)\b/i,KROOTW=/kroot/i;
+const lootTier=cr=>LOOT_TIERS.find(t=>cr<=t[0])||LOOT_TIERS[LOOT_TIERS.length-1];
+const lootPick=a=>a.length?a[Math.floor(Math.random()*a.length)]:null;
+const lootD=(n,s)=>{let t=0;for(let i=0;i<n;i++)t+=1+Math.floor(Math.random()*s);return t;};
+function lootPool(cat,rar,fac){const I=((G.catalog||{}).items||[]).filter(c=>c.cat===cat&&(c.rarity||'common')===rar&&!c.hb);
+ if(cat!=='weapon')return I;
+ const ork=I.filter(c=>ORKW.test(c.name)),kroot=I.filter(c=>KROOTW.test(c.name)),rest=I.filter(c=>!ORKW.test(c.name)&&!KROOTW.test(c.name));
+ if(fac==='ork'&&ork.length&&Math.random()<.75)return ork;if(fac==='kroot'&&kroot.length&&Math.random()<.6)return kroot;return rest;}
+function lootStim(T){const r=Math.random();const rar=T[9]&&r<T[9]?'rare':r<T[9]+T[8]?'uncommon':'common';
+ const L=lootPool('consumable',rar);const stims=L.filter(c=>c.cost>=100),junk=L.filter(c=>c.cost<100);
+ return lootPick(junk.length&&Math.random()<.25?junk:stims.length?stims:L);}
+/* Roll one body's drop. who: {cr, name, type, faction}. Returns {thr, items:[{id,qty}], note}. */
+function rollLoot(who){const cr=+who.cr||0;const humanoid=!who.type||/humanoid/i.test(who.type);let T=lootTier(cr),note='';
+ if(!humanoid){if(Math.random()>=.15)return{thr:0,items:[],note:'Nothing worth taking: it carried no gear.'};
+  T=LOOT_TIERS[Math.max(0,LOOT_TIERS.indexOf(T)-1)];note='The remains of an earlier victim, found on or in it.';}
+ const out={thr:0,items:[],note};const add=c=>{if(!c)return;const ex=out.items.find(x=>x.id===c.id);if(ex)ex.qty++;else out.items.push({id:c.id,qty:1});};
+ const p=x=>Math.random()*100<x;
+ if(Math.random()<(humanoid?.8:.5))out.thr=lootD(T[2][0],T[2][1])*T[3];
+ if(p(T[4]))add(lootStim(T));if(cr>=3&&p(T[4]/3))add(lootStim(T));
+ if(p(T[5]))add(lootPick(lootPool('attachment',Math.random()<T[8]?'uncommon':'common')));
+ if(p(T[6]))add(lootPick(lootPool('weapon','common',who.faction)));
+ if(p(T[7]))add(lootPick(lootPool('weapon','uncommon',who.faction)));
+ if(!out.thr&&!out.items.length&&!out.note)out.note='Pockets empty.';
+ return out;}
+/* One loot result on screen at a time, tied to where it was rolled (tok:<id>, bx:<id> or items). */
+G.loot=null;
+function lootWho(key){const [k,id]=String(key).split(/:(.*)/);
+ if(k==='tok'){const t=mapToks()[id];if(!t)return null;const b=RTM_BESTIARY.byId[t.typeId];const sh=tokSheet(t)||{};
+  return{name:t.name||(b&&b.name)||'Enemy',cr:b?crNum(b.cr):(sh.cr!=null?crNum(sh.cr):1),type:b?b.type:(sh.type||''),faction:b&&b.faction};}
+ if(k==='bx'){const b=RTM_BESTIARY.byId[id];return b?{name:b.name,cr:crNum(b.cr),type:b.type,faction:b.faction}:null;}
+ return{name:'Enemy',cr:G.lootCr==null?1:G.lootCr,type:'',faction:''};}
+function doLootRoll(key,crOverride){if(!G.catalog){loadCatalog();toast('Codex still loading, try again in a second.');return;}
+ const who=lootWho(key);if(!who)return;if(crOverride!=null)who.cr=crOverride;const r=rollLoot(who);
+ G.loot={key,name:who.name,cr:who.cr,thr:r.thr,thrOn:true,note:r.note,lines:r.items.map(x=>({id:x.id,qty:x.qty,on:true}))};}
+const crTxt=c=>c===.125?'⅛':c===.25?'¼':c===.5?'½':String(c);
+function vLoot(key,label){if(!G.catalog)loadCatalog();const L=G.loot&&G.loot.key===key?G.loot:null;
+ const who=lootWho(key)||{cr:1};const cr=L?L.cr:who.cr;
+ const head=`<div class="row"><button class="sm pri" data-act="lootroll" data-k="${esc(key)}">🎲 ${L?'Reroll':esc(label||'Roll loot')}</button>
+  <span class="muted" style="font-size:12px">CR ${esc(crTxt(cr))} · ${esc(lootTier(cr)[1])}</span></div>`;
+ if(!L)return head;
+ const chars=G.chars.map(charInfo);
+ const ln=(on,i,html)=>`<button class="loot-ln${on?' on':''}" data-act="lootln" data-i="${i}" title="${on?'Will be given. Click to leave it out':'Left out. Click to include'}">${on?'☑':'☐'} ${html}</button>`;
+ const rows=[];if(L.thr)rows.push(ln(L.thrOn,'thr',`<b style="color:var(--gold-hi)">₮ ${L.thr.toLocaleString()}</b> Thrones`));
+ L.lines.forEach((x,i)=>{const c=itemById(x.id);if(!c)return;const r=c.rarity||'common';
+  rows.push(ln(x.on,i,`<b style="color:${RARC[r]||RARC.common}">${esc(c.name)}</b>${x.qty>1?' ×'+x.qty:''} <span class="muted">${esc(c.cat)}${r!=='common'?' · '+esc(r):''}${c.cost!=null?' · ₮'+Number(c.cost).toLocaleString():''}</span>${statLine(c)?` <span class="muted">· ${statLine(c)}</span>`:''}`));});
+ const any=(L.thr&&L.thrOn)||L.lines.some(x=>x.on);
+ return head+`<div class="loot-box">${L.note?`<div class="muted" style="font-size:13px">${esc(L.note)}</div>`:''}${rows.join('')||''}
+  ${rows.length?`<div class="row" style="margin-top:6px"><span class="muted">Give ${any?'ticked':'(tick something)'} to</span>${chars.map(c=>`<button class="sm" data-act="lootgive" data-id="${esc(c.id)}" ${any?'':'disabled'}>${esc(c.name.split(',')[0])}</button>`).join('')}<button class="sm" data-act="lootgive" data-id="__stash" ${L.lines.some(x=>x.on)?'':'disabled'} title="Items only; Thrones go to a person">🛡 Ship's armoury</button></div>`:''}</div>`;}
+async function giveLoot(to){const L=G.loot;if(!L)return;const lines=L.lines.filter(x=>x.on).map(x=>({x,c:itemById(x.id)})).filter(o=>o.c);
+ const thr=to!=='__stash'&&L.thr&&L.thrOn?L.thr:0;if(!lines.length&&!thr)return;
+ try{let who;
+  if(to==='__stash'){for(const {x,c} of lines){const it={key:c.id,id:c.id,name:c.name,cat:c.cat,rarity:c.rarity,desc:c.desc,base:c.base,att:c.att,icon:c.icon,armour:c.armour,slot:c.slot,acb:c.acb,pa:c.pa,q:c.q};
+    await rpc('stash_store',{p_party:G.code,p_char:null,p_pin:G.pin,p_who:'GM',p_item:it,p_qty:x.qty});}who="Ship's armoury";}
+  else{const rows=await rpc('party_list',{p_party:G.code});const fresh=rows.find(r=>r.id===to);if(!fresh){toast('Character not found.');return;}
+   const d=clone(fresh.data);who=((d.src&&d.src.name)||'?').split(',')[0];
+   for(const {x,c} of lines)if(!giveTo(d,c,x.qty)){toast(`${who}: open their sheet once first, then try again.`);return;}
+   if(thr){d.state=d.state||{};d.state.thrones=(+d.state.thrones||0)+thr;d.state.thrLog=[{d:thr,t:Date.now()},...(d.state.thrLog||[])].slice(0,12);}
+   d.updatedAt=Date.now();await rpc('party_save',{p_party:G.code,p_id:to,p_data:Object.assign({},d,{_auth:G.pin})});}
+  try{G.pchan.send({type:'broadcast',event:'changed',payload:{t:Date.now()}});}catch(err){}
+  const what=[thr?`₮${thr.toLocaleString()}`:'',...lines.map(({x,c})=>c.name+(x.qty>1?' ×'+x.qty:''))].filter(Boolean).join(', ');
+  G.items.log.unshift(`Loot (${L.name}): ${what} → ${who}`);toast(`${what} → ${who}.`,true);
+  L.lines=L.lines.filter(x=>!x.on);if(thr)L.thr=0;if(!L.lines.length&&!L.thr)L.note=`All given (last to ${who}).`;
+  await loadChars();render();
+ }catch(err){toast('Couldn’t give the loot: '+(err.message||'unknown error'));}}
+document.addEventListener('change',e=>{if(e.target.id==='lootCr'){G.lootCr=+e.target.value;e.target.blur();if(G.loot&&G.loot.key==='items')G.loot=null;render();}});
+/* LOOT-END */
 /* CODEX-START: GM encyclopedia of every item, standard and homebrew, by type and rarity */
 G.cx={q:'',rar:'',src:'',form:null,view:(()=>{try{return localStorage.getItem('rtm.gm.cxview')||'gear';}catch(e){return'gear';}})()};
 const RORD=['common','uncommon','rare','veryrare','legendary'];const RLAB={common:'Common',uncommon:'Uncommon',rare:'Rare',veryrare:'Relic',legendary:'Artefact'};
@@ -1291,6 +1371,7 @@ function vBeast(id){const b=RTM_BESTIARY.byId[id];if(!b)return '<p class="empty"
  if(G.bx.roll&&G.bx.roll.id!==id)G.bx.roll=null;
  return `<div class="bx-top">${bxPic(b,'bx-pic')}<div><div class="muted" style="font-size:12px;text-transform:uppercase;letter-spacing:.06em">${esc(f.name||'')} · ${esc(b.group)}</div>
    <p class="bx-desc">${esc(b.desc)}</p><div class="row"><button class="sm" data-act="binit" data-b="${esc(b.id)}">🎲 Roll initiative</button></div>
+   <div style="margin-top:6px">${vLoot('bx:'+b.id,'Roll loot')}</div>
    <div class="muted" style="font-size:12px;margin-top:6px">Source: ${esc(b.src||'')}</div>${RTM_BESTIARY.img(b.id)?'':`<div class="muted" style="font-size:12px">No portrait yet: upload <b>${esc(b.id)}.png</b> to the monster-images bucket.</div>`}</div></div>
   ${RTM_KNOW.gmHTML(b.id)}
   <h3 class="lore-h">Lore</h3><p class="bx-p">${esc(b.lore)}</p>
@@ -1659,6 +1740,10 @@ root.addEventListener('click',async e=>{
   case'ito':{const I=G.items;if(b.dataset.id==='__stash')I.stash=!I.stash;else{const i=I.to.indexOf(b.dataset.id);i<0?I.to.push(b.dataset.id):I.to.splice(i,1);}render();break;}
   case'itoall':G.items.to=G.chars.map(r=>r.id);render();break;
   case'icat':G.items.cat=G.items.cat===b.dataset.v?'':b.dataset.v;render();break;
+  case'lootroll':doLootRoll(b.dataset.k);render();break;
+  case'lootfoe':doLootRoll('tok:'+b.dataset.id);openDrawer('tok',b.dataset.id);break;
+  case'lootln':{const L=G.loot;if(!L)break;const i=b.dataset.i;if(i==='thr')L.thrOn=!L.thrOn;else if(L.lines[+i])L.lines[+i].on=!L.lines[+i].on;render();break;}
+  case'lootgive':if(b.disabled)break;b.disabled=true;await giveLoot(b.dataset.id);break;
   case'iroll':{const L=(G.catalog||{})[b.dataset.v]||[];if(!L.length){toast('Catalogue still loading.');break;}const n=1+Math.floor(Math.random()*L.length);G.items.roll={die:b.dataset.v,n,id:L[n-1]};render();break;}
   case'igive':{const c=itemById(b.dataset.id);if(c)await giveItems(c,G.items.qty);break;}
   case'icgive':{const C=G.items.c;if(!C.name.trim()){toast('Give the item a name.');break;}const c={id:'x:'+iN(C.name),name:C.name.trim(),cat:C.cat,rarity:C.rarity,desc:C.desc.trim()};
