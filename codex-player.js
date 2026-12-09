@@ -80,14 +80,30 @@
   else if(x.acb)out.push(`+${x.acb} AC`);
   else{const m=String(x.desc||'').match(/(?:^|, |\. )\+(\d+) AC\b/);if(m)out.push(`+${m[1]} AC`);}
   if(x.pa)out.push('Power armour');return out.map(esc).join(' · ');}
+ /* full weapon facts and every property's rules written out, the same as the GM Codex card */
+ const WCLS={pistol:'Pistol',basic:'Basic (rifle)',special:'Special weapon',heavy:'Heavy weapon',melee:'Melee',twohanded:'Two-handed melee',thrown:'Thrown',exotic:'Exotic'};
+ const dl=rows=>rows.length?`<dl class="cdx-wsp">${rows.map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>`:'';
+ function wSpecs(x){const P=x.props||[];const W=(x.base&&WEAPONS[x.base])||{};const rows=[];const r=String(x.range||'');
+  if(x.dice)rows.push(['Damage',`${x.dice} ${String(x.dt||'').toLowerCase()}`.trim()+(P.includes('Versatile')?' (one size up two-handed)':'')]);
+  if(!r){const m=P.includes('Reach')?'Melee, reach 10 ft':'Melee, reach 5 ft';rows.push(['Range',P.includes('Thrown')?m+'; thrown 20 ft (long 60 ft)':m]);}
+  else{const [a,b]=r.split('/');rows.push(['Range',P.includes('Flame')?`${a}-ft cone (no attack roll)`:b?`${a} ft (long ${b} ft, disadvantage)`:`${a} ft`]);}
+  if(x.clip)rows.push(['Clip',`${x.clip} shot${x.clip>1?'s':''}, reload is an action`]);
+  const two=W.cls==='heavy'||P.includes('Two-handed');rows.push(['Type',`${WCLS[W.cls]||'Weapon'} · ${two?'two hands, 2 bond slots':'one hand, 1 bond slot'}`]);
+  return dl(rows);}
+ function useSpecs(u){if(!u)return '';const rows=[];
+  if(u.a)rows.push(['Use',u.a]);if(u.r)rows.push(['Range',u.r]);if(u.area)rows.push(['Area',u.area]);if(u.atk)rows.push(['Attack',/melee/i.test(u.r||'')?'Melee attack roll':'Ranged attack roll']);
+  if(u.dmg)rows.push(['Damage',`${u.dmg} ${u.dt||(/^\+/.test(u.dmg)?'damage':'')}`.trim()]);if(u.heal)rows.push(['Heals',u.heal+' HP']);if(u.temp)rows.push(['Temp HP',u.temp]);
+  if(u.save)rows.push(['Save',`${u.save}${u.half?', half damage on a success':''}`]);if(u.dur)rows.push(['Lasts',u.dur]);if(u.eff)rows.push(['Effect',u.eff]);
+  return dl(rows);}
+ const propRules=P=>(P||[]).length?`<div class="cdx-prl">${P.map(p=>`<div><b>${esc(p)}.</b> ${PROP_TEXT[p]?esc(PROP_TEXT[p]):'<i>No rules text yet.</i>'}</div>`).join('')}</div>`:'';
  function gearCard(x,on,nw){const rc=(RARITY[x.r]||RARITY.common)[1];const W=x.base&&WEAPONS[x.base];
   const f=imgFile(x.n,W&&W.to,x.from);const ph=x.k==='w'?(x.kind==='ranged'?'⌐':'†'):(SLOTN[x.slot]&&EQ_ICON[x.slot])||'✦';
   const q=x.q&&QUAL[x.q]?QUAL[x.q][0]+' ':'';const st=statOf(x);
   return `<article class="cdx-g${nw?' cdx-new':''}" style="--rc:${rc}">
    <div class="cdx-gi">${nw?'<span class="cdx-nb">New</span>':''}${picOr(f,`<span class="ph">${ph}</span>`,'')}</div>
    <div class="cdx-gb"><div class="cdx-gh"><b>${esc(q+x.n)}</b><span class="rr" style="color:${rc}">${esc(RLAB[x.r]||x.r||'Common')}</span></div>
-    ${st?`<div class="cdx-st">${st}</div>`:''}
-    ${(x.props||[]).length?`<div class="cdx-pp">${x.props.map(p=>`<span title="${esc(PROP_TEXT[p]||'')}">${esc(p)}</span>`).join('')}</div>`:''}
+    ${x.k==='w'?wSpecs(x):`${st?`<div class="cdx-gs">${st}</div>`:''}${typeof useOf==='function'?useSpecs(useOf({name:x.n})):''}`}
+    ${propRules(x.props)}
     ${x.desc?`<div class="cdx-ds">${esc(x.desc)}</div>`:''}
     <div class="cdx-when${on?' on':''}">${on?(x.k==='w'?'Bonded now':'Worn now'):(x.k==='w'?'Bonded before':'Worn before')}</div></div></article>`;}
 
@@ -178,6 +194,12 @@
  .cdx-gb{padding:8px 11px 9px;display:flex;flex-direction:column;gap:3px;min-width:0}
  .cdx-gh{display:flex;gap:8px;align-items:baseline}.cdx-gh b{flex:1;font-size:15px;color:#E8DEC6}.cdx-gh .rr{font:600 11px var(--f-caps,Cinzel,serif);letter-spacing:.1em;text-transform:uppercase}
  .cdx-st{font:700 13px var(--f-mono,monospace);color:#EBCB7A}
+ .cdx-gs{font:700 13px var(--f-mono,monospace);color:#EBCB7A}
+ .cdx-wsp{display:grid;grid-template-columns:auto 1fr;gap:1px 9px;margin:2px 0;font-size:13px}
+ .cdx-wsp dt{color:#8a8070;font:600 11px var(--f-caps,Cinzel,serif);letter-spacing:.06em;text-transform:uppercase;padding-top:2px}
+ .cdx-wsp dd{margin:0;color:#E8DEC6}
+ .cdx-prl{display:flex;flex-direction:column;gap:3px;font-size:13px;color:#cfc4aa;line-height:1.35;border-left:2px solid #5a4a33;padding-left:8px;margin:2px 0}
+ .cdx-prl b{color:#EBCB7A}
  .cdx-pp{display:flex;flex-wrap:wrap;gap:4px}.cdx-pp span{font-size:11.5px;padding:0 6px;border:1px solid var(--line,#3B3229);color:#A0957D;cursor:help}
  .cdx-ds{font-size:13.5px;color:#cfc4aa;line-height:1.4}
  .cdx-when{margin-top:2px;font:600 10.5px var(--f-caps,Cinzel,serif);letter-spacing:.12em;text-transform:uppercase;color:#6f6656}.cdx-when.on{color:#9BD08A}
