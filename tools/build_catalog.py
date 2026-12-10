@@ -7,6 +7,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 JS = """JSON.stringify({v:2,
  items:[...STD_ITEMS,...STD_WEAPONS,...CURIO_ITEMS].map(x=>{const o=Object.assign({},x);delete o.gmOnly;
   if(o.base&&WEAPONS[o.base]){const w=WEAPONS[o.base],b=W5E[o.base]||[];o.dice=w.dice||b[0];o.dtype=w.type||b[1];o.range=w.range||'';o.clip=w.clip||null;o.props=w.props||[];o.melee=!/ranged/.test(b[2]||'');o.base5e=niceKey(o.base);}
+  if(o.cat==='attachment'&&ATTACH[o.att]){const A=ATTACH[o.att];o.ad={atk:A.atk||0,dmg:A.dmg||0,clip:A.clip||0,fits:FIT_LABEL[A.for]||'',ty:attType(o.att,A)};}
   if(o.cat==='curio'){const n=LOOT_D20.indexOf(x);const m=CURIOS.indexOf(x);if(n>=0)o.d20=n+1;if(m>=0)o.d13=m+1;if(x.rc)o.d100=x.rc;}
   return o;}),
  cats:CAT_ORDER, d20:LOOT_D20.map(x=>x.id), d13:CURIOS.map(x=>x.id), d100:(typeof CURIOS_D100!=='undefined'?CURIOS_D100:[]).map(x=>x.id), propText:PROP_TEXT,
