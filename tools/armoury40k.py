@@ -321,6 +321,12 @@ PROPS.update(PROPS2)
 W += W2
 ITEMS += ITEMS2
 
+# ---- Charisma weapons (2026-12-10): 'Commanding' trait, Cha for attack and damage ----
+from armoury_cha_weapons import W3, PROPS3
+for _p in PROPS3: assert _p not in PROPS, _p
+PROPS.update(PROPS3)
+W += W3
+
 def flags(cls, props, rng):
     f = []
     if cls in ('pistol','basic','special','heavy') or (cls=='exotic' and rng): f.append('ranged')
@@ -332,6 +338,7 @@ def flags(cls, props, rng):
     if 'Thrown' in props: f.append('thrown')
     if 'Versatile' in props: f.append('versatile')
     if cls=='thrown' and 'thrown' not in f: f.append('thrown')
+    if 'Commanding' in props: f.append('cha')
     return ' '.join(f)
 
 def build():

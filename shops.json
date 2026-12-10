@@ -115,7 +115,10 @@
 "std:tripwirecharge",
 "std:assaultfraggrenade",
 "std:cryogrenade",
-"std:shockgrenade"
+"std:shockgrenade",
+"std:voicekeyedstubpistol",
+"std:drillsergeantslascarbine",
+"std:oathkeyedlasgun"
 ],
 "back": [
 "std:boltpistol",
@@ -188,7 +191,8 @@
 "std:voidgrenade",
 "std:clusterbomb",
 "std:haywirecascadegrenade",
-"std:breachingkrak"
+"std:breachingkrak",
+"std:heraldsboltpistol"
 ],
 "custom": [
 {
@@ -288,7 +292,9 @@
 "std:chaincleaver",
 "std:shockhalberd",
 "std:bulwarkmaul",
-"std:cryoscythe"
+"std:cryoscythe",
+"std:officersdresssabre",
+"std:staffofoffice"
 ],
 "back": [
 "std:eviscerator",
@@ -337,7 +343,10 @@
 "std:artificercarapace",
 "std:ignispatternpowerarmour",
 "std:bulwarkofthelastwall",
-"std:mkviiicuirass"
+"std:mkviiicuirass",
+"std:commissarspowersabre",
+"std:duellistsforcerapier",
+"std:heraldsthunderstandard"
 ],
 "custom": [
 {
@@ -397,7 +406,9 @@
 "std:medistimm",
 "std:combatstimm",
 "std:greatermedistimm",
-"std:blessedthrowingstars"
+"std:blessedthrowingstars",
+"std:preachershailerpistol",
+"std:bellflail"
 ],
 "back": [
 "std:obscura",
@@ -408,7 +419,8 @@
 "std:purgationflamer",
 "std:sanctifiedpilum",
 "std:sanctifiedchainsword",
-"std:sanctifiedfirebomb"
+"std:sanctifiedfirebomb",
+"std:ministorumbannerpike"
 ],
 "custom": [
 {
@@ -501,7 +513,10 @@
 "std:mechadendritestinger",
 "std:beltwhip",
 "std:cuffwebber",
-"std:cherubgun"
+"std:cherubgun",
+"std:gunskull",
+"std:tetheredgunservitor",
+"std:servoarmharness"
 ],
 "back": [
 "std:preysensegoggles",
@@ -526,7 +541,11 @@
 "std:helmofthewatchfuleye",
 "std:gravboots",
 "std:shroudweavegloves",
-"std:ironsaintpauldrons"
+"std:ironsaintpauldrons",
+"std:servitorslavedhellgun",
+"std:heavygunservitor",
+"std:mechadendritelash",
+"std:mechadendritecluster"
 ],
 "custom": [
 {
@@ -618,7 +637,10 @@
 "std:painglove",
 "std:symbiotespinegun",
 "std:kroothuntershide",
-"std:aeldarighostplate"
+"std:aeldarighostplate",
+"std:psyberraven",
+"std:choirlenspistol",
+"std:warpboundlongrifle"
 ],
 "custom": [
 {
@@ -1175,6 +1197,58 @@
 "back": [
 "std:kustommegablasta",
 "std:orkmegaarmour"
+]
+}
+},
+"4": {
+"brass": {
+"shelf": [
+"std:voicekeyedstubpistol",
+"std:drillsergeantslascarbine",
+"std:oathkeyedlasgun"
+],
+"back": [
+"std:heraldsboltpistol"
+]
+},
+"junk": {
+"shelf": [
+"std:gunskull",
+"std:tetheredgunservitor",
+"std:servoarmharness"
+],
+"back": [
+"std:servitorslavedhellgun",
+"std:heavygunservitor",
+"std:mechadendritelash",
+"std:mechadendritecluster"
+]
+},
+"sundries": {
+"shelf": [
+"std:preachershailerpistol",
+"std:bellflail"
+],
+"back": [
+"std:ministorumbannerpike"
+]
+},
+"ghhul": {
+"back": [
+"std:psyberraven",
+"std:choirlenspistol",
+"std:warpboundlongrifle"
+]
+},
+"hacksaw": {
+"shelf": [
+"std:officersdresssabre",
+"std:staffofoffice"
+],
+"back": [
+"std:commissarspowersabre",
+"std:duellistsforcerapier",
+"std:heraldsthunderstandard"
 ]
 }
 }
