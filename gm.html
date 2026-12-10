@@ -1323,6 +1323,23 @@ function useSpecs(u){if(!u)return '';const rows=[];
  if(u.dmg)rows.push(['Damage',`${u.dmg} ${u.dt||(/^\+/.test(u.dmg)?'damage':'')}`.trim()]);if(u.heal)rows.push(['Heals',u.heal+' HP']);if(u.temp)rows.push(['Temp HP',u.temp]);
  if(u.save)rows.push(['Save',`${u.save}${u.half?', half damage on a success':''}`]);if(u.dur)rows.push(['Lasts',u.dur]);if(u.eff)rows.push(['Effect',u.eff]);
  return `<dl class="wsp">${rows.map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>`;}
+/* weapon attachments: what they add to the gun or blade they're fitted to. Numbers come from ATTACH in index.html (catalog "ad");
+   a damage that is only in the rules text (1d4 on a crit, 1d6 radiant against daemons) is read out of the text. */
+const ATT_CLIP={0.5:'Clip halved',1.5:'Clip +50%',2:'Clip doubled'};
+function attSpecs(c){const A=c.ad||(c.hbDef?{atk:c.hbDef.atk,dmg:c.hbDef.dmg,fits:'',ty:''}:{});const d=String(c.desc||'');const u=c.use||{};const rows=[];let x;
+ let dmg='';const typ=(x=d.match(/\+\d+ (\w+) damage on a hit/))?x[1]+' ':'';
+ if(A.dmg)dmg=`+${A.dmg} ${typ}damage on every hit`;
+ else if(u.dmg&&/^\d/.test(u.dmg))dmg=`${u.dmg} ${u.dt||''}${u.eff?' ('+u.eff.toLowerCase()+')':''}, its own melee attack`;
+ const extra=[];if((x=d.match(/add (\d+d\d+ \w+) damage/i)))extra.push(`+${x[1]} on a critical hit`);
+ if((x=d.match(/\+(\d+d\d+) (\w+) against ([^)\.]+)/i))||(x=d.match(/hit by it take \+(\d+d\d+) (\w+)/i)))extra.push(`+${x[1]} ${x[2]} against ${x[3]||'daemons and undead'}`);
+ if(/ignore resistance/i.test(d))extra.push('ignores resistance');
+ const dl=[dmg,...extra].filter(Boolean).join('; ');rows.push(['Damage',dl?dl[0].toUpperCase()+dl.slice(1):'No change']);
+ rows.push(['To hit',A.atk?`+${A.atk} (attachments add at most +1 in total)`:'No change']);
+ if(A.clip&&ATT_CLIP[A.clip])rows.push(['Clip',ATT_CLIP[A.clip]]);
+ const g=d.match(/gains? (?:the )?([^.;]+?)(?: trait)?(?:[.;]|$)/i);const gained=g?Object.keys((G.catalog&&G.catalog.propText)||{}).filter(p=>new RegExp('\\b'+p.replace(/[.*+?^${}()|[\]\\-]/g,'\\$&')+'\\b').test(g[1])):[];
+ if(gained.length)rows.push(['Adds traits',gained.join(', ')]);
+ if(A.fits)rows.push(['Fits',A.fits]);if(A.ty)rows.push(['Slot',`${A.ty} (one per weapon)`]);
+ return {html:`<dl class="wsp">${rows.map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>`,props:gained};}
 /* headline for items with no structured stats: read the main number out of the rules text (shields, armour pieces, attachments, relics) */
 const SLOT_LABEL={helm:'Helm',pauldrons:'Pauldrons',bracers:'Bracers',gloves:'Gloves',belt:'Belt',ring:'Ring',legs:'Greaves',pants:'Greaves',greaves:'Greaves',boots:'Boots',chest:'Chest',curio:'Curio',shield:'Shield'};
 function descStat(c){const d=String(c.desc||'');const out=[];let x;
@@ -1340,10 +1357,10 @@ function cxImg(c){if(!IMGS)loadImgs();let f=null;if(IMGS){const k=iN(c.name);f=I
   if(!f){let best='';Object.keys(IMGS).forEach(x=>{if(x.length>=5&&x.length>best.length&&k.includes(x))best=x;});if(best)f=IMGS[best];}}
  if(!f)return `<div class="cx-img"><span class="ph">${phFor(c)}</span></div>`;
  return `<div class="cx-img"><img src="${SUPA_URL}/storage/v1/object/public/item-images/${encodeURIComponent(f)}" alt="" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'ph',textContent:'${phFor(c)}'}))"></div>`;}
-function cxCard(c){const pt=(G.catalog&&G.catalog.propText)||{};const r=c.rarity||'common';
+function cxCard(c){const pt=(G.catalog&&G.catalog.propText)||{};const r=c.rarity||'common';const at=c.cat==='attachment'?attSpecs(c):null;
  return `<div class="cx" style="--rc:${RARC[r]||RARC.common}">${cxImg(c)}<div class="row" style="gap:6px"><b class="grow">${esc(c.name)}</b><span class="rr" style="color:${RARC[r]||RARC.common}">${esc(RLAB[r]||r)}</span>${c.hb?'<span class="tag">Homebrew</span>':''}</div>
-  ${c.cat==='weapon'&&c.dice?wSpecs(c):c.use?useSpecs(c.use):statLine(c)?`<div class="st">${statLine(c)}</div>`:''}
-  ${propRules(c.props,pt)}
+  ${at?at.html:c.cat==='weapon'&&c.dice?wSpecs(c):c.use?useSpecs(c.cat==='grenade'&&!c.use.dmg?Object.assign({dmg:'None'},c.use,{dt:'(effect only)'}):c.use):statLine(c)?`<div class="st">${statLine(c)}</div>`:''}
+  ${propRules(at?at.props:c.props,pt)}
   ${c.cat==='weapon'&&!c.hb?(c.flavor?`<div class="ds fl">${esc(c.flavor)}</div>`:''):`${c.flavor?`<div class="ds fl">${esc(c.flavor)}</div>`:''}${c.desc?`<div class="ds">${esc(c.desc)}</div>`:''}`}
   <div class="muted" style="font-size:12px">${costText(c)}</div>
   <div class="row" style="gap:6px;margin-top:2px"><button class="sm" data-act="cxgive" data-id="${esc(c.id)}">Give…</button>${c.hb?`<button class="sm ghost" data-act="cxedit" data-id="${esc(c.id)}">Edit</button><button class="sm ghost" data-act="cxdel" data-id="${esc(c.id)}">Delete</button>`:''}</div></div>`;}
