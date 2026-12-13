@@ -1613,7 +1613,7 @@ function frontSnap(){const id=G.data&&G.data.shopShow;const s=id&&(G.data.shops|
  return {id:s.id,name:s.name,owner:s.owner||'',place:s.place||'',day:G.data.shopDay||1,back:backOpen,trusted:!!S.trusted,items,propText:P};}
 function schedFront(force){clearTimeout(frontT);frontT=setTimeout(async()=>{const snap=frontSnap();const key=JSON.stringify(snap);if(!force&&key===frontLast)return;
  try{await rpc('shopfront_set',{p_party:G.code,p_pin:G.pin,p_data:snap?Object.assign({at:Date.now()},snap):null});frontLast=key;try{G.pchan.send({type:'broadcast',event:'shop',payload:{t:Date.now()}});}catch(e){}}catch(e){toast('Shop window: '+e.message);}},force?0:600);}
-/* MORRIS-START: Morris the Magician (2026-12-12). A travelling joke-shop met only by chance, with one free d20 roll per visit.
+/* MORRIS-START: Morris the Magician (2026-12-12). A travelling joke-shop from Anderson, Indiana, met only by chance, with one free d1000 roll per visit.
    State in gm_data.data.morris = {miss, visit, here, enter, trick, free:{n,id,visit}, log}. His shop is the 'morris' entry of
    G.data.shops (shops.json, free = his d20 table of item ids). Chance: 10% + 5% for every miss in a row (max 50%), back to 10% after he shows. */
 const MORRIS={base:10,step:5,max:50,
@@ -1625,7 +1625,9 @@ const MORRIS={base:10,step:5,max:50,
   'Someone is doing card tricks for a crowd of three bored dock-hands. One of them is asleep. The magician waves the party over: "Pick a card! Any card! ...Not that one."',
   'A hand-painted sign on a crate: THE GREAT MORRISINI - MAGIC - WONDERS - CASSEROLE. Under it, Morris, eating the casserole.',
   'The party\'s vox crackles: "Testing, testing, is this thing on? It\'s Morris! The magician? From... never mind. Look to your left." He is waving from very close by.',
-  'A cork pops. Confetti. A tired kazoo fanfare. "And for my next trick, I will appear before a group of strangers! ...Okay, that one worked."'],
+  'A cork pops. Confetti. A tired kazoo fanfare. "And for my next trick, I will appear before a group of strangers! ...Okay, that one worked."',
+  'Morris is at a vendor stall telling a bored Ork about the Texas Roadhouse back home in Anderson: "...and the rolls, oh, the rolls. Hey! Hey, fellas! Over here!"',
+  'The smell hits first: warm fudge. Then a voice from inside a cabinet: "Welcome to Uranus! We\'re excited to pack your fudge! ...That\'s what they say at the store back home. Little help with the door?"'],
  trick:[
   '"Is this your card?" (It is the three of clubs. It is never their card. Every card in the deck is the three of clubs.)',
   'Pulls a coin from Garrus\'s ear. It is one of Garrus\'s own Thrones. He keeps it, as "the magician\'s fee".',
@@ -1633,7 +1635,7 @@ const MORRIS={base:10,step:5,max:50,
   'Makes his dove disappear. It does not come back. He keeps glancing up for the rest of the visit.',
   'Linking rings: they link. They do not unlink. He talks about something else while working on it for the whole visit.',
   'Pulls a "rabbit" from the hat. It is a squig. It bites him. "He\'s just shy."'],
- lines:['"Ope, let me just squeeze past ya there."','"Oh, for cute!"','"Well, that\'s different."','"You betcha."','"Uff da."','"I\'ll let you think about it, no pressure. ...Just so you know, I might not be here tomorrow. Or in this solar system."']};
+ lines:['"Ope, let me just squeeze past ya there."','"Oh, for cute!"','"Well, that\'s different."','"You betcha."','"Uff da."','"Back home in Anderson we\'d call this a real nice place. That\'s not a compliment to you."','"You ever been to Uranus? The fudge place, off 53rd. Oh, don\'t laugh."','"I\'ll let you think about it, no pressure. ...Just so you know, I might not be here tomorrow. Or in this solar system."']};
 function morrisD(){const d=G.data;if(!d.morris)d.morris={miss:0,visit:0,here:false,log:[]};return d.morris;}
 const morrisChance=()=>Math.min(MORRIS.max,MORRIS.base+MORRIS.step*(morrisD().miss||0));
 const morPick=a=>a[Math.floor(Math.random()*a.length)];
@@ -1647,13 +1649,16 @@ async function morrisRoll(){const D=morrisD();if(D.here){G.shop.sel='morris';set
  if(!hit){D.miss=(D.miss||0)+1;dirty();toast(`No Morris this time (d100 ${r}, needed ${chance} or less). Next roll: ${morrisChance()}%.`);render();return;}
  D.miss=0;D.visit=(D.visit||0)+1;D.here=true;D.enter=morPick(MORRIS.enter);D.trick=morPick(MORRIS.trick);D.free=null;rotate(s);dirty();
  G.shop.sel='morris';G.shop.cart=[];G.shop.back=false;G.shop.edit=false;toast(`🎩 Morris appears! (d100 ${r} vs ${chance}%)`,true);setTab('shops');}
+/* s.free = d1000 table [[low,high,itemId],...] (Anderson items 1-950, Uranus fudge 951-1000). */
+const morrisDie=T=>T.reduce((m,r)=>Math.max(m,+r[1]||0),0)||1000;
 function morrisFree(n){const D=morrisD();const s=(G.data.shops||[]).find(x=>x.id==='morris');const T=(s&&s.free)||[];if(!T.length){toast('His free table is empty.');return;}
  if(D.free&&D.free.visit===D.visit){toast('Already rolled this visit. One free trick per visit.');return;}
- if(!n)n=1+Math.floor(Math.random()*20);n=Math.max(1,Math.min(T.length,Math.round(n)));
- D.free={n,id:T[n-1],visit:D.visit};dirty();const it=shopItem(s,T[n-1]);toast(`Free trick: ${n} → ${it?it.name:'?'}`,true);render();}
+ const die=morrisDie(T);if(!n)n=1+Math.floor(Math.random()*die);n=Math.max(1,Math.min(die,Math.round(n)));
+ const row=T.find(r=>n>=r[0]&&n<=r[1]);if(!row){toast('Nothing on his table for '+n+'.');return;}
+ D.free={n,id:row[2],visit:D.visit};dirty();const it=shopItem(s,row[2]);toast(`Free trick: ${n} → ${it?it.name:'?'}`,true);render();}
 function vMorrisPanel(s){const D=morrisD();const T=s.free||[];const done=D.free&&D.free.visit===D.visit;const fit=done&&shopItem(s,D.free.id);
  const inCart=fit&&G.shop.cart.some(l=>l.it.id===fit.id&&+l.override===0);
- const table=`<details style="margin-top:6px"><summary class="muted">His free-trick table (d20)</summary><ol style="margin:4px 0 0 18px;font-size:13px">${T.map((id,i)=>{const it=shopItem(s,id);return `<li${done&&D.free.n===i+1?' style="color:var(--gold-hi);font-weight:700"':''}>${esc(it?it.name:id)} <span style="color:${RARC[(it&&it.rarity)||'rare']}">${esc(RLAB[(it&&it.rarity)||'rare']||'')}</span></li>`;}).join('')}</ol></details>`;
+ const die=morrisDie(T);const table=`<details style="margin-top:6px"><summary class="muted">His free-trick table (d${die}; 951-1000 are the Uranus Fudge Factory items)</summary><table class="st" style="font-size:13px;margin-top:4px">${T.map(r=>{const it=shopItem(s,r[2]);const on=done&&D.free.n>=r[0]&&D.free.n<=r[1];return `<tr${on?' style="color:var(--gold-hi);font-weight:700"':''}><td class="num" style="white-space:nowrap">${r[0]===r[1]?r[0]:r[0]+'–'+r[1]}</td><td>${esc(it?it.name:r[2])}</td><td style="color:${RARC[(it&&it.rarity)||'rare']}">${esc(RLAB[(it&&it.rarity)||'rare']||'')}</td></tr>`;}).join('')}</table></details>`;
  if(!D.here)return `<div class="box" style="margin:8px 0;padding:10px;border:1px dashed var(--line)"><b>Morris isn't here.</b> <span class="muted">He only turns up by chance. Roll when the party arrives somewhere new or spends a day in town.</span><div class="row" style="margin-top:6px"><button class="sm pri" data-act="morroll">🎩 Roll for Morris (${morrisChance()}%)</button></div>${table}</div>`;
  return `<div class="box" style="margin:8px 0;padding:10px;border:1px solid var(--gold-hi)">
   <div class="row"><b>🎩 Visit ${D.visit}</b><span style="flex:1"></span><button class="sm ghost" data-act="morbye" title="He leaves. Next time is chance again.">💨 Morris leaves</button></div>
@@ -1661,7 +1666,7 @@ function vMorrisPanel(s){const D=morrisD();const T=s.free||[];const done=D.free&
   <p class="muted" style="margin:4px 0;font-size:13px"><b>Tonight's trick:</b> ${esc(D.trick||'')}<br><b>Say a lot:</b> ${MORRIS.lines.map(esc).join(' ')}</p>
   <h2 style="margin-top:8px">Free trick (one per visit)</h2>
   ${done?`<div class="row"><span>Rolled <b>${D.free.n}</b>: <b style="color:${RARC[(fit&&fit.rarity)||'rare']}">${esc(fit?fit.name:'?')}</b></span><span style="flex:1"></span>${inCart?'<span class="muted">In the sale at ₮0</span>':`<button class="sm pri" data-act="morcart">+ Cart at ₮0</button>`}</div>${fit?`<div class="muted" style="font-size:13px">${esc(stockLine(fit))}</div>`:''}`
-   :`<div class="row"><span class="muted">A player rolls a d20.</span><input id="morN" type="number" min="1" max="20" placeholder="Their roll" style="width:7em"><button class="sm" data-act="morfree" data-v="typed">Use their roll</button><button class="sm pri" data-act="morfree">🎲 Roll it here</button></div>`}
+   :`<div class="row"><span class="muted">A player rolls a d${die} (d10 × 3: hundreds, tens, ones; 000 = 1000).</span><input id="morN" type="number" min="1" max="${die}" placeholder="Their roll" style="width:7em"><button class="sm" data-act="morfree" data-v="typed">Use their roll</button><button class="sm pri" data-act="morfree">🎲 Roll it here</button></div>`}
   ${table}</div>`;}
 /* MORRIS-END */
 /* SHOPS-END */
