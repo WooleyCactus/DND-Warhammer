@@ -91,6 +91,16 @@ EXTRA = [
   howto="Always 2 levels above the PCs. Give her a job every scene (guard Venn, hold a door, fix the drive) and give her to whichever group is weaker in a split.",
   attacked="Full fighter; see her character sheet in the party list.",
   stats="See her party character sheet (Battle Master fighter 7).", loot='', faction='Ashgrave Dynasty', maps=[]),
+ dict(name='Morris the Magician', match='morris|morrisini', tagline="Travelling stage magician · specialty shop · met only by chance",
+  look="Sixty-ish, soft around the middle, comb-over held down with lho-wax. Powder-blue tuxedo with a ruffled shirt and a hot-dish stain, a cape with THE GREAT MORRISINI hand-sewn on the back, and a top hat that something lives in. Pushes a tall cabinet on squeaky wheels.",
+  personality="Relentlessly friendly, a little passive-aggressive, Midwestern to the bone. Tells you about the drive here. 'Ope, didn't see ya there.' 'Oh, for cute!' 'Well, that's different.' 'You betcha.' Every trick goes slightly wrong and he never acknowledges it. Voice: flat vowels, sing-song, says 'real quick' about things that take an hour.",
+  background="Thirty-one years of birthday parties, church basements and the Sangre County Fair on the agri-world Minnesoda IV. Bought a 'disappearing cabinet' at a dead Rogue Trader's estate sale. It works. Every few days it drops him somewhere random in the Expanse, and he thinks he's on a real good regional tour. He sells whatever junk he picks up along the way, all of it weirder and better than he knows.",
+  wants="A good crowd, a hot meal, someone to say 'that was a great trick' and mean it, and to get home for his granddaughter's recital (he has missed six).",
+  lever="The cabinet is warp-touched, and the box marked SPARES has a real wand in it. Sometimes, when the cabinet door opens, there is faint singing on the other side: three notes. He thinks it's the radio.",
+  howto="Never planned: roll for him on the GM screen (🎩 in the command bar) when the party arrives somewhere new or spends a day in town. When he shows, read his entrance, open his shop (Shops tab), and do tonight's bad trick. One player rolls a d20 for his free item each visit. Everything costs too much; the free roll is the hook. He leaves when they leave (💨 Morris leaves).",
+  attacked="'Ope! Okay!' Steps into the cabinet and is gone, no roll, every time. Next visit he mentions it, hurt, and charges that character +50% forever.",
+  stats="CR 1/2 · AC 13 (sequinned tailcoat) · HP 27 (6d8) · Speed 25\nSTR 9 DEX 14 CON 10 INT 11 WIS 12 CHA 13\nSkills: Performance +3 (mediocre), Sleight of Hand +4, Persuasion +5\n- Linking rings. +4, 1d8+2 bludgeoning, thrown 20/60; on a hit a second creature within 5 ft makes DC 12 Dex or is linked to the target.\n- Dove-pistol. +4, 1d10+2 bludgeoning, 40/120; DC 12 Wis or blinded by doves until his next turn.\n- *Exit, Stage Left (reaction, at will): when he takes damage or is grappled, he steps into his cabinet and vanishes. He's gone until the GM next rolls for him.*",
+  loot="Nothing: if he drops, the cabinet closes itself and wheels away. Taped inside the door: BACK IN 5 MIN - M.", faction='Independent', maps=[]),
 ]
 
 FIELDS = {'Look': 'look', 'Personality & voice': 'personality', 'Background': 'background', 'Wants': 'wants',

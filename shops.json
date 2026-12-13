@@ -891,6 +891,74 @@
 "uncommon": 2,
 "back": 4
 }
+},
+{
+"id": "morris",
+"name": "Morris the Magician's Travelling Wonders",
+"owner": "Morris the Magician (\"The Great Morrisini\")",
+"place": "Wherever his cabinet drops him",
+"note": "Only appears by chance: roll for him from the GM command bar (🎩). Everything is Rare or better and priced like he has never met money. One FREE item per visit: a player rolls a d20 on his table (the panel above the stock). \"Behind the curtain\" (back room) opens if someone volunteers for a trick, compliments the act sincerely, or eats his hot-dish. If attacked he steps into his cabinet and is gone; that character pays +50% forever after.",
+"rules": {
+"weapons": 4,
+"uncommon": 5,
+"back": 3
+},
+"shelf": [
+"std:swordcaneofmoderateastonishment",
+"std:thelinkingrings",
+"std:fiftytwopickupdeck",
+"std:dovepistol",
+"std:sawinginhalfchainsaw",
+"std:ventriloquistsgundummylillyle",
+"std:sequinnedtailcoatofmisdirection",
+"std:escapeartistsstraitjacket",
+"std:mysterycabinetshield",
+"std:tophatofholding",
+"std:genderrevealfrag",
+"std:isthisyourcarddeck",
+"std:endlesshandkerchiefchain",
+"std:hotdishofholding",
+"std:sleevefullofdoves",
+"std:selfcheckoutcogitator",
+"std:conveniencefeestamp",
+"std:aigeneratedgrimoireprobablyaccurate",
+"std:insulatedrecaftumblerlimitedcolourway",
+"std:countyfairblueribbon",
+"std:pickleballpaddleofunwantedconversation"
+],
+"back": [
+"std:wandofprettygoodlightning",
+"std:breakawaypowerwand",
+"std:morrisssparewandtherealone",
+"std:lovelyassistantssequinnedbodyglove",
+"std:agriworldpufferparkaofbeingnice",
+"std:disappearingcabinetflatpack",
+"std:speculativethronewallet",
+"std:therabbititsasquig"
+],
+"free": [
+"std:isthisyourcarddeck",
+"std:endlesshandkerchiefchain",
+"std:selfcheckoutcogitator",
+"std:pickleballpaddleofunwantedconversation",
+"std:insulatedrecaftumblerlimitedcolourway",
+"std:sleevefullofdoves",
+"std:countyfairblueribbon",
+"std:conveniencefeestamp",
+"std:hotdishofholding",
+"std:genderrevealfrag",
+"std:aigeneratedgrimoireprobablyaccurate",
+"std:tophatofholding",
+"std:thelinkingrings",
+"std:swordcaneofmoderateastonishment",
+"std:speculativethronewallet",
+"std:therabbititsasquig",
+"std:breakawaypowerwand",
+"std:agriworldpufferparkaofbeingnice",
+"std:disappearingcabinetflatpack",
+"std:theprestige"
+],
+"since": 5
 }
 ],
 "added": {

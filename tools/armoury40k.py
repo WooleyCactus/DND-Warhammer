@@ -327,6 +327,13 @@ for _p in PROPS3: assert _p not in PROPS, _p
 PROPS.update(PROPS3)
 W += W3
 
+# ---- Morris the Magician's shop (2026-12-12): Rare+ joke weapons, armour, curios ----
+from armoury_morris import W4, PROPS4, ITEMS4
+for _p in PROPS4: assert _p not in PROPS, _p
+PROPS.update(PROPS4)
+W += W4
+ITEMS += ITEMS4
+
 def flags(cls, props, rng):
     f = []
     if cls in ('pistol','basic','special','heavy') or (cls=='exotic' and rng): f.append('ranged')
@@ -364,7 +371,7 @@ def build():
           " for(const [p,t] of Object.entries(PROPS)){if(!PROP_TEXT[p])PROP_TEXT[p]=t;}\n"
           " for(const x of STD_ITEMS){if(x.cost==null&&OLDCOST[x.name]!=null)x.cost=OLDCOST[x.name];}\n"
           " const have=new Set(STD_ITEMS.map(x=>x.id));\n"
-          " for(const it of ITEMS){const o=I(it.name,it.cat,it.rarity,it.desc,{cost:it.cost});for(const f of ['armour','slot','acb','pa','q'])if(it[f]!=null)o[f]=it[f];if(!have.has(o.id))STD_ITEMS.push(o);}\n"
+          " for(const it of ITEMS){const o=I(it.name,it.cat,it.rarity,it.desc,{cost:it.cost});for(const f of ['armour','slot','acb','pa','q','icon'])if(it[f]!=null)o[f]=it[f];if(!have.has(o.id))STD_ITEMS.push(o);}\n"
           " for(const [k,a] of Object.entries(ATTX)){if(ATTACH[k])continue;ATTACH[k]=a;STD_ITEMS.push(I(a.n,'attachment',a.r,a.t+' Fits '+FIT_LABEL[a.for]+'.',{att:k,flavor:a.f}));}\n"
           "})();\n/* ARMOURY40K-END */\n")
     return js, neww
