@@ -589,6 +589,7 @@ function vCmd(){
  const waiting=new Set(G.polls.filter(p=>p.answer==null).map(p=>p.id.split(':')[0])).size;
  return`<div class="grp"><span class="lbl">Map</span>${has?`<span class="tag ${meta.live===false?'bad':'ok'}">${meta.live===false?'🔒 Hidden from players':'👁 Players can see it'}</span><button class="sm ${meta.live===false?'pri':''}" data-act="maplive" data-v="${meta.live===false?1:0}">${meta.live===false?'Reveal':'Hide'}</button>`:'<span class="tag">No map yet</span>'}<button class="sm ${has?'':'pri'}" data-act="dnewmap">${has?'New map':'Generate a map'}</button><button class="sm" data-act="dnewmap">🗺 Footfall maps</button>${Object.values(toks).some(t=>t.kind!=='pc')?`<button class="sm bad" data-act="clearfoes">Clear enemies (${Object.values(toks).filter(t=>t.kind!=='pc').length})</button>`:''}</div>
  <div class="grp"><span class="lbl">Combat</span>${I.on?`<span>Round <b>${I.round}</b> · <b>${esc(nm(cur))}</b></span><button class="sm" data-act="prevturn" aria-label="Previous turn">◂</button><button class="sm pri" data-act="nextturn">Next turn ▸</button><button class="sm bad" data-act="endcombat">End</button>`:`<span class="muted">${has?'Not started. Enter initiative and start combat on the turn order bar at the top of the map.':'—'}</span>`}</div>
+ ${vMorrisCmd()}
  <div class="grp"><span class="lbl">Polls</span><span class="muted">${waiting?waiting+' waiting for answers':'none waiting'}</span><button class="sm" data-act="dpoll">Send a poll</button></div>`;
 }
 function hpBar(hp,max){const f=max?Math.max(0,Math.min(1,hp/max)):1;return`<div class="hpbar"><i style="width:${f*100}%;background:${f>.5?'var(--ok)':f>.25?'var(--warn)':'var(--blood)'}"></i></div>`;}
@@ -1442,12 +1443,13 @@ function vTabs(){return [['cc','Command center'],['items','Give items'],['codex'
 function setTab(t){G.tab=t;lsSet('rtm.gm.tab',t==='cc'?null:t);if(G.drawer&&['items','codex'].includes(G.drawer.type))G.drawer=null;if(t!=='cc')loadCatalog();if(t==='shops')ensureShops();window.scrollTo(0,0);render();}
 G.shop={sel:null,buyer:null,back:false,trusted:false,pct:0,cart:[],edit:false,q:'',deliver:'buyer',offers:{},cf:{name:'',cost:'',desc:'',service:false,back:false}};
 let shopsLoading=false;
-async function ensureShops(){if(!G.data||shopsLoading)return;if(Array.isArray(G.data.shops)&&G.data.shopsV>=4)return;shopsLoading=true;
+async function ensureShops(){if(!G.data||shopsLoading)return;if(Array.isArray(G.data.shops)&&G.data.shopsV>=5)return;shopsLoading=true;
  try{const r=await fetch('shops.json',{cache:'no-cache'});const j=await r.json();
   if(!Array.isArray(G.data.shops)){G.data.shops=j.shops||[];}
   else if(!(G.data.shopsV>=2))(j.shops||[]).forEach(d=>{const s=G.data.shops.find(x=>x.id===d.id);if(!s)return;s.rules=s.rules||d.rules;['shelf','back'].forEach(k=>{s[k]=s[k]||[];(d[k]||[]).forEach(id=>{if(!s[k].includes(id))s[k].push(id);});});});
   else Object.entries(j.added||{}).filter(([v])=>+v>(G.data.shopsV||2)).forEach(([v,add])=>Object.entries(add).forEach(([sid,d])=>{const s=G.data.shops.find(x=>x.id===sid);if(!s)return;['shelf','back'].forEach(k=>{s[k]=s[k]||[];(d[k]||[]).forEach(id=>{if(!s[k].includes(id))s[k].push(id);});});})); /* v3: gear expansion stock, v4: Charisma weapons; each merged once */
-  G.data.shopsV=4;dirty();}catch(e){if(!Array.isArray(G.data.shops))G.data.shops=[];}
+  (j.shops||[]).forEach(d=>{if(d.since&&!G.data.shops.some(x=>x.id===d.id))G.data.shops.push(JSON.parse(JSON.stringify(d)));}); /* v5: new shops (Morris the Magician) added once; deleting one later sticks */
+  G.data.shopsV=5;dirty();}catch(e){if(!Array.isArray(G.data.shops))G.data.shops=[];}
  shopsLoading=false;render();}
 function curShop(){const L=(G.data&&G.data.shops)||[];return L.find(x=>x.id===G.shop.sel)||L[0]||null;}
 function shopItem(s,id){return (s.custom||[]).find(x=>x.id===id)||itemById(id)||G.hb.find(x=>x.id===id)||null;}
@@ -1464,7 +1466,7 @@ function stockLine(it){if(it.cat==='weapon'&&it.dice)return `${it.dice} ${it.dty
  const d=String(it.desc||'');return d.length>110?d.slice(0,107)+'…':d;}
 function vShops(){if(!G.catalog)loadCatalog();const L=(G.data&&G.data.shops)||null;if(!L){ensureShops();return '<section class="box"><p class="muted">Opening the shops…</p></section>';}if(G.data.shopShow)schedFront();
  const S=G.shop;const s=curShop();if(s&&!S.sel)S.sel=s.id;const si=L.indexOf(s);
- const list=`<aside class="box shl"><h2>Shops<span class="sp"></span><span class="n">Day ${G.data.shopDay||1}</span></h2><button class="sm pri" data-act="shnewday" title="Advance the in-game day and restock every shop">🎲 New day: restock all</button>${L.map(x=>`<button class="shb ${s&&x.id===s.id?'on':''}" data-act="shsel" data-id="${esc(x.id)}">${G.data.shopShow===x.id?'📣 ':''}${esc(x.name)}<small>${esc(x.place||'')}</small></button>`).join('')}<button class="sm" data-act="shnew">+ New shop</button></aside>`;
+ const list=`<aside class="box shl"><h2>Shops<span class="sp"></span><span class="n">Day ${G.data.shopDay||1}</span></h2><button class="sm pri" data-act="shnewday" title="Advance the in-game day and restock every shop">🎲 New day: restock all</button>${L.map(x=>`<button class="shb ${s&&x.id===s.id?'on':''}" data-act="shsel" data-id="${esc(x.id)}">${G.data.shopShow===x.id?'📣 ':''}${esc(x.name)}<small>${x.id==='morris'?(morrisD().here?'🎩 Here now':'Not here (chance only)'):esc(x.place||'')}</small></button>`).join('')}<button class="sm" data-act="shnew">+ New shop</button></aside>`;
  if(!s)return `<div class="shopw">${list}<section class="box"><p class="empty">No shops yet. Make one.</p></section></div>`;
  const chars=G.chars.map(charInfo);const buyer=chars.find(c=>c.id===S.buyer);
  const rows=shopStock(s).filter(r=>!r.back||S.back||S.edit);
@@ -1481,7 +1483,7 @@ function vShops(){if(!G.catalog)loadCatalog();const L=(G.data&&G.data.shops)||nu
    <h2>Custom item or service</h2><div class="grid"><label>Name<input id="scName" value="${esc(S.cf.name)}" placeholder="Berth (per day)"></label><label>Price ₮<input id="scCost" type="number" value="${esc(S.cf.cost)}"></label></div>
    <label>Description<input id="scDesc" value="${esc(S.cf.desc)}"></label><div class="row"><label class="ck"><input type="checkbox" id="scSvc" ${S.cf.service?'checked':''}> Service (charges Thrones, gives no item)</label><label class="ck"><input type="checkbox" id="scBack" ${S.cf.back?'checked':''}> Back room</label><span class="sp" style="flex:1"></span><button data-act="shcustom">Add</button></div>
    <div class="row"><span style="flex:1"></span><button class="sm bad" data-act="shremove">Delete this shop</button></div>`:'';
- const main=`<section class="box"><h2>${esc(s.name)}<span class="sp"></span>${S.edit?'':`<button class="sm" data-act="shrestock" title="Re-roll this shop's stock">🎲 Restock</button>`}${G.data.shopShow===s.id?`<button class="sm on" data-act="shhide" title="Players stop seeing this shop">🙈 Hide wares</button>`:`<button class="sm pri" data-act="shshow" title="Players see what's on display, at list price (no GM discounts or controls)">📣 Show wares</button>`}<button class="sm ${S.edit?'on':''}" data-act="shedit">${S.edit?'Done editing':'Edit shop'}</button></h2>${meta}
+ const main=`<section class="box"><h2>${esc(s.name)}<span class="sp"></span>${S.edit?'':`<button class="sm" data-act="shrestock" title="Re-roll this shop's stock">🎲 Restock</button>`}${G.data.shopShow===s.id?`<button class="sm on" data-act="shhide" title="Players stop seeing this shop">🙈 Hide wares</button>`:`<button class="sm pri" data-act="shshow" title="Players see what's on display, at list price (no GM discounts or controls)">📣 Show wares</button>`}<button class="sm ${S.edit?'on':''}" data-act="shedit">${S.edit?'Done editing':'Edit shop'}</button></h2>${meta}${s.id==='morris'&&!S.edit?vMorrisPanel(s):''}
   ${S.edit?'':`<div class="row"><label class="ck"><input type="checkbox" id="shBack" ${S.back?'checked':''}> Back room open</label>${S.back?`<label class="ck"><input type="checkbox" id="shTrust" ${S.trusted?'checked':''}> Trusted customer (no +25% discretion fee)</label>`:''}</div>
   <div class="row"><span class="muted">Prices</span>${pctChips}<label class="ck">Custom % <input id="shPct" type="number" value="${esc(S.pct||'')}" style="width:5em"></label>${S.pct?'<button class="sm ghost" data-act="shpct" data-v="0">Reset</button>':''}</div>`}
   ${S.edit?`<p class="muted">Editing the full stock lists. Each restock picks from these: up to ${(s.rules||{}).weapons||6} weapons (${(s.rules||{}).uncommon||2} uncommon, the rest common), every common non-weapon plus ${(s.rules||{}).uncommon||2} uncommon, and ${(s.rules||{}).back||4} back-room items.</p>
@@ -1611,6 +1613,62 @@ function frontSnap(){const id=G.data&&G.data.shopShow;const s=id&&(G.data.shops|
  return {id:s.id,name:s.name,owner:s.owner||'',place:s.place||'',day:G.data.shopDay||1,back:backOpen,trusted:!!S.trusted,items,propText:P};}
 function schedFront(force){clearTimeout(frontT);frontT=setTimeout(async()=>{const snap=frontSnap();const key=JSON.stringify(snap);if(!force&&key===frontLast)return;
  try{await rpc('shopfront_set',{p_party:G.code,p_pin:G.pin,p_data:snap?Object.assign({at:Date.now()},snap):null});frontLast=key;try{G.pchan.send({type:'broadcast',event:'shop',payload:{t:Date.now()}});}catch(e){}}catch(e){toast('Shop window: '+e.message);}},force?0:600);}
+/* MORRIS-START: Morris the Magician (2026-12-12). A travelling joke-shop from Anderson, Indiana, met only by chance, with one free d1000 roll per visit.
+   State in gm_data.data.morris = {miss, visit, here, enter, trick, free:{n,id,visit}, log}. His shop is the 'morris' entry of
+   G.data.shops (shops.json, free = his d20 table of item ids). Chance: 10% + 5% for every miss in a row (max 50%), back to 10% after he shows. */
+const MORRIS={base:10,step:5,max:50,
+ enter:[
+  'A folding card table is already set up when they arrive. Morris pops up from behind it: "Ope! Didn\'t see ya there. Well, isn\'t this a nice surprise for everybody."',
+  'A tall cabinet on squeaky wheels is standing where nothing stood a second ago. Three knocks from inside. The door sticks. "Little help? Real quick?"',
+  'Smoke, a cough, more smoke. When it clears, a man in a powder-blue tuxedo is waving it away with a top hat: "Ta-da! ...Hoo. Where am I now, then?"',
+  'A dove lands on Antonio\'s shoulder and looks at him with deep disappointment. Around the corner: "Herbert? HERBERT! Oh, there he is. Sorry about him, chief."',
+  'Someone is doing card tricks for a crowd of three bored dock-hands. One of them is asleep. The magician waves the party over: "Pick a card! Any card! ...Not that one."',
+  'A hand-painted sign on a crate: THE GREAT MORRISINI - MAGIC - WONDERS - CASSEROLE. Under it, Morris, eating the casserole.',
+  'The party\'s vox crackles: "Testing, testing, is this thing on? It\'s Morris! The magician? From... never mind. Look to your left." He is waving from very close by.',
+  'A cork pops. Confetti. A tired kazoo fanfare. "And for my next trick, I will appear before a group of strangers! ...Okay, that one worked."',
+  'Morris is at a vendor stall telling a bored Ork about the Texas Roadhouse back home in Anderson: "...and the rolls, oh, the rolls. Hey! Hey, fellas! Over here!"',
+  'The smell hits first: warm fudge. Then a voice from inside a cabinet: "Welcome to Uranus! We\'re excited to pack your fudge! ...That\'s what they say at the store back home. Little help with the door?"'],
+ trick:[
+  '"Is this your card?" (It is the three of clubs. It is never their card. Every card in the deck is the three of clubs.)',
+  'Pulls a coin from Garrus\'s ear. It is one of Garrus\'s own Thrones. He keeps it, as "the magician\'s fee".',
+  'Saws a crate in half. The crate was full of someone else\'s grox jerky.',
+  'Makes his dove disappear. It does not come back. He keeps glancing up for the rest of the visit.',
+  'Linking rings: they link. They do not unlink. He talks about something else while working on it for the whole visit.',
+  'Pulls a "rabbit" from the hat. It is a squig. It bites him. "He\'s just shy."'],
+ lines:['"Ope, let me just squeeze past ya there."','"Oh, for cute!"','"Well, that\'s different."','"You betcha."','"Uff da."','"Back home in Anderson we\'d call this a real nice place. That\'s not a compliment to you."','"You ever been to Uranus? The fudge place, off 53rd. Oh, don\'t laugh."','"I\'ll let you think about it, no pressure. ...Just so you know, I might not be here tomorrow. Or in this solar system."']};
+function morrisD(){const d=G.data;if(!d.morris)d.morris={miss:0,visit:0,here:false,log:[]};return d.morris;}
+const morrisChance=()=>Math.min(MORRIS.max,MORRIS.base+MORRIS.step*(morrisD().miss||0));
+const morPick=a=>a[Math.floor(Math.random()*a.length)];
+function vMorrisCmd(){const D=morrisD();
+ return `<div class="grp"><span class="lbl">Morris</span>${D.here?`<button class="sm pri" data-act="morgo" title="Open his shop">🎩 Morris is here</button>`:`<button class="sm" data-act="morroll" title="Roll when the party arrives somewhere new or spends a day in town. Each miss raises the chance by ${MORRIS.step}%.">🎩 Roll for Morris (${morrisChance()}%)</button>`}</div>`;}
+async function morrisRoll(){const D=morrisD();if(D.here){G.shop.sel='morris';setTab('shops');return;}
+ if(!Array.isArray(G.data.shops)||!(G.data.shopsV>=5))await ensureShops();
+ const s=(G.data.shops||[]).find(x=>x.id==='morris');if(!s){toast('Morris\'s shop is missing from the Shops tab.');return;}
+ const chance=morrisChance();const r=1+Math.floor(Math.random()*100);const hit=r<=chance;
+ D.log=[{t:Date.now(),r,chance,hit},...(D.log||[])].slice(0,20);
+ if(!hit){D.miss=(D.miss||0)+1;dirty();toast(`No Morris this time (d100 ${r}, needed ${chance} or less). Next roll: ${morrisChance()}%.`);render();return;}
+ D.miss=0;D.visit=(D.visit||0)+1;D.here=true;D.enter=morPick(MORRIS.enter);D.trick=morPick(MORRIS.trick);D.free=null;rotate(s);dirty();
+ G.shop.sel='morris';G.shop.cart=[];G.shop.back=false;G.shop.edit=false;toast(`🎩 Morris appears! (d100 ${r} vs ${chance}%)`,true);setTab('shops');}
+/* s.free = d1000 table [[low,high,itemId],...] (Anderson items 1-950, Uranus fudge 951-1000). */
+const morrisDie=T=>T.reduce((m,r)=>Math.max(m,+r[1]||0),0)||1000;
+function morrisFree(n){const D=morrisD();const s=(G.data.shops||[]).find(x=>x.id==='morris');const T=(s&&s.free)||[];if(!T.length){toast('His free table is empty.');return;}
+ if(D.free&&D.free.visit===D.visit){toast('Already rolled this visit. One free trick per visit.');return;}
+ const die=morrisDie(T);if(!n)n=1+Math.floor(Math.random()*die);n=Math.max(1,Math.min(die,Math.round(n)));
+ const row=T.find(r=>n>=r[0]&&n<=r[1]);if(!row){toast('Nothing on his table for '+n+'.');return;}
+ D.free={n,id:row[2],visit:D.visit};dirty();const it=shopItem(s,row[2]);toast(`Free trick: ${n} → ${it?it.name:'?'}`,true);render();}
+function vMorrisPanel(s){const D=morrisD();const T=s.free||[];const done=D.free&&D.free.visit===D.visit;const fit=done&&shopItem(s,D.free.id);
+ const inCart=fit&&G.shop.cart.some(l=>l.it.id===fit.id&&+l.override===0);
+ const die=morrisDie(T);const table=`<details style="margin-top:6px"><summary class="muted">His free-trick table (d${die}; 951-1000 are the Uranus Fudge Factory items)</summary><table class="st" style="font-size:13px;margin-top:4px">${T.map(r=>{const it=shopItem(s,r[2]);const on=done&&D.free.n>=r[0]&&D.free.n<=r[1];return `<tr${on?' style="color:var(--gold-hi);font-weight:700"':''}><td class="num" style="white-space:nowrap">${r[0]===r[1]?r[0]:r[0]+'–'+r[1]}</td><td>${esc(it?it.name:r[2])}</td><td style="color:${RARC[(it&&it.rarity)||'rare']}">${esc(RLAB[(it&&it.rarity)||'rare']||'')}</td></tr>`;}).join('')}</table></details>`;
+ if(!D.here)return `<div class="box" style="margin:8px 0;padding:10px;border:1px dashed var(--line)"><b>Morris isn't here.</b> <span class="muted">He only turns up by chance. Roll when the party arrives somewhere new or spends a day in town.</span><div class="row" style="margin-top:6px"><button class="sm pri" data-act="morroll">🎩 Roll for Morris (${morrisChance()}%)</button></div>${table}</div>`;
+ return `<div class="box" style="margin:8px 0;padding:10px;border:1px solid var(--gold-hi)">
+  <div class="row"><b>🎩 Visit ${D.visit}</b><span style="flex:1"></span><button class="sm ghost" data-act="morbye" title="He leaves. Next time is chance again.">💨 Morris leaves</button></div>
+  <p style="margin:6px 0"><i>${esc(D.enter||'')}</i></p>
+  <p class="muted" style="margin:4px 0;font-size:13px"><b>Tonight's trick:</b> ${esc(D.trick||'')}<br><b>Say a lot:</b> ${MORRIS.lines.map(esc).join(' ')}</p>
+  <h2 style="margin-top:8px">Free trick (one per visit)</h2>
+  ${done?`<div class="row"><span>Rolled <b>${D.free.n}</b>: <b style="color:${RARC[(fit&&fit.rarity)||'rare']}">${esc(fit?fit.name:'?')}</b></span><span style="flex:1"></span>${inCart?'<span class="muted">In the sale at ₮0</span>':`<button class="sm pri" data-act="morcart">+ Cart at ₮0</button>`}</div>${fit?`<div class="muted" style="font-size:13px">${esc(stockLine(fit))}</div>`:''}`
+   :`<div class="row"><span class="muted">A player rolls a d${die} (d10 × 3: hundreds, tens, ones; 000 = 1000).</span><input id="morN" type="number" min="1" max="${die}" placeholder="Their roll" style="width:7em"><button class="sm" data-act="morfree" data-v="typed">Use their roll</button><button class="sm pri" data-act="morfree">🎲 Roll it here</button></div>`}
+  ${table}</div>`;}
+/* MORRIS-END */
 /* SHOPS-END */
 const VSTY={static:'Static (garbled, then clears)',clear:'Clear channel',cipher:'Encrypted (they tap Decrypt)'};
 function voxTo(to){return !to||!to.length?'Whole party':to.map(charName).join(', ');}
@@ -1763,6 +1821,11 @@ root.addEventListener('click',async e=>{
   case'shrestock':{const s=curShop();if(s){rotate(s);dirty();toast(`${s.name} restocked.`,true);render();}break;}
   case'shnewday':{if(!confirm('Start a new day? Every shop restocks at random.'))break;G.data.shopDay=(G.data.shopDay||1)+1;(G.data.shops||[]).forEach(rotate);dirty();toast(`Day ${G.data.shopDay}: all shops restocked.`,true);render();break;}
   case'shswap':{const s=curShop();const n=s&&swapOne(s,b.dataset.id);if(n){dirty();toast(`Swapped in ${n}.`,true);render();}else toast('Nothing else of that kind to swap in.');break;}
+  case'morroll':morrisRoll();break;
+  case'morgo':{const D=morrisD();G.shop.sel='morris';setTab('shops');break;}
+  case'morbye':{const D=morrisD();if(!confirm('Morris leaves in a puff of smoke? (His wares stop showing to players.)'))break;D.here=false;if(G.data.shopShow==='morris'){G.data.shopShow=null;schedFront(true);}dirty();toast('💨 Morris is gone. "Ope, gotta run!"',true);render();break;}
+  case'morfree':{const v=b.dataset.v==='typed'?+(($('#morN')||{}).value||0):0;morrisFree(v);break;}
+  case'morcart':{const s=curShop();const D=morrisD();const it=s&&D.free&&shopItem(s,D.free.id);if(!it)break;G.shop.cart.push({it,back:false,qty:1,override:0});toast(`${it.name} added to the sale at ₮0. Pick the buyer and complete the sale.`,true);render();break;}
   case'shsel':G.shop.sel=b.dataset.id;G.shop.cart=[];G.shop.back=false;G.shop.trusted=false;G.shop.pct=0;G.shop.edit=false;render();break;
   case'shbuyer':G.shop.buyer=G.shop.buyer===b.dataset.id?null:b.dataset.id;render();break;
   case'shpct':G.shop.pct=+b.dataset.v===G.shop.pct?0:+b.dataset.v;render();break;
