@@ -121,7 +121,7 @@ TAGS = {
     'claw': 'docks dock berth ship ironjaw salvage press-gang crane hangar',
     'ledger': 'bank debt auditor venn ledgerers vault collection',
     'hush': 'lower decks dark sewer smugglers mutants choir cell cult sump',
-    'lament': 'yacht derelict ironjaw salvage nix rustcrows barge navigator ilsabet ashgrave vey founder free vessel gala tonic revellers concierge art deco drive warp reflections ship boarding saint ossian tourists wreck tour pod session 4 session 5',
+    'lament': 'yacht derelict ironjaw salvage nix rustcrows barge navigator ilsabet ashgrave vey founder castor boss free vessel gala tonic revellers void warden vial cherub art deco drive ship boarding saint ossian tourists wreck tour pod session 4 session 5',
     'singing': 'singing room hush choir hollis sabine flooded reactor water faithful remade whisperers star map wall cult',
     'fangz': 'rusty fangz orks ork bunk hull lander gorbad banner gitgrabba squig gretchin boyz steal',
     'flophouse': 'flophouse row vosk rooftops snipers ambush night street',
@@ -578,7 +578,7 @@ def picket():
 @reg
 def lament():
     m = M('lament', "The Saint Ossian's Lament (derelict yacht)", 46, 24,
-          "Ironjaw's salvage job: the Vey family's art-deco \"free vessel\", dead in the dark. Nix's Rustcrow barge is clamped on by a boarding tube. The Founder's Promenade (toppled brass statues of Patriarch Vey; masked gala guests lying very still), the mirror salon and tonic bar, the astropath's comms nook, the cargo hold (two live Rustcrows, barricaded), the engine room with the drive core and the Brass Concierge, and the Navigator's chamber where the Warp Reflections step out of the dome glass (starts hidden).")
+          "Ironjaw's salvage job: the Vey family's art-deco \"free vessel\", dead in the dark. Nix's Rustcrow barge is clamped on by a boarding tube. The Founder's Promenade (toppled brass statues of Patriarch Vey; masked gala guests lying very still), the mirror salon and tonic bar, the astropath's comms nook, the cargo hold (two live Rustcrows, barricaded), the engine room with the drive core (a Void-Warden and its Vial-Cherub work here), and the Founder's sanctum under the black dome, where Castor Vey holds court (starts hidden).")
     # Nix's barge (west)
     m.box(1, 5, 9, 18); m.room("Nix's barge (Rustcrows)", 2, 6, 8, 17)
     m.fill(3, 7, 4, 8, 'c'); m.fill(6, 14, 7, 15, 'c'); m.pts('c', (3, 12), (7, 9))  # salvage crates
@@ -595,8 +595,8 @@ def lament():
     m.pts('c', (19, 4), (21, 4), (16, 7), (24, 7))  # couches; the two dead Rustcrows face the mirror
     m.box(26, 1, 33, 9); m.room('Comms nook (astropath)', 27, 2, 32, 8)
     m.fill(29, 3, 30, 4, 'c')  # astropath's cradle and signals log
-    m.box(33, 1, 44, 9); m.room("Navigator's chamber", 34, 2, 43, 8, on=False)
-    m.fill(35, 2, 42, 2, 'h')  # the black glass dome (reflections step out of it)
+    m.box(33, 1, 44, 9); m.room("Founder's sanctum (Navigator's chamber)", 34, 2, 43, 8, on=False)
+    m.fill(35, 2, 42, 2, 'h')  # cracked tonic vats along the black glass dome
     m.pts('h', (34, 3), (43, 3))
     m.fill(38, 5, 39, 5, 'c')  # Ilsabet's throne
     m.box(14, 14, 28, 22); m.room('Cargo hold', 15, 15, 27, 21)

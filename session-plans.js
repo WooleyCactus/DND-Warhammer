@@ -1968,7 +1968,7 @@ window.RTM_PLANS=/*PLANS*/[
   "goals": [
    "Get out of the Pit: collect from Grubnatz, dodge Mikko's questions",
    "Shop for the Lament (void suits, medkits); roll for Morris",
-   "Strip the Saint Ossian's Lament before Strand: drive, Ilsabet's log, the son's message"
+   "Strip the Saint Ossian's Lament and beat the Founder: drive, Ilsabet's log, the son's message"
   ],
   "sections": [
    {
@@ -2358,10 +2358,10 @@ window.RTM_PLANS=/*PLANS*/[
       "h": "The pitch in one breath"
      },
      {
-      "p": "A utopia-gone-wrong in art-deco brass. **Patriarch Castor Vey**, head of a minor Navigator house, turned his family yacht into a sovereign \"free vessel\": **no tithe, no priests, no Throne, only merit.** The richest people in the Expanse paid 50,000₮ each to become Founding Members. He sold them **Clarity**, a tonic that let you see the way a Navigator sees. It worked. They saw the singing past the Maw. The gala never ended."
+      "p": "A utopia-gone-wrong in art-deco brass. **Patriarch Castor Vey**, head of a minor Navigator house, turned his family yacht into a sovereign \"free vessel\": **no tithe, no priests, no Throne, only merit.** The richest people in the Expanse paid 50,000₮ each to become Founding Members. He sold them **Clarity**, a tonic that let you see the way a Navigator sees. It worked. They saw the singing past the Maw. The gala never ended. **And Castor is still aboard, alive, watching them through his servo-skulls and talking to them over the ship's vox the whole way in.**"
      },
      {
-      "p": "Parody, if the table wants it: a billionaire seastead with its own currency, a founder who records motivational speeches, and a biohacker who stays young on his granddaughter's blood."
+      "p": "Parody, if the table wants it: a billionaire seastead with its own currency, a founder who won't stop giving speeches, child labour on the balance sheet, and a biohacker who stays young on his granddaughter's blood."
      },
      {
       "h": "The truth (GM only)"
@@ -2369,12 +2369,11 @@ window.RTM_PLANS=/*PLANS*/[
      {
       "ul": [
        "The yacht came through the Maw last week with nobody sane aboard and drifted to the edge of the Claw, 40 minutes out by tug.",
-       "**Clarity was made from Ilsabet's blood.** Ilsabet Ashgrave-Vey, Castor's granddaughter and the yacht's Navigator, was bled weekly. Castor took infusions to stay young and bottled the rest for the guests.",
-       "Ilsabet used to steer for the Ashgrave dynasty. A man from the Lord-Captain (Oriel) came aboard at Port Wander and asked her to steer for the singing. She refused. **She was murdered in her chamber** (throat cut). Her log proves the Ashgrave Navigator's death last year was murder too. It holds the **next coordinate fragment**.",
-       "The guests who drank most are now **Third-Eye Prodigies**; the rest are **Gilded Revellers**, still at the party. The staff were turned into servitors years ago (\"so they could never unionise\"); the **Brass Concierge** still keeps the doors.",
-       "**Warp Reflections** live in the black glass of the Navigator's dome.",
+       "**Clarity is made from Navigator blood.** Ilsabet Ashgrave-Vey, Castor's granddaughter and the yacht's Navigator, was bled weekly. Castor took infusions to stay young (he's 200 and looks 50) and bottled the rest for the guests.",
+       "Ilsabet used to steer for the Ashgrave dynasty. A man from the Lord-Captain (Oriel) came aboard at Port Wander and offered Castor \"a market that never ends\" if the yacht steered for the singing. Ilsabet refused. **Castor cut her throat himself.** Without a Navigator the yacht drifted out of the Maw. Her log proves the Ashgrave Navigator's death last year was murder too, and holds the **next coordinate fragment**.",
+       "The guests who drank most are **Third-Eye Prodigies**; the rest are **Gilded Revellers**, still at the party.",
+       "**Vial-Cherubs:** when one Navigator couldn't bleed enough, Castor bought orphans out of the Ledgerers' debtor cages and wired them to draw the leftover Clarity out of the guests, dead or alive. Each is guarded by a **Void-Warden**: one of the old hull-divers, sealed into his hardsuit for good.",
        "Factor Strand paid **Crowmother Nix** to strip it. Two Rustcrows are dead in the mirror salon, two are barricaded in the cargo hold. Nix is on her barge, scared to go in. Her side hustle: a \"Haunted Wreck Experience\" tour pod.",
-       "Castor himself: dead in his tonic bath behind the mirror salon's bar, smiling, a gold Founder's pin on his robe. His speeches still play.",
        "**Ironjaw's son:** the astropath's signals log has a 20-year-old distress call from the scout ship *Hesper's Due*, signed **Lt. Cael Mabrenn**."
       ]
      },
@@ -2384,22 +2383,22 @@ window.RTM_PLANS=/*PLANS*/[
      {
       "ul": [
        "**Sights:** gold sunburst panels, black marble, brass ribs, frost on everything. Statues of the saint chiselled off and replaced with statues of Castor, chin up, pointing at the future. Champagne flutes frozen to tables. Banners: **WHAT YOU EARN, YOU KEEP.** · **THE EYE THAT SEES, OWNS.** · **NO TITHE · NO PRIEST · NO THRONE.**",
-       "**Sounds:** a big-band hymn on a scratched record, looping. Somewhere, polite laughter. Under it, very faintly, three notes.",
+       "**Sounds:** a big-band hymn on a scratched record, looping. Polite laughter from rooms with nobody in them. The Void-Warden's moan through the hull, like a ship under strain. A little girl humming.",
        "**Money:** drifts of **Vey Marks**, the ship's own scrip, in every corner. Worth 0₮. The vending shrines only take Vey Marks.",
        "**Brochures** on every table: {{\"FOUNDING MEMBERSHIP: 50,000₮. Leave the Imperium behind. Lifetime oxygen not included.\"}}",
-       "**Vey-Chimes:** brass speaking-plaques with the Founder's face. Touch one and it plays a recording (below). Collect all five for the full story."
+       "**Vey-Chimes:** brass speaking-plaques with the Founder's face that play his old recorded speeches (below). **Castor live** cuts in over the ship's vox (the Vox are loaded); his skulls follow the party everywhere."
       ]
      },
      {
-      "h": "The five Vey-Chimes (read in a smug old voice)"
+      "h": "The five Vey-Chimes (old recordings; smug voice)"
      },
      {
       "ol": [
        "**Airlock:** {{\"Welcome, Founder. You have left behind the tithe-taker, the priest and the Throne itself. Aboard the free vessel, what you see, you own. And you, my friend, are going to see so much.\"}}",
        "**Promenade:** {{\"They asked me, 'Castor, who will scrub the latrines on a ship of geniuses?' I said: the market will provide. And it did. Servitors. Very affordable ones.\"}}",
        "**Tonic bar:** {{\"One sip of Clarity and you see as a Navigator sees. The colours! The currents! A little nosebleed is the price of vision. Side effects may include humming.\"}}",
-       "**Engine room:** {{\"Some Founders report singing. I want to be very clear. The singing is a feature.\"}}",
-       "**Outside the chamber:** {{\"Ilsabet refuses to steer for the voice. Ungrateful. Everything she has, I gave her. Everything I have... well, she gave me that. Bleed her again tonight. Double the batch. The guests are getting thirsty.\"}}"
+       "**Engine room:** {{\"Some have called our little helpers 'children'. I call them the youngest entrepreneurs in the Expanse. Every one of them is paying off a debt. That's freedom.\"}}",
+       "**Outside the sanctum:** {{\"Ilsabet refuses to steer for the voice. Ungrateful. Everything she has, I gave her. Everything I have... well, she gave me that.\"}}"
       ]
      },
      {
@@ -2409,7 +2408,7 @@ window.RTM_PLANS=/*PLANS*/[
       "p": "Ironjaw is at the tug's controls herself, chewing a bolt. She'll go as far as Nix's barge and no further: {{\"Somebody has to keep the engine warm. I've heard that song before.\"}}"
      },
      {
-      "read": "**Read aloud:** The *Saint Ossian's Lament* hangs at the edge of the Claw's lights like a ballroom someone threw into space. A long hull of gold and black glass, sunburst fins, a prow where a saint used to be and a smug old man is now, carved in brass, pointing at the stars. Every window is dark except the dome at the top, and in it, very faintly, something moves when you move. As the tug closes in, every vox on board crackles, and a recorded voice, warm and self-satisfied, says: *\"Welcome, Founder.\"* Clamped to her side is a scrapper's barge with its lights off, and clamped to that, swinging gently, a little brass ball with portholes and a hand-painted sign: WRECK TOURS · NIX'S HAUNTED EXPERIENCE · NO REFUNDS."
+      "read": "**Read aloud:** The *Saint Ossian's Lament* hangs at the edge of the Claw's lights like a ballroom someone threw into space. A long hull of gold and black glass, sunburst fins, a prow where a saint used to be and a smug old man is now, carved in brass, pointing at the stars. Every window is dark except the dome at the top, where a violet light pulses, slow, like breathing. As the tug closes in, every vox on board crackles, and a recorded voice, warm and self-satisfied, says: *\"Welcome, Founder.\"* Clamped to her side is a scrapper's barge with its lights off, and clamped to that, swinging gently, a little brass ball with portholes and a hand-painted sign: WRECK TOURS · NIX'S HAUNTED EXPERIENCE · NO REFUNDS."
      },
      {
       "p": "If they fly the *Reckoner* instead: Talia, Piloting DC 12, or the drive coughs (+300₮ on repairs)."
@@ -2418,11 +2417,11 @@ window.RTM_PLANS=/*PLANS*/[
       "h": "Scene 2 · Nix's barge (talk, deal or fight)"
      },
      {
-      "p": "Nix on the Vox: {{\"Morning, sweethearts. Salvage law: whoever's still breathing. Problem is, I'm not sure who that is in there.\"}}"
+      "p": "Nix on the Vox: {{\"Morning, sweethearts. Salvage law: whoever's still breathing. Problem is, the old man in there is still breathing. Not sure he should be.\"}}"
      },
      {
       "ul": [
-       "**Deal:** Persuasion DC 15, or 300–500₮ (+200 if the Strand clock is at 2+), or a share of the scrap. She admits Strand hired her and hands over the deck plan (advantage on the first Investigation aboard) **and a gala invitation** she took off a body: it works on the Brass Concierge (Scene 4).",
+       "**Deal:** Persuasion DC 15, or 300–500₮ (+200 if the Strand clock is at 2+), or a share of the scrap. She admits Strand hired her and hands over the deck plan (advantage on the first Investigation aboard). She warns them about \"the big brass ones\": {{\"Don't touch the little girls. Whatever you do.\"}}",
        "**Rosette:** Deception with advantage; she throws in her Strand contract.",
        "**Fight** (if they insult her): **Crowmother Nix + 4 Rustcrow Scavenger** on the barge. She surrenders at half HP.",
        "**The tour pod:** {{\"It's a premium experience. They signed a waiver. It mentions death thirty-seven times. I counted.\"}} Four tourists paid 2,000₮ each and went in nine hours ago. Three are alive in the comms nook: **Percival Strand** (Factor Strand's nephew, 19), **Junia Quill** (Ledgerer heiress) and **Tobble Wrent**, narrating everything to a vox-recorder for his followers. The fourth is in the mirror salon, smiling."
@@ -2443,15 +2442,15 @@ window.RTM_PLANS=/*PLANS*/[
        ],
        [
         "Boarding tube",
-        "Frost. Big-band hymn music ahead. Antonio hears three notes under it. Vey-Chime 1 at the airlock."
+        "Frost. Big-band hymn music ahead. Antonio hears three notes under it. Vey-Chime 1 at the airlock. A servo-skull with a gold sunburst on its forehead drifts down to look at them, and Castor speaks for the first time (Vox: \"Castor 1\")."
        ],
        [
         "Founder's Promenade",
-        "Toppled brass Castors, frozen champagne, drifts of Vey Marks, masked guests in deck chairs. Four are **Gilded Reveller**s playing dead (Perception DC 13 spots one breathing). They spring up giggling: {{\"Are you new money? You smell like new money.\"}} Shouting a Founder's motto at one (Deception DC 12) makes it stop and applaud for a round. Vey-Chime 2. The House Strand twist happens here."
+        "Toppled brass Castors, frozen champagne, drifts of Vey Marks, masked guests in deck chairs. Four are **Gilded Reveller**s playing dead (Perception DC 13 spots one breathing). They spring up giggling: {{\"Are you new money? You smell like new money.\"}} Shouting a Founder's motto at one (Deception DC 12) makes it stop and applaud for a round. Vey-Chime 2. After the fight: Castor 2. The House Strand twist happens here."
        ],
        [
         "Mirror salon (tonic bar)",
-        "The long mirror, couches, two dead Rustcrows and one dead tourist facing it, smiling. A vending shrine of glowing violet Clarity vials. Behind the bar, Castor dead in his tonic bath with his gold Founder's pin. Optional: **Third-Eye Prodigy** (Castor's grandson Corvin, also wearing a gold pin) holding court for the corpses. Perception DC 13 or Arcana/Religion DC 12: \"your reflection is late\". Covering or smashing the mirror gives the Reflections disadvantage on their first attack. Vey-Chime 3."
+        "Couches, two dead Rustcrows and a dead tourist, all smiling. A vending shrine of glowing violet Clarity vials. Optional: a **Third-Eye Prodigy** (Castor's grandson Corvin, gold Founder's pin) holding court for the corpses. Vey-Chime 3."
        ],
        [
         "Comms nook",
@@ -2459,30 +2458,38 @@ window.RTM_PLANS=/*PLANS*/[
        ],
        [
         "Cargo hold",
-        "Two live **Rustcrow Scavenger**s behind crates of yacht wine. Talk down: Persuasion DC 12. Crates of Vey Marks (worthless) and a case of real wine (200₮)."
+        "Two live **Rustcrow Scavenger**s behind crates. Talk down: Persuasion DC 12. Crates of Vey Marks (worthless) and a case of real wine (200₮)."
        ],
        [
         "Engine room",
-        "The drive core. Plasma vents (hazard). The **Brass Concierge** stands at the core like it's a cloakroom. Vey-Chime 4."
+        "The drive core. Plasma vents (hazard). A **Void-Warden** and its **Vial-Cherub** (Scene 3). Vey-Chime 4. Castor 3."
        ],
        [
-        "Navigator's chamber",
-        "Starts hidden. Vey-Chime 5 at the door. The fight (Scene 5)."
+        "Founder's sanctum",
+        "Starts hidden. Vey-Chime 5 at the door. Castor 4 invites them in. The boss fight (Scene 5)."
        ]
       ]
      },
      {
-      "h": "Scene 3 · The Brass Concierge (engine room)"
+      "h": "Scene 3 · The Void-Warden and the little one (engine room)"
      },
      {
-      "p": "Eight feet of brass butler with a gramophone horn for a mouth, playing the Founder's speeches. {{\"Good evening. Dinner is served in the Grand Salon. May I see your membership?\"}}"
+      "read": "**Read aloud:** Something moans through the deck plates, low, like a hull about to give. Then you see it: eight feet of riveted brass hardsuit, three amber lenses for a face, a drill where its right hand should be. It isn't looking at you. It's watching a little girl in a stained party dress, who is kneeling by a dead man with a long brass needle, humming, drawing violet light out of him into the tank on her back. She looks up. {{\"Mister Warden, look. More sleepy guests.\"}}"
      },
      {
       "ul": [
-       "**Members only:** Nix's gala invitation, Ilsabet's ring, or a gold Founder's pin (Castor's or Corvin's) and it bows and steps aside.",
-       "The Rosette fails: {{\"The Inquisition has no jurisdiction aboard a free vessel.\"}}",
-       "Bluff: Deception DC 15 (\"I'm a Founder; I lost my pin\"). It asks a security question: \"What is the first principle?\" (Answer: anything off a banner.)",
-       "Otherwise it fights to destruction, trying to shove them out through the cargo hold. It keeps announcing dinner."
+       "**The Warden ignores them** unless they block it, threaten her, or attack it. They can sneak past (Stealth DC 12) or just walk past slowly. Nix warned them.",
+       "**The moment the cherub is hurt or grabbed**, the Warden goes into Guardian's Fury and charges (Bestiary: Breaching Charge, auger grapple). It's CR 5 and hits like a truck. It fights to the end.",
+       "The drive core is behind them. Sooner or later they have to deal with the pair to work on it (Scene 4)."
+      ]
+     },
+     {
+      "gm": "**The choice (once the Warden is down, or she's alone):**"
+     },
+     {
+      "ul": [
+       "**Free her:** Persuasion or Medicine DC 13 to calm her, or Garrus lays on Healing Hands and the violet drains out of her eyes. She falls asleep and wakes up a normal, terrified eight-year-old called **Pim**. If the Warden is still standing, it kneels beside her and stays there. Ironjaw takes her in. Next session Pim brings them a \"present\" (a Greater medi-stimm she found), and Venn sends a letter: Pim is Ledgerer collateral and they owe 300₮. (Pay it, argue it, or let Antonio deal with it.)",
+       "**Harvest her tank:** a **Vial of Pure Clarity**. Drink it: for 1 hour, truesight 30 ft and advantage on saves against psychic damage, then roll Corruption and take 1 Insanity. Sell it: 1,500₮ in the Ghost Market. Pim doesn't wake up. Everyone in the room watched. Talia won't speak to whoever did it for a day."
       ]
      },
      {
@@ -2493,38 +2500,61 @@ window.RTM_PLANS=/*PLANS*/[
      },
      {
       "ul": [
-       "Success: clean. Two failures: damaged (repairs still free, half speed until fixed, 500₮). Each failure is loud: the Reflections know they're coming.",
-       "While they work, the lights flicker in time with the singing, and the big-band record skips to the three notes. Every time."
+       "Success: clean. Two failures: damaged (repairs still free, half speed until fixed, 500₮). Each failure is loud: Castor is waiting for them (no surprise in the sanctum; he starts with his revellers already up).",
+       "While they work, Castor talks: {{\"Careful with that. It's worth more than both of you. I've seen your accounts.\"}} The record skips to the three notes. Every time."
       ]
      },
      {
-      "h": "Scene 5 · The Navigator's chamber (the fight)"
+      "h": "Scene 5 · The Founder (boss fight)"
      },
      {
-      "read": "**Read aloud:** The room is round, under a dome of black glass. The walls are lined with gold, and with racks of empty Clarity vials, and with tubes that run from the throne to a brass still in the corner. The Navigator sits on the throne with a strip of cloth over her third eye. Her arms are covered in old needle scars. Someone cut her throat, neatly, like they'd practised. In the glass of the dome are all of you, a little smaller, a little late. The singing isn't coming from a vox now. It's coming from the glass. Your reflection stops copying you. It smiles. Then it steps out."
+      "read": "**Read aloud:** The sanctum is round, under a dome of black glass, and it's the only warm room on the ship. Gold everywhere. Racks of violet vials. Brass pipes running down from the dome into great glass vats of glowing tonic along the walls. On the Navigator's throne sits a woman with a cloth over her forehead and her throat cut, and on the balcony above her, a tall, handsome old man in a gold smoking jacket is pouring two glasses of amasec. {{\"Gentlemen. Sit. You've done very well, and I respect that. So let's talk like adults. Let's talk like businessmen.\"}}"
+     },
+     {
+      "p": "**Bestiary:Patriarch Castor Vey, the Founder** (CR 8 boss: legendary actions, lair actions, two phases) + **2 Gilded Reveller** (more rise as a lair action, max 4). If the Void-Warden is still alive and they left it, Castor calls it in at the start of round 3 (\"Staff meeting!\")."
+     },
+     {
+      "p": "**Before the fight: the pitch.** He offers them Founding Membership, 50,000 Vey Marks each (worthless), a share of \"the market that never ends\", and the drive as a gift, if they steer the *Lament* for the singing on his behalf. Antonio's telepathy: he means every word, and he's already decided to kill them afterwards. Insight DC 14 reads the same. If they somehow agree: Talia draws on him herself."
+     },
+     {
+      "table": [
+       [
+        "Phase",
+        "How he fights"
+       ],
+       [
+        "1 · The gentleman (full → half HP)",
+        "Fights from the balcony with cane and gold laspistol. His refractor field halves ranged damage, so **someone has to get up there** (stairs, Athletics DC 12 to climb, or Misty Step). He never stops talking. Uses legendary actions to send revellers (\"Staff meeting\") and to give speeches (Founder's Address). Bonus action every turn: \"The Market Provides\" (disadvantage on someone's next attack: \"Think of the margins, son\")."
+       ],
+       [
+        "2 · The third eye (Bloodied)",
+        "He drinks the last vial of Ilsabet's blood (heals 2d10), tears off the cloth over his forehead, and the field shorts out. Now: **Navigator's Gaze** (30-ft cone, DC 17 Wis, 6d8 psychic, stun on a fail by 5+), **Warp Step** every turn, and he drops the act: {{\"Do you know what I SEE? I see the whole price of you. It isn't much.\"}}"
+       ]
+      ]
      },
      {
       "ul": [
-       "**3 Warp Reflection** (+1 per cousin along). Each goes for the PC it copied.",
-       "Antonio hears the voice under the song: {{\"Welcome, guests. We kept your room.\"}} Wisdom save DC 12 or 1 Insanity.",
-       "Garrus's reflection can do what he can do. If you want to hint at his secret: it raises a hand and the air bends. Don't explain it.",
-       "When the last one breaks, the dome cracks side to side, the singing stops mid-note, and every record on the ship stops with it."
+       "**Lair (initiative 20):** Tonic Mist from the pipes (Con save DC 14 or poisoned + hear the singing) · Lights Out (he sees fine) · The Gala Goes On (two more revellers rise from the corpses).",
+       "**Terrain:** the **tonic vats** (hazard squares along the dome) can be shot: each bursts in a 10-ft radius, Con save DC 13 or 2d6 poison and poisoned. Shoot one while he's next to it and it also ends his Founder's Field early. The **balcony** is half cover. The **throne** holds Ilsabet's body and the data-slate.",
+       "Antonio hears the voice under the song as Castor's eye opens: {{\"Welcome, guests. We kept your room.\"}} Wisdom save DC 12 or 1 Insanity.",
+       "When the third eye opens, it fixes on **Garrus** a heartbeat longer than anyone else. {{\"Oh. Interesting.\"}} Don't explain it.",
+       "**Ending it:** at 20 HP he begs and offers everything (the codes to his private vault: 4,000₮ in real Thrones, his Founder's pin, the cane). He's lying about the vault being unguarded (2 Gilded Reveller inside). Killing him in the middle of his last speech is very satisfying. Taking him alive to Ironjaw: she has him hanged from a gallows crane by morning, and the Ledgerers sell tickets."
       ]
      },
      {
       "h": "What they find (read these out)"
      },
      {
-      "p": "**Ilsabet's log** (Navigator code: Investigation DC 14, or Talia helps):"
+      "p": "**Ilsabet's log** (on the slate in her lap; Navigator code: Investigation DC 14, or Talia helps):"
      },
      {
-      "read": "\"Day 311. The Lord-Captain's man came aboard at Port Wander with a letter in the old hand. He asked for the Ashgrave route. I told him the Ashgrave Navigator took that route to his grave. He smiled and said, 'Yes. He did.'\"\n\"Day 318. Something is singing past the Maw. Grandfather says the guests love it. My eye won't close. The verse in the letter is a course: seventh light, three to the dark. At the hundred and twelfth, the Singer waits, under an eye that never blinks.\"\n\"Day 320. He wants me to steer for the singing star. I won't. If you're reading this, I didn't.\""
+      "read": "\"Day 311. The Lord-Captain's man came aboard at Port Wander with a letter in the old hand. He asked for the Ashgrave route. I told him the Ashgrave Navigator took that route to his grave. He smiled and said, 'Yes. He did.'\"\n\"Day 318. Something is singing past the Maw. Grandfather says the guests love it. My eye won't close. The verse in the letter is a course: seventh light, three to the dark. At the hundred and twelfth, the Singer waits, under an eye that never blinks.\"\n\"Day 320. The Lord-Captain's man has promised Grandfather a market that never ends. He wants me to steer for the singing star. I won't. If you're reading this, I didn't.\""
      },
      {
       "p": "The next coordinate fragment: **\"under an eye that never blinks\"**. With the hymn-book verse, it gives the first full leg of a course (§5). Garrus touching the slate: the same faint pull from the Warp as the hymn-book."
      },
      {
-      "p": "**The signals log** (automatic if they search the comms nook and mention her son; otherwise Investigation DC 12):"
+      "p": "**The signals log** (comms nook; automatic if they search it and mention her son, otherwise Investigation DC 12):"
      },
      {
       "read": "\"Scout ship Hesper's Due, Lieutenant Cael Mabrenn. Position follows. We've found the source of the singing. It's not a signal. It's a voice. It's beautiful. We're following it in. Tell Mother I'm sorry. Tell her I'll be home for—\" (static)"
@@ -2539,7 +2569,7 @@ window.RTM_PLANS=/*PLANS*/[
       "ul": [
        "Ironjaw's writ beats his, on paper. Persuasion or Intimidation DC 14 makes the troopers wait for orders (the Rosette works on his men, not on him).",
        "If they rescued Percival: Strand withdraws, through his teeth. {{\"Do give my nephew back. I'll... consider us even.\"}}",
-       "A fight happens in the Promenade; the troopers fall back to their shuttle at half strength."
+       "If it's a fight: in the Promenade; the troopers fall back to their shuttle at half strength. Castor watches on his skulls and applauds: {{\"Competition! Marvellous!\"}}"
       ]
      },
      {
@@ -2554,10 +2584,12 @@ window.RTM_PLANS=/*PLANS*/[
      {
       "ul": [
        "**Free repairs** (her shipwrights fit the drive in 3 days) + **a free month's berth**.",
-       "Carry-out: Castor's gold Founder's pin (800₮ to Granny Ferris, or keep it: it opens doors on any Vey property), throne fittings (600₮), real yacht wine (200₮), Ilsabet's ring (her house seal: a clue first, cash second), a few sealed vials of Clarity (Ghost Market 300₮ each; drinking one = see invisible things for an hour, Con save DC 13 or 1 Insanity), and a sack of Vey Marks (0₮; Morris will swap one item for the whole sack because he thinks it's \"real neat\").",
+       "**Castor's loot:** the gold Founder's pin (800₮ to Granny Ferris, or keep it: it opens doors on any Vey property), his **power-cane** (use the Codex Power maul; 2,500₮ to sell), his gold laspistol (Codex laspistol, Mastercrafted), and the vault (4,000₮ real Thrones, if they search: Investigation DC 13).",
+       "Carry-out: throne fittings (600₮), real yacht wine (200₮), Ilsabet's ring (her house seal: a clue first), sealed Clarity vials (Ghost Market 300₮ each; drinking one = see invisible things for an hour, Con save DC 13 or 1 Insanity), a sack of Vey Marks (0₮; Morris will swap one item for the whole sack because he thinks it's \"real neat\").",
        "The coordinate fragment (milestone) and the son's coordinates (Ironjaw wants to go there when they fly).",
        "Ironjaw's friendship: she warns them whenever someone asks about their ship.",
-       "Tourists: Junia Quill = Ledgerer debt clock −1. Percival = Strand owes them. Tobble's recording = one famous day (advantage on one Persuasion on Footfall). Kettle sells them the tour pod for 300₮."
+       "Tourists: Junia Quill = Ledgerer debt clock −1. Percival = Strand owes them. Tobble's recording = one famous day (advantage on one Persuasion on Footfall). Kettle sells them the tour pod for 300₮.",
+       "Pim, if freed (Scene 3)."
       ]
      },
      {
@@ -2587,11 +2619,11 @@ window.RTM_PLANS=/*PLANS*/[
        ],
        [
         "Engine room",
-        "1 Brass Concierge (skip it with a member's token)"
+        "1 Void-Warden + 1 Vial-Cherub (only fights if she's touched)"
        ],
        [
-        "Navigator's chamber",
-        "3 Warp Reflection (+1 per cousin), hidden"
+        "Founder's sanctum (boss)",
+        "Patriarch Castor Vey, the Founder + 2 Gilded Reveller (hidden at start; up to 2 more rise)"
        ],
        [
         "Promenade (Strand twist)",
@@ -2600,7 +2632,7 @@ window.RTM_PLANS=/*PLANS*/[
       ]
      },
      {
-      "p": "Map → Footfall locations → **\"The Saint Ossian's Lament (derelict yacht)\"**. Tick \"Place the planned enemies\": all of the above except the troopers drop in where listed."
+      "p": "Map → Footfall locations → **\"The Saint Ossian's Lament (derelict yacht)\"**. Tick \"Place the planned enemies\": everything above except the troopers drops in where listed. The sanctum starts hidden."
      },
      {
       "h": "If they skip it, or sell out"
@@ -2608,7 +2640,8 @@ window.RTM_PLANS=/*PLANS*/[
      {
       "ul": [
        "Sell the drive to Strand: 3,000₮. Ironjaw hears within a day; repairs and berth are off and she charges full price forever.",
-       "Buy Nix out completely (she brings the drive out): 1,000₮ on top. They miss the logs.",
+       "Buy Nix out completely (she brings the drive out): 1,000₮ on top. They miss the logs, and Castor is still out there. (He'll turn up again with a new yacht and a new pitch.)",
+       "Take Castor's deal: Talia draws on him herself. If they really go through with it, it's a campaign-changing betrayal: pause and talk about it.",
        "Never go: Strand strips it in 3 days. Tobble's last recording turns up in the Ghost Market. Repairs cost 6,000–8,000₮."
       ]
      }
@@ -2765,7 +2798,7 @@ window.RTM_PLANS=/*PLANS*/[
        "**Out of the pit:** Gitgrabba's fight 2 promo · Grubnatz \"come collect\" · Grotflix true-crime trailer · Mikko (anonymous) · Snazz calls out Flappy Jacks",
        "**Town:** Venn's invitation · Vey Marks spam · Ironjaw: \"Really?\" (Inquisitor rumour)",
        "**Strand's race:** Oskar: tug at first shift · Oskar: shuttle fuelled · Oskar: it just left",
-       "**The Lament:** the Founder's welcome · Nix · the Concierge · Strand's writ · Antonio only: the chamber · Ironjaw: thank you · Antonio only: she sang beautifully",
+       "**The Lament:** the Founder's welcome (recording) · Nix · Castor live 1–4 (boarding, after the Promenade, engine room, the invitation) · Strand's writ · Antonio only: the sanctum · Ironjaw: thank you · Antonio only: she sang beautifully",
        "**Endings:** \"Thank you for bringing her home\" · Grotcast episode 2"
       ]
      },
