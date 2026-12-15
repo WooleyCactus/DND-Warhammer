@@ -121,7 +121,7 @@ TAGS = {
     'claw': 'docks dock berth ship ironjaw salvage press-gang crane hangar',
     'ledger': 'bank debt auditor venn ledgerers vault collection',
     'hush': 'lower decks dark sewer smugglers mutants choir cell cult sump',
-    'lament': 'yacht derelict ironjaw salvage nix rustcrows barge navigator ilsabet ashgrave drive warp reflections ship boarding saint ossian tourists wreck tour pod session 4',
+    'lament': 'yacht derelict ironjaw salvage nix rustcrows barge navigator ilsabet ashgrave vey founder free vessel gala tonic revellers concierge art deco drive warp reflections ship boarding saint ossian tourists wreck tour pod session 4 session 5',
     'singing': 'singing room hush choir hollis sabine flooded reactor water faithful remade whisperers star map wall cult',
     'fangz': 'rusty fangz orks ork bunk hull lander gorbad banner gitgrabba squig gretchin boyz steal',
     'flophouse': 'flophouse row vosk rooftops snipers ambush night street',
@@ -578,7 +578,7 @@ def picket():
 @reg
 def lament():
     m = M('lament', "The Saint Ossian's Lament (derelict yacht)", 46, 24,
-          "Ironjaw's salvage job. Nix's Rustcrow barge is clamped to the dark yacht by a boarding tube. Gallery corridor, mirror lounge (two dead Rustcrows), cargo hold (two live ones, barricaded), engine room with the drive core, the astropath's comms nook, and the Navigator's chamber where the Warp Reflections step out of the dome glass (starts hidden).")
+          "Ironjaw's salvage job: the Vey family's art-deco \"free vessel\", dead in the dark. Nix's Rustcrow barge is clamped on by a boarding tube. The Founder's Promenade (toppled brass statues of Patriarch Vey; masked gala guests lying very still), the mirror salon and tonic bar, the astropath's comms nook, the cargo hold (two live Rustcrows, barricaded), the engine room with the drive core and the Brass Concierge, and the Navigator's chamber where the Warp Reflections step out of the dome glass (starts hidden).")
     # Nix's barge (west)
     m.box(1, 5, 9, 18); m.room("Nix's barge (Rustcrows)", 2, 6, 8, 17)
     m.fill(3, 7, 4, 8, 'c'); m.fill(6, 14, 7, 15, 'c'); m.pts('c', (3, 12), (7, 9))  # salvage crates
@@ -586,11 +586,11 @@ def lament():
     m.pts('.', (9, 11), (9, 12))
     m.fill(10, 11, 13, 12, 'd'); m.room('Boarding tube', 10, 11, 13, 12)
     # the yacht
-    m.box(14, 9, 44, 14); m.room('Gallery corridor', 15, 10, 43, 13)
+    m.box(14, 9, 44, 14); m.room("Founder's Promenade", 15, 10, 43, 13)
     m.pts('+', (14, 11), (14, 12))  # yacht airlock
-    m.pts('c', (18, 10), (24, 13), (31, 10), (37, 13))  # toppled statues of the saint
-    m.pts('d', (27, 11), (28, 11))  # open duct grille (Shadowkith)
-    m.box(14, 1, 26, 9); m.room('Mirror lounge', 15, 2, 25, 8)
+    m.pts('c', (18, 10), (24, 13), (31, 10), (37, 13))  # toppled brass statues of the Founder
+    m.pts('d', (27, 11), (28, 11))  # open duct grille
+    m.box(14, 1, 26, 9); m.room('Mirror salon (tonic bar)', 15, 2, 25, 8)
     m.fill(17, 2, 23, 2, '#')  # the long mirror wall
     m.pts('c', (19, 4), (21, 4), (16, 7), (24, 7))  # couches; the two dead Rustcrows face the mirror
     m.box(26, 1, 33, 9); m.room('Comms nook (astropath)', 27, 2, 32, 8)

@@ -1,4 +1,4 @@
-// Planned enemies for the ready-made Footfall maps (Session 4 quest fights + the Pit ladder).
+// Planned enemies for the ready-made Footfall maps (Session 4-5 quest fights + the Pit ladder).
 // When the GM loads one of these maps with "Place the planned enemies" ticked, map.html adds these
 // Bestiary tokens. Each group: id = Bestiary id, n = how many, at = a room name on that map
 // ('@foe' = the map's enemy start point), hide = start hidden from players (ambushes, things that rise later).
@@ -14,7 +14,8 @@ window.FF_FOES={
  ladder9:[{id:'ff-ivan-drakka',n:1,at:'@foe'}],
  ladder10:[{id:'squiggoth',n:1,at:'@foe'},{id:'gretchin',n:4,at:'Pen gate'}],
  lament:[{id:'ff-crowmother-nix',n:1,at:"Nix's barge (Rustcrows)"},{id:'ff-rustcrow',n:4,at:"Nix's barge (Rustcrows)"},
-  {id:'ff-rustcrow',n:2,at:'Cargo hold'},{id:'choir-warp-reflection',n:3,at:"Navigator's chamber",hide:true},{id:'shadowkith',n:1,at:'Gallery corridor',hide:true}],
+  {id:'ff-rustcrow',n:2,at:'Cargo hold'},{id:'lament-reveller',n:4,at:"Founder's Promenade",hide:true},{id:'lament-prodigy',n:1,at:'Mirror salon (tonic bar)',hide:true},
+  {id:'lament-concierge',n:1,at:'Engine room'},{id:'choir-warp-reflection',n:3,at:"Navigator's chamber",hide:true}],
  hush:[{id:'ff-hush-mutant',n:4,at:'Corridors',hide:true}],
  singing:[{id:'choir-whisperer',n:2,at:'Catwalk (dry)'},{id:'choir-remade-preacher',n:1,at:'Flooded reactor hall'},
   {id:'choir-cultist',n:4,at:'Flooded reactor hall'},{id:'choir-remade',n:2,at:'Flooded reactor hall',hide:true}],

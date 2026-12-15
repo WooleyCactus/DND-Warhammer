@@ -1,0 +1,79 @@
+# The Saint Ossian's Lament: the Vey family's "free vessel" (Session 5). Player-visible: desc, lore. GM-only: tactics.
+
+@lament-reveller
+name: Gilded Reveller
+faction: footfall
+group: The Saint Ossian's Lament
+type: Medium humanoid (human, warp-touched)
+cr: 1/2
+ac: 12 (gala finery)
+hp: 22 (5d8)
+speed: 30 ft.
+abil: 10 14 10 12 8 14
+skills: Deception +4, Stealth +4
+senses: passive Perception 9
+lang: High Gothic, Low Gothic
+src: Campaign: Session 5 prep (the Lament as a founder's "free vessel")
+desc: A guest of the Founder's Gala, still in mask and evening dress, still celebrating.
+lore: The richest people in the Expanse paid fifty thousand Thrones to join Patriarch Castor Vey's "free vessel": no tithe, no priests, no Throne, only merit. They drank his third-eye tonic to see the way a Navigator sees. They saw. Now the gala never ends, and anyone who arrives without an invitation is the entertainment.
+tactics: Lies still in deck chairs and on couches like the other corpses (Perception DC 13 spots one breathing) and springs up when the party passes. Fights in pairs, giggling, and blinks away when hurt. Talks the whole time in gala small-talk ("Are you new money? You smell like new money."). Flees at 5 HP or less. Shouting a Founder's motto back at one (Deception DC 12) makes it stop and applaud for a round.
+look: A gaunt human aristocrat in tattered gilded evening wear and a cracked porcelain masquerade mask, a faint violet glow leaking from a third eye scar on the forehead, a broken champagne flute in one hand and a tiny gold derringer in the other, art-deco brass background.
+trait Masquerade | While motionless, the reveller is indistinguishable from a corpse. Perception DC 13 notices it breathing.
+act Multiattack | The reveller makes two Broken Flute attacks.
+atk Broken Flute | M +4 | 5 ft | 1d4+2 slashing |
+atk Gilded Derringer | R +4 | 30/90 ft | 1d6+2 piercing |
+bonus Tonic Blink (Recharge 5-6) | The reveller teleports up to 15 feet to an unoccupied space it can see, leaving a smell of violets.
+
+@lament-prodigy
+name: Third-Eye Prodigy
+faction: footfall
+group: The Saint Ossian's Lament
+type: Medium humanoid (human, warp-touched)
+cr: 2
+ac: 13 (warded gown)
+hp: 45 (10d8)
+speed: 30 ft.
+abil: 8 14 11 14 12 16
+saves: Wis +3, Cha +5
+skills: Insight +3, Perception +3
+res: Psychic
+senses: truesight 10 ft., passive Perception 13
+lang: High Gothic, Low Gothic
+src: Campaign: Session 5 prep (the Lament as a founder's "free vessel")
+desc: A guest who drank the most tonic of all. The third eye is open, and it's looking at you.
+lore: Vey's tonic was distilled from Navigator blood: a sip of the warp-eye for anyone who could pay. Most guests got headaches and bragging rights. A few kept drinking until a third eye forced its way open in their foreheads, and the singing past the Maw poured in through it.
+tactics: Hangs back behind revellers and lashes the toughest-looking PC. Uses the Gaze on the first round. When it drops, its eye bursts (see Overdose). Antonio's telepathy hears it humming the three notes in harmony with the Choir. GM: one of these can be Ilsabet's cousin, Corvin Vey, who has the chamber key-code on a gold pin.
+look: A pale, elegant human socialite in a ruined art-deco gown and long gloves, a glowing violet third eye open in the middle of her forehead weeping light, hair floating as if underwater, empty champagne glasses around her feet, brass and gold ship interior.
+trait Overdose | When the prodigy drops to 0 Hit Points, its third eye bursts. Each creature within 10 feet makes a DC 12 Wisdom save or has the Frightened condition until the end of its next turn.
+act Multiattack | The prodigy makes two Warp Lash attacks.
+atk Warp Lash | R +5 | 60 ft | 2d6+3 psychic |
+save Third-Eye Gaze (Recharge 5-6) | DC 13 Wis | 3d8 psychic | half | One creature the prodigy can see within 60 feet. On a failed save it also has the Frightened condition until the end of its next turn.
+bonus Tonic Blink | The prodigy teleports up to 20 feet to an unoccupied space it can see.
+react Saw It Coming | The prodigy adds 2 to its AC against one attack it can see.
+
+@lament-concierge
+name: Brass Concierge
+faction: footfall
+group: The Saint Ossian's Lament
+type: Large construct (servitor)
+cr: 4
+ac: 17 (brass shell)
+hp: 85 (10d10+30)
+speed: 25 ft.
+abil: 18 8 16 6 10 6
+imm: Poison, Psychic
+cimm: Charmed, Frightened, Poisoned
+senses: darkvision 60 ft., passive Perception 10
+lang: understands High Gothic; speaks only in recorded phrases
+src: Campaign: Session 5 prep (the Lament as a founder's "free vessel")
+desc: The yacht's butler-servitor, eight feet of polished brass with a gramophone horn for a voice. Members only.
+lore: Patriarch Vey had his staff made into servitors so they could never unionise. The Concierge still keeps the doors of the free vessel: it bows to members, plays the Founder's speeches through its horn, and removes everyone else. It has never once been told that the gala is over.
+tactics: Guards the way to the engine room and the Navigator's chamber. It ignores anyone who shows a member's token (Ilsabet's ring, a gala invitation, or Corvin Vey's gold pin) unless they attack it. The Rosette doesn't work: "The Inquisition has no jurisdiction aboard a free vessel." Shoves intruders toward the airlock, then Steam Purges any group. It keeps announcing dinner. Fights to destruction.
+look: A huge art-deco brass butler servitor, eight feet tall, polished gold shell with geometric sunburst plating, a gramophone horn where the mouth should be, one human eye in a glass porthole, white gloves over servo-claws, a ceremonial halberd and a silver serving tray used as a shield.
+trait Gramophone Voice | The Concierge constantly plays the Founder's recorded speeches. Creatures within 30 feet of it have Disadvantage on Wisdom (Perception) checks that rely on hearing.
+trait Members Only | The Concierge won't attack a creature that shows it a member's token, until that creature harms it.
+act Multiattack | The Concierge makes two Ceremonial Halberd attacks, or one Halberd attack and one Tray Bash.
+atk Ceremonial Halberd | M +6 | 10 ft | 1d10+4 slashing |
+atk Tray Bash | M +6 | 5 ft | 1d6+4 bludgeoning | The target is pushed 10 feet away and has the Prone condition if it is Medium or smaller.
+save Steam Purge (Recharge 5-6) | DC 13 Con | 4d6 fire | half | A 15-foot cone of scalding steam from its vents.
+react Please Remain Seated | When a creature within 10 feet of the Concierge moves away from it, the Concierge makes one Halberd attack against it. On a hit, the creature's Speed becomes 0 until the end of its turn.
