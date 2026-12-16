@@ -1,0 +1,61 @@
+"""Loot and tonics from the Saint Ossian's Lament (Session 5, Kevin's asks 2026-12-15/16).
+The yacht is Patriarch Castor Vey's art-deco "free vessel" (a BioShock-style parody, all names original).
+Party level 6 (rt-relic-forge budget: Rare ~ +2; one step up, Very rare, for the boss's own weapons).
+Tonics: one-use spells of level 3-4, bought for Thrones from the yacht's vending shrine (Kevin: affordable, not cheap).
+Pure Clarity (harvested from a Vial-Cherub) is a permanent upgrade on purpose (Kevin's ask), with a real cost.
+Imported by tools/armoury40k.py (W5, PROPS5, ITEMS5) and tools/use40k.py (USE5)."""
+U, R, V, A = 'uncommon', 'rare', 'veryrare', 'legendary'
+L = None  # not for sale
+
+PROPS5 = {
+ 'Founder\'s Riposte': '+2 to attack and damage rolls with it. Once per short rest, when a creature within 5 ft misses you with an attack, use your reaction to strike back with the cane; on a hit it deals an extra 2d6 lightning.',
+ 'Return on Investment': '+2 to attack and damage rolls with it. Once per long rest, when you hit, the target makes a DC 15 Wis save or is charmed by you until the end of its next turn ("Think of the margins, friend.").',
+ 'Drill-grip': 'On a hit against a Large or smaller creature, you can keep the auger spinning in it: the target is grappled (escape DC 14) and takes 1d6 piercing at the start of each of its turns. While it is grappled you can\'t attack anything else with the auger.',
+ 'Rivet-pin': 'On a hit, the target\'s speed drops by 10 ft until the end of its next turn. If it is within 5 ft of a wall, deck or bulkhead, it is pinned there instead: restrained until it uses an action to tear free (DC 14 Str check).',
+}
+
+# Weapons: ('W', name, class, rarity, dice, type, range, clip, traits, cost, lore)
+# Gear: ('I', name, cat, rarity, cost, desc, extra)
+_T = ' Drink as a bonus action; within the next minute you can cast the spell once as an action, no components needed (save DC 15, spell attack +7). Afterward roll a d20: on a 1 you gain 1 Insanity and hear three notes for an hour.'
+LAMENT = [
+ # ---- weapons the PDF describes ----
+ ('W','The Founder\'s Cane','melee',V,'1d8','bludgeoning','',None,['Power','Shock','Founder\'s Riposte'],16000,'Patriarch Castor Vey\'s gold power-cane, its head a sunburst, its shaft engraved with his favourite line: WHAT YOU EARN, YOU KEEP. He never once used it to walk.'),
+ ('W','Founder\'s gilded laspistol','pistol',V,'2d6','radiant','60/180',12,['Light','Accurate','Return on Investment'],15000,'A gold-plated duelling laspistol with Castor\'s face on the grip. It was a gift to himself, for being himself.'),
+ ('W','Void-Warden breaching auger','twohanded',R,'2d6','piercing','',None,['Two-handed','Heavy','Armourbane','Drill-grip'],6000,'The drill-arm of a hull-diver\'s hardsuit, cut free and fitted with a grip. It was made to bore through ship plating. People are easier.'),
+ ('W','Hull-rivet gun','special',R,'2d6','piercing','60/120',6,['Two-handed','Rivet-pin'],5500,'A hull-diver\'s rivet cannon, for patching breaches in the void. It still patches things to walls.'),
+ ('W','Vial-Cherub syringe-staff','melee',U,'1d6','piercing','',None,['Reach','Finesse','Toxic'],900,'A long brass needle on a pole, made for a child\'s hands, for drawing tonic out of the dead. It still has a little violet in the barrel.'),
+ ('W','Gala derringer','pistol',U,'1d6','piercing','30/90',2,['Light','Hidden'],500,'A tiny gold two-shot pistol that fits in an evening glove. Every Founding Member carried one. Etiquette.'),
+ # ---- boss trinket ----
+ ('I','Castor\'s gold Founder\'s pin','curio',R,800,'A gold sunburst pin. Doors, servitors and locks on any Vey family property treat you as a Founder. Once per long rest, flash it at someone rich: advantage on one Persuasion or Deception check with them.',{'icon':'coin'}),
+ # ---- tonics: one-use spells (vending shrine, Thrones) ----
+ ('I','Clarity tonic: Spark','consumable',R,750,'Casts Lightning Bolt (level 3): a 100-ft line, 8d6 lightning, Dex save half.'+_T,{'icon':'stimm'}),
+ ('I','Clarity tonic: Kindle','consumable',R,750,'Casts Fireball (level 3): a 20-ft radius within 150 ft, 8d6 fire, Dex save half.'+_T,{'icon':'stimm'}),
+ ('I','Clarity tonic: Lullaby','consumable',R,750,'Casts Hypnotic Pattern (level 3): a 30-ft cube within 120 ft; each creature that fails a Wis save is charmed and incapacitated for up to 1 minute (concentration).'+_T,{'icon':'stimm'}),
+ ('I','Clarity tonic: Molasses','consumable',R,750,'Casts Slow (level 3): up to 6 creatures in a 40-ft cube within 120 ft make a Wis save or are slowed for up to 1 minute (concentration).'+_T,{'icon':'stimm'}),
+ ('I','Clarity tonic: Encore','consumable',R,750,'Casts Mass Healing Word (level 3): up to 6 creatures you can see within 60 ft each regain 2d4+3 HP. Cast it as a bonus action instead of an action.'+_T,{'icon':'stimm'}),
+ ('I','Clarity tonic: Hailstorm','consumable',V,1250,'Casts Ice Storm (level 4): a 20-ft-radius cylinder within 300 ft, 2d10 bludgeoning + 4d6 cold, Dex save half; the ground becomes difficult terrain.'+_T,{'icon':'stimm'}),
+ ('I','Clarity tonic: Undertow','consumable',V,1250,'Casts Evard\'s Black Tentacles (level 4): a 20-ft square within 90 ft becomes grasping tentacles; creatures there make a Str save or take 3d6 bludgeoning and are restrained (concentration, up to 1 minute).'+_T,{'icon':'stimm'}),
+ ('I','Clarity tonic: Doorway','consumable',V,1250,'Casts Dimension Door (level 4): teleport up to 500 ft with one willing creature you touch.'+_T,{'icon':'stimm'}),
+ ('I','Clarity tonic: Gone','consumable',V,1250,'Casts Greater Invisibility (level 4) on you or a creature you touch: invisible for up to 1 minute even while attacking (concentration).'+_T,{'icon':'stimm'}),
+ # ---- the harvest (permanent) ----
+ ('I','Vial of Pure Clarity','consumable',A,L,'Harvested from a Vial-Cherub\'s tank. Drink it (action), once ever, PERMANENTLY: darkvision 60 ft (or +30 ft), you always see invisible creatures within 10 ft, +1 Wisdom (max 20), and once per long rest as a bonus action you gain truesight 60 ft for 1 minute. Cost: roll Corruption twice now, gain 1 Insanity, your eyes glow faint violet forever (disadvantage on Stealth in darkness), and the Choir can hear you.',{'icon':'relic'}),
+]
+
+W5, ITEMS5 = [], []
+for e in LAMENT:
+    (W5 if e[0] == 'W' else ITEMS5).append(e[1:])
+
+_D = {'a': 'Bonus action, then action', 'dur': '1 minute to cast'}
+USE5 = {
+ 'Clarity tonic: Spark': {**_D, 'r': 'Self', 'area': '100-ft line', 'dmg': '8d6', 'dt': 'lightning', 'save': 'DEX 15', 'half': 1, 'eff': 'Lightning Bolt (level 3)'},
+ 'Clarity tonic: Kindle': {**_D, 'r': '150 ft', 'area': '20-ft radius', 'dmg': '8d6', 'dt': 'fire', 'save': 'DEX 15', 'half': 1, 'eff': 'Fireball (level 3)'},
+ 'Clarity tonic: Lullaby': {**_D, 'r': '120 ft', 'area': '30-ft cube', 'save': 'WIS 15', 'eff': 'Hypnotic Pattern (level 3): charmed + incapacitated'},
+ 'Clarity tonic: Molasses': {**_D, 'r': '120 ft', 'area': '40-ft cube, 6 creatures', 'save': 'WIS 15', 'eff': 'Slow (level 3)'},
+ 'Clarity tonic: Encore': {'a': 'Bonus action, then bonus action', 'r': '60 ft', 'heal': '2d4+3', 'eff': 'Mass Healing Word (level 3), up to 6 creatures'},
+ 'Clarity tonic: Hailstorm': {**_D, 'r': '300 ft', 'area': '20-ft radius', 'dmg': '2d10+4d6', 'dt': 'bludgeoning + cold', 'save': 'DEX 15', 'half': 1, 'eff': 'Ice Storm (level 4)'},
+ 'Clarity tonic: Undertow': {**_D, 'r': '90 ft', 'area': '20-ft square', 'dmg': '3d6', 'dt': 'bludgeoning', 'save': 'STR 15', 'eff': 'Black Tentacles (level 4): restrained'},
+ 'Clarity tonic: Doorway': {**_D, 'r': '500 ft', 'eff': 'Dimension Door (level 4)'},
+ 'Clarity tonic: Gone': {**_D, 'r': 'Touch', 'eff': 'Greater Invisibility (level 4)'},
+}
+
+TONICS = [e[1] for e in LAMENT if e[1].startswith('Clarity tonic')]
