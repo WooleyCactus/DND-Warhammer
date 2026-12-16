@@ -67,6 +67,9 @@ U.update(USE2)
 from armoury_morris import USE4  # Morris the Magician (2026-12-12)
 for _k in USE4: assert _k not in U, _k
 U.update(USE4)
+from armoury_lament import USE5  # the Saint Ossian's Lament tonics (2026-12-16)
+for _k in USE5: assert _k not in U, _k
+U.update(USE5)
 N = lambda s: re.sub(r'[^a-z0-9]', '', s.lower())
 BLOCK = ('/* USE40K-START */\nconst ITEM_USE=' + json.dumps({N(k): v for k, v in U.items()}, ensure_ascii=False, separators=(',', ':')) +
  ';\nfunction useOf(it){return it?(it.use||ITEM_USE[N(it.name)]||null):null;}\n'
