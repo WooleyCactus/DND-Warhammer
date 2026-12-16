@@ -34,7 +34,7 @@
   const avoid=(o.avoid||[]).filter(Boolean).slice(0,60);
   const prompt=`Creature type: ${o.type}\nHow many names: ${n}\n`+(avoid.length?`Already in use (don't repeat or echo): ${avoid.join(', ')}\n`:'')+
    `Random flavour seed: ${Math.random().toString(36).slice(2,8)}`;
-  const r=await ask({party:o.party,pin:o.pin,model:o.model||'haiku',effort:'low',max_tokens:2000,timeout:o.timeout,system:NAME_SYSTEM,prompt,
+  const r=await ask({party:o.party,pin:o.pin,model:o.model||'haiku',max_tokens:2000,timeout:o.timeout,system:NAME_SYSTEM,prompt,
    schema:{type:'object',properties:{names:{type:'array',items:{type:'string'}}},required:['names'],additionalProperties:false}});
   const seen=new Set(avoid.map(s=>s.toLowerCase()));const out=[];
   for(const s of((r.json&&r.json.names)||[])){const v=String(s||'').replace(/\s+/g,' ').trim().slice(0,32);

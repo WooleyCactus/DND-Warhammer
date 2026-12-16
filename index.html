@@ -5001,7 +5001,7 @@ function aimStart(ch,t,v){const d=derive(ch);let a=null;
 function aimDesc(sp){const ft=n=>`${n} ft`;return sp.k==='target'?`Range ${ft(sp.r)}${sp.long?` / ${ft(sp.long)} long`:''}`:sp.k==='reach'?`Reach ${ft(sp.r)}`:
  sp.k==='cone'?`${ft(sp.size)} cone`:sp.k==='line'?`${ft(sp.size)} line, ${ft(sp.w||5)} wide`:sp.k==='aura'?`${ft(sp.size)} around you`:sp.k==='cube'?`${ft(sp.size)} cube${sp.r?`, within ${ft(sp.r)}`:''}`:`${ft(sp.size)} radius${sp.r?`, within ${ft(sp.r)}`:''}`;}
 function aimBar(){const a=S.aim;if(!a)return '';const pick=a.spec.k==='target'||a.spec.k==='reach';const T=a.targets;
- const tg=T&&T.length?`<div class="ab-tg">${T.map(x=>`<span class="${x.far?'far':''}${x.ally?' ally':''}">${esc(x.n)}<small>${x.ft} ft${x.far?' · long range':''}</small></span>`).join('')}</div>`:'';
+ const tg=T&&T.length?`<div class="ab-tg">${T.map(x=>`<span class="${x.far?'far':''}${x.ally?' ally':''}">${esc(x.n)}<small>${x.ft} ft${x.far?' · long range':''}${x.cov?' · '+esc(x.cov):''}</small></span>`).join('')}</div>`:'';
  const help=!T?(pick?'Click who you\'re aiming at on the map (click again to drop one). Lit squares are in range.':'Move the mouse over the map to aim, then click to place it. Right-click or Esc cancels.')
   :!T.length?(pick?'No target picked yet.':'Nobody is caught in it. Click the map to move it.'):(pick?'':'Caught in it. Click the map again to move it.');
  const far=T&&T.some(x=>x.far);

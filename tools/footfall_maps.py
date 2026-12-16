@@ -1,7 +1,10 @@
 #!/usr/bin/env python3
 """Builds footfall-maps.js: hand-laid battle maps for Footfall (town overview, bars, shops, landmarks).
 Terrain codes match mapgen.js: ' ' void, '.' floor, '#' wall, '+' door, 'c' cover (half cover, difficult),
-'d' difficult, 'h' hazard. Rooms are labelled zones; rooms with on=False start hidden from players.
+'d' difficult, 'h' hazard, 's' stairs, 'l' ladder, 'k' catwalk (see and shoot under it), 'r' railing (low, see over),
+'g' armourglass (see through, can't shoot through), 'q' high cover (three-quarters).
+Heights: m.lift(x0, y0, x1, y1, ft) raises squares (5 ft steps); the map then carries 'elev' (base 36, ft / 5 per cell).
+Rooms are labelled zones; rooms with on=False start hidden from players.
 Run: python3 tools/footfall_maps.py  (writes footfall-maps.js next to map.html)."""
 import json, os
 
@@ -12,6 +15,19 @@ class M:
         s.g = [[' '] * w for _ in range(h)]
         s.rooms = []
         s.start = s.foe = None
+        s.e = [[0] * w for _ in range(h)]
+
+    def lift(s, x0, y0, x1, y1, ft):
+        for y in range(y0, y1 + 1):
+            for x in range(x0, x1 + 1):
+                if 0 <= x < s.w and 0 <= y < s.h:
+                    s.e[y][x] = ft
+
+    def at(s, c, ft, *xy):
+        """Put terrain c at height ft on each (x, y)."""
+        for x, y in xy:
+            s.put(x, y, c)
+            s.e[y][x] = ft
 
     def put(s, x, y, c):
         if 0 <= x < s.w and 0 <= y < s.h:
@@ -53,7 +69,7 @@ class M:
 
     def edge_walls(s):
         """Any void touching floor becomes wall, so open edges read as the edge of the map."""
-        walk = set('.+cdh')
+        walk = set('.+cdhslkrgq')
         out = [r[:] for r in s.g]
         for y in range(s.h):
             for x in range(s.w):
@@ -65,16 +81,17 @@ class M:
                         if 0 <= yy < s.h and 0 <= xx < s.w and s.g[yy][xx] in walk:
                             out[y][x] = '#'
         s.g = out
-        # floor on the map border becomes wall
+        # floor on the map border becomes wall (doors and armourglass on the hull stay)
+        edge = set('.cdhslkrq') if set('slkrgq') & set(c for r in s.g for c in r) else walk
         for x in range(s.w):
             for y in (0, s.h - 1):
-                if s.g[y][x] in walk: s.g[y][x] = '#'
+                if s.g[y][x] in edge: s.g[y][x] = '#'
         for y in range(s.h):
             for x in (0, s.w - 1):
-                if s.g[y][x] in walk: s.g[y][x] = '#'
+                if s.g[y][x] in edge: s.g[y][x] = '#'
 
     def check(s):
-        walk = set('.+cdh')
+        walk = set('.+cdhslk')
         cells = [[c for c in r] for r in s.g]
         sx, sy = s.start
         assert cells[sy][sx] in walk, (s.key, 'start not walkable', s.start)
@@ -85,7 +102,7 @@ class M:
             x, y = q.pop()
             for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
                 n = (x + dx, y + dy)
-                if 0 <= n[0] < s.w and 0 <= n[1] < s.h and n not in seen and cells[n[1]][n[0]] in walk:
+                if 0 <= n[0] < s.w and 0 <= n[1] < s.h and n not in seen and cells[n[1]][n[0]] in walk and s.step_ok(x, y, *n):
                     seen.add(n); q.append(n)
         total = [(x, y) for y in range(s.h) for x in range(s.w) if cells[y][x] in walk]
         cut = [p for p in total if p not in seen]
@@ -96,10 +113,22 @@ class M:
             if lost:
                 print('WARN', s.key, 'cells outside every room:', len(lost), lost[:6])
 
+    def step_ok(s, x, y, nx, ny):
+        a, b = s.e[y][x], s.e[ny][nx]
+        return a == b or (abs(a - b) <= 10 and (s.g[y][x] in 'sl' or s.g[ny][nx] in 'sl'))
+
+    def ascii(s):
+        """Terrain with heights, for eyeballing a layout: raised floor shows its height digit (ft / 5)."""
+        return '\n'.join(''.join((str(s.e[y][x] // 5) if s.g[y][x] == '.' and s.e[y][x] else s.g[y][x]) for x in range(s.w)) for y in range(s.h))
+
     def out(s):
         s.edge_walls()
         s.check()
-        return {'key': s.key, 'name': s.name, 'blurb': s.blurb, 'tags': TAGS.get(s.key, ''), 'w': s.w, 'h': s.h, 'theme': 'footfall',
+        extra = {}
+        if any(v for r in s.e for v in r):
+            d36 = '0123456789abcdefghijklmnopqrstuvwxyz'
+            extra['elev'] = ''.join(d36[s.e[y][x] // 5] for y in range(s.h) for x in range(s.w))
+        return {**extra, 'key': s.key, 'name': s.name, 'blurb': s.blurb, 'tags': TAGS.get(s.key, ''), 'w': s.w, 'h': s.h, 'theme': 'footfall',
                 'seed': s.key, 'cells': ''.join(''.join(r) for r in s.g),
                 'start': {'x': s.start[0], 'y': s.start[1]}, 'foe': {'x': s.foe[0], 'y': s.foe[1]},
                 'rooms': s.rooms}
@@ -121,6 +150,8 @@ TAGS = {
     'claw': 'docks dock berth ship ironjaw salvage press-gang crane hangar',
     'ledger': 'bank debt auditor venn ledgerers vault collection',
     'hush': 'lower decks dark sewer smugglers mutants choir cell cult sump',
+    'lpromenade': 'lament yacht promenade gala revellers tonic bar mirror salon prodigy balcony gallery spiral stairs vial cherub void warden vey founder session 5',
+    'lsanctum': 'lament yacht castor vey founder boss sanctum navigator chamber dome balcony vats catwalk throne ilsabet legendary lair session 5',
     'lament': 'yacht derelict ironjaw salvage nix rustcrows barge navigator ilsabet ashgrave vey founder castor boss free vessel gala tonic revellers void warden vial cherub art deco drive ship boarding saint ossian tourists wreck tour pod session 4 session 5',
     'singing': 'singing room hush choir hollis sabine flooded reactor water faithful remade whisperers star map wall cult',
     'fangz': 'rusty fangz orks ork bunk hull lander gorbad banner gitgrabba squig gretchin boyz steal',
@@ -608,6 +639,88 @@ def lament():
     m.pts('d', (30, 20), (31, 20), (40, 18), (41, 18))  # cables
     m.pts('+', (20, 9), (30, 9), (38, 9), (21, 14), (36, 14))
     m.start = (4, 11); m.foe = (38, 6)
+    return m
+
+
+@reg
+def lpromenade():
+    m = M('lpromenade', "Lament: the Founder's Promenade and tonic bar", 44, 30,
+          "Session 5 fight map. The yacht's two-storey art-deco atrium: the Promenade floor (deck chairs, toppled brass statues of the Founder, a dry champagne fountain) between two galleries 20 ft up behind brass railings. "
+          "The Spiral, a grand spiral stair, climbs from the observation lounge to the north gallery; the grand stair at the west end climbs to the south gallery. The tonic bar sits on a 10 ft mezzanine behind armourglass (see in, can't shoot in) with a short stair down and a service ladder up to the gallery. "
+          "The party comes in through the lounge airlock in the east. A Void-Warden and its Vial-Cherub work in the service hatch (starts hidden).")
+    # atrium floor + east lounge (ground)
+    m.fill(10, 6, 34, 23); m.room("Founder's Promenade", 10, 6, 34, 23)
+    m.fill(35, 6, 42, 23); m.room('Observation lounge', 35, 6, 42, 23)
+    # galleries, 20 ft up, railings overlooking the Promenade
+    m.fill(10, 1, 34, 4); m.lift(10, 1, 34, 4, 20); m.room('North gallery (20 ft)', 10, 1, 34, 4)
+    for x in range(10, 35): m.at('r', 20, (x, 5))
+    m.fill(10, 25, 34, 28); m.lift(10, 25, 34, 28, 20); m.room('South gallery (20 ft)', 10, 25, 34, 28)
+    for x in range(12, 35): m.at('r', 20, (x, 24))
+    m.pts('c', (14, 26), (20, 27), (26, 26), (31, 27), (15, 2), (24, 3), (30, 2))  # gallery settees
+    # grand stair (west end, ground -> south gallery)
+    m.at('s', 5, (10, 23), (11, 23)); m.at('s', 10, (10, 24), (11, 24))
+    # The Spiral (east end, lounge -> north gallery): a ring round a brass column, climbing 5 ft every two steps
+    m.wallbox(35, 0, 40, 6)
+    m.fill(36, 2, 38, 4, '#')  # the column
+    ring = [((37, 5), 0), ((38, 5), 0), ((39, 5), 5), ((39, 4), 5), ((39, 3), 10), ((39, 2), 10), ((39, 1), 15), ((38, 1), 15), ((37, 1), 15), ((36, 1), 20), ((35, 1), 20), ((35, 2), 20)]
+    for (x, y), ft in ring: m.at('s', ft, (x, y))
+    m.pts('#', (35, 3), (35, 4), (35, 5), (36, 5))
+    m.put(37, 6, '.'); m.room('The Spiral', 35, 1, 39, 5)
+    # tonic bar on a 10 ft mezzanine (west), behind armourglass
+    m.fill(1, 6, 8, 23); m.lift(1, 6, 8, 23, 10); m.room('Tonic bar (mirror salon, 10 ft)', 1, 6, 8, 23)
+    m.hline(1, 7, 6, '#')  # the long mirror
+    for x in range(2, 8): m.at('q', 10, (x, 7))  # back bar: tonic shelves
+    for x in range(3, 7): m.at('q', 10, (x, 10))  # the counter
+    for xy in ((3, 14), (6, 14), (3, 18), (6, 18), (2, 21), (5, 21)): m.at('c', 10, xy)  # tables
+    m.vline(9, 6, 23, '#')
+    for y in range(7, 13): m.at('g', 10, (9, y))  # display window onto the Promenade
+    m.at('s', 5, (9, 14), (9, 15))  # short stair down to the Promenade
+    for y in range(16, 23): m.at('r', 10, (9, y))  # balustrade over the Promenade
+    m.at('l', 10, (8, 6)); m.at('l', 15, (8, 5), (9, 5)); m.at('.', 20, (10, 5))  # service ladder up to the north gallery
+    # Promenade dressing: deck chairs with masked guests, toppled statues (high cover), the dry fountain
+    m.pts('c', (13, 9), (14, 9), (13, 13), (14, 13), (13, 17), (14, 17), (13, 20), (30, 9), (31, 9), (30, 13), (31, 13), (30, 17), (31, 17), (30, 20))
+    m.pts('q', (18, 10), (18, 19), (26, 10), (26, 19))
+    m.fill(21, 13, 24, 16, 'd'); m.fill(22, 14, 23, 15, 'q')
+    m.pts('c', (37, 9), (40, 9), (37, 18), (40, 18))  # lounge couches
+    # east hull: big armourglass windows on the void, the airlock between them
+    for y in range(8, 21): m.put(43, y, 'g')
+    m.pts('+', (43, 13), (43, 14))
+    # service hatch (Warden and cherub)
+    m.box(35, 24, 43, 29); m.room('Service hatch', 36, 25, 42, 28, on=False)
+    m.pts('+', (39, 24), (40, 24))
+    m.pts('d', (37, 27), (41, 26))
+    m.start = (41, 13); m.foe = (5, 15)
+    return m
+
+
+@reg
+def lsanctum():
+    m = M('lsanctum', "Lament: the Founder's sanctum (boss)", 36, 28,
+          "Session 5 boss map: Castor Vey's sanctum under the black glass dome (armourglass: the warp is right there). The Founder holds court from his balcony 20 ft up behind a brass railing, with curved stairs down both sides. "
+          "Tonic vats fill the west and east walls (hazard), with grated catwalks 10 ft above them (you can shoot under a catwalk), ladders at both ends. Gala tables (low cover), brass pillars (high cover) and Ilsabet's empty Navigator throne in the middle. The party comes in by the south doors.")
+    m.fill(1, 1, 34, 26); m.room("Founder's sanctum", 1, 8, 34, 26)
+    for x in range(4, 32): m.put(x, 0, 'g')  # the dome
+    # Founder's balcony
+    m.lift(11, 1, 24, 6, 20); m.room("Founder's balcony (20 ft)", 11, 1, 24, 6)
+    m.fill(1, 1, 10, 7, '#'); m.fill(25, 1, 34, 7, '#')
+    for x in range(13, 23): m.at('r', 20, (x, 7))
+    m.fill(16, 2, 19, 2, 'q')  # the Founder's desk
+    m.pts('c', (13, 3), (22, 3))  # tonic decanters on plinths
+    for (x0) in (11, 23):  # curved stairs, west and east
+        m.at('s', 15, (x0, 7), (x0 + 1, 7)); m.at('s', 10, (x0, 8), (x0 + 1, 8)); m.at('s', 5, (x0, 9), (x0 + 1, 9))
+    # tonic vats + catwalks
+    for (vx0, vx1, cw) in ((2, 7, 4), (28, 33, 30)):
+        m.fill(vx0, 11, vx1, 21, 'h')
+        for y in range(10, 23): m.at('k', 10, (cw, y), (cw + 1, y))
+        m.at('l', 5, (cw, 9), (cw + 1, 9)); m.at('l', 5, (cw, 23), (cw + 1, 23))
+    m.room('West vats (catwalk 10 ft)', 2, 9, 7, 23); m.room('East vats (catwalk 10 ft)', 28, 9, 33, 23)
+    # floor dressing
+    m.fill(17, 14, 18, 15, 'q')  # Ilsabet's throne
+    m.pts('c', (11, 13), (13, 18), (22, 18), (24, 13), (15, 22), (20, 22), (12, 24), (23, 24))  # gala tables
+    m.pts('q', (9, 11), (26, 11), (9, 21), (26, 21))  # brass pillars
+    m.pts('d', (15, 11), (20, 11), (17, 19), (18, 19))  # spilled tonic, bodies
+    m.pts('+', (17, 27), (18, 27))
+    m.start = (17, 25); m.foe = (17, 4)
     return m
 
 

@@ -1,7 +1,8 @@
 // Planned enemies for the ready-made Footfall maps (Session 4-5 quest fights + the Pit ladder).
-// When the GM loads one of these maps with "Place the planned enemies" ticked, map.html adds these
-// Bestiary tokens. Each group: id = Bestiary id, n = how many, at = a room name on that map
-// ('@foe' = the map's enemy start point), hide = start hidden from players (ambushes, things that rise later).
+// When the GM loads one of these maps with "Place the planned enemies" ticked (map.html or the Command Center), these
+// Bestiary tokens are added. Each group: id = Bestiary id, n = how many, at = a room name on that map
+// ('@foe' = the map's enemy start point, '@start' = the party's), or xy = [[x,y],...] exact squares, hide = start hidden
+// from players (ambushes, things that rise later), wave = the scripted wave (FF_WAVES below) that reveals them.
 window.FF_FOES={
  ladder1:[{id:'snotling-mob',n:2,at:'Pen gate'},{id:'gretchin',n:6,at:'Pen gate'},{id:'gretchin',n:6,at:'@foe'}],
  ladder2:[{id:'squig-attack',n:3,at:'Pen gate'},{id:'squig-bomb',n:1,at:'Pen gate'},{id:'squig-attack',n:3,at:'@foe'}],
@@ -17,8 +18,39 @@ window.FF_FOES={
   {id:'ff-rustcrow',n:2,at:'Cargo hold'},{id:'lament-reveller',n:4,at:"Founder's Promenade",hide:true},{id:'lament-prodigy',n:1,at:'Mirror salon (tonic bar)',hide:true},
   {id:'lament-warden',n:1,at:'Engine room'},{id:'lament-cherub',n:1,at:'Engine room'},
   {id:'lament-castor',n:1,at:"Founder's sanctum (Navigator's chamber)",hide:true},{id:'lament-reveller',n:2,at:"Founder's sanctum (Navigator's chamber)",hide:true}],
+ lpromenade:[{id:'lament-reveller',n:4,xy:[[13,9],[31,13],[14,17],[30,20]],hide:true,wave:'gala'},{id:'lament-prodigy',n:1,xy:[[5,9]],hide:true,wave:'gala'},
+  {id:'lament-reveller',n:3,xy:[[16,26],[28,26],[25,2]],hide:true,wave:'balcony'},
+  {id:'lament-warden',n:1,xy:[[37,26]],hide:true,wave:'warden'},{id:'lament-cherub',n:1,xy:[[40,27]],hide:true,wave:'warden'}],
+ lsanctum:[{id:'lament-castor',n:1,xy:[[17,4]],hide:true,wave:'audience'},{id:'lament-reveller',n:2,xy:[[13,18],[22,18]],hide:true,wave:'audience'},
+  {id:'lament-prodigy',n:1,xy:[[30,15]],hide:true,wave:'audience'}],
  hush:[{id:'ff-hush-mutant',n:4,at:'Corridors',hide:true}],
  singing:[{id:'choir-whisperer',n:2,at:'Catwalk (dry)'},{id:'choir-remade-preacher',n:1,at:'Flooded reactor hall'},
   {id:'choir-cultist',n:4,at:'Flooded reactor hall'},{id:'choir-remade',n:2,at:'Flooded reactor hall',hide:true}],
  fangz:[{id:'ffn-gorbad-bigmouf',n:1,at:"Gorbad's bunk (the banner)"},{id:'ork-boy',n:5,at:'Bunk hold'},{id:'gretchin',n:6,at:'Gretchin corner'},{id:'squig-attack',n:2,at:'Squig pen'}]
+};
+
+// Scripted waves: one click in the GM screen launches each one. Launching a wave reveals the hidden tokens tagged with its id
+// (placed with the map above), adds any `spawn` groups, reveals `reveal` rooms, rolls initiative for everything it brought in
+// and drops it into the turn order if combat is running. `max` = how many times it can be launched (default 1).
+// `heal` = {typeId, dice}: heals that enemy (Castor's third eye). `lair` = the lair action that launches it from the stat card.
+// `when` and `gm` are GM-only reminders.
+window.FF_WAVES={
+ lpromenade:[
+  {id:'gala',name:'The gala wakes up',when:'Halfway down the Promenade, or the moment anyone touches a guest. Perception DC 13 first spots one breathing.',
+   gm:'Four masked guests rise out of the deck chairs, giggling; a Third-Eye Prodigy stands up behind the tonic bar counter (10 ft up, behind armourglass: they can see her, they can\u2019t shoot her until they take the stairs or the door).'},
+  {id:'balcony',name:'Guests on the galleries',when:'Round 2, or when the party heads for a stair.',
+   gm:'Three more revellers lean over the gallery railings 20 ft up with gold derringers. From below they have three-quarters cover (only head and shoulders show); from the galleries they shoot down over the railings with none.'},
+  {id:'late',name:'Fashionably late',when:'If the fight is too easy, or someone runs for the airlock.',
+   spawn:[{id:'lament-reveller',n:2,xy:[[42,12],[42,15]]}],gm:'Two more guests stroll in through the airlock behind the party: \u201cDid we miss the toast?\u201d'},
+  {id:'warden',name:'Collection time (Warden and cherub)',when:'After the gala fight, or when the humming starts.',reveal:['Service hatch'],
+   gm:'A Vial-Cherub skips out of the service hatch to draw tonic from the bodies, her Void-Warden lumbering behind. Neither attacks unless the girl is touched (then Guardian\u2019s Fury). This is the free-or-harvest choice.'}],
+ lsanctum:[
+  {id:'audience',name:'An audience with the Founder',when:'As the party walks in under the dome.',
+   gm:'Castor on his balcony, 20 ft up behind the railing (three-quarters cover from the floor), two revellers at the gala tables, a Prodigy on the east catwalk 10 ft over the vats. He talks first and offers them a Founding Membership. Phase 1 until he is Bloodied.'},
+  {id:'gala-goes-on',name:'The Gala Goes On (lair action)',lair:'The Gala Goes On',max:2,when:'Lair action on initiative 20, at most twice (four revellers in all).',
+   spawn:[{id:'lament-reveller',n:2,xy:[[2,24],[33,24]]}],gm:'Two corpses at the edges of the room sit up and start clapping.'},
+  {id:'eye',name:'The third eye opens (Castor Bloodied)',when:'The first time Castor drops to half HP or less (83).',heal:{typeId:'lament-castor',dice:'2d10'},
+   gm:'He drinks Ilsabet\u2019s last vial (heals 2d10, done for you) and tears the cloth off his forehead. His refractor field shorts out (no more resistance to ranged attacks). Navigator\u2019s Gaze and Warp Step are live; refill his Gaze. Lights flicker.'},
+  {id:'warden',name:'Staff meeting: his Void-Warden',when:'Optional: if the party is winning too easily.',spawn:[{id:'lament-warden',n:1,xy:[[17,24]]}],
+   gm:'The sanctum doors buckle and a Void-Warden pushes in behind the party. Castor\u2019s Staff Meeting legendary action can move it and make it attack.'}]
 };
