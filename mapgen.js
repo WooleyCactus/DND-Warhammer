@@ -2,9 +2,14 @@
 /*GEN-START*/
 function hashStr(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}return h>>>0;}
 function rng(seed){let a=hashStr(String(seed));return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
-// Terrain: ' ' void, '.' floor, '#' wall, '+' door, 'c' cover (half cover, difficult), 'd' difficult, 'h' hazard
-const WALK='.+cdh';
-const COST={'.':1,'+':1,'h':1,'c':2,'d':2};
+// Terrain: ' ' void, '.' floor, '#' wall, '+' door, 'c' cover (half cover, difficult), 'd' difficult, 'h' hazard,
+// 's' stairs / ramp, 'l' ladder, 'k' catwalk or grating (thin deck: you can see and shoot under it),
+// 'r' railing / balustrade (low: blocks walking, see and shoot over it, half cover), 'g' armourglass (see through, can't shoot through),
+// 'q' high cover (crate stack, pillar stub, bar back: blocks walking, three-quarters cover from the same level).
+// Optional m.elev: one character per cell, base 36, height in 5 ft steps ('0' ground, '2' 10 ft, '4' 20 ft, 'a' 50 ft).
+const WALK='.+cdhslk';
+const COST={'.':1,'+':1,'h':1,'c':2,'d':2,'s':1,'l':2,'k':1};
+const LINKS='sl';
 const THEMES={ship:'Voidship deck',hive:'Hive underworks',maze:'Egarian labyrinth',open:'Open ground'};
 const SIZES={s:[20,15,'Small · 100×75 ft'],m:[30,20,'Medium · 150×100 ft'],l:[40,28,'Large · 200×140 ft']};
 
@@ -95,6 +100,51 @@ function regions(a,w,h){const seen=new Uint8Array(w*h),out=[];
   out.push(reg);}
  return out.sort((p,q)=>q.length-p.length);}
 function cellAtM(m,x,y){return(x<0||y<0||x>=m.w||y>=m.h)?' ':m.cells[y*m.w+x];}
+// Height of a square's floor in feet (0 when the map has no heights).
+function elevAt(m,x,y){const e=m&&m.elev;if(!e||x<0||y<0||x>=m.w||y>=m.h)return 0;const n=parseInt(e[y*m.w+x]||'0',36);return n>0?n*5:0;}
+// Walking from one square to the next: same height, or a stair / ladder square on either side and at most 10 ft of climb.
+function stepOK(m,x,y,nx,ny){if(!m.elev)return true;const a=elevAt(m,x,y),b=elevAt(m,nx,ny);if(a===b)return true;
+ return Math.abs(a-b)<=10&&(LINKS.includes(cellAtM(m,x,y))||LINKS.includes(cellAtM(m,nx,ny)));}
+/* Line of sight and cover in 3D, the 5e grid way: pick the viewer's best corner, trace lines to the four corners of the
+ * target's square. 1-2 lines obstructed = half cover, 3-4 = three-quarters (low cover alone never gives more than half),
+ * all four stopped by walls = no line of sight.
+ * a/b: {x,y,size,z} (z = height of the creature's floor + any flying height, in ft). Lines run from the viewer's eyes (5 ft up)
+ * to the target's body (1 ft up); low cover and railings stand about 4 ft tall, high cover 8 ft, walls all the way up, and a raised
+ * floor is solid underneath (catwalks are not). A target whose body is hidden behind a ledge but whose head shows (a guest at a
+ * gallery railing seen from below) has three-quarters cover. Armourglass: you see the target but can't shoot it.
+ * Low or high cover right next to the viewer is ignored (you lean over your own barricade).
+ * Returns {see, shoot, cover: 0|2|5, res: none|half|three|glass|wall, why, ft (3D distance), dz}. */
+function sightInfo(m,a,b){
+ const sa=a.size||1,sb=b.size||1,za=(a.z||0)+5*sa,zf=(b.z||0)+1,zh=(b.z||0)+5*sb;
+ const near=(x,y)=>x>=a.x-1&&x<=a.x+sa&&y>=a.y-1&&y<=a.y+sa,inA=(x,y)=>x>=a.x&&x<a.x+sa&&y>=a.y&&y<a.y+sa,inB=(x,y)=>x>=b.x&&x<b.x+sb&&y>=b.y&&y<b.y+sb;
+ const i=.06,cor=(t,s)=>[{x:t.x+i,y:t.y+i},{x:t.x+s-i,y:t.y+i},{x:t.x+i,y:t.y+s-i},{x:t.x+s-i,y:t.y+s-i}];
+ // one line: 'clear' | {k:'cover',why} | {k:'wall',why} | {k:'glass'}
+ const line=(p,q,zb)=>{const L=Math.hypot(q.x-p.x,q.y-p.y),n=Math.max(2,Math.ceil(L*8));let out='clear',last=-1;
+  for(let k=1;k<n;k++){const f=k/n,x=Math.floor(p.x+(q.x-p.x)*f),y=Math.floor(p.y+(q.y-p.y)*f),id=y*m.w+x;if(id===last)continue;last=id;
+   if(inA(x,y)||inB(x,y))continue;const z=za+(zb-za)*f,c=cellAtM(m,x,y),e=elevAt(m,x,y);
+   if(c==='#'||c===' ')return{k:'wall',why:'a wall'};
+   if(c!=='k'&&z<e)return{k:'wall',why:'a ledge',edge:true};
+   if(c==='g'){out={k:'glass',why:'armourglass'};continue;}
+   if(out!=='clear'||near(x,y))continue;
+   if(c==='q'&&z<e+8)out={k:'cover',why:'high cover',hi:true};
+   else if((c==='c'||c==='r')&&z<e+4)out={k:'cover',why:c==='r'?'a railing':'low cover'};}
+  return out;};
+ const RANK={none:5,half:4,three:3,glass:2,wall:1};let best=null;
+ const tc=cor(b,sb);
+ for(const p of cor(a,sa).concat([{x:a.x+sa/2,y:a.y+sa/2}])){
+  const L=tc.map(q=>line(p,q,zf));let r;
+  const walls=L.filter(l=>l!=='clear'&&l.k==='wall').length,glass=L.some(l=>l!=='clear'&&l.k==='glass');
+  if(walls===4){// body hidden: does the head show over the ledge?
+   const H=tc.map(q=>line(p,q,zh));const hc=H.filter(l=>l==='clear'||l.k==='cover').length;
+   r=hc&&L.some(l=>l.edge)?{r:'three',why:'a ledge: only head and shoulders show'}:H.some(l=>l!=='clear'&&l.k==='glass')&&!H.some(l=>l!=='clear'&&l.k==='wall'&&!l.edge)?{r:'glass',why:'armourglass'}:{r:'wall',why:(L.find(l=>l.why)||{}).why||'a wall'};}
+  else if(glass)r={r:'glass',why:'armourglass'};
+  else{const ob=L.filter(l=>l!=='clear');const n=ob.length,hi=ob.some(l=>l.hi);const why=[...new Set(ob.map(l=>l.why))].join(' and ');
+   const low=ob.every(l=>l.k==='cover'&&!l.hi);r=n===0?{r:'none',why:''}:hi||(!low&&n>=3)?{r:'three',why}:{r:'half',why};}
+  if(!best||RANK[r.r]>RANK[best.r])best=r;if(best.r==='none')break;}
+ return{see:best.r!=='wall',shoot:best.r!=='wall'&&best.r!=='glass',cover:best.r==='half'?2:best.r==='three'?5:0,why:best.why,res:best.r,ft:dist3(a,b),dz:(b.z||0)-(a.z||0)};}
+// Distance in feet between two creatures, counting height the 5e grid way (the bigger of across, along and up/down).
+function dist3(a,b){const sa=a.size||1,sb=b.size||1;const gx=Math.max(0,b.x-(a.x+sa-1),a.x-(b.x+sb-1)),gy=Math.max(0,b.y-(a.y+sa-1),a.y-(b.y+sb-1));
+ const dz=Math.abs((b.z||0)-(a.z||0));const gz=Math.max(0,Math.round(dz/5)-(dz>=5?Math.min(sa,sb)-1:0));return 5*Math.max(gx,gy,gz);}
 function walkable(m,x,y,s){s=s||1;for(let j=0;j<s;j++)for(let i=0;i<s;i++)if(!WALK.includes(cellAtM(m,x+i,y+j)))return false;return true;}
 function stepCost(m,x,y,s){let c=1;for(let j=0;j<(s||1);j++)for(let i=0;i<(s||1);i++)c=Math.max(c,COST[cellAtM(m,x+i,y+j)]||1);return c;}
 function nearestWalk(m,x,y,s,taken){let best=null,bd=1e9;for(let yy=0;yy<m.h;yy++)for(let xx=0;xx<m.w;xx++){if(!walkable(m,xx,yy,s)||(taken&&taken(xx,yy,s)))continue;const dd=Math.max(Math.abs(xx-x),Math.abs(yy-y))*100+Math.abs(xx-x)+Math.abs(yy-y);if(dd<bd){bd=dd;best={x:xx,y:yy};}}return best;}
@@ -106,7 +156,8 @@ function flood(m,sx,sy,s){s=s||1;const N=m.w*m.h,d=new Int32Array(N).fill(-1);if
   for(let k=0;k<b.length;k++){const c=b[k];if(d[c]!==cost)continue;const x=c%m.w,y=(c/m.w)|0;
    for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){if(!dx&&!dy)continue;const nx=x+dx,ny=y+dy;if(!walkable(m,nx,ny,s))continue;
     if(dx&&dy&&(!walkable(m,x+dx,y,s)||!walkable(m,x,y+dy,s)))continue;
+    if(!stepOK(m,x,y,nx,ny))continue;
     const nc=cost+stepCost(m,nx,ny,s),n=ny*m.w+nx;if(d[n]>=0&&d[n]<=nc)continue;d[n]=nc;(buckets[nc]=buckets[nc]||[]).push(n);}}}
  return d;}
-if(typeof module!=='undefined')module.exports={generate,flood,walkable,nearestWalk,WALK,THEMES,SIZES};
+if(typeof module!=='undefined')module.exports={generate,flood,walkable,nearestWalk,elevAt,stepOK,sightInfo,dist3,WALK,THEMES,SIZES};
 /*GEN-END*/

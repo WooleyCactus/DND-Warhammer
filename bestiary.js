@@ -43,8 +43,28 @@
    b.legendary.items.forEach(r=>add(r,'Legendary: '));}
   (b.lair||[]).forEach(r=>add(r,'Lair (init 20): '));
   (b.traits||[]).forEach(r=>{if(r.use||r.dmg)add(r);});
+  // Rules that say "makes one X attack" (legendary/lair/bonus) roll X; Multiattack lists its options so the GM can roll them all.
+  const atkBy=nm=>{const lo=String(nm).toLowerCase().replace(/s$/,'');return A.find(x=>x.t==='atk'&&!/^(Legendary|Lair|Bonus|Reaction)/.test(x.n)&&x.n.toLowerCase().replace(/\s*\(.*\)$/,'')===lo)||
+   A.find(x=>x.t==='atk'&&!/^(Legendary|Lair)/.test(x.n)&&x.n.toLowerCase().replace(/\s*\(.*\)$/,'').includes(lo));};
+  const NUM={one:1,two:2,three:3,four:4,five:5,six:6};
+  A.forEach(a=>{const txt=a.text||'';
+   if(a.n==='Multiattack'){let opts=[];const any=txt.match(/makes (one|two|three|four|five|six|\d) attacks?,? (?:with|using) (.+?)(?: in any combination)?\.?$/i);
+    if(any){const k=NUM[any[1].toLowerCase()]||+any[1];any[2].split(/,\s*|\s+or\s+|\s+and\s+/).map(x=>x.replace(/^(or|and)\s+/,'').trim()).forEach(nm=>{const x=atkBy(nm);if(x&&!opts.some(o=>o[0].n===x.n))opts.push([{n:x.n,k}]);});}
+    else opts=txt.split(/,?\s+or\s+/i).map(o=>{const L=[];o.replace(/\b(one|two|three|four|five|six|\d)\s+([A-Z][\w'’ -]*?)(?=\s+(?:and|attacks?)\b|,|\.)/g,(m,k,nm)=>{const x=atkBy(nm);if(x)L.push({n:x.n,k:NUM[k.toLowerCase()]||+k});return m;});return L;}).filter(L=>L.length);
+    if(opts.length)a.multi=opts;return;}
+   if(a.t!=='atk'&&a.hit==null){const m=txt.match(/makes one ([A-Z][\w'’ -]*?) attack/);const x=m&&atkBy(m[1]);if(x){a.hit=x.hit;a.dmg=x.dmg;if(a.t==='trait'||a.t==='dmg')a.t='atk';}}});
+  // saves: DC and ability on the row so a roll can say "DC 16 Wis save"; recharge number for the start-of-turn roll
+  const rules=[].concat(b.actions||[],b.bonus||[],b.react||[],(b.legendary||{}).items||[],b.lair||[],b.traits||[]);
+  A.forEach(a=>{const base=a.n.replace(/^(Bonus|Reaction|Legendary|Lair \(init 20\)): /,'');const r=rules.find(x=>x.n===base);
+   if(r&&r.k==='save'){a.dc=r.dc;a.ab=r.ab;if(r.half)a.half=true;}
+   const rc=base.match(/Recharge (\d)/);if(rc)a.rech=+rc[1];});
   const tac=b.tactics||'';return{init:b.init||0,abilities:A,tactics:tac.length>400?tac.slice(0,400)+'…':tac};}
  B.forEach(b=>{b.sheet=sheetOf(b);});
+ // Rules text for a token's stat-card row (tokens store a slim copy of the card without text; see encounters.js).
+ function textOf(typeId,n){const b=byId[typeId];const a=b&&b.sheet.abilities.find(x=>x.n===n);return a?a.text||'':'';}
+ const tacticsOf=typeId=>{const b=byId[typeId];return b?b.sheet.tactics||'':'';};
+ // A full row for a token's ability: the token's own counters on top of the Bestiary's current data (so old tokens get new links).
+ function rowOf(t,a){const b=t&&byId[t.typeId];const s=b&&b.sheet.abilities.find(x=>x.n===a.n);return s?Object.assign({},s,a,{text:a.text||s.text||''}):a;}
 
  /* Dice */
  function roll(expr){let tot=0;const parts=[];String(expr||'').replace(/\s+/g,'').replace(/([+-]?)(\d*)d(\d+)|([+-]?)(\d+)/g,(m,s1,n,d,s2,k)=>{
@@ -122,5 +142,5 @@
   if(!e){e=urls[u]=new Image();e.decoding='async';e.onload=()=>{e.ok=true;onReady&&onReady();};e.onerror=()=>{e.bad=true;};e.src=u;}
   return e.ok?e:null;}
  window.RTM_BESTIARY={list:B,byId,factions:F,faction:id=>facById[id]||null,find,idFor,slug,glyph:f=>GLYPH[f]||GLYPH.other,
-  sheetOf,statBlock,tokExtras,css,ruleAt,rollRule,rollInit,roll,loadImages,img,image,set onReady(f){onReady=f;}};
+  sheetOf,textOf,tacticsOf,rowOf,statBlock,tokExtras,css,ruleAt,rollRule,rollInit,roll,loadImages,img,image,set onReady(f){onReady=f;}};
 })();
