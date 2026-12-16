@@ -1,0 +1,143 @@
+# The Saint Ossian's Lament: the Vey family's "free vessel" (Session 5). Player-visible: desc, lore. GM-only: tactics.
+
+@lament-reveller
+name: Gilded Reveller
+faction: footfall
+group: The Saint Ossian's Lament
+type: Medium humanoid (human, warp-touched)
+cr: 1/2
+ac: 12 (gala finery)
+hp: 22 (5d8)
+speed: 30 ft.
+abil: 10 14 10 12 8 14
+skills: Deception +4, Stealth +4
+senses: passive Perception 9
+lang: High Gothic, Low Gothic
+src: Campaign: Session 5 prep (the Lament as a founder's "free vessel")
+desc: A guest of the Founder's Gala, still in mask and evening dress, still celebrating.
+lore: The richest people in the Expanse paid fifty thousand Thrones to join Patriarch Castor Vey's "free vessel": no tithe, no priests, no Throne, only merit. They drank his third-eye tonic to see the way a Navigator sees. They saw. Now the gala never ends, and anyone who arrives without an invitation is the entertainment.
+tactics: Lies still in deck chairs and on couches like the other corpses (Perception DC 13 spots one breathing) and springs up when the party passes. Fights in pairs, giggling, and blinks away when hurt. Talks the whole time in gala small-talk ("Are you new money? You smell like new money."). Flees at 5 HP or less. Shouting a Founder's motto back at one (Deception DC 12) makes it stop and applaud for a round.
+look: A gaunt human aristocrat in tattered gilded evening wear and a cracked porcelain masquerade mask, a faint violet glow leaking from a third eye scar on the forehead, a broken champagne flute in one hand and a tiny gold derringer in the other, art-deco brass background.
+trait Masquerade | While motionless, the reveller is indistinguishable from a corpse. Perception DC 13 notices it breathing.
+act Multiattack | The reveller makes two Broken Flute attacks.
+atk Broken Flute | M +4 | 5 ft | 1d4+2 slashing |
+atk Gilded Derringer | R +4 | 30/90 ft | 1d6+2 piercing |
+bonus Tonic Blink (Recharge 5-6) | The reveller teleports up to 15 feet to an unoccupied space it can see, leaving a smell of violets.
+
+@lament-prodigy
+name: Third-Eye Prodigy
+faction: footfall
+group: The Saint Ossian's Lament
+type: Medium humanoid (human, warp-touched)
+cr: 2
+ac: 13 (warded gown)
+hp: 45 (10d8)
+speed: 30 ft.
+abil: 8 14 11 14 12 16
+saves: Wis +3, Cha +5
+skills: Insight +3, Perception +3
+res: Psychic
+senses: truesight 10 ft., passive Perception 13
+lang: High Gothic, Low Gothic
+src: Campaign: Session 5 prep (the Lament as a founder's "free vessel")
+desc: A guest who drank the most tonic of all. The third eye is open, and it's looking at you.
+lore: Vey's tonic was distilled from Navigator blood: a sip of the warp-eye for anyone who could pay. Most guests got headaches and bragging rights. A few kept drinking until a third eye forced its way open in their foreheads, and the singing past the Maw poured in through it.
+tactics: Hangs back behind revellers and lashes the toughest-looking PC. Uses the Gaze on the first round. When it drops, its eye bursts (see Overdose). Antonio's telepathy hears it humming the three notes in harmony with the Choir. GM: one of these can be Castor's grandson Corvin Vey, who wears a gold Founder's pin.
+look: A pale, elegant human socialite in a ruined art-deco gown and long gloves, a glowing violet third eye open in the middle of her forehead weeping light, hair floating as if underwater, empty champagne glasses around her feet, brass and gold ship interior.
+trait Overdose | When the prodigy drops to 0 Hit Points, its third eye bursts. Each creature within 10 feet makes a DC 12 Wisdom save or has the Frightened condition until the end of its next turn.
+act Multiattack | The prodigy makes two Warp Lash attacks.
+atk Warp Lash | R +5 | 60 ft | 2d6+3 psychic |
+save Third-Eye Gaze (Recharge 5-6) | DC 13 Wis | 3d8 psychic | half | One creature the prodigy can see within 60 feet. On a failed save it also has the Frightened condition until the end of its next turn.
+bonus Tonic Blink | The prodigy teleports up to 20 feet to an unoccupied space it can see.
+react Saw It Coming | The prodigy adds 2 to its AC against one attack it can see.
+
+@lament-cherub
+name: Vial-Cherub
+faction: footfall
+group: The Saint Ossian's Lament
+type: Small humanoid (human, augmented)
+cr: 1/8
+ac: 13
+hp: 9 (2d6+2)
+speed: 25 ft., climb 25 ft.
+abil: 6 16 12 8 10 12
+skills: Stealth +5, Medicine +2
+senses: darkvision 60 ft., passive Perception 10
+lang: Low Gothic (sing-song)
+src: Campaign: Session 5 prep (the Lament as a founder's "free vessel")
+desc: A small augmented child in a stained gala dress, with a long syringe-staff and a glass tank of glowing violet on her back. She's collecting.
+lore: The free vessel needed more Clarity than one Navigator could bleed, so the Founder bought orphans out of the Ledgerers' debtor cages, wired them up and taught them to draw the last of the tonic out of anyone who drank it. Each one has a Void-Warden that follows her everywhere. They hum while they work. They call the dead "sleepy guests".
+tactics: Not a fighter. Wanders between corpses drawing tonic with her syringe-staff, always with a Void-Warden within 30 feet. Hides or climbs out of reach when threatened. GM: the party's choice is the point. FREE her (calm her: Persuasion or Medicine DC 13, or Garrus's Healing Hands pulls the tonic out of her; she falls asleep and wakes up a normal, frightened kid) or HARVEST her tank (a Vial of Pure Clarity, see the packet; it kills her slowly, and everyone watching knows it).
+look: A small pale girl of about eight in a stained art-deco party dress and white gloves, a glass tank of glowing violet liquid strapped to her back with brass tubes running to the tip of a long brass syringe-staff, tiny augmetic eye, humming, gold ship corridor behind her.
+trait Little Helper | While a Void-Warden is within 30 feet of her, attack rolls against the cherub have Disadvantage (the Warden steps in the way).
+trait Climber | The cherub can climb walls and ceilings without making an ability check.
+atk Syringe-Staff | M +5 | 5 ft | 1d4+3 piercing | The target makes a DC 11 Constitution save or has the Poisoned condition until the end of its next turn (a jab of Clarity).
+bonus Hide-and-Seek | The cherub takes the Hide action.
+react Mister Warden! | When a creature hits the cherub, her Void-Warden (if within 60 feet) can use its Reaction to move up to its Speed toward the attacker without provoking Opportunity Attacks.
+
+@lament-warden
+name: Void-Warden
+faction: footfall
+group: The Saint Ossian's Lament
+type: Large construct (hardsuit servitor)
+cr: 5
+ac: 18 (riveted void hardsuit)
+hp: 126 (12d10+60)
+speed: 25 ft.
+abil: 20 8 20 3 12 5
+saves: Str +8, Con +8
+imm: Poison, Psychic
+res: Bludgeoning, Piercing, Slashing from non-warded weapons
+cimm: Charmed, Frightened, Poisoned
+senses: darkvision 60 ft., passive Perception 11
+lang: -
+src: Campaign: Session 5 prep (the Lament as a founder's "free vessel")
+desc: A hulking brass void-salvage hardsuit with three glowing lenses for a face and a breaching auger for an arm. It moans like a ship's hull under strain.
+lore: Before the free vessel, these were the yacht's hull-divers: the men who walked outside in the void to patch her plating. The Founder had them sealed into their hardsuits for good and bound each one to a Vial-Cherub. They don't care about you. They care about her. As long as nobody touches the little one, a Warden will lumber straight past you.
+tactics: Ignores the party unless they block it, threaten its Vial-Cherub or attack it. The moment the cherub is hurt it goes into Guardian's Fury and charges the attacker. Opens with Breaching Charge, then auger; uses Hull-Rivets on anyone who runs. Fights to destruction. If its cherub is freed and asleep, it kneels beside her and stays there, harmless, until attacked.
+look: A hulking eight-foot brass void-salvage hardsuit covered in rivets and barnacle-like scrap, a round armoured helmet with three glowing amber lenses in a triangle, a huge breaching auger drill on the right arm and a rivet cannon on the left, air hoses and a heavy air tank on its back, standing protectively over a small child.
+trait Guardian's Fury | If its Vial-Cherub takes damage or is grabbed, the Warden is enraged for 1 minute: it has Advantage on attack rolls and its auger deals an extra {2d8 piercing} damage.
+trait Siege Plating | The Warden deals double damage to objects and structures.
+act Multiattack | The Warden makes two Breaching Auger attacks, or one Auger attack and one Hull-Rivet attack.
+atk Breaching Auger | M +8 | 5 ft | 2d10+5 piercing | If the target is Large or smaller, it has the Grappled condition (escape DC 16) while the auger keeps spinning, and takes {1d10 piercing} at the start of each of its turns.
+atk Hull-Rivet | R +5 | 60/120 ft | 2d6+5 piercing | The target has its Speed reduced by 10 feet until the end of its next turn.
+act Breaching Charge (Recharge 5-6) | The Warden moves up to 40 feet in a straight line through creatures and loose objects. Each creature in its path makes a DC 16 Strength save or takes {3d10 bludgeoning} damage and is knocked 10 feet aside and Prone; half damage and not moved on a success.
+
+@lament-castor
+name: Patriarch Castor Vey, the Founder
+faction: footfall
+group: The Saint Ossian's Lament
+type: Medium humanoid (human, Navigator)
+cr: 8
+ac: 17 (gilded refractor field)
+hp: 165 (22d8+66)
+speed: 30 ft.
+abil: 14 16 16 18 14 20
+saves: Dex +7, Wis +6, Cha +9
+skills: Deception +9, Insight +6, Persuasion +9, Perception +6
+res: Psychic
+cimm: Charmed, Frightened
+senses: truesight 30 ft., passive Perception 16
+lang: High Gothic, Low Gothic, Navigator cant
+src: Campaign: Session 5 prep (the Lament as a founder's "free vessel"; boss)
+desc: The Founder of the free vessel: two hundred years old, looks fifty, gold-trimmed smoking jacket, power-cane, and a smile like a contract.
+lore: Patriarch Castor Vey of Navigator House Vey built a nation on a yacht. No tithe, no priest, no Throne, only merit, and he decided what merit was. He sold the Navigator's sight by the bottle and stayed young on his own granddaughter's blood. When the voice past the Maw offered him a bigger market, he took it.
+tactics: Phase 1 (above half HP): a gentleman duelist. He talks constantly, offers the party a deal mid-fight (Founding Membership, 50,000 Vey Marks, a seat at the gala), fights with the cane and pistol, and spends legendary actions ordering his revellers and his Void-Warden. Phase 2 (Bloodied): he drinks the last vial of Ilsabet's blood, his third eye tears open, and he stops being polite: Navigator's Gaze, blinks, and the lair goes wild. GM: he murdered Ilsabet himself when she refused to steer for the singing. He surrenders at 20 HP if offered a deal, and lies about everything.
+look: A tall, handsome older human aristocrat with silver swept-back hair and a perfectly trimmed moustache, a black and gold art-deco smoking jacket, a gold power-cane with a sunburst head, an ornate gold laspistol, a cloth band over his forehead that glows violet underneath, standing on a brass balcony under a black glass dome.
+lres 2
+trait Founder's Field | Castor's refractor field gives him Resistance to damage from ranged weapon attacks until he is Bloodied, when the field shorts out.
+trait Third Eye (Bloodied) | When Castor is first Bloodied, he drinks his last vial of Ilsabet's blood as part of the trigger: he regains {2d10 healing} Hit Points, tears the cloth from his forehead, and gains Navigator's Gaze and Warp Step for the rest of the fight.
+act Multiattack | Castor makes three Power-Cane attacks, or two Gold Laspistol attacks and one Power-Cane attack.
+atk Power-Cane | M +7 | 5 ft | 1d8+3 bludgeoning + 2d6 lightning |
+atk Gold Laspistol | R +7 | 60/180 ft | 2d6+3 radiant |
+save Navigator's Gaze (Recharge 5-6; Bloodied only) | DC 17 Wis | 6d8 psychic | half | A 30-foot cone. A creature that fails by 5 or more also has the Stunned condition until the end of its next turn: it has looked into the warp.
+bonus The Market Provides | Castor makes a Persuasion check against one creature's Insight (the GM rolls); on a win, the creature has Disadvantage on its next attack against him ("Think of the margins, son").
+bonus Warp Step (Bloodied only) | Castor teleports up to 30 feet to an unoccupied space he can see.
+react Parasol Parry | Castor adds 3 to his AC against one melee attack that would hit him.
+legendary 3 | Castor can take 3 legendary actions, choosing from the options below. Only one option can be used at a time and only at the end of another creature's turn. He regains spent legendary actions at the start of his turn.
+leg Cane Riposte | Castor makes one Power-Cane attack.
+leg Staff Meeting | One Gilded Reveller, Third-Eye Prodigy or Void-Warden Castor can see moves up to its Speed and makes one attack.
+leg-save Founder's Address (Costs 2) | DC 16 Wis | 3d8 psychic | half | Every enemy within 30 feet that can hear him. On a failed save the creature also can't take Reactions until the start of its next turn. (He's giving a speech.)
+lair Tonic Mist | On initiative count 20, the overhead pipes vent violet Clarity into a 20-foot square Castor chooses. Each creature there makes a DC 14 Constitution save or has the Poisoned condition until the end of its next turn and hears the singing.
+lair Lights Out | The sanctum goes dark until initiative count 20 of the next round. Castor's truesight sees through it.
+lair The Gala Goes On | Up to two Gilded Revellers rise from among the corpses at the edges of the room (stop after four total).

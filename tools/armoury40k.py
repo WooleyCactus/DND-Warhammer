@@ -334,6 +334,13 @@ PROPS.update(PROPS4)
 W += W4
 ITEMS += ITEMS4
 
+# ---- The Saint Ossian's Lament (2026-12-16): Castor Vey's weapons, Void-Warden gear, Clarity tonics ----
+from armoury_lament import W5, PROPS5, ITEMS5
+for _p in PROPS5: assert _p not in PROPS, _p
+PROPS.update(PROPS5)
+W += W5
+ITEMS += ITEMS5
+
 def flags(cls, props, rng):
     f = []
     if cls in ('pistol','basic','special','heavy') or (cls=='exotic' and rng): f.append('ranged')

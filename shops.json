@@ -1855,6 +1855,33 @@
 ]
 ],
 "since": 5
+},
+{
+"id": "clarity",
+"name": "The Clarity Bar (vending shrine)",
+"owner": "A brass vending shrine with Castor Vey's smiling face; it talks",
+"place": "Aboard the Saint Ossian's Lament: the mirror salon (tonic bar)",
+"note": "Only on the Lament. Takes Thrones: the Founder's free market still works even though everyone is dead. Each tonic is a one-use spell of level 3 (750) or level 4 (1,250); drink as a bonus action, cast within a minute. It says a line from Castor with every sale (\"An excellent investment.\"). Smashing it open (Athletics DC 15, loud) gives 1d4 random tonics and wakes the Promenade. No back room.",
+"rules": {
+"weapons": 0,
+"uncommon": 9,
+"back": 0
+},
+"shelf": [
+"std:claritytonicspark",
+"std:claritytonickindle",
+"std:claritytoniclullaby",
+"std:claritytonicmolasses",
+"std:claritytonicencore",
+"std:claritytonichailstorm",
+"std:claritytonicundertow",
+"std:claritytonicdoorway",
+"std:claritytonicgone"
+],
+"back": [],
+"custom": [],
+"log": [],
+"since": 6
 }
 ],
 "added": {
