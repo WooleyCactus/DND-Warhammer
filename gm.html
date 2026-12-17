@@ -1491,13 +1491,13 @@ function vTabs(){return [['cc','Command center'],['items','Give items'],['codex'
 function setTab(t){G.tab=t;lsSet('rtm.gm.tab',t==='cc'?null:t);if(G.drawer&&['items','codex'].includes(G.drawer.type))G.drawer=null;if(t!=='cc')loadCatalog();if(t==='shops')ensureShops();window.scrollTo(0,0);render();}
 G.shop={sel:null,buyer:null,back:false,trusted:false,pct:0,cart:[],edit:false,q:'',deliver:'buyer',offers:{},cf:{name:'',cost:'',desc:'',service:false,back:false}};
 let shopsLoading=false;
-async function ensureShops(){if(!G.data||shopsLoading)return;if(Array.isArray(G.data.shops)&&G.data.shopsV>=5)return;shopsLoading=true;
+async function ensureShops(){if(!G.data||shopsLoading)return;if(Array.isArray(G.data.shops)&&G.data.shopsV>=6)return;shopsLoading=true;
  try{const r=await fetch('shops.json',{cache:'no-cache'});const j=await r.json();
   if(!Array.isArray(G.data.shops)){G.data.shops=j.shops||[];}
   else if(!(G.data.shopsV>=2))(j.shops||[]).forEach(d=>{const s=G.data.shops.find(x=>x.id===d.id);if(!s)return;s.rules=s.rules||d.rules;['shelf','back'].forEach(k=>{s[k]=s[k]||[];(d[k]||[]).forEach(id=>{if(!s[k].includes(id))s[k].push(id);});});});
-  else Object.entries(j.added||{}).filter(([v])=>+v>(G.data.shopsV||2)).forEach(([v,add])=>Object.entries(add).forEach(([sid,d])=>{const s=G.data.shops.find(x=>x.id===sid);if(!s)return;['shelf','back'].forEach(k=>{s[k]=s[k]||[];(d[k]||[]).forEach(id=>{if(!s[k].includes(id))s[k].push(id);});});})); /* v3: gear expansion stock, v4: Charisma weapons; each merged once */
-  (j.shops||[]).forEach(d=>{if(d.since&&!G.data.shops.some(x=>x.id===d.id))G.data.shops.push(JSON.parse(JSON.stringify(d)));}); /* v5: new shops (Morris the Magician) added once; deleting one later sticks */
-  G.data.shopsV=5;dirty();}catch(e){if(!Array.isArray(G.data.shops))G.data.shops=[];}
+  else Object.entries(j.added||{}).filter(([v])=>+v>(G.data.shopsV||2)).forEach(([v,add])=>Object.entries(add).forEach(([sid,d])=>{const s=G.data.shops.find(x=>x.id===sid);if(!s)return;['shelf','back'].forEach(k=>{s[k]=s[k]||[];(d[k]||[]).forEach(id=>{if(!s[k].includes(id)){s[k].push(id);if(+v>=6&&s.stock&&Array.isArray(s.stock[k])&&!s.stock[k].includes(id))s.stock[k].push(id);}});});})); /* v3: gear expansion stock, v4: Charisma weapons, v6: helm/pauldron/glove/belt/greave/boot/ring pieces (also dropped straight into today's stock); each merged once */
+  if(!(G.data.shopsV>=5))(j.shops||[]).forEach(d=>{if(d.since&&!G.data.shops.some(x=>x.id===d.id))G.data.shops.push(JSON.parse(JSON.stringify(d)));}); /* v5: new shops (Morris the Magician) added once; deleting one later sticks */
+  G.data.shopsV=6;dirty();}catch(e){if(!Array.isArray(G.data.shops))G.data.shops=[];}
  shopsLoading=false;render();}
 function curShop(){const L=(G.data&&G.data.shops)||[];return L.find(x=>x.id===G.shop.sel)||L[0]||null;}
 function shopItem(s,id){return (s.custom||[]).find(x=>x.id===id)||itemById(id)||G.hb.find(x=>x.id===id)||null;}
@@ -1690,7 +1690,7 @@ const morPick=a=>a[Math.floor(Math.random()*a.length)];
 function vMorrisCmd(){const D=morrisD();
  return `<div class="grp"><span class="lbl">Morris</span>${D.here?`<button class="sm pri" data-act="morgo" title="Open his shop">🎩 Morris is here</button>`:`<button class="sm" data-act="morroll" title="Roll when the party arrives somewhere new or spends a day in town. Each miss raises the chance by ${MORRIS.step}%.">🎩 Roll for Morris (${morrisChance()}%)</button>`}</div>`;}
 async function morrisRoll(){const D=morrisD();if(D.here){G.shop.sel='morris';setTab('shops');return;}
- if(!Array.isArray(G.data.shops)||!(G.data.shopsV>=5))await ensureShops();
+ if(!Array.isArray(G.data.shops)||!(G.data.shopsV>=6))await ensureShops();
  const s=(G.data.shops||[]).find(x=>x.id==='morris');if(!s){toast('Morris\'s shop is missing from the Shops tab.');return;}
  const chance=morrisChance();const r=1+Math.floor(Math.random()*100);const hit=r<=chance;
  D.log=[{t:Date.now(),r,chance,hit},...(D.log||[])].slice(0,20);
