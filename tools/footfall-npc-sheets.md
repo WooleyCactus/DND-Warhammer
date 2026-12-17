@@ -715,6 +715,53 @@ Skills: Deception +2, Vehicles (space) +3
 **Loot:** Nothing. A three-note symbol scratched inside his boot.
 
 
+## The Saint Ossian's Lament (Session 5)
+
+### Patriarch Castor Vey
+*Founder of the Saint Ossian's Lament, the "free vessel" · Navigator House Vey · recurring*
+
+- **Look:** Tall, handsome, silver hair swept straight back and a perfectly trimmed silver moustache, chin always up. Black and gold art-deco smoking jacket, a gold sunburst Founder's pin, white silk cravat, a gold power-cane with a sunburst head and an ornate gold laspistol. A black silk band tied across his forehead. Statues of him are everywhere on his ship.
+- **Personality & voice:** Play him as Andrew Ryan: a proud self-made visionary giving a speech, even mid-fight. Warm, grand, utterly certain, and everything is a market. "They asked me, 'Castor, who'll scrub the toilets on a ship full of geniuses?' I said the market will provide." Calls the party "gentlemen" and "son", talks money at them ("Think of the margins, son"). Speaks over the ship's speakers through floating camera-skulls.
+- **Background:** Two hundred years old, kept looking fifty by money. Got sick of tithes, priests and the Emperor, so he turned his family's luxury yacht into a sovereign floating nation for the ultra-rich: NO TITHE · NO PRIEST · NO THRONE, only merit, and he decided what merit was. 50,000₮ a membership. Then he sold the guests Clarity, a glowing violet tonic that gives powers and drove them mad.
+- **Wants:** His free vessel flying again, toward "a market that never ends". Right now: the party's ship and pilot, and the yacht pointed at the singing.
+- **Secret / lever:** Clarity is made from the blood of his granddaughter Ilsabet, the ship's Navigator, and he stays young on it too. When a messenger from Oriel offered him the endless market if the yacht flew toward the singing, Ilsabet refused to steer, so Castor cut her throat himself. Under the forehead band he has a Navigator's third eye of his own (opens in phase 2 of his boss fight). He means every word of his membership offer and plans to kill the party afterward (Insight DC 14). Admits the murder proudly: "She was a shareholder who refused to vote. I simply... bought her out."
+- **How to run:** He's a voice first: live Vox ("S5 Castor 1-4") and the Vey-Chime recordings follow the party through the yacht. In the sanctum he offers Founding Membership before the fight. If he gets away (or the party pays Nix to fetch the drive instead) he comes back later with a new yacht and a new sales pitch.
+- **If attacked:** Boss fight: use the Bestiary entry "Patriarch Castor Vey, the Founder" (two phases, legendary and lair actions, the Founder's sanctum map). Stays on the balcony behind his gun shield, sends revellers and the Void-Warden in ("Staff meeting!").
+
+**Stats:** See Bestiary: Patriarch Castor Vey, the Founder (CR 8 · AC 17 · HP 165).
+
+**Loot:** Founder's Cane, Founder's gilded laspistol, Castor's gold Founder's pin (see the Session 5 loot list).
+
+### Ilsabet Vey
+*The Lament's Navigator · Castor's granddaughter · found dead on the pilot's throne*
+
+- **Look:** A young woman, very pale and fine-boned, dark hair in an elegant art-deco wave, in a high-necked black and violet Navigator's gown with gold piping, a heavy gold signet ring with the Vey family seal. A cloth tied over her forehead.
+- **Personality & voice:** (Known only from her log and recordings.) Tired, kind, stubborn. Writes in clipped pilot's code. Refused, quietly, every time it mattered.
+- **Background:** Navigator of House Vey and the only one aboard who could steer the yacht through the Warp. Her grandfather bled her for years to make Clarity for his guests. Her body sits on the pilot's throne in the Founder's sanctum with her log book in her lap.
+- **Wants:** (Dead.) In her log: to get the ship home, and for someone to know what Castor did.
+- **Secret / lever:** Castor murdered her when she refused to fly the yacht toward the singing for Oriel's messenger; without her the yacht drifted out of the Maw to Footfall. Her log (pilot's code, Investigation DC 14 or Talia helps) holds a star-map clue toward Oriel and Ironjaw's son's coordinates. Vladaym Tocara pays 3,000₮ for proof of who killed her. Her ring is her family seal: a clue first, money second. The voice that says "Thank you for bringing her home" as they leave is NOT Castor's.
+- **How to run:** A body and a log, not a talker. Use her bust for the log, recordings or any flashback/vision. If the party carries her ring or log, Navigator houses take an interest.
+- **If attacked:** (Dead.)
+
+**Stats:** None (dead).
+
+**Loot:** Her log book, Ilsabet's ring (Vey family seal).
+
+### Pim
+*Rescued Vial-Cherub · debtor-cage orphan, about eight · only if the party frees her*
+
+- **Look:** A small, thin girl of about eight with big dark eyes, short ragged brown hair and a tiny brass implant by one eye. Wrapped in an oversized dock jacket over a stained party dress and white gloves.
+- **Personality & voice:** Terrified at first, then very attached to whoever saved her. Small voice, few words, still hums the yacht's big-band tunes without noticing. Calls dead people "sleepy guests".
+- **Background:** Bought by Castor out of the Ledgerers' debtor cages, wired up as a Vial-Cherub to draw leftover Clarity out of the guests. If the party calms her (Persuasion or Medicine DC 13, or Garrus's Healing Hands) the violet drains from her eyes and she wakes up as an ordinary scared child. Ironjaw takes her in.
+- **Wants:** Somewhere warm, somebody to stay, and for nobody to plug her in again.
+- **Secret / lever:** The Ledger House sends the party a letter: Pim is bank property and they owe 300₮ for her (pay it, argue it, or let Antonio handle it). Next session she brings them a present she found aboard: one random Clarity tonic. If her Void-Warden survived, it kneels beside her and follows her, harmless.
+- **How to run:** Only exists if they chose rescue over harvest (if harvested she never wakes: mark her dead). Afterwards she lives with Ironjaw at the Claw; a small recurring reason to care about the docks.
+- **If attacked:** Hides. If her Void-Warden is alive, it does not.
+
+**Stats:** CR 0 · AC 11 · HP 4 (1d6+1) · Speed 25
+
+**Loot:** None.
+
 ## Nobodies (civilians & generic muscle)
 
 **Civilian / dockhand / hab-worker** (CR 0) · AC 10 · HP 9 (2d8) · Speed 30 · STR 11 DEX 10 CON 11 INT 9 WIS 10 CHA 9
