@@ -15,6 +15,7 @@
  const RLAB={common:'Common',uncommon:'Uncommon',rare:'Rare',veryrare:'Relic',legendary:'Artefact'};
  const CLS={pistol:'Pistol',basic:'Basic weapon',special:'Special weapon',heavy:'Heavy weapon',thrown:'Thrown weapon',melee:'One-handed melee',twohanded:'Two-handed melee',exotic:'Exotic weapon'};
  const CAT={armour:'Armour & shields',grenade:'Grenades & explosives',ammo:'Ammunition',attachment:'Weapon attachment',consumable:'Consumable',gear:'Equipment',relic:'Relic',curio:'Curio',service:'Service'};
+ const CATS={grenade:'Grenades & explosives',ammo:'Ammunition',attachment:'Weapon attachments',consumable:'Consumables',gear:'Equipment',relic:'Relics',curio:'Curios',money:'Wealth'};
  const PH={pistol:'🔫',basic:'🎯',special:'🔥',heavy:'💥',thrown:'🪓',melee:'🗡️',twohanded:'⚔️',exotic:'✨',armour:'🛡️',grenade:'💣',ammo:'📦',attachment:'🔧',consumable:'💉',gear:'🎒',relic:'🏺',service:'🛎️',curio:'🎁'};
  let client=null,chan=null,chanCode='',front=null,imgs=null,open=false,busy=false;
 
@@ -41,6 +42,8 @@
  #rtm-shop .hd .x{margin-left:auto;background:#2a241b;border:1px solid #5a4d36;color:#E8DFC8;font-size:15px;padding:8px 14px;cursor:pointer}
  #rtm-shop .note{font-size:13px;color:#A89B82;margin:0 0 10px}
  #rtm-shop h3{font:700 13px Georgia,serif;letter-spacing:.12em;text-transform:uppercase;color:#C8A24A;margin:16px 0 8px}
+ #rtm-shop .gw{display:flex;flex-direction:column;gap:22px}#rtm-shop .gg .g{row-gap:14px}
+ #rtm-shop h4{font:600 13px Georgia,serif;letter-spacing:.08em;text-transform:uppercase;color:#E8DCC0;margin:0 0 8px;padding-bottom:2px;border-bottom:1px solid #3a3226}#rtm-shop h4 small{color:#A89B82;text-transform:none;letter-spacing:0;font:12px system-ui,sans-serif}
  #rtm-shop .g{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
  #rtm-shop .c{background:linear-gradient(180deg,#1f1a15,#141110);border:1px solid #3a3226;border-top:3px solid var(--rc);display:flex;flex-direction:column}
  #rtm-shop .im{aspect-ratio:3/2;position:relative;display:grid;place-items:center;background:radial-gradient(circle at 50% 45%,rgba(200,162,74,.13),transparent 70%),#0e0c0a;border-bottom:1px solid #3a3226;overflow:hidden}
@@ -72,11 +75,19 @@
  function card(it,pt){const s=stats(it);const props=it.props||[];
   const tags=[...props.map(x=>`<span title="${esc(pt[x]||'')}">${esc(x)}</span>`),...(it.cat==='attachment'?['<span class="o" title="Installing it uses it up: fitted permanently.">One-time fit</span>']:[])].join('');
   const rules=props.filter(x=>pt[x]).map(x=>`<div><b>${esc(x)}:</b> ${esc(pt[x])}</div>`).join('');
-  const sub=it.cat==='weapon'?(CLS[it.cls]||'Weapon'):(CAT[it.cat]||it.cat||'');
+  const gk=gkey(it);const sub=it.cat==='weapon'?(CLS[it.cls]||'Weapon'):gk.startsWith('s:')&&SG[gk.slice(2)]?SG[gk.slice(2)][1]:(CAT[it.cat]||it.cat||'');
   return `<article class="c" style="--rc:${RARC[it.rarity]||RARC.common}"><div class="im">${img(it)}</div><div class="b">
    <div class="t"><b>${esc(it.name)}</b><i>${esc(RLAB[it.rarity]||'')}</i></div><div class="sub">${esc(sub)}</div>
    ${s?`<div class="st">${s}</div>`:''}${tags?`<div class="tg">${tags}</div>`:''}${rules?`<details><summary>What the traits do</summary>${rules}</details>`:''}
    ${it.use&&it.use.eff?`<div class="e">⚡ ${esc(it.use.eff)}</div>`:''}${it.desc?`<div class="d">${esc(it.desc)}</div>`:''}<div class="p">${it.price==null?'Ask':fmt(it.price)}</div></div></article>`;}
+ /* grouped by the doll slot (or weapon class) each item fills, same order as the GM shop */
+ const WG={pistol:['Pistols','1 hand'],basic:['Basic weapons (rifles)','2 hands'],special:['Special weapons',''],heavy:['Heavy weapons','2 hands, 2 bond slots'],thrown:['Thrown weapons',''],melee:['One-handed melee','1 hand'],twohanded:['Two-handed melee','2 hands, 2 bond slots'],exotic:['Exotic weapons','']};
+ const SG={body:['Body armour','Chest slot'],shield:['Shields','Off-hand, 1 weapon slot'],helm:['Helms','Helm slot'],pauldrons:['Pauldrons','Pauldron slot'],bracers:['Bracers','Bracer slot'],gloves:['Gloves','Glove slot'],belt:['Belts','Belt slot'],pants:['Greaves','Greave slot'],boots:['Boots','Boot slot'],ring:['Rings','Ring slots (3)']};
+ const CG=['grenade','ammo','attachment','consumable','gear','relic','curio','armour','money','service'];
+ function gkey(it){if(it.grp)return it.grp;if(it.cat==='service')return 'c:service';if(it.cat==='weapon')return 'w:'+(it.cls||'melee');if(it.cat==='armour'){if(Array.isArray(it.armour))return 's:body';if(it.slot)return 's:'+it.slot;}return 'c:'+(it.cat||'gear');}
+ function groups(L){const by={};L.forEach(x=>{const k=gkey(x);(by[k]=by[k]||[]).push(x);});
+  const order=[...Object.keys(WG).map(k=>'w:'+k),...Object.keys(SG).map(k=>'s:'+k),...CG.map(k=>'c:'+k)];Object.keys(by).forEach(k=>{if(!order.includes(k))order.push(k);});
+  return order.filter(k=>by[k]).map(k=>{const [t,id]=k.split(':');const g=t==='w'?WG[id]:t==='s'?SG[id]:[id==='service'?'Services':id==='armour'?'Other armour':(CATS[id]||CAT[id]||id),''];return {lab:(g||[id])[0],hint:(g||[])[1]||'',L:by[k]};});}
  function paint(){ensureDom();let fab=document.getElementById('rtm-shopfab'),ov=document.getElementById('rtm-shop');
   if(!front){fab&&fab.remove();ov&&ov.remove();return;}
   if(!fab){fab=document.createElement('button');fab.id='rtm-shopfab';fab.type='button';fab.onclick=()=>{open=true;paint();};document.body.appendChild(fab);}
@@ -84,12 +95,12 @@
   if(!open){ov&&ov.remove();return;}
   if(!ov){ov=document.createElement('div');ov.id='rtm-shop';document.body.appendChild(ov);ov.addEventListener('click',e=>{if(e.target.closest('[data-x]')||e.target===ov){open=false;paint();}});}
   const pt=front.propText||{};const I=front.items||[];
-  const W=I.filter(x=>!x.back&&x.cat==='weapon'),G=I.filter(x=>!x.back&&x.cat!=='weapon'&&x.cat!=='service'),Sv=I.filter(x=>!x.back&&x.cat==='service'),B=I.filter(x=>x.back);
-  const sec=(t,L)=>L.length?`<h3>${t}</h3><div class="g">${L.map(x=>card(x,pt)).join('')}</div>`:'';
+  const Sh=I.filter(x=>!x.back),B=I.filter(x=>x.back);
+  const sec=(t,L)=>L.length?`<h3>${t}</h3><div class="gw">${groups(L).map(g=>`<div class="gg" style="--n:${g.L.length}"><h4>${esc(g.lab)}${g.hint?` <small>${esc(g.hint)}</small>`:''}</h4><div class="g">${g.L.map(x=>card(x,pt)).join('')}</div></div>`).join('')}</div>`:'';
   const top=ov.scrollTop;
   ov.innerHTML=`<div class="sw"><div class="hd"><div><b>${esc(front.name)}</b><small>${esc([front.owner,front.place].filter(Boolean).join(' · '))}</small></div><button class="x" data-x="1" type="button">Close</button></div>
    <p class="note">List prices. Tell the shopkeeper what you want to buy; haggling happens at the table.</p>
-   ${sec('Weapons',W)}${sec('Gear',G)}${sec('Services',Sv)}${B.length?sec('From the back room'+(front.trusted?'':' (discretion fee included)'),B):''}</div>`;
+   ${sec('On the shelf',Sh)}${B.length?sec('From the back room'+(front.trusted?'':' (discretion fee included)'),B):''}</div>`;
   ov.scrollTop=top;}
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&open){open=false;paint();}});
  function start(){check();setInterval(()=>{if(!document.hidden)check();},20000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)check();});}

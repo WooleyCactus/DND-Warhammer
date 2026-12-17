@@ -6,7 +6,7 @@
 "name": "Brass Uncle's Arms",
 "owner": "Brass Uncle (Veteran Warrior)",
 "place": "Bazaar of Hulls",
-"note": "Honest prices, no credit. Names every gun. Has seen a real Inquisitor (the forged rosette fails here). Back room: bribe 200+, Intimidate DC 18; advantage on Persuasion for anyone proficient with heavy weapons or tinker's tools.",
+"note": "Honest prices, no credit. Names every gun. Has seen a real Inquisitor (the forged rosette fails here). Back room: bribe 1,000+, Intimidate DC 18; advantage on Persuasion for anyone proficient with heavy weapons or tinker's tools.",
 "shelf": [
 "std:stubpistol",
 "std:pumpshotgun",
@@ -220,7 +220,7 @@
 "name": "The Hacksaw Saint",
 "owner": "Sister Gristle (Gladiator)",
 "place": "the Spine",
-"note": "10% off for a good fight story (Performance DC 12). Has seen a real Inquisitor. Back room: bribe 200+ (a shrine donation), Intimidate DC 18 (becomes a fist-fight); open to anyone with Vell's blessing. Repairs 10% of item price; +1 AC for a day 200.",
+"note": "10% off for a good fight story (Performance DC 12). Has seen a real Inquisitor. Back room: bribe 1,000+ (a shrine donation), Intimidate DC 18 (becomes a fist-fight); open to anyone with Vell's blessing. Repairs 10% of item price; +1 AC for a day 200.",
 "shelf": [
 "std:throwingknife",
 "std:throwingspear",
@@ -419,7 +419,7 @@
 "name": "Saints & Sundries",
 "owner": "Acolyte Bram (Commoner, secretly Choir)",
 "place": "Shrine of the Last Light",
-"note": "Bram hums three notes (Insight DC 14 or Antonio's telepathy). Back room = a crate under the altar: a bribe of any amount works. Anyone who buys from it is offered a hymn charm (Choir recruiting).",
+"note": "Bram hums three notes (Insight DC 14 or Antonio's telepathy). Back room = a crate under the altar: a bribe of 1,000+ works. Anyone who buys from it is offered a hymn charm (Choir recruiting).",
 "shelf": [
 "std:lhostickspack",
 "std:bottleofamasec",
@@ -500,7 +500,7 @@
 "name": "The Junk Tithe",
 "owner": "Granny Ferris (Commoner) + 2 combat servitors",
 "place": "the Claw",
-"note": "Back room: bribe 150+, or bring her something interesting from a wreck (counts as a favour). Intimidate DC 18: the servitors step in. Fits cybernetics for 10% of the part's price plus a long rest.",
+"note": "Back room: bribe 1,000+, or bring her something interesting from a wreck (counts as a favour). Intimidate DC 18: the servitors step in. Fits cybernetics for 10% of the part's price plus a long rest.",
 "shelf": [
 "std:signalflare",
 "std:glowglobe",
@@ -1893,7 +1893,8 @@
 "rules": {
 "weapons": 0,
 "uncommon": 9,
-"back": 0
+"back": 0,
+"per": 9
 },
 "shelf": [
 "std:claritytonicspark",
@@ -2310,6 +2311,47 @@
 ],
 "back": [
 "std:ringoftheburningsaint"
+]
+}
+},
+"7": {
+"clarity": {
+"rules": {
+"per": 9
+}
+}
+},
+"8": {
+"brass": {
+"noteReplace": [
+[
+"bribe 200+",
+"bribe 1,000+"
+]
+]
+},
+"hacksaw": {
+"noteReplace": [
+[
+"bribe 200+",
+"bribe 1,000+"
+]
+]
+},
+"junk": {
+"noteReplace": [
+[
+"bribe 150+",
+"bribe 1,000+"
+]
+]
+},
+"sundries": {
+"noteReplace": [
+[
+"a bribe of any amount works",
+"a bribe of 1,000+ works"
+]
 ]
 }
 }
