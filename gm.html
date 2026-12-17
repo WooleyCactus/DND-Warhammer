@@ -1320,7 +1320,7 @@ const niceKey=k=>k.replace(/(hand|light|heavy|short|long|great|battle|war|quarte
 const RARC={common:'#A0957D',uncommon:'#7FA36A',rare:'#5B8FD0',veryrare:'#8E5BC4',legendary:'#D08A2E'};
 async function loadCatalog(){if(!G.catalog){try{const r=await fetch('catalog.json',{cache:'no-cache'});G.catalog=await r.json();}catch(e){G.catalog={items:[],cats:[],d20:[],d13:[],d100:[]};}}
  try{const c=await rpc('chart_get',{p_party:G.code});G.hb=((c&&c.catalog)||[]).map(x=>Object.assign({},x,{hb:true}));}catch(e){}render();}
-function allItems(){return [...((G.catalog&&G.catalog.items)||[]),...G.hb].filter(x=>x.cat!=='money');}
+function allItems(){return [...((G.catalog&&G.catalog.items)||[]),...G.hb.map(wFill)].filter(x=>x.cat!=='money');}
 function itemById(id){return allItems().find(x=>x.id===id);}
 function itemRow(c,act,extra){return`<div class="pc" style="cursor:default;border-left:3px solid ${RARC[c.rarity]||RARC.common}"><div class="row"><b class="grow">${esc(c.name)}</b><span class="muted">${esc(c.cat||'')}${c.rarity&&c.rarity!=='common'?' · '+esc(c.rarity):''}${c.cost!=null?' · ₮'+Number(c.cost).toLocaleString():''}</span><button class="sm pri" data-act="${act}" data-id="${esc(c.id||'')}">Give</button></div>${c.desc?`<div class="muted" style="font-size:13px">${esc(c.desc)}</div>`:''}${extra||''}</div>`;}
 function itemResults(){const I=G.items;const q=iN(I.q);if(!q&&!I.cat)return'<p class="empty">Search or pick a category.</p>';
@@ -1465,7 +1465,7 @@ const CX_SECTIONS=[['pistol','Pistols',c=>c.cat==='weapon'&&wcls(c)==='pistol'],
  ['armour','Armour & shields',c=>c.cat==='armour'],['grenade','Grenades & explosives',c=>c.cat==='grenade'],['ammo','Ammunition',c=>c.cat==='ammo'],['attachment','Weapon attachments',c=>c.cat==='attachment'],
  ['consumable','Consumables',c=>c.cat==='consumable'],['gear','Equipment',c=>c.cat==='gear'],['relic','Relics',c=>c.cat==='relic'],['curio','Curios (joke loot)',c=>c.cat==='curio'],
  ['other','Other',c=>!['weapon','armour','grenade','ammo','attachment','consumable','gear','relic','curio','money'].includes(c.cat)]];
-function hbWeapon(c){const wb=((G.catalog||{}).items||[]).find(x=>x.cat==='weapon'&&x.base===c.base);return wb?Object.assign({},wb,{id:c.id,name:c.name,rarity:c.rarity,desc:c.desc,hb:true,bonus:c.bonus}):c;}
+function hbWeapon(c){return wFill(Object.assign({},c,{hb:true}));}
 function codexItems(){const C=G.cx;const q=iN(C.q);
  return [...((G.catalog&&G.catalog.items)||[]),...G.hb.map(c=>c.cat==='weapon'&&c.base?hbWeapon(c):c)].filter(c=>c.cat!=='money')
   .filter(c=>(!C.rar||(c.rarity||'common')===C.rar)&&(!C.src||(C.src==='hb'?c.hb:C.src==='std'?!c.hb&&c.cat!=='curio':c.cat==='curio'))&&(!q||iN(c.name).includes(q)||iN(c.desc).includes(q)||iN(c.base5e).includes(q)||iN(c.cls).includes(q)||(c.props||[]).some(p=>iN(p).includes(q))));}
@@ -1612,20 +1612,26 @@ function vTabs(){return [['cc','Command center'],['items','Give items'],['codex'
 function setTab(t){G.tab=t;lsSet('rtm.gm.tab',t==='cc'?null:t);if(G.drawer&&['items','codex'].includes(G.drawer.type))G.drawer=null;if(t!=='cc')loadCatalog();if(t==='shops')ensureShops();window.scrollTo(0,0);render();}
 G.shop={sel:null,buyer:null,back:false,trusted:false,pct:0,cart:[],edit:false,q:'',deliver:'buyer',offers:{},cf:{name:'',cost:'',desc:'',service:false,back:false}};
 let shopsLoading=false;
-async function ensureShops(){if(!G.data||shopsLoading)return;if(Array.isArray(G.data.shops)&&G.data.shopsV>=8)return;shopsLoading=true;
+async function ensureShops(){if(!G.data||shopsLoading)return;if(Array.isArray(G.data.shops)&&G.data.shopsV>=9)return;shopsLoading=true;
  try{const r=await fetch('shops.json',{cache:'no-cache'});const j=await r.json();
   if(!Array.isArray(G.data.shops)){G.data.shops=j.shops||[];}
   else if(!(G.data.shopsV>=2))(j.shops||[]).forEach(d=>{const s=G.data.shops.find(x=>x.id===d.id);if(!s)return;s.rules=s.rules||d.rules;['shelf','back'].forEach(k=>{s[k]=s[k]||[];(d[k]||[]).forEach(id=>{if(!s[k].includes(id))s[k].push(id);});});});
-  else Object.entries(j.added||{}).filter(([v])=>+v>(G.data.shopsV||2)).forEach(([v,add])=>Object.entries(add).forEach(([sid,d])=>{const s=G.data.shops.find(x=>x.id===sid);if(!s)return;['shelf','back'].forEach(k=>{s[k]=s[k]||[];(d[k]||[]).forEach(id=>{if(!s[k].includes(id)){s[k].push(id);if(+v===6&&s.stock&&Array.isArray(s.stock[k])&&!s.stock[k].includes(id))s.stock[k].push(id);}});});if(d.rules)s.rules=Object.assign({},s.rules||{},d.rules);if(d.noteReplace&&s.note)d.noteReplace.forEach(([x,y])=>{s.note=s.note.split(x).join(y);});if(+v>=7)delete s.stock;})); /* v3: gear expansion stock, v4: Charisma weapons, v6: helm/pauldron/glove/belt/greave/boot/ring pieces (also dropped straight into today's stock), v7: per-kind restock rules (Clarity bar shows all 9 tonics), v8: back-room bribes 1,000+ (Kevin 2026-12-17); each merged once */
+  else Object.entries(j.added||{}).filter(([v])=>+v>(G.data.shopsV||2)).forEach(([v,add])=>Object.entries(add).forEach(([sid,d])=>{const s=G.data.shops.find(x=>x.id===sid);if(!s)return;['shelf','back'].forEach(k=>{s[k]=s[k]||[];(d[k]||[]).forEach(id=>{if(!s[k].includes(id)){s[k].push(id);if(+v===6&&s.stock&&Array.isArray(s.stock[k])&&!s.stock[k].includes(id))s.stock[k].push(id);}});});if(d.rules)s.rules=Object.assign({},s.rules||{},d.rules);if(d.noteReplace&&s.note)d.noteReplace.forEach(([x,y])=>{s.note=s.note.split(x).join(y);});if(d.customDesc)(s.custom||[]).forEach(c=>{if(d.customDesc[c.id])c.desc=d.customDesc[c.id];});if(+v===7||+v===8)delete s.stock;})); /* v3: gear expansion stock, v4: Charisma weapons, v6: helm/pauldron/glove/belt/greave/boot/ring pieces (also dropped straight into today's stock), v7: per-kind restock rules (Clarity bar shows all 9 tonics), v8: back-room bribes 1,000+ (Kevin 2026-12-17), v9: rules text for statless custom items (Margery, hymn charm, Oriel jar); each merged once */
   if(!(G.data.shopsV>=5))(j.shops||[]).forEach(d=>{if(d.since&&!G.data.shops.some(x=>x.id===d.id))G.data.shops.push(JSON.parse(JSON.stringify(d)));}); /* v5: new shops (Morris the Magician) added once; deleting one later sticks */
-  G.data.shopsV=8;dirty();}catch(e){if(!Array.isArray(G.data.shops))G.data.shops=[];}
+  G.data.shopsV=9;dirty();}catch(e){if(!Array.isArray(G.data.shops))G.data.shops=[];}
  shopsLoading=false;render();}
 function curShop(){const L=(G.data&&G.data.shops)||[];return L.find(x=>x.id===G.shop.sel)||L[0]||null;}
-function shopItem(s,id){return (s.custom||[]).find(x=>x.id===id)||itemById(id)||G.hb.find(x=>x.id===id)||null;}
+/* custom and homebrew weapons often carry only a base (e.g. "handcrossbow") and a +N bonus: fill dice, damage type, range, clip,
+   traits and class from that base weapon so the card never shows a statless gun ("Margery", 2026-12-16). The +N stays on top. */
+function wFill(it){if(!it||it.cat!=='weapon'||it.dice||!it.base)return it;const L=(G.catalog&&G.catalog.items)||[];
+ const b=L.find(x=>x.cat==='weapon'&&x.base===it.base&&x.dice&&String(x.id).startsWith('std:')&&(x.rarity||'common')==='common')||L.find(x=>x.cat==='weapon'&&x.base===it.base&&x.dice);if(!b)return it;
+ const o=Object.assign({},it);['dice','dtype','range','clip','props','cls','melee','base5e'].forEach(k=>{if(o[k]==null||o[k]==='')o[k]=b[k];});if(!o.flavor)o.flavor=o.desc||b.flavor||'';return o;}
+function custList(s){return (s.custom||[]).map(wFill);}
+function shopItem(s,id){return wFill(custList(s).find(x=>x.id===id)||itemById(id)||G.hb.find(x=>x.id===id))||null;}
 function shopStock(s){const rows=[];
  (s.shelf||[]).forEach(id=>{const it=shopItem(s,id);if(it)rows.push({id,it,back:false,custom:false});});
  (s.back||[]).forEach(id=>{const it=shopItem(s,id);if(it)rows.push({id,it,back:true,custom:false});});
- (s.custom||[]).forEach(it=>rows.push({id:it.id,it,back:!!it.back,custom:true}));return rows;}
+ custList(s).forEach(it=>rows.push({id:it.id,it,back:!!it.back,custom:true}));return rows;}
 function listPrice(it,back){let p=+it.cost||0;if(back&&!G.shop.trusted)p=p*1.25;if(G.shop.pct)p=p*(1+G.shop.pct/100);return Math.max(0,Math.round(p));}
 function lineUnit(l){return l.override!=null&&l.override!==''?Math.max(0,Math.round(+l.override||0)):listPrice(l.it,l.back);}
 function cartTotal(){return G.shop.cart.reduce((a,l)=>a+lineUnit(l)*l.qty,0);}
@@ -1794,7 +1800,7 @@ function itemCard(s,r){const it=r.it;const S=G.shop;const p=listPrice(it,r.back)
   <div class="ic-buy"><span class="pr">${it.cost==null?'—':fmt(p)}${it.cost!=null&&p!==base?`<s>${fmt(base)}</s>`:''}</span>${r.custom?'':`<button class="sm ghost" data-act="shswap" data-id="${esc(r.id)}" title="Swap this for another random item of the same kind">🔄</button>`}<button class="sm pri" data-act="shadd" data-id="${esc(r.id)}" data-b="${r.back?1:0}">+ Cart</button></div></div></article>`;}
 function shopCards(s){const S=G.shop;ensureStock(s);const st=s.stock;
  const shelf=st.shelf.map(id=>({id,it:shopItem(s,id),back:false,custom:false})).filter(r=>r.it);
- const cust=(s.custom||[]).map(it=>({id:it.id,it,back:!!it.back,custom:true}));
+ const cust=custList(s).map(it=>({id:it.id,it,back:!!it.back,custom:true}));
  const back=st.back.map(id=>({id,it:shopItem(s,id),back:true,custom:false})).filter(r=>r.it);
  const C=cust.filter(r=>!r.back),CB=cust.filter(r=>r.back);
  const sec=(t,rs)=>rs.length?`<div class="shsec">${t}<span class="n">${rs.length}</span></div><div class="shgw">${slotGroups(rs).map(g=>`<div class="shg" style="--n:${g.rows.length}"><div class="shgrp">${esc(g.lab)}${g.hint?`<small>${esc(g.hint)}</small>`:''}</div><div class="icg">${g.rows.map(r=>itemCard(s,r)).join('')}</div></div>`).join('')}</div>`:'';
@@ -1808,8 +1814,8 @@ function frontSnap(){const id=G.data&&G.data.shopShow;const s=id&&(G.data.shops|
   if(isWpn(it))Object.assign(o,{cls:it.cls,dice:it.dice,bonus:+it.bonus||0,dtype:it.dtype,range:it.range,clip:it.clip,props:it.props||[],desc:it.flavor||''});else o.desc=String(it.desc||'');
   if(Array.isArray(it.armour))o.armour=it.armour;if(it.use)o.use=it.use;if(it.props&&!o.props)o.props=it.props;return o;};
  const items=[];s.stock.shelf.forEach(i=>{const it=shopItem(s,i);if(it)items.push(card(it,false));});
- (s.custom||[]).filter(it=>!it.back).forEach(it=>items.push(card(it,false)));
- if(backOpen){s.stock.back.forEach(i=>{const it=shopItem(s,i);if(it)items.push(card(it,true));});(s.custom||[]).filter(it=>it.back).forEach(it=>items.push(card(it,true)));}
+ custList(s).filter(it=>!it.back).forEach(it=>items.push(card(it,false)));
+ if(backOpen){s.stock.back.forEach(i=>{const it=shopItem(s,i);if(it)items.push(card(it,true));});custList(s).filter(it=>it.back).forEach(it=>items.push(card(it,true)));}
  const P={};props.forEach(x=>{if(pt[x])P[x]=pt[x];});
  return {id:s.id,name:s.name,owner:s.owner||'',place:s.place||'',day:G.data.shopDay||1,back:backOpen,trusted:!!S.trusted,items,propText:P};}
 function schedFront(force){clearTimeout(frontT);frontT=setTimeout(async()=>{const snap=frontSnap();const key=JSON.stringify(snap);if(!force&&key===frontLast)return;

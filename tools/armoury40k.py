@@ -228,7 +228,7 @@ ITEMS = [
  ('Melta canister','ammo','rare',1000,'Pressurised fuel for melta weapons and inferno pistols. One reload.',{}),
  ('Web canister','ammo','uncommon',200,'Refill for web pistols and webbers. One reload.',{}),
  # consumables
- ('Lho-sticks (pack)','consumable','common',5,'Ten mildly narcotic smokes. The universal currency of the Imperial Guard.',{}),
+ ('Lho-sticks (pack)','consumable','common',5,'Ten mildly narcotic smokes. The universal currency of the Imperial Guard: offer one (bonus action) and you have advantage on your next Charisma check with a soldier, ganger or deckhand.',{}),
  ('Bottle of amasec','consumable','common',20,'Imperial brandy, quality varying from "fine" to "engine cleaner". Advantage on Persuasion when you share it with the right person.',{}),
  ('Synth-skin patch','consumable','uncommon',300,'Spray-on artificial skin. Action: gain 2d6 + 2 temporary HP for 1 hour.',{}),
  ('Anti-plague serum','consumable','uncommon',400,'Cures one disease, or gives advantage on saves against disease for 24 hours.',{}),
@@ -239,7 +239,7 @@ ITEMS = [
  ('Spook','consumable','veryrare',3000,'A forbidden psychoactive drug from the Koronus Expanse. For 10 minutes you can use one random psychic cantrip (GM\'s pick) even if you are not a psyker. Gain 1d4 Corruption.',{}),
  ('Holy water (blessed vial)','consumable','uncommon',250,'Thrown 20 ft (ranged attack): 2d6 radiant against daemons and the undead. Ordinary water to everyone else.',{}),
  # gear
- ('Chrono','gear','common',20,'A wrist timepiece. Never late again (in theory).',{}),
+ ('Chrono','gear','common',20,'A wrist timepiece: you always know the exact time, and it can wake you at a set hour. Never late again (in theory).',{}),
  ('Survival kit','gear','common',50,'Fire-starter, water purifier, signal mirror, snare wire. Advantage on Survival checks to forage or find shelter.',{}),
  ('Signal flare','gear','common',10,'Lights up a 60-ft radius in bright light for 1 minute, or signals a ship in orbit.',{}),
  ('Lascutter','gear','uncommon',500,'A handheld cutting laser for doors and wreckage. Cuts through a bulkhead in 1 minute. Improvised melee weapon: 2d6 fire, disadvantage to hit.',{}),
@@ -263,7 +263,7 @@ ITEMS = [
  ('Psychic hood','gear','veryrare',20000,'A crystalline cowl that shields a psyker\'s mind (requires attunement by a psyker). Advantage on saves against Perils of the Warp and to keep concentration.',{}),
  ('Null rod','gear','rare',8000,'A staff of blank-null materials. Psychic powers targeting you or cast within 10 ft have disadvantage to hit (or advantage on the save against them).',{}),
  # relics / archeotech
- ('Egarian geode','relic','rare',None,'A fist-sized crystal from a xenos maze-city. It is always warm, and it hums when it is near Egarian stone. Collectors pay very well.',{}),
+ ('Egarian geode','relic','rare',None,'A fist-sized crystal from a xenos maze-city. It is always warm, and it hums when it is near Egarian stone. Within 60 ft of Egarian stone it hums: advantage on checks to find hidden doors and the way through Egarian ruins. Collectors pay very well (about 2,000 Thrones).',{}),
  ('Archeotech auspex','relic','veryrare',None,'A dark-age scanner. It detects life, energy and hidden doors within 120 ft through anything but lead, and shows a map of the area.',{}),
  ('Halo device','relic','legendary',None,'A xenos artefact that grants unnatural life. Attune: +1 to Con and you age no further. Each month, DC 15 Wis save or gain 1d4 Corruption. Many have killed for one.',{}),
  ('Warp-touched compass','relic','veryrare',None,'A compass whose needle points at whatever its holder most wants. It is never wrong. It is often unkind.',{}),
