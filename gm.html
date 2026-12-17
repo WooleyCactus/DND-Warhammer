@@ -52,6 +52,7 @@ h2 .n{font:12px var(--f-mono);color:var(--muted);letter-spacing:0;text-transform
 #encMenu .tm-h{display:flex;align-items:center;gap:8px}#encMenu .tm-h b{font:700 13px var(--f-display);letter-spacing:.1em;text-transform:uppercase;color:var(--gold);flex:1}
 #encMenu .tm-l{font:700 10.5px var(--f-mono);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-top:4px}
 .wv{border:1px solid var(--line);background:var(--sunk);padding:7px 9px;display:flex;flex-direction:column;gap:3px}.wv.done{opacity:.6}
+#encMenu .sc-who{display:flex;flex-wrap:wrap;gap:2px 12px;font-size:13.5px}#encMenu .sc-who .ck{display:flex;gap:5px;align-items:center}#encMenu .sc-notes{margin:0;padding-left:18px;font-size:12.5px;color:var(--muted);line-height:1.35}#encMenu .sc-t{font:700 14px var(--f-display);color:var(--gold-hi)}
 .wv .wv-h{display:flex;align-items:center;gap:8px}.wv .wv-h b{flex:1;font-size:15px}.wv .wv-w{font-size:12.5px;color:var(--gold-hi)}.wv .wv-g{font-size:12.5px;color:var(--muted);line-height:1.35}.wv .wv-f{font-size:12.5px}
 .wv button.go{font:700 13px var(--f-display);letter-spacing:.06em;background:#5E0F12;border-color:var(--blood);color:#fff;padding:5px 12px}
 .qa-res{display:flex;flex-wrap:wrap;gap:4px;max-height:120px;overflow:auto}.qa-res button{font-size:12.5px;padding:2px 7px}.qa-res button.on{border-color:var(--gold);color:var(--gold-hi)}
@@ -645,7 +646,8 @@ const legIdx=sh=>sh?sh.abilities.findIndex(a=>a.n==='Legendary actions'):-1;
 const legCost=a=>{const m=String(a.n).match(/\(Costs (\d+)/);return m?+m[1]:1;};
 function sheetPut(t,fn){const sh=JSON.parse(JSON.stringify(tokSheet(t)));fn(sh.abilities,sh);tokPut(Object.assign({},t,{sheet:sh}));}
 // One stat-card row with the Bestiary's current rules (links, DCs, multiattack) and this token's own counters.
-const tokRow=(t,a)=>{const b=t&&RTM_BESTIARY.byId[t.typeId];const s=b&&b.sheet.abilities.find(x=>x.n===a.n);return s?Object.assign({},s,{used:a.used}):a;};
+const tokRow=(t,a)=>{const b=t&&RTM_BESTIARY.byId[t.typeId];const s=b&&b.sheet.abilities.find(x=>x.n===a.n);if(!s)return a;const o=Object.assign({},s,{used:a.used});(a.sc||[]).forEach(k=>{if(a[k]!==undefined)o[k]=a[k];});return o;};
+// a.sc = the fields this token's copy changed when the fight was scaled to the party (⚔ Encounter → Who's here)
 const rowKind=a=>/^Legendary: /.test(a.n)?'leg':/^Lair \(init 20\): /.test(a.n)?'lair':a.n==='Legendary actions'?'pool':a.n==='Legendary Resistance'?'lres':'';
 const bare=n=>String(n).replace(/^(Bonus|Reaction|Legendary|Lair \(init 20\)): /,'').replace(/\s*\(.*\)$/,'');
 function atkTxt(a){const R=RTM_BESTIARY;const d=1+Math.floor(Math.random()*20),tot=d+(+a.hit||0),c=d===20;let out=`to hit ${tot} (d20 ${d}${a.hit>=0?'+':''}${a.hit})${c?' CRIT!':d===1?' natural 1':''}`;
@@ -1828,6 +1830,7 @@ root.addEventListener('click',async e=>{
   case'encclose':G.encMenu=false;render();break;
   case'wave':await launchWave(b.dataset.id);break;
   case'encplan':await placePlanned();break;
+  case'scnudge':{const d=+b.dataset.d;await setScale(S=>({who:S.who,nudge:S.nudge+d}));break;}
   case'qapick':G.qa.id=b.dataset.id;render();break;
   case'qaadd':await quickAdd();break;
   case'tmpick':G.selTok=b.dataset.id;mapSel(b.dataset.id,true);render();break;
@@ -1987,15 +1990,41 @@ root.addEventListener('click',async e=>{
    quick add from the Bestiary that names every enemy (encounters.js), so the GM never has to dig in the map's small GM tab. */
 G.qa={q:'',id:'',n:1,at:'@foe',hide:false};
 const lairWave=n=>{const W=RTM_ENC.waves(G.map&&G.map.meta);return W.find(w=>w.lair&&w.lair===String(n).replace(/^Lair \(init 20\): /,''))||null;};
+/* Who's here: the GM ticks who is actually in this fight; encounters.js turns their levels into a scaling step for this map
+   (bosses' HP, legendary actions, DCs; group sizes; how often waves come). Saved on the map (meta.scale) so map.html uses it too. */
+const lvlOf=r=>{const s=(r&&r.data&&r.data.src)||{};return(s.classes||[]).reduce((a,x)=>a+(+x.level||0),0)||+s.level||1;};
+const scRoster=()=>G.chars.filter(r=>!(r.data&&r.data.gmTest));
+const scName=r=>String(((r.data||{}).src||{}).name||'?').replace(/^(Captain|Lord|Lady|Sergeant)\s+/,'').split(/[\s,]+/)[0];
+function scaleFor(m,who,nudge){const lv=scRoster().filter(r=>who.includes(r.id)).map(lvlOf);const a=RTM_ENC.autoTier(m,lv);nudge=+nudge||0;
+ return{who:who.slice(),nudge,auto:a.tier,r:Math.round(a.r*100)/100,tier:Math.max(-1,Math.min(3,a.tier+nudge))};}
+function curScale(m){const s=m&&m.scale;if(s&&Array.isArray(s.who))return scaleFor(m,s.who,s.nudge);return scaleFor(m,scRoster().filter(r=>!isAway(r)).map(r=>r.id),0);}
+function vScale(m){const S=curScale(m);const T=RTM_ENC.TIERS;const notes=RTM_ENC.scaleNotes(m,S.tier);const saved=m.scale&&m.scale.tier===S.tier;
+ return`<div class="tm-l">Who's here · the fight scales to them</div>
+ <div class="sc-who">${scRoster().map(r=>`<label class="ck" title="Level ${lvlOf(r)}"><input type="checkbox" class="scwho" data-id="${esc(r.id)}" ${S.who.includes(r.id)?'checked':''}> ${esc(scName(r))} <span class="muted">${lvlOf(r)}</span></label>`).join('')}</div>
+ <div class="row" style="gap:6px;align-items:center;flex-wrap:nowrap"><span class="sc-t">${esc(T[S.tier])}</span><span class="muted" style="font-size:12px;flex:1">${Math.round(S.r*100)}% of the party this map was built for${S.nudge?` · nudged ${S.nudge>0?'easier':'harder'}`:''}</span>
+  <button class="sm ghost" data-act="scnudge" data-d="-1" ${S.tier<=-1?'disabled':''} title="One step harder">− Harder</button><button class="sm ghost" data-act="scnudge" data-d="1" ${S.tier>=3?'disabled':''} title="One step easier">Easier +</button></div>
+ ${notes.length?`<ul class="sc-notes">${notes.map(n=>`<li>${esc(n)}</li>`).join('')}</ul>`:`<p class="muted" style="margin:0;font-size:12.5px">${S.tier?`Groups of 2 or more are ${S.tier<0?'bigger':'smaller'}; anything with legendary actions gets ${S.tier<0?'more':'less'} HP.`:'Everything as written.'}</p>`}
+ ${saved?'':`<p class="muted" style="margin:0;font-size:12px">Not applied yet: it's applied when you place or launch enemies, or tick a box.</p>`}`;}
+// Save who's here on the map and re-fit the enemies already placed (bosses' numbers; hidden planned enemies added or removed).
+async function setScale(fn){try{const r=await rpc('map_get',{p_party:G.code,p_pin:G.pin});G.map=r;const m=r.meta;if(!m||!m.cells)return;
+  const cur=curScale(m);const nx=fn(cur);m.scale=scaleFor(m,nx.who,nx.nudge);
+  const res=RTM_ENC.rescale(m,r.tokens,m.scale.tier);
+  await rpc('map_save_meta',{p_party:G.code,p_pin:G.pin,p_meta:m});
+  for(const id of res.del)await rpc('map_token_del',{p_party:G.code,p_pin:G.pin,p_id:id});
+  await putMany(res.put.concat(res.add));
+  const ch=[res.put.length?`${res.put.length} rescaled`:'',res.del.length?`${res.del.length} hidden removed`:'',res.add.length?`${res.add.length} hidden added`:''].filter(Boolean).join(', ');
+  await afterMapEdit(`Fight set to ${RTM_ENC.TIERS[m.scale.tier]}${ch?' ('+ch+')':''}.`);}catch(err){toast(err.message||'Couldn’t rescale the fight.');}}
+// The map's saved step, made current before anything is placed or launched.
+function ensureScale(m){const S=curScale(m);if(!m.scale||m.scale.tier!==S.tier||String(m.scale.who)!==String(S.who)){m.scale=S;return true;}return false;}
 function vEncMenu(){const m=G.map&&G.map.meta;const T=mapToks();const head=`<div class="tm-h"><b>⚔ Encounter</b><span class="muted" style="flex:none;max-width:230px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(m&&m.title||'')}</span><button class="sm ghost" data-act="encclose" aria-label="Close">✕</button></div>`;
  if(!m||!m.cells)return head+'<p class="muted" style="margin:0">No battle map yet. Load one from the 🗺 map button first.</p>';
  const key=RTM_ENC.keyOf(m);const plan=key&&window.FF_FOES&&FF_FOES[key];const W=RTM_ENC.waves(m);const done=m.waves||{};
  const foes=Object.values(T).filter(t=>t.kind!=='pc');
- let h=head;
+ let h=head+vScale(m);
  if(plan){const placed=foes.some(t=>t.wave||plan.some(g=>g.id===t.typeId));h+=`<div class="row" style="gap:6px"><button class="sm ${placed?'ghost':''}" data-act="encplan" title="Put every planned enemy for this map where it belongs (ambushers start hidden)">${placed?'⚔ Place the planned enemies again':'⚔ Place this map’s planned enemies'}</button><span class="muted" style="font-size:12.5px">${esc(RTM_ENC.summary(plan))}</span></div>`;}
- if(W.length){h+=`<div class="tm-l">Scripted waves · one click each</div>`+W.map(w=>{const n=+done[w.id]||0,max=w.max||1,out=n>=max;
+ if(W.length){const tier=curScale(m).tier;h+=`<div class="tm-l">Scripted waves · one click each</div>`+W.map(w=>{const n=+done[w.id]||0,max=RTM_ENC.waveMax(w,tier),out=n>=max;
    const pre=foes.filter(t=>t.wave===w.id);const preTxt=pre.length?pre.length+' placed on the map'+(pre.some(t=>t.hidden)?' (hidden)':''):'';const sp=w.spawn?RTM_ENC.summary(w.spawn)+' arrive':'';
-   return`<div class="wv ${out?'done':''}"><div class="wv-h"><b>${esc(w.name)}</b>${out?`<span class="tag">✓ Launched${max>1?` ${n}/${max}`:''}</span>`:`<button class="go" data-act="wave" data-id="${esc(w.id)}">▶ ${n?'Again':'Launch'}${max>1?` ${n+1}/${max}`:''}</button>`}</div>
+   return`<div class="wv ${out?'done':''}"><div class="wv-h"><b>${esc(w.name)}</b>${!max?`<span class="tag" title="Who's here makes this wave too much for them">Skipped at this size</span>`:out?`<span class="tag">✓ Launched${max>1?` ${n}/${max}`:''}</span>`:`<button class="go" data-act="wave" data-id="${esc(w.id)}">▶ ${n?'Again':'Launch'}${max>1?` ${n+1}/${max}`:''}</button>`}</div>
     ${w.when?`<div class="wv-w">When: ${esc(w.when)}</div>`:''}${[preTxt,sp,w.heal?'heals '+w.heal.dice:''].filter(Boolean).length?`<div class="wv-f">${esc([preTxt,sp,w.heal?'heals '+w.heal.dice:''].filter(Boolean).join(' · '))}</div>`:''}${w.gm?`<div class="wv-g">${esc(w.gm)}</div>`:''}</div>`;}).join('')
    +`<p class="muted" style="margin:0;font-size:12px">Launching reveals the wave's enemies (and their room), rolls their initiative and slots them into the turn order if combat is on.</p>`;}
  else if(!plan)h+=`<p class="muted" style="margin:0;font-size:13px">This map has no scripted waves. Add enemies below.</p>`;
@@ -2011,22 +2040,22 @@ function vEncMenu(){const m=G.map&&G.map.meta;const T=mapToks();const head=`<div
    <button class="sm" data-act="qaadd" style="flex:1 1 100%">＋ Add ${esc(q.n)} with their own names</button></div>`:''}`;
  return h;}
 document.addEventListener('input',e=>{if(e.target.id==='qaQ'){G.qa.q=e.target.value;const p=e.target.selectionStart;render();requestAnimationFrame(()=>{const i=$('#qaQ');if(i){i.focus();try{i.setSelectionRange(p,p);}catch(err){}}});}});
-document.addEventListener('change',e=>{if(e.target.id==='qaN'){G.qa.n=Math.max(1,Math.min(12,+e.target.value||1));render();}if(e.target.id==='qaAt')G.qa.at=e.target.value;if(e.target.id==='qaHide')G.qa.hide=e.target.checked;});
+document.addEventListener('change',e=>{if(e.target.classList&&e.target.classList.contains('scwho')){const id=e.target.dataset.id,on=e.target.checked;setScale(S=>({who:on?S.who.concat(S.who.includes(id)?[]:[id]):S.who.filter(x=>x!==id),nudge:S.nudge}));return;}if(e.target.id==='qaN'){G.qa.n=Math.max(1,Math.min(12,+e.target.value||1));render();}if(e.target.id==='qaAt')G.qa.at=e.target.value;if(e.target.id==='qaHide')G.qa.hide=e.target.checked;});
 async function putMany(toks){for(const t of toks)await rpc('map_token_put',{p_party:G.code,p_pin:G.pin,p_token:t});
  try{G.mchan.send({type:'broadcast',event:'reload',payload:{}});}catch(err){}}
 // The map iframe reloads its tokens on the 'reload' broadcast; refresh ours too.
 async function afterMapEdit(msg){await loadMap();reloadMapFrame();if(msg)toast(msg,true);}
 async function placePlanned(){try{const r=await rpc('map_get',{p_party:G.code,p_pin:G.pin});G.map=r;const m=r.meta;const key=RTM_ENC.keyOf(m);const plan=key&&FF_FOES[key];if(!plan)return;
-  const toks=RTM_ENC.build(m,r.tokens,plan);await putMany(toks);
-  if(m.waves){delete m.waves;await rpc('map_save_meta',{p_party:G.code,p_pin:G.pin,p_meta:m});}
+  const chg=ensureScale(m);const toks=RTM_ENC.build(m,r.tokens,plan);await putMany(toks);
+  if(m.waves||chg){delete m.waves;await rpc('map_save_meta',{p_party:G.code,p_pin:G.pin,p_meta:m});}
   await afterMapEdit(`Placed ${toks.length} planned enem${toks.length===1?'y':'ies'}${toks.some(t=>t.hidden)?' (ambushers hidden until their wave)':''}.`);}catch(err){toast(err.message||'Couldn’t place them.');}}
 async function launchWave(id){try{const r=await rpc('map_get',{p_party:G.code,p_pin:G.pin});G.map=r;const m=r.meta;const w=RTM_ENC.waves(m).find(x=>x.id===id);if(!w)return;
-  m.init=m.init||{on:false,order:[],turn:0,round:1};const res=RTM_ENC.launch(m,r.tokens,w);if(!res.meta){toast(res.msg);return;}
+  m.init=m.init||{on:false,order:[],turn:0,round:1};ensureScale(m);const res=RTM_ENC.launch(m,r.tokens,w);if(!res.meta){toast(res.msg);return;}
   await putMany(res.toks);await rpc('map_save_meta',{p_party:G.code,p_pin:G.pin,p_meta:m});await afterMapEdit(res.msg);}catch(err){toast(err.message||'Couldn’t launch that wave.');}}
 // A lair action that matches a wave (The Gala Goes On) launches it.
 function mapWave(id){launchWave(id);}
 async function quickAdd(){const q=G.qa;if(!RTM_BESTIARY.byId[q.id])return;try{const r=await rpc('map_get',{p_party:G.code,p_pin:G.pin});G.map=r;const m=r.meta;if(!m||!m.cells){toast('Make a battle map first.');return;}
-  const toks=RTM_ENC.build(m,r.tokens,[{id:q.id,n:q.n,at:q.at,hide:q.hide}]);if(!toks.length){toast('No room left on the map.');return;}
+  const toks=RTM_ENC.build(m,r.tokens,[{id:q.id,n:q.n,at:q.at,hide:q.hide,exact:true}]);if(!toks.length){toast('No room left on the map.');return;}
   await putMany(toks);await afterMapEdit(`Added ${toks.map(t=>t.name).join(', ')}${q.hide?' (hidden)':''}.`);}catch(err){toast(err.message||'Couldn’t add them.');}}
 // Write one token as GM, tell the map (and players, unless it's secret), and keep a linked NPC record's HP in step.
 async function tokPut(t){
@@ -2079,7 +2108,7 @@ async function genMap(ff){
  try{const r=await rpc('map_get',{p_party:G.code,p_pin:G.pin});const old=r.meta||{};
   if(old.cells&&!confirm('Replace the current map for everyone?'+(clear?' Enemies from the last fight are removed.':'')))return;
   if(clear){await clearFoes();for(const k of Object.keys(r.tokens||{}))if(r.tokens[k].kind!=='pc')delete r.tokens[k];}
-  let m;if(ff)m=ffMeta(ff,old);else{const[w,h]=SIZES[g.size];m=generate(g.theme,w,h,g.seed);m.init=old.init||{on:false,order:[],turn:0,round:1};m.live=false;}
+  let m;if(ff){m=ffMeta(ff,old);m.scale=old.scale&&Array.isArray(old.scale.who)?scaleFor(m,old.scale.who,0):curScale(m);}else{const[w,h]=SIZES[g.size];m=generate(g.theme,w,h,g.seed);m.init=old.init||{on:false,order:[],turn:0,round:1};m.live=false;}
   await rpc('map_save_meta',{p_party:G.code,p_pin:G.pin,p_meta:m});
   const placed=[];for(const t of Object.values(r.tokens||{})){const s=t.size||1;const anchor=t.kind==='pc'?m.start:m.foe;
    const p=nearestWalk(m,anchor.x,anchor.y,s,(x,y,ss)=>placed.some(o=>x<o.x+o.s&&x+ss>o.x&&y<o.y+o.s&&y+ss>o.y));

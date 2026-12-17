@@ -6,6 +6,12 @@
  *   RTM_ENC.keyOf(meta)               the Footfall map key of the loaded map ('lpromenade'...), or null
  *   RTM_ENC.waves(meta)               that map's scripted waves (FF_WAVES[key]) or []
  *   RTM_ENC.summary(groups)           "4 Gilded Revellers, 1 Third-Eye Prodigy"
+ *   RTM_ENC.autoTier(meta, levels)    {r, tier}: how strong the party present is vs the party the map was built for (FF_SCALE)
+ *   RTM_ENC.tierOf(meta)              the scaling step saved on the map (meta.scale.tier): -1 Tougher, 0 As written, 1 Reduced,
+ *                                     2 Light, 3 Minimal. build() and launch() use it when no tier is passed, so map.html scales too.
+ *   RTM_ENC.rescale(meta, tokens, tier)  {put, del, add}: re-fit what is already on the map to a new step (bosses' HP, legendary
+ *                                     actions, DCs; hidden, not-yet-launched planned enemies added or removed)
+ *   RTM_ENC.scaleNotes(meta, tier)    short lines for the GM: "Patriarch Castor Vey: 115 HP, 2 legendary actions"
  *   RTM_ENC.slim(sheet)               a token's copy of the stat card without the long rules text (tokens are capped at 4 KB in
  *                                     the database; the text is read back from the Bestiary by name)
  * Names are made here, instantly, with no network call. The optional "Claude names them" step can still replace them later.
@@ -72,14 +78,47 @@
  function anchor(meta,g,i){if(g.xy&&g.xy.length){const p=g.xy[Math.min(i,g.xy.length-1)];return{x:p[0],y:p[1]};}
   if(g.at&&g.at!=='@foe'&&g.at!=='@start'){const r=(meta.rooms||[]).find(r=>r.name===g.at);if(r)return{x:Math.floor((r.x0+r.x1)/2),y:Math.floor((r.y0+r.y1)/2)};}
   return g.at==='@start'?meta.start:meta.foe;}
- // New tokens for groups (does not save them). tokens = what's on the map now (object or array).
- function build(meta,tokens,groups,extra){const T=Object.values(tokens||{}).slice();const out=[];
-  (groups||[]).forEach(g=>{const b=RTM_BESTIARY.byId[g.id];if(!b)return;const s=b.size||1;
-   const nm=names(b,g.n||1,T.map(t=>t.name));const col=NPC_COL[hashStr(b.name)%NPC_COL.length];
-   for(let i=0;i<(g.n||1);i++){const a=anchor(meta,g,i);const p=nearestWalk(meta,a.x,a.y,s,(x,y,ss)=>occ(T,x,y,ss));if(!p)break;
-    const tk={id:'n-'+Math.random().toString(36).slice(2,9),kind:'npc',name:nm[i],label:label(nm[i]),color:col,x:p.x,y:p.y,size:s,hp:b.hp,maxHp:b.hp,ac:b.ac,speed:b.speed,
+ /* Scaling to whoever is actually there. The party's strength is the 2024 DMG "High" XP budget summed over the characters
+    present; the map's design party is FF_SCALE.design[key] (or .default). The ratio picks a step; the GM can nudge it.
+    Per-group counts: g.sc = [tougher, as written, reduced, light, minimal]; otherwise groups of 2+ scale by GEN.n.
+    Bosses: FF_SCALE.foes[id] = 5 steps of {hp, leg, lres, abil:{name start:{dc, dmg, drop}}}; other legendary foes scale HP by GEN.hp.
+    Waves: w.maxSc = 5 steps of how many times it can launch (0 = skipped at that step). */
+ const XPH=[0,100,200,400,500,1100,1400,1700,2100,2600,3100,4100,4700,5400,6200,7800,9800,11700,14200,17200,22000];
+ const budget=lv=>(lv||[]).reduce((a,l)=>a+(XPH[Math.max(1,Math.min(20,Math.round(+l)||1))]||0),0);
+ const TIERS={'-1':'Tougher','0':'As written','1':'Reduced','2':'Light','3':'Minimal'};
+ const GEN={n:[1.25,1,.75,.55,.4],hp:[1.15,1,.85,.7,.52]};
+ const step=(a,tier)=>a[Math.max(0,Math.min(a.length-1,(tier|0)+1))];
+ const clampT=t=>Math.max(-1,Math.min(3,Math.round(+t)||0));
+ function designOf(meta){const k=keyOf(meta);const d=(window.FF_SCALE&&FF_SCALE.design)||{};return(k&&d[k])||d.default||[6,6];}
+ function autoTier(meta,levels){const r=budget(levels)/Math.max(1,budget(designOf(meta)));return{r,tier:r>=1.4?-1:r>=.85?0:r>=.65?1:r>=.45?2:3};}
+ function tierOf(meta){const s=meta&&meta.scale;return s&&s.tier!=null?clampT(s.tier):0;}
+ function countFor(g,tier){const n=g.n||1;if(g.exact)return n;if(g.sc)return step(g.sc,tier);if(n<2||!tier)return n;return Math.max(1,Math.round(n*step(GEN.n,tier)));}
+ function foeRule(b,tier){const F=window.FF_SCALE&&FF_SCALE.foes&&FF_SCALE.foes[b.id];if(F)return step(F,tier)||null;
+  if(b.legendary&&tier)return{hpMul:step(GEN.hp,tier)};return null;}
+ const bareN=n=>String(n).replace(/^(Bonus|Reaction|Legendary|Lair \(init 20\)): /,'');
+ const abRule=(r,n)=>{if(!r||!r.abil)return null;const k=Object.keys(r.abil).find(k=>bareN(n).startsWith(k));return k?r.abil[k]:null;};
+ const avgOf=d=>{let t=0;String(d).replace(/(\d*)d(\d+)/g,(m,n,s)=>{t+=(+(n||1))*((+s)+1)/2;return'';});const k=String(d).match(/[+-]\s*\d+(?!\s*d)/g);(k||[]).forEach(x=>t+=+x.replace(/\s/g,''));return Math.floor(t);};
+ // HP and stat card for Bestiary entry b at step tier (a fresh copy; counters start unused).
+ function scaled(b,tier){const r=foeRule(b,tier);let mx=b.hp;if(r){if(r.hp)mx=r.hp;else if(r.hpMul)mx=Math.max(1,Math.round(b.hp*r.hpMul));}
+  let sheet=b.sheet?slim(b.sheet):null;
+  if(r&&sheet&&(r.leg!=null||r.lres!=null||r.abil)){sheet.abilities=sheet.abilities.filter(a=>{const x=abRule(r,a.n);return!(x&&x.drop);}).map(a=>{const keys=[];
+    if(a.n==='Legendary actions'&&r.leg!=null){a.uses=r.leg;keys.push('uses');}
+    if(a.n==='Legendary Resistance'&&r.lres!=null){a.uses=r.lres;keys.push('uses');}
+    const x=abRule(r,a.n);if(x){const full=b.sheet.abilities.find(z=>z.n===a.n)||{};let tx=full.text||'';
+     if(x.dc!=null){a.dc=x.dc;keys.push('dc');tx=tx.replace(/DC \d+/,'DC '+x.dc);}
+     if(x.dmg){a.dmg=x.dmg;keys.push('dmg');tx=tx.replace(/\d+ \(\d*d\d+(?:\s*[+-]\s*\d+)?\)/,`${avgOf(x.dmg)} (${x.dmg})`);}
+     if(tx){a.text=tx;keys.push('text');}}
+    if(keys.length)a.sc=keys;return a;});}
+  return{maxHp:mx,sheet,rule:r};}
+ // New tokens for groups (does not save them). tokens = what's on the map now (object or array). tier: scaling step
+ // (defaults to the map's saved one); a group with exact:true keeps its count (the GM typed it).
+ function build(meta,tokens,groups,extra,tier){const T=Object.values(tokens||{}).slice();const out=[];if(tier==null)tier=tierOf(meta);
+  (groups||[]).forEach(g=>{const b=RTM_BESTIARY.byId[g.id];if(!b)return;const s=b.size||1;const n=countFor(g,tier);if(n<1)return;
+   const nm=names(b,n,T.map(t=>t.name));const col=NPC_COL[hashStr(b.name)%NPC_COL.length];const sc=scaled(b,tier);
+   for(let i=0;i<n;i++){const a=anchor(meta,g,i);const p=nearestWalk(meta,a.x,a.y,s,(x,y,ss)=>occ(T,x,y,ss));if(!p)break;
+    const tk={id:'n-'+Math.random().toString(36).slice(2,9),kind:'npc',name:nm[i],label:label(nm[i]),color:col,x:p.x,y:p.y,size:s,hp:sc.maxHp,maxHp:sc.maxHp,ac:b.ac,speed:b.speed,
      hidden:!!g.hide,cond:[],type:b.name,typeId:b.id};
-    if(b.sheet)tk.sheet=slim(b.sheet);if(g.wave)tk.wave=g.wave;if(g.fly)tk.fly=g.fly;if(extra)Object.assign(tk,extra);
+    if(sc.sheet)tk.sheet=JSON.parse(JSON.stringify(sc.sheet));if(sc.rule)tk.sc=tier;if(g.wave)tk.wave=g.wave;if(g.fly)tk.fly=g.fly;if(extra)Object.assign(tk,extra);
     T.push(tk);out.push(tk);}});
   return out;}
  function keyOf(meta){const t=meta&&meta.title;if(!t||typeof FOOTFALL_MAPS==='undefined')return null;const f=FOOTFALL_MAPS.find(x=>x.name===t);return f?f.key:null;}
@@ -89,12 +128,13 @@
  /* Launch scripted wave w on the map: reveals the hidden tokens tagged w.id, builds w.spawn, reveals w.reveal rooms, rolls
     initiative for everything it brought in and slots it into the turn order when combat is running. Mutates meta (rooms,
     meta.waves counter, init order); returns {toks: tokens to save, meta: true when meta changed, msg}. */
- function launch(meta,tokens,w){const T=Object.values(tokens||{});const toks=[];
-  meta.waves=meta.waves||{};const done=+meta.waves[w.id]||0,max=w.max||1;
+ function launch(meta,tokens,w,tier){const T=Object.values(tokens||{});const toks=[];if(tier==null)tier=tierOf(meta);
+  meta.waves=meta.waves||{};const done=+meta.waves[w.id]||0,max=waveMax(w,tier);
+  if(!max)return{toks,msg:`${w.name} is skipped at this party size (${TIERS[tier]}).`};
   if(done>=max)return{toks,msg:`${w.name} has already been used${max>1?` ${max} times`:''}.`};
   const roll=t=>{const b=RTM_BESTIARY.byId[t.typeId];const m=b?+b.init||0:+((t.sheet||{}).init)||0;return 1+Math.floor(Math.random()*20)+m;};
   T.filter(t=>t.wave===w.id&&t.kind!=='pc'&&(t.hidden||done===0)).forEach(t=>toks.push(Object.assign({},t,{hidden:false,init:t.init==null||t.init===''?roll(t):t.init})));
-  build(meta,tokens,w.spawn||[],null).forEach(t=>{t.init=roll(t);t.hidden=false;toks.push(t);});
+  build(meta,tokens,w.spawn||[],null,tier).forEach(t=>{t.init=roll(t);t.hidden=false;toks.push(t);});
   (w.reveal||[]).forEach(nm=>{const r=(meta.rooms||[]).find(r=>r.name===nm);if(r)r.on=true;});
   // rooms the wave's enemies stand in open up too, so players can see them
   toks.forEach(t=>(meta.rooms||[]).forEach(r=>{if(!r.on&&t.x>=r.x0-1&&t.x<=r.x1+1&&t.y>=r.y0-1&&t.y<=r.y1+1)r.on=true;}));
@@ -107,5 +147,36 @@
   meta.waves[w.id]=done+1;
   const n=toks.filter(t=>t.typeId!==(w.heal&&w.heal.typeId)||!w.heal).length;
   return{toks,meta:true,msg:`${w.name}: ${n?n+' enem'+(n>1?'ies':'y')+' in, initiative rolled'+(I&&I.on?' and added to the turn order':''):'done'}.${healed}`};}
- window.RTM_ENC={names,label,build,keyOf,waves,summary,slim,isUnique,launch};
+ const waveMax=(w,tier)=>w.maxSc?step(w.maxSc,tier):(w.max||1);
+ /* Re-fit what's already on the map to step tier. Bosses and other scaled foes get the new max HP (damage taken is kept), legendary
+    actions and DCs (used counters kept). Hidden planned enemies of waves not yet launched are added or removed to match the new
+    counts. Returns {put: tokens to save, del: token ids to delete, add: new tokens}. */
+ function rescale(meta,tokens,tier){const T=Object.values(tokens||{});const put=[],del=[];
+  T.forEach(t=>{if(t.kind==='pc'||!t.typeId)return;const b=RTM_BESTIARY.byId[t.typeId];if(!b)return;const sc=scaled(b,tier);
+   if(!sc.rule&&t.sc==null)return;if(t.sc===tier&&(t.maxHp===sc.maxHp))return;
+   const lost=Math.max(0,(+t.maxHp||sc.maxHp)-(t.hp==null?+t.maxHp||sc.maxHp:+t.hp));const nt=Object.assign({},t,{maxHp:sc.maxHp,hp:t.hp!=null&&+t.hp<=0&&t.maxHp?0:Math.max(1,sc.maxHp-lost)});
+   if(sc.sheet){const old=(t.sheet&&t.sheet.abilities)||[];sc.sheet.abilities.forEach(a=>{const o=old.find(x=>x.n===a.n);if(o&&o.used)a.used=Math.min(+o.used,+a.uses||+o.used);});
+    if(t.sheet&&t.sheet.lairLast){sc.sheet.lairLast=t.sheet.lairLast;sc.sheet.lairAt=t.sheet.lairAt;}nt.sheet=sc.sheet;}
+   if(sc.rule)nt.sc=tier;else delete nt.sc;put.push(nt);});
+  const key=keyOf(meta);const plan=key&&window.FF_FOES&&FF_FOES[key]||[];const done=meta.waves||{};const add=[];
+  const near=(g,t)=>{if(g.xy&&g.xy.length)return g.xy.some(p=>Math.abs(p[0]-t.x)<=3&&Math.abs(p[1]-t.y)<=3);
+   if(g.at&&g.at[0]!=='@'){const r=(meta.rooms||[]).find(r=>r.name===g.at);if(r)return t.x>=r.x0-2&&t.x<=r.x1+2&&t.y>=r.y0-2&&t.y<=r.y1+2;}return true;};
+  const taken=new Set();let all=T.slice();const placed=T.some(t=>t.kind!=='pc'&&plan.some(g=>g.id===t.typeId));
+  plan.forEach(g=>{if(!(g.hide||g.wave)||(g.wave&&done[g.wave]))return;
+   const M=all.filter(t=>!taken.has(t.id)&&t.typeId===g.id&&t.hidden&&(g.wave?t.wave===g.wave:!t.wave)&&near(g,t));M.forEach(t=>taken.add(t.id));
+   const want=countFor(g,tier);
+   if(M.length>want)M.slice(want).forEach(t=>del.push(t.id));
+   else if(M.length<want&&placed){const nw=build(meta,all,[Object.assign({},g,{n:want-M.length,exact:true,hide:true})],null,tier);nw.forEach(t=>{taken.add(t.id);add.push(t);});all=all.concat(nw);}});
+  return{put:put.filter(t=>!del.includes(t.id)),del,add};}
+ // What the step changes, for the GM: bosses on this map (planned or wave spawns) and counts that differ from the plan.
+ function scaleNotes(meta,tier){const key=keyOf(meta);const plan=(key&&window.FF_FOES&&FF_FOES[key])||[];const W=waves(meta);const out=[];const seen=new Set();
+  plan.concat(...W.map(w=>w.spawn||[])).forEach(g=>{const b=RTM_BESTIARY.byId[g.id];if(!b||seen.has(b.id))return;const sc=scaled(b,tier);if(!sc.rule)return;seen.add(b.id);
+   const r=sc.rule;const bits=[sc.maxHp+' HP'+(sc.maxHp!==b.hp?` (was ${b.hp})`:'')];
+   if(r.leg!=null)bits.push(r.leg+' legendary action'+(r.leg===1?'':'s'));if(r.lres!=null)bits.push(r.lres+' Legendary Resistance');
+   Object.entries(r.abil||{}).forEach(([k,x])=>bits.push(x.drop?'no '+k:`${k} ${[x.dc!=null?'DC '+x.dc:'',x.dmg||''].filter(Boolean).join(' ')}`));
+   out.push(`${b.name.split(',')[0]}: ${bits.join(', ')}`);});
+  plan.forEach(g=>{const b=RTM_BESTIARY.byId[g.id];if(!b||!(g.n>1||g.sc))return;const n=countFor(g,tier);if(n!==(g.n||1))out.push(`${b.name.split(',')[0]}${g.wave?` (${(W.find(w=>w.id===g.wave)||{}).name||g.wave})`:g.at&&g.at[0]!=='@'?` (${g.at})`:''}: ${n} instead of ${g.n||1}`);});
+  W.forEach(w=>{const m=waveMax(w,tier),o=w.max||1;if(m!==o)out.push(`${w.name}: ${m?m+'× instead of '+o+'×':'skipped'}`);});
+  return out;}
+ window.RTM_ENC={names,label,build,keyOf,waves,summary,slim,isUnique,launch,autoTier,tierOf,rescale,scaleNotes,budget,TIERS,waveMax};
 })();
