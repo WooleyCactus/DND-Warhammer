@@ -2010,6 +2010,7 @@ window.RTM_PLANS=/*PLANS*/[
        "**Grubnatz** (the tiny Ork bookie) still owes them **1,500₮** for poisoning Rokky's water. Rokky is dead. Nobody has caught them.",
        "They have won **1 of 10** Pit ladder fights. Fight 2 pays 1,000₮ each.",
        "Garrus has the **Salvage Writ**: Ironjaw's permission to strip the yacht, and a free tug ride out to it.",
+       "**Bring the crew to the yacht.** The boss fight is built for six: Antonio and Garrus, Talia, and all three cousins. They start \"on the ship\" in the app, so flip them to present in the party drawer when the tug leaves, and hand a cousin or two to the players. If anyone stays behind, scale Castor down (section 7, \"Who's coming\").",
        "Also in their bags: about 10,000₮ of Ashgrave IOUs (hard to sell), a servo motor (sellable), a Medi-stimm and a detox injector. Dask is tied up in the cargo bay with Paulie guarding him."
       ]
      },
@@ -2603,6 +2604,39 @@ window.RTM_PLANS=/*PLANS*/[
        "If they somehow agree, Talia draws her pistol on him herself.",
        "If they ask about Ilsabet, he admits it proudly: {{\"She was a shareholder who refused to vote. I simply... bought her out.\"}}"
       ]
+     },
+     {
+      "h": "Who's coming, and how hard it is"
+     },
+     {
+      "p": "Castor is built for the **whole crew**: Antonio and Garrus (level 6), Talia (level 7) and the three cousins (level 5). He deals about 30 damage a round with his cane, pistol and legendary actions. In phase 2 his Gaze hits everyone in a 30-foot cone for about 27. Antonio has 48 HP and Garrus has 53."
+     },
+     {
+      "table": [
+       [
+        "Who's there",
+        "How it plays as written",
+        "What to change"
+       ],
+       [
+        "**Everyone** (Antonio, Garrus, Talia, Gaius, Silvian, Paulie)",
+        "Hard but fair. Someone probably drops once.",
+        "Nothing. Run it as written."
+       ],
+       [
+        "**Antonio, Garrus and Talia**",
+        "Deadly. Likely one death.",
+        "Set his HP to **115** (phase 2 at 57). **2** legendary actions a round. The Void-Warden doesn't come. Only 1 reveller rises per round, 2 at most."
+       ],
+       [
+        "**Antonio and Garrus alone**",
+        "A wipe is likely. One Gaze can drop either of them.",
+        "HP **85** (phase 2 at 42). **1** legendary action and no Founder's Address. Gaze 4d8, DC 15. No lair action in round 1, and no revellers rise. Better: Talia insists on coming. {{\"You two are not walking in there without me.\"}}"
+       ]
+      ]
+     },
+     {
+      "p": "Change his HP on his token before you reveal him. The Void-Warden (earlier, in the engine room) is fine for just the two of them, because it only fights if they touch the girl."
      },
      {
       "h": "Who's in the fight"
