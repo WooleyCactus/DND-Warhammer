@@ -97,6 +97,7 @@
  /* ---------- look ---------- */
  const css=`
  #rtm-vox-b{position:fixed;left:50%;top:max(10px,env(safe-area-inset-top));transform:translateX(-50%);z-index:60;background:#0b150c;border:1px solid #3f8f4a;color:#9BF0A6;padding:12px 16px;font:700 14px 'Share Tech Mono',ui-monospace,Menlo,monospace;letter-spacing:.08em;box-shadow:0 0 0 1px #000,0 8px 30px rgba(0,0,0,.7),0 0 18px rgba(80,220,110,.35);cursor:pointer;display:flex;gap:10px;align-items:baseline;animation:rtmvp 1.6s ease-in-out infinite}
+ #rtm-vox-b .vx-all{margin-left:10px;background:none;border:1px solid #3f8f4a;color:#9BF0A6;font:700 13px 'Share Tech Mono',monospace;padding:1px 7px;cursor:pointer}#rtm-vox-b .vx-all:hover{background:#163a1b}
  #rtm-vox-b small{font-weight:400;color:#6fbf7a;letter-spacing:.02em;white-space:nowrap}
  #rtm-vox-b>span{white-space:nowrap}
  @keyframes rtmvp{50%{box-shadow:0 0 0 1px #000,0 8px 30px rgba(0,0,0,.7),0 0 28px rgba(80,220,110,.7)}}
@@ -177,7 +178,8 @@
   snow();setTimeout(()=>{h.classList.remove('enter');},700);return h;}
 
  function banner(){const q=queue[0];if(!q||showing){rm('rtm-vox-b');return;}const d=q.data||{};
-  const b=host('rtm-vox-b');b.innerHTML=`<span>+++ INCOMING VOX${queue.length>1?' ('+queue.length+')':''} +++</span><small>${esc(d.from||'Unknown source')} · tap to open</small>`;b.onclick=()=>open(queue[0]);}
+  const b=host('rtm-vox-b');b.innerHTML=`<span>+++ INCOMING VOX${queue.length>1?' ('+queue.length+')':''} +++</span><small>${esc(d.from||'Unknown source')} · tap to open</small><button class="vx-all" title="Dismiss ${queue.length>1?'all '+queue.length:'it'}. They stay in the Vox log." aria-label="Dismiss">✕</button>`;
+  b.onclick=e=>{if(e.target.closest('.vx-all')){e.stopPropagation();dismissAll();return;}open(queue[0]);};}
  function fab(){const c=code();if(!c||!msgs.length||(isGM()&&!focus())){rm('rtm-voxfab');return;}const s=seen(focus());const n=msgs.filter(x=>!s.has(x.id)).length;
   const f=host('rtm-voxfab');f.innerHTML=`Vox log${n?`<i>${n}</i>`:''}`;f.onclick=log;}
 
@@ -197,7 +199,7 @@
     <div><div class="ttl">+++ Vox-link request +++</div><h2>${esc(d.from||'Unknown source')}</h2>
      <div class="sub">${m.private?'<em>Tight-beam. Only you are receiving this.</em>':'Open channel. The whole party is receiving this.'}</div>
      <div class="body static" id="rtm-vox-t" aria-hidden="true"></div>
-     <div class="row"><button class="ghost" data-v="later">Later</button><button class="accept" data-v="accept">Accept transmission</button></div>
+     <div class="row">${queue.filter(q=>q.id!==m.id).length?`<button class="ghost" data-v="all" title="Skip every waiting transmission. They stay in the Vox log.">Dismiss all (${queue.filter(q=>q.id!==m.id).length+1})</button>`:''}<button class="ghost" data-v="later">Later</button><button class="accept" data-v="accept">Accept transmission</button></div>
      <div class="hint">ENTER to accept · ESC for later</div></div></div>`);
   const el=document.getElementById('rtm-vox-t');clearInterval(fx);const junk='.'.repeat(140);fx=setInterval(()=>{el.textContent=scramble(junk,.5);},90);
   ringLoop();setTimeout(()=>{const a=document.querySelector('#rtm-vox .accept');a&&a.focus({preventScroll:true});},60);}
@@ -209,7 +211,7 @@
    <div class="grid">${pictBox(d.from,st==='cipher'?'Signal encrypted':'Link established')}
     <div><div class="ttl">+++ Transmission +++</div><h2>${esc(d.from||'Unknown source')}</h2>
      <div class="body ${st==='static'?'static':''}" id="rtm-vox-t"></div>
-     <div class="row">${st==='cipher'?'<button data-v="dec">Decrypt</button>':''}<button class="ghost" data-v="log">Vox log</button><button data-v="close">${queue.length?'Next ▸':'Close'}</button></div></div></div>`);
+     <div class="row">${st==='cipher'?'<button data-v="dec">Decrypt</button>':''}<button class="ghost" data-v="log">Vox log</button>${queue.length?`<button class="ghost" data-v="all" title="Close this and skip the ${queue.length} still waiting. They stay in the Vox log.">Dismiss all</button>`:''}<button data-v="close">${queue.length?'Next ▸':'Close'}</button></div></div></div>`);
   play(document.getElementById('rtm-vox-t'),String(d.text||''),st);
   setTimeout(()=>{const b=document.querySelector('#rtm-vox [data-v="close"]');b&&b.focus({preventScroll:true});},60);}
  function log(){showing={id:'_log'};clearInterval(fx);clearInterval(ringT);const s=seen(focus());const list=[...msgs].reverse();
@@ -219,14 +221,20 @@
  function close(){clearInterval(fx);clearInterval(ringT);cancelAnimationFrame(snowT);
   const r=queue.find(q=>q.ring);if(r){incoming(r);return;}if(queue.length){open(queue[0]);return;}
   showing=null;rm('rtm-vox');banner();fab();}
+ // Dismiss all: everything waiting (and the one on screen) counts as seen and the screen clears. The Vox log still has them all.
+ function dismissAll(){clearInterval(fx);clearInterval(ringT);cancelAnimationFrame(snowT);const ids=queue.map(q=>q.id);if(showing&&showing.id&&showing.id!=='_log')ids.push(showing.id);
+  markSeen(ids,focus());queue=[];showing=null;rm('rtm-vox');rm('rtm-vox-b');fab();}
  function later(){const m=showing;clearInterval(fx);clearInterval(ringT);cancelAnimationFrame(snowT);
   queue.forEach(q=>q.ring=false);if(m&&!queue.some(q=>q.id===m.id))queue.unshift(m);showing=null;rm('rtm-vox');banner();fab();}
 
  document.addEventListener('click',e=>{const h=document.getElementById('rtm-vox');if(!h||!h.contains(e.target))return;
+  // Clicking outside the transmission panel gets you back to the app: a ringing call waits (Later), anything else is dismissed.
+  if(!e.target.closest('.frame')){h.classList.contains('ringing')?later():dismissAll();return;}
   const it=e.target.closest('.it');if(it){const m=msgs.find(x=>x.id===it.dataset.id);if(m)open(m);return;}
   const b=e.target.closest('button');if(!b)return;const v=b.dataset.v;
   if(v==='accept'){open(showing);return;}
   if(v==='later'){later();return;}
+  if(v==='all'){dismissAll();return;}
   if(v==='dec'){const m=showing;const el=document.getElementById('rtm-vox-t');if(m&&el){clearInterval(fx);let k=0;const t=String((m.data||{}).text||'');fx=setInterval(()=>{k++;el.textContent=scramble(t,.85/k);if(k>7){clearInterval(fx);el.textContent=t;}},140);}b.remove();return;}
   if(v==='log'){log();return;}
   if(v==='close')close();

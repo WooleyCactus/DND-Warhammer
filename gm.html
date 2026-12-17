@@ -243,6 +243,29 @@ button.sm.ghost.on{color:var(--gold-hi);border-color:var(--gold-dk)}
 .gmm.cor{--mc:var(--blood)}.gmm.ins{--mc:var(--warp)}
 .gmm-h{display:flex;gap:6px;align-items:center}.gmm-h b{font:700 13px var(--f-display);letter-spacing:.08em;text-transform:uppercase;color:var(--ink)}.gmm-h .mono{font-size:16px;color:var(--ink)}.gmm-h small{color:var(--muted);font-size:12px}.gmm-h .sp{flex:1}.gmm-h button{min-width:38px}
 .gsgs{display:grid;grid-template-columns:repeat(10,1fr);gap:3px}.gsg{height:8px;background:#2a241e;position:relative}.gsg i{position:absolute;inset:0 auto 0 0;background:var(--mc)}.gsg.full i{box-shadow:0 0 6px var(--mc)}
+/* 👁 Preview: what the player's sheet shows for a Corruption/Insanity effect (same alert and reveal animation as index.html) */
+#ladPrev{position:fixed;inset:0;z-index:90;background:rgba(5,4,3,.78);display:flex;align-items:center;justify-content:center}
+#ladPrev .lp{width:min(520px,92vw);background:var(--plate);border:1px solid var(--gold-dk);box-shadow:0 20px 60px rgba(0,0,0,.8);padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+#ladPrev .lp-h{display:flex;align-items:center;gap:8px}#ladPrev .lp-h b{flex:1;font:700 13px var(--f-display);letter-spacing:.1em;text-transform:uppercase;color:var(--gold)}
+#ladPrev .mm-n{display:flex;align-items:center;gap:10px;font:700 14px var(--f-display);letter-spacing:.1em;text-transform:uppercase}#ladPrev .cor .mm-n{color:#ff8487}#ladPrev .ins .mm-n{color:#c7a3f0}
+#ladPrev .mm-alert{width:30px;height:30px;border-radius:50%;border:1px solid #ff5a5e;background:radial-gradient(circle,#b3262a,#4a0b0d);color:#ffe1d0;font-size:16px;line-height:1;cursor:pointer;padding:0;animation:corrPulse 1.1s ease-in-out infinite}
+@keyframes corrPulse{0%,100%{box-shadow:0 0 0 0 rgba(255,60,60,.75),0 0 8px rgba(255,60,60,.6);transform:scale(1)}50%{box-shadow:0 0 0 9px rgba(255,60,60,0),0 0 22px rgba(255,80,40,.9);transform:scale(1.12)}}
+#ladPrev .mm-alert.eye{border-color:#b98af0;background:radial-gradient(circle,#7a4cc0,#1e0f38);color:#efe2ff;animation:insPulse 1.3s ease-in-out infinite}
+@keyframes insPulse{0%,100%{box-shadow:0 0 0 0 rgba(170,120,255,.75),0 0 8px rgba(170,120,255,.6);transform:scale(1) rotate(0)}50%{box-shadow:0 0 0 9px rgba(170,120,255,0),0 0 22px rgba(140,90,240,.9);transform:scale(1.12) rotate(8deg)}}
+#ladPrev .mm-f{display:grid;grid-template-columns:34px 1fr;gap:10px;align-items:start;padding:8px 10px;border:1px solid #3a1416;background:linear-gradient(90deg,rgba(90,16,19,.35),transparent 70%)}
+#ladPrev .mm-f b{display:block;letter-spacing:.06em;color:#ffb0a8;font-size:15px}#ladPrev .mm-ft{display:block;font-size:14.5px;line-height:1.45;color:var(--ink)}
+#ladPrev .mm-st{font:12px var(--f-mono);color:#ff8487;border:1px solid #5a1013;text-align:center;padding:2px 0;margin-top:2px}
+#ladPrev .mm-f.hid{border-style:dashed;border-color:#b3262a;animation:corrHint 1.6s ease-in-out infinite}#ladPrev .mm-f.hid .mm-ft{color:var(--muted);font-style:italic}
+@keyframes corrHint{50%{background-color:rgba(179,38,42,.18)}}
+#ladPrev .mm-f.rev{animation:corrGrow .6s ease-out both}@keyframes corrGrow{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+#ladPrev .ins .mm-f{border-color:#2c1a46;background:linear-gradient(90deg,rgba(60,30,110,.35),transparent 70%)}#ladPrev .ins .mm-f b{color:#d6bcff}#ladPrev .ins .mm-st{color:#c7a3f0;border-color:#3b2466}
+#ladPrev .ins .mm-f.hid{border-color:#7a4cc0;animation:insHint 1.6s ease-in-out infinite}@keyframes insHint{50%{background-color:rgba(120,80,200,.18)}}
+#ladPrev .ember{animation:ember 1.6s ease-out both}
+@keyframes ember{0%{color:#fff6c2;text-shadow:0 0 4px #fff2a8,0 0 10px #ffb347,0 0 18px #ff4d1a;filter:blur(1.2px)}35%{color:#ffd08a;text-shadow:0 0 6px #ff8a3d,0 0 14px #ff3d14;filter:none}100%{text-shadow:none}}
+#ladPrev .burn-c{display:inline-block;width:.5em;height:1em;margin-left:2px;vertical-align:-2px;background:radial-gradient(circle at 50% 70%,#fff2a8,#ff7a1a 45%,transparent 70%);animation:flick .18s steps(2) infinite}
+@keyframes flick{50%{opacity:.45;transform:scaleY(.8)}}
+#ladPrev .glitching{color:#e9dcff;text-shadow:-1px 0 #ff3df0,1px 0 #3df0ff;animation:jit .12s steps(2) infinite;font-family:var(--f-mono)}@keyframes jit{50%{transform:translateX(1px) skewX(-4deg)}}
+.gfx .lpb{font-size:11.5px;padding:0 6px;margin-left:4px}
 .gfx{display:flex;flex-direction:column;gap:3px;font-size:13px}.gfx small{display:block;color:var(--muted);font-size:12px}.gfx .mono{color:var(--muted)}
 .groll{display:flex;gap:10px;align-items:center;padding:5px 8px;background:var(--sunk);border:1px solid var(--line)}
 .groll b{font-size:18px;min-width:2.2em;text-align:right;color:var(--gold-hi)}.groll .t{flex:1;min-width:0}.groll small{display:block;color:var(--muted);font:12px var(--f-mono);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -537,6 +560,8 @@ async function loadAll(){await Promise.all([loadData(),loadSlog(),loadChars(),lo
 function metNpcs(){const o={};((G.data&&G.data.npcs)||[]).filter(n=>n.met&&n.name).forEach(n=>{const x={n:String(n.name).trim()};
   [['role','role'],['fac','faction'],['look','look'],['know','notes']].forEach(([k,f])=>{const v=String(n[f]||'').trim();if(v)x[k]=v;});
   const pl=npcPlace(n);if(pl)x.pl=pl;if(n.metAt)x.at=+n.metAt;
+  // Map keys only (e.g. 'grox'): the player's map lists the people who are at the location on screen.
+  if(Array.isArray(n.maps)&&n.maps.length)x.mp=n.maps.slice();
   // Backstory stages the GM ticked "Revealed": player text only, never the GM notes.
   const st=(n.story||[]).filter(z=>z&&z.on&&String(z.pl||'').trim()).map(z=>{const y={x:String(z.pl).trim()};if(String(z.t||'').trim())y.t=String(z.t).trim();return y;});if(st.length)x.st=st;
   // Quests this person gave the party (gm_data.quests, giver = them, ticked known): shown only on their Codex card.
@@ -663,6 +688,7 @@ function vMapPop(){const m=(G.map&&G.map.meta)||{};const T=mapToks();const close
    ${I('mtool-add','➕','Add enemies (full Bestiary or a custom name)','For quick adds with names, ⚔ Encounter is faster.',G.mapTool==='add'?'on':'')}
    ${plan?I('mact-ffseed','⚔',"Place this map's planned enemies",esc(loc.name)):''}
    ${I('mact-placeparty','👥','Place the party','Everyone not left on the ship.')}
+   ${(()=>{const n=loc?locNpcs(loc.key).filter(x=>!Object.values(T).some(t=>t.npcRef===x.id)).length:0;return n?I('mlocnpcs','🧑','Place the people who are here ('+n+')','Shopkeepers and regulars of '+esc(loc.name)+'. Ones they haven’t met start hidden.'):'';})()}
    <hr>${I('clearfoes','🧹',`Remove all enemies${foes?` (${foes})`:''}`,'Party tokens stay.','bad')}
    ${I('mact-clearall','✖',`Remove all tokens${all?` (${all})`:''}`,'Including the party.','bad')}</div>`;}
  return'';}
@@ -799,11 +825,14 @@ function vParty(){
  const compList=G.data.npcs.filter(n=>n.companion).map(n=>{const t=npcToken(n);const st=t||n;const rb=ctrlOf(npcChar(n));const o={act:t?'dtok':'dnpc',id:t?t.id:n.id,name:n.name||'Unnamed',sub:[n.role,n.faction,rb?'run by '+charName(rb).split(/\s+/)[0]:''].filter(Boolean).join(' · '),kind:t?'t':'n',onMap:!!t,away:npcAway(n),npcId:n.id,pic:RTM_PORTRAITS.url({id:n.id,name:n.name})};
   return{away:o.away,chip:foldChip(o.act,o.id,o.name,o.pic,st.hp,st.maxHp,t&&curTurn()===t.id),html:combatCard(st,o)};});
  const I=G.map&&G.map.meta&&G.map.meta.init;const order=I&&I.on?I.order||[]:[];
- const foes=Object.values(mapToks()).filter(t=>t.kind!=='pc'&&!(t.npcRef&&(G.data.npcs.find(n=>n.id===t.npcRef)||{}).companion))
+ const fightTok=t=>!t.bystander||(t.init!=null&&t.init!=='')||order.includes(t.id);
+ const byst=Object.values(mapToks()).filter(t=>t.kind!=='pc'&&!fightTok(t)).sort((a,b)=>String(a.name).localeCompare(String(b.name)));
+ const foes=Object.values(mapToks()).filter(t=>t.kind!=='pc'&&fightTok(t)&&!(t.npcRef&&(G.data.npcs.find(n=>n.id===t.npcRef)||{}).companion))
   .sort((a,b)=>order.length?((order.indexOf(a.id)+1||999)-(order.indexOf(b.id)+1||999)):String(a.name).localeCompare(String(b.name),undefined,{numeric:true}));
  const foeHtml=foes.map(t=>combatCard(t,{act:'dtok',id:t.id,name:t.name||'?',sub:tokType(t),pic:tokFace(t),kind:'t'})).join('');
  return`${foldGroup('party','Party',pcList,`<p class="empty">No characters in ${esc(G.code)} yet. Send the invite link from the Party page.</p>`)}
   ${foldGroup('comp','Companions',compList,'<p class="empty">NPCs travelling with the party show here. Mark one as a companion in the NPC list.</p>')}
+  ${byst.length?`<h2 style="margin-top:6px">People on the map<span class="sp"></span><span class="n">${byst.length}</span></h2><p class="muted" style="margin:0;font-size:12.5px">Not in initiative. Give one an initiative number to pull them into a fight.</p><div class="row" style="flex-wrap:wrap;gap:4px">${byst.map(t=>`<button class="sm" data-act="dtok" data-id="${esc(t.id)}">${t.hidden?'🔒 ':''}${esc(t.name||'?')}</button>`).join('')}</div>`:''}
   <h2 style="margin-top:6px">Enemies on Map<span class="sp"></span><span class="n">${foes.length}</span></h2>${foeHtml?`<div class="pcs lst">${foeHtml}</div>`:`<p class="empty">${G.map&&G.map.meta&&G.map.meta.cells?'No enemies or NPCs on the map. Add them from ⚔ Encounter above the map, or from the NPC list.':'No battle map yet.'}</p>`}`;
 }
 function curSession(){return G.data.sessions[0]||null;}
@@ -1211,6 +1240,20 @@ function ladSync(st,key,quiet){const steps=ladSteps(key);if(!steps)return;const 
   if(k<=step&&!have){const prev=(st[L.pv]||{})[k];const pool=steps[k].length>1?steps[k].filter(e=>e.id!==prev):steps[k];fx[k]={id:pool[Math.floor(Math.random()*pool.length)].id};
    st[L.nw]=(st[L.nw]||[]).filter(x=>x!==k);if(!quiet)st[L.nw].push(k);}
   else if(k>step&&fx[k]){if(have){st[L.pv]=st[L.pv]||{};st[L.pv][k]=fx[k].id;}delete fx[k];st[L.nw]=(st[L.nw]||[]).filter(x=>x!==k);}}}
+/* 👁 Preview: the player's view of one effect. First the hidden card with the pulsing sigil (what lands on their sheet),
+   then tapping the sigil plays the same burn (Corruption) or glitch (Insanity) reveal. Nothing is written. */
+function ladPreview(id,key,k){const r=G.allChars.find(x=>x.id===id);const st=(r&&r.data&&r.data.state)||{};const L=LADS[key];const f=(st[L.fx]||{})[k];if(!f)return;
+ const i=ladInfo(key,k,f);const ins=key==='insanity';const nm=r?charInfo(r).name:'';let o=$('#ladPrev');if(o)o.remove();o=document.createElement('div');o.id='ladPrev';
+ const card=rev=>`<div class="mm-f${rev?' rev':' hid'}"><span class="mm-st">${k*10}</span><div>${rev?`<b ${ins?'data-glitch':'data-burn'}="${esc(i.n)}"></b><span class="mm-ft" ${ins?'data-glitch':'data-burn'}="${esc(i.t)}"></span>`:`<b>${ins?'Something slips…':'Something stirs…'}</b><span class="mm-ft">${ins?'Touch the eye to see what your mind has done.':'Touch the sigil to see what the warp has given you.'}</span>`}</div></div>`;
+ const paintP=rev=>{o.innerHTML=`<div class="lp ${ins?'ins':'cor'}"><div class="lp-h"><b>What ${esc(nm)} sees</b><button class="sm ghost" data-lpx="1" aria-label="Close">✕</button></div>
+  <div class="mm-n">${L.lbl}${rev?'':`<button class="mm-alert${ins?' eye':''}" data-lpgo="1" title="Tap it, like they will">${ins?'◉':'✶'}</button>`}</div>${card(rev)}
+  <p class="muted" style="margin:0;font-size:12.5px">${rev?'This is the reveal they get when they tap. Nothing was changed on their sheet.':'This sits on their sheet (Corruption & Insanity, under the stats) and pulses until they tap it. Tap the sigil to play the reveal.'}${rev?' <button class="sm" data-lpre="1">Play again</button>':''}</p></div>`;if(rev)ladReveal(o);};
+ o.addEventListener('click',e=>{if(e.target===o||e.target.closest('[data-lpx]')){o.remove();return;}if(e.target.closest('[data-lpgo],[data-lpre]'))paintP(true);});
+ document.body.appendChild(o);paintP(false);}
+function ladReveal(root){root.querySelectorAll('[data-burn]').forEach((el,n)=>{const words=el.dataset.burn.split(/(\s+)/);el.textContent='';const c=document.createElement('i');c.className='burn-c';el.appendChild(c);let k=0;
+  setTimeout(()=>{const t=setInterval(()=>{if(k>=words.length||!el.isConnected){clearInterval(t);c.remove();return;}const sp=document.createElement('span');sp.className='ember';sp.textContent=words[k++];el.insertBefore(sp,c);},45);},(n%2?380:0)+n*120);});
+ const X='#%&@$*!?/\\|<>~01ΔΣΞ';root.querySelectorAll('[data-glitch]').forEach((el,n)=>{const txt=el.dataset.glitch;el.textContent='';el.classList.add('glitching');let f=0;const fr=Math.max(18,Math.min(60,Math.round(txt.length/3)));
+  setTimeout(()=>{const t=setInterval(()=>{if(!el.isConnected){clearInterval(t);return;}f++;const d=Math.floor(txt.length*f/fr);el.textContent=txt.slice(0,d)+txt.slice(d,d+12).replace(/\S/g,()=>X[Math.floor(Math.random()*X.length)]);if(f>=fr){clearInterval(t);el.textContent=txt;el.classList.remove('glitching');}},40);},n*150);});}
 function ladInfo(key,k,f){const s=ladSteps(key);return (s&&s[k]&&s[k].find(e=>e.id===f.id))||{n:'?',t:''};}
 G.sneaky=false;
 function vMeter(r,key){const st=(r.data&&r.data.state)||{};const L=LADS[key];const v=Math.max(0,Math.min(100,+st[key]||0));const fx=st[L.fx]||{};const nw=st[L.nw]||[];
@@ -1219,7 +1262,7 @@ function vMeter(r,key){const st=(r.data&&r.data.state)||{};const L=LADS[key];con
  return`<div class="gmm ${L.cls}"><div class="gmm-h"><b>${L.lbl}</b><span class="mono">${v}<small>/100</small></span><span class="sp"></span>
    ${[-10,-1,1,10].map(n=>`<button class="sm" data-act="pcmeter" data-id="${esc(r.id)}" data-k="${key}" data-d="${n}" ${v+n<0&&v===0||v===100&&n>0?'disabled':''}>${n>0?'+':'−'}${Math.abs(n)}</button>`).join('')}</div>
   <div class="gsgs">${segs}</div>
-  ${ks.length?`<div class="gfx">${ks.map(k=>{const i=ladInfo(key,k,fx[k]);return`<div title="${esc(i.t)}"><span class="mono">${k*10}</span> <b>${esc(i.n)}</b>${nw.includes(k)?' <span class="tag" title="Their sheet shows a pulsing alert they haven’t opened yet">not seen yet</span>':''}<small>${esc(i.t)}</small></div>`;}).join('')}</div>`:''}</div>`;}
+  ${ks.length?`<div class="gfx">${ks.map(k=>{const i=ladInfo(key,k,fx[k]);return`<div title="${esc(i.t)}"><span class="mono">${k*10}</span> <b>${esc(i.n)}</b>${nw.includes(k)?' <span class="tag" title="Their sheet shows a pulsing alert they haven’t opened yet">not seen yet</span>':''}<button class="sm ghost lpb" data-act="ladprev" data-id="${esc(r.id)}" data-k="${key}" data-s="${k}" title="See exactly what their sheet shows: the pulsing alert, then the reveal">👁 Preview</button><small>${esc(i.t)}</small></div>`;}).join('')}</div>`:''}</div>`;}
 const ago=t=>{if(!t)return'';const m=Math.round((Date.now()-t)/60000);return m<1?'just now':m<60?m+' min ago':m<1440?Math.round(m/60)+' h ago':new Date(t).toLocaleDateString([],{month:'short',day:'numeric'});};
 const ord=n=>n+(n===1?'st':n===2?'nd':n===3?'rd':'th');
 const pips=(left,max)=>max>12?`<span class="mono">${left}/${max}</span>`:`<span class="gpips">${Array.from({length:max},(_,j)=>`<i class="${j<left?'f':''}"></i>`).join('')}</span><span class="mono gn">${left}/${max}</span>`;
@@ -1892,6 +1935,7 @@ root.addEventListener('click',async e=>{
   case'rsroll':{const p=planFull(curPlan());const r=p&&rsRolls(p).find(x=>x.id===b.dataset.id);if(!r)return;G.rsHit=G.rsHit||{};let n=1+Math.floor(Math.random()*r.n);G.rsHit[r.id]=n;render();
    if(b.dataset.go)setTimeout(()=>{const el=document.querySelector('#rs-'+CSS.escape(r.sid)+' .hit');if(el)el.scrollIntoView({behavior:'smooth',block:'center'});},60);break;}
   case'npcmet':{const n=D.npcs.find(x=>x.id===b.dataset.id);if(!n)return;n.met=!n.met;if(n.met&&!n.metAt)n.metAt=Date.now();dirty();render();
+   {const t=n.met&&npcToken(n);if(t&&t.hidden)tokPut(Object.assign({},t,{hidden:false}));}
    toast(n.met?`${n.name} added to the players' Codex. Their Codex tab will pulse.`:`${n.name} taken out of the players' Codex.`,n.met);break;}
   case'npcmetf':G.npcMet=!G.npcMet;render();break;
   case'npcaway':{const n=D.npcs.find(x=>x.id===b.dataset.id);if(n)await setNpcAway(n,!npcAway(n));break;}
@@ -1935,7 +1979,17 @@ root.addEventListener('click',async e=>{
    pcWrite(b.dataset.id,d=>{const T=Array.isArray(d.state.titles)?d.state.titles.filter(x=>typeof x==='string'&&x):[];if(!T.includes(v))T.push(v);d.state.titles=T;},d=>`${((d.src&&d.src.name)||'?').split(',')[0]} earned “${v}”.`);break;}
   case'pctitlex':{const v=b.dataset.c;pcWrite(b.dataset.id,d=>{d.state.titles=(Array.isArray(d.state.titles)?d.state.titles:[]).filter(x=>x!==v);},d=>`Removed “${v}”.`);break;}
   case'pcinsp':{const r=G.allChars.find(x=>x.id===b.dataset.id);if(!r)break;const on=!((r.data||{}).state||{}).insp;pcWrite(b.dataset.id,d=>{d.state.insp=on;},d=>`${((d.src&&d.src.name)||'?').split(',')[0]}: Heroic Inspiration ${on?'given':'taken away'}.`);break;}
-  case'pcmeter':{const k=b.dataset.k,n=+b.dataset.d,q=G.sneaky;pcWrite(b.dataset.id,d=>{d.state[k]=Math.max(0,Math.min(100,(+d.state[k]||0)+n));ladSync(d.state,k,q);});break;}
+  case'pcmeter':{const k=b.dataset.k,n=+b.dataset.d,q=G.sneaky,id=b.dataset.id;const r0=G.allChars.find(x=>x.id===id);const was=+(((r0&&r0.data&&r0.data.state)||{})[k])||0;
+   // pcWrite runs this twice (on the local copy, then on the fresh server copy): keep the same rolled effect both times.
+   let memo=null;pcWrite(id,d=>{d.state[k]=Math.max(0,Math.min(100,(+d.state[k]||0)+n));ladSync(d.state,k,q);const fx=d.state[LADS[k].fx]||{};
+    if(!memo)memo=clone(fx);else Object.keys(memo).forEach(s=>{if(fx[s])fx[s]=clone(memo[s]);});});
+   {const r=G.allChars.find(x=>x.id===id);const st=(r&&r.data&&r.data.state)||{};const v=+st[k]||0;const L=LADS[k];const nm=r?charInfo(r).name:'';
+    const s0=Math.floor(was/10),s1=Math.min(10,Math.floor(v/10));
+    if(s1>s0){const f=(st[L.fx]||{})[s1];const i=f?ladInfo(k,s1,f):{n:'?'};
+     toast(q?`${nm}: new ${L.lbl} effect "${i.n}" landed quietly (no alert). 👁 Preview shows what it looks like.`:`${nm}: new ${L.lbl} effect "${i.n}". Their sheet now shows a pulsing ${k==='insanity'?'◉':'✶'} until they tap it. 👁 Preview shows what they see.`,true);}
+    else if(n>0&&v<100)toast(`${nm}: ${L.lbl} ${v}. No new effect yet: the next one lands at ${(s1+1)*10}.`,true);}
+   break;}
+  case'ladprev':ladPreview(b.dataset.id,b.dataset.k,+b.dataset.s);break;
   case'showtest':G.showTest=!G.showTest;lsSet('rtm.gm.showtest',G.showTest?'1':null);filterChars();if(G.drawer&&G.drawer.type==='pc'&&!G.chars.some(r=>r.id===G.drawer.id))G.drawer=null;render();break;
   case'tcond':{const t=mapToks()[b.dataset.id];if(!t)return;const c=new Set(t.cond||[]);c.has(b.dataset.c)?c.delete(b.dataset.c):c.add(b.dataset.c);await tokPut(Object.assign({},t,{cond:[...c]}));break;}
   case'tdel':{const t=mapToks()[b.dataset.id];if(!t||!confirm(`Remove ${t.name||'this token'} from the map?`))return;try{await rpc('map_token_del',{p_party:G.code,p_pin:G.pin,p_id:t.id});try{G.mchan.send({type:'broadcast',event:'del',payload:{id:t.id}});}catch(err){}delete G.map.tokens[t.id];G.drawer=null;render();}catch(err){toast(err.message);}break;}
@@ -2025,6 +2079,7 @@ root.addEventListener('click',async e=>{
   case'dnewmap':G.pop=null;if(G.drawer&&G.drawer.type==='newmap')closeDrawer();else openDrawer('newmap');break;
   case'mpop':{const k=b.dataset.p;G.pop=G.pop===k?null:k;G.popX=b.offsetLeft;G.tokMenu=false;G.encMenu=false;render();break;}
   case'mpopx':G.pop=null;render();break;
+  case'mlocnpcs':{G.pop=null;const loc=mapLoc();const m=G.map&&G.map.meta;if(!loc||!m)return;const k=await placeLocNpcs(m,loc.key);pingMap();await loadMap();reloadMapFrame();toast(k?`Placed ${k} of the people at ${loc.name}.`:'No room, or they’re all on the map already.',true);break;}
   case'evroll':{const t=(window.FF_EVENTS||[]).find(x=>x.key===b.dataset.key);if(!t)return;G.evHit=G.evHit||{};G.evHit[t.key]=1+Math.floor(Math.random()*t.rows.length);render();break;}
   case'mroom':mapSay({rtm:'act',act:'room',id:b.dataset.id});setTimeout(loadMap,600);break;
   case'movl':mapSay({rtm:'act',act:'ovl',id:b.dataset.id});setTimeout(loadMap,600);break;
@@ -2161,16 +2216,30 @@ function npcBeastFields(n){const b=npcBeast(n);if(!b)return null;const o={typeId
 const npcTokFixed=new Set();
 function fixNpcTokens(){const T=(G.map&&G.map.tokens)||{};Object.values(T).forEach(t=>{if(!t.npcRef||t.typeId||t.sheet||npcTokFixed.has(t.id))return;npcTokFixed.add(t.id);
   const n=G.data&&G.data.npcs.find(x=>x.id===t.npcRef);const f=npcBeastFields(n);if(f)tokPut(Object.assign({},t,f));});}
+/* People who live or work at a Footfall location (NPC "maps" list) go on its map when it loads, if it isn't a fight map
+   (no planned enemies). Met NPCs are visible; ones the party hasn't met yet start hidden. Never the generic stat blocks,
+   companions or the dead. They gather in the first room that isn't the street. */
+const GENERIC_NPC='Footfall nobodies (generic stat blocks)';
+function locNpcs(key){return((G.data&&G.data.npcs)||[]).filter(n=>(n.maps||[]).includes(key)&&n.loreKey!==GENERIC_NPC&&!n.companion&&(!n.status||n.status==='alive'));}
+function npcTokObj(n,p,hidden){const words=String(n.name||'NPC').split(/[\s-]+/).filter(Boolean);const lab=(words.length>1?words[words.length-1].slice(0,2):words[0].slice(0,2));
+ const t={id:'n-'+uid(),kind:'npc',npcRef:n.id,name:n.name||'NPC',label:lab,color:n.companion?'#3FB3A8':NPC_COLORS[[...(n.name||'x')].reduce((a,c)=>a+c.charCodeAt(0),0)%NPC_COLORS.length],
+  x:p.x,y:p.y,size:1,hp:n.hp??null,maxHp:n.maxHp??null,ac:n.ac??null,speed:n.speed||30,hidden:!!hidden,free:!!n.companion,cond:[]};
+ {const f=npcBeastFields(n);if(f){Object.assign(t,f);const b=RTM_BESTIARY.byId[f.typeId];if(t.hp==null)t.hp=b.hp;if(t.maxHp==null)t.maxHp=b.hp;if(t.ac==null)t.ac=b.ac;}}return t;}
+const npcByst=(n,p,hidden)=>Object.assign(npcTokObj(n,p,hidden),{bystander:true});
+async function placeLocNpcs(m,key){const cur=await rpc('map_get',{p_party:G.code,p_pin:G.pin});const toks=Object.values(cur.tokens||{});
+ const want=locNpcs(key).filter(n=>!toks.some(t=>t.npcRef===n.id));if(!want.length)return 0;
+ const room=(m.rooms||[]).find(r=>!/street|spine|row\b|alley|outside/i.test(r.name))||null;
+ const ax=room?Math.round((room.x0+room.x1)/2):m.foe.x,ay=room?Math.round((room.y0+room.y1)/2):m.foe.y;let k=0;
+ for(const n of want){const p=nearestWalk(m,ax,ay,1,(x,y,s)=>toks.some(t=>{const ts=t.size||1;return x<t.x+ts&&x+s>t.x&&y<t.y+ts&&y+s>t.y;}));if(!p)break;
+  const t=npcByst(n,p,!n.met);toks.push(t);await rpc('map_token_put',{p_party:G.code,p_pin:G.pin,p_token:t});k++;}
+ return k;}
 async function npcToMap(n,hidden){
  const r=await rpc('map_get',{p_party:G.code,p_pin:G.pin});G.map=r;const m=r.meta;if(!m||!m.cells){toast('Make a battle map first.');return;}
  if(npcToken(n)){toast(n.name+' is already on the map.');return;}
  const toks=Object.values(r.tokens||{});const anchor=n.companion?m.start:m.foe;
  const p=nearestWalk(m,anchor.x,anchor.y,1,(x,y,s)=>toks.some(t=>{const ts=t.size||1;return x<t.x+ts&&x+s>t.x&&y<t.y+ts&&y+s>t.y;}));
  if(!p){toast('No room on the map.');return;}
- const words=String(n.name||'NPC').split(/[\s-]+/).filter(Boolean);const lab=(words.length>1?words[words.length-1].slice(0,2):words[0].slice(0,2));
- const t={id:'n-'+uid(),kind:'npc',npcRef:n.id,name:n.name||'NPC',label:lab,color:n.companion?'#3FB3A8':NPC_COLORS[[...(n.name||'x')].reduce((a,c)=>a+c.charCodeAt(0),0)%NPC_COLORS.length],
-  x:p.x,y:p.y,size:1,hp:n.hp??null,maxHp:n.maxHp??null,ac:n.ac??null,speed:n.speed||30,hidden:!!hidden,free:!!n.companion,cond:[]};
- {const f=npcBeastFields(n);if(f){Object.assign(t,f);const b=RTM_BESTIARY.byId[f.typeId];if(t.hp==null)t.hp=b.hp;if(t.maxHp==null)t.maxHp=b.hp;if(t.ac==null)t.ac=b.ac;if(b.size)t.size=b.size;}}
+ const t=npcTokObj(n,p,hidden);{const b=t.typeId&&RTM_BESTIARY.byId[t.typeId];if(b&&b.size)t.size=b.size;}
  await tokPut(t);toast(`${t.name} is on the map${hidden?' (hidden)':''}.`,true);
 }
 function pingMap(){try{G.mchan.send({type:'broadcast',event:'reload',payload:{}});}catch(err){}}
@@ -2197,7 +2266,8 @@ async function genMap(ff){
    if(p){placed.push({x:p.x,y:p.y,s});if(p.x!==t.x||p.y!==t.y)await rpc('map_token_put',{p_party:G.code,p_pin:G.pin,p_token:Object.assign({},t,{x:p.x,y:p.y})});}}
   let nf=0;if(ff&&(!$('#gFoes')||$('#gFoes').checked)&&window.FF_FOES&&FF_FOES[ff.key]){const cur=await rpc('map_get',{p_party:G.code,p_pin:G.pin});const toks=RTM_ENC.build(m,cur.tokens,FF_FOES[ff.key]);
    for(const t of toks)await rpc('map_token_put',{p_party:G.code,p_pin:G.pin,p_token:t});nf=toks.length;}
-  pingMap();G.drawer=null;toast('New map ready'+(nf?` with ${nf} planned enem${nf>1?'ies':'y'} (open ⚔ Encounter to launch the waves)`:'')+'. It’s hidden from players until you reveal it.',true);await loadMap();
+  let nn=0;if(ff&&!(window.FF_FOES&&FF_FOES[ff.key]))nn=await placeLocNpcs(m,ff.key);
+  pingMap();G.drawer=null;toast('New map ready'+(nf?` with ${nf} planned enem${nf>1?'ies':'y'} (open ⚔ Encounter to launch the waves)`:'')+(nn?` with ${nn} of the people who are here (ones they haven’t met start hidden)`:'')+'. It’s hidden from players until you reveal it.',true);await loadMap();
   const f=$('#mapf');if(f&&f.contentWindow){try{f.contentWindow.location.reload();}catch(err){f.src=f.src;}}
  }catch(err){toast(err.message||'Couldn’t make the map.');}
 }
@@ -2213,7 +2283,7 @@ async function sendPoll(){
 $('#lGo').onclick=()=>{const c=normCode($('#lCode').value);const p=$('#lPin').value;if(c.length<9){$('#lErr').textContent='Party codes look like VOID-7K3Q.';return;}if(p.length<4){$('#lErr').textContent='PINs are 4 or more characters.';return;}unlock(c,p);};
 $('#lPin').addEventListener('keydown',e=>{if(e.key==='Enter')$('#lGo').click();});
 $('#lockBtn').onclick=()=>{lsSet('rtm.map.pin.'+G.code,null);location.reload();};
-document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(e.target.id==='tkName'){e.target.value=e.target.defaultValue;G.tkRen=null;e.target.blur();render();return;}if(G.tokMenu){G.tokMenu=false;render();return;}if(G.encMenu){G.encMenu=false;render();return;}if(G.pop){G.pop=null;render();return;}if(G.drawer)closeDrawer();});
+document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if($('#ladPrev')){$('#ladPrev').remove();return;}if(e.target.id==='tkName'){e.target.value=e.target.defaultValue;G.tkRen=null;e.target.blur();render();return;}if(G.tokMenu){G.tokMenu=false;render();return;}if(G.encMenu){G.encMenu=false;render();return;}if(G.pop){G.pop=null;render();return;}if(G.drawer)closeDrawer();});
 (function init(){
  applyView();
  if(lsGet('rtm.gm.bigmap'))$('#cc').classList.add('bigmap');
