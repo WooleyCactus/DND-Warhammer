@@ -1275,7 +1275,7 @@ function vRes(r,c){const g=r.data&&r.data.gmv;
  if(!g)return`<p class="empty">Their spell slots, limited uses and ammo show here once ${esc(c.name.split(',')[0])}’s sheet has been opened since this update.</p>`;
  const slots=(g.slots||[]).map(([l,left,max])=>`<div class="grr"><span class="gk">${ord(l)}</span>${pips(left,max)}</div>`).join('')+(g.pact?`<div class="grr"><span class="gk">Pact (${ord(g.pact[2])})</span>${pips(g.pact[0],g.pact[1])}</div>`:'');
  const res=(g.res||[]).map(x=>`<div class="grr"><span class="gk" title="${x.reset==='short'?'Back on a short rest':'Back on a long rest'}">${esc(x.n)}</span>${x.pool?`<span class="mono">${x.left}/${x.max}</span>`:pips(x.left,x.max)}</div>`).join('');
- const wpn=(g.wpn||[]).map(w=>`<div class="grr"><span class="gk">${esc(w.n)}</span>${w.clip?`<span class="gclip"><i style="width:${Math.round(100*w.left/w.clip)}%;background:${w.left===0?'var(--blood)':w.left/w.clip<=.34?'var(--warn)':'var(--ok)'}"></i></span><span class="mono gn">${w.left}/${w.clip}</span><span class="muted">${w.spare} spare clip${w.spare===1?'':'s'}</span>`:`<span class="muted">${w.kind==='ranged'?'no clip':'melee'}</span>`}</div>`).join('');
+ const wpn=(g.wpn||[]).map(w=>`<div class="grr"><span class="gk">${esc(w.n)}</span>${w.clip?`<span class="gclip"><i style="width:${Math.round(100*w.left/w.clip)}%;background:${w.left===0?'var(--blood)':w.left/w.clip<=.34?'var(--warn)':'var(--ok)'}"></i></span><span class="mono gn">${w.left}/${w.clip}</span><span class="muted">${w.spare} spare clip${w.spare===1?'':'s'}</span>${w.ld?`<span class="tag">${esc(w.ld)} loaded</span>`:''}`:`<span class="muted">${w.kind==='ranged'?'no clip':'melee'}</span>`}</div>`).join('');
  const ammo=(g.ammo||[]).map(a=>`<span class="tag">${esc(a.n)} ×${a.q}</span>`).join('');
  return`${slots?`<div class="gsec"><div class="gst">Spell slots left</div>${slots}</div>`:''}
   ${res?`<div class="gsec"><div class="gst">Limited-use powers${g.raging?' <span class="tag bad">Raging</span>':''}</div>${res}</div>`:''}
@@ -1346,9 +1346,10 @@ function vItemsDrawer(){if(!G.catalog)loadCatalog();const I=G.items;const chars=
   <div class="row"><span style="flex:1"></span><button class="pri" data-act="icgive">Give custom item</button></div>
   <h2>Thrones</h2><div class="row"><input id="iThr" type="number" min="1" value="${esc(I.thr)}" placeholder="amount each" style="width:9em"><button class="pri" data-act="ithr">Give to each picked player</button></div>
   ${I.log.length?`<h2>Given this session</h2><div class="muted" style="font-size:13px">${I.log.slice(0,12).map(l=>esc(l)).join('<br>')}</div>`:''}`;}
+const packQty=(c,q)=>c&&c.cat==='ammo'&&+c.per>1?q*+c.per:q; /* specialty ammo: one purchase = 2 clips */
 function giveTo(d,c,qty){const st=d.state=d.state||{};const src=d.src=d.src||{};
  if(c.cat==='weapon'&&c.base){src.weapons=src.weapons||[];for(let n=0;n<qty;n++){const i=src.weapons.length;src.weapons.push({name:c.base5e||niceKey(c.base),atk:'',dmg:'',calc:true});st.wx=st.wx||{};const wx=st.wx[i]={};if(c.hb){wx.name=c.name;wx.rarity=c.rarity;wx.bonus=+c.bonus||0;wx.desc=c.desc;}}return true;}
- if(!Array.isArray(st.inv))return false;
+ if(!Array.isArray(st.inv))return false;qty=packQty(c,qty);
  const ex=st.inv.find(x=>(c.att&&x.att===c.att)||(x.cid&&x.cid===c.id)||(!x.cid&&!c.hb&&iSing(x.name)===iSing(c.name)));
  if(ex){ex.qty=(+ex.qty||0)+qty;if(!ex.cid)ex.cid=c.id;}
  else st.inv.push({id:'i'+uid(),cid:c.id,name:c.name,qty,cat:c.cat,rarity:c.rarity,desc:c.desc,att:c.att,hbDef:c.hbDef,hb:!!c.hb,icon:c.icon,armour:c.armour,slot:c.slot,acb:c.acb,pa:c.pa,q:c.q});
@@ -1360,7 +1361,7 @@ async function giveItems(c,qty){const I=G.items;if(!I.to.length&&!I.stash){toast
    if(!giveTo(d,c,qty)){skip.push(nm);continue;}d.updatedAt=Date.now();
    await rpc('party_save',{p_party:G.code,p_id:id,p_data:Object.assign({},d,{_auth:G.pin})});done.push(nm);}
   if(I.stash){const it={key:c.id,id:c.id,name:c.name,cat:c.cat,rarity:c.rarity,desc:c.desc,base:c.base,att:c.att,hbDef:c.hbDef,hb:!!c.hb,icon:c.icon,armour:c.armour,slot:c.slot,acb:c.acb,pa:c.pa,q:c.q};
-   await rpc('stash_store',{p_party:G.code,p_char:null,p_pin:G.pin,p_who:'GM',p_item:it,p_qty:qty});done.push("Ship's armoury");}
+   await rpc('stash_store',{p_party:G.code,p_char:null,p_pin:G.pin,p_who:'GM',p_item:it,p_qty:packQty(c,qty)});done.push("Ship's armoury");}
   try{G.pchan.send({type:'broadcast',event:'changed',payload:{t:Date.now()}});}catch(err){}
   if(done.length){I.log.unshift(`${c.name} ×${qty} → ${done.join(', ')}`);toast(`${c.name} ×${qty} given to ${done.join(', ')}.`,true);}
   if(skip.length)toast(`${skip.join(', ')}: open their sheet once first, then try again.`);
@@ -1442,7 +1443,7 @@ async function giveLoot(to){const L=G.loot;if(!L)return;const lines=L.lines.filt
  const thr=to!=='__stash'&&L.thr&&L.thrOn?L.thr:0;if(!lines.length&&!thr)return;
  try{let who;
   if(to==='__stash'){for(const {x,c} of lines){const it={key:c.id,id:c.id,name:c.name,cat:c.cat,rarity:c.rarity,desc:c.desc,base:c.base,att:c.att,icon:c.icon,armour:c.armour,slot:c.slot,acb:c.acb,pa:c.pa,q:c.q};
-    await rpc('stash_store',{p_party:G.code,p_char:null,p_pin:G.pin,p_who:'GM',p_item:it,p_qty:x.qty});}who="Ship's armoury";}
+    await rpc('stash_store',{p_party:G.code,p_char:null,p_pin:G.pin,p_who:'GM',p_item:it,p_qty:packQty(c,x.qty)});}who="Ship's armoury";}
   else{const rows=await rpc('party_list',{p_party:G.code});const fresh=rows.find(r=>r.id===to);if(!fresh){toast('Character not found.');return;}
    const d=clone(fresh.data);who=((d.src&&d.src.name)||'?').split(',')[0];
    for(const {x,c} of lines)if(!giveTo(d,c,x.qty)){toast(`${who}: open their sheet once first, then try again.`);return;}
@@ -1686,7 +1687,7 @@ async function completeSale(){const S=G.shop;const s=curShop();if(!s||!S.cart.le
   if(S.deliver==='buyer'){for(const l of goods){if(!giveTo(d,l.it,l.qty)){toast(`${nm}: open their sheet once first, then try again.`);return;}}}
   d.state.thrones=have-total;d.state.thrLog=[{d:-total,t:Date.now()},...(d.state.thrLog||[])].slice(0,12);d.updatedAt=Date.now();
   await rpc('party_save',{p_party:G.code,p_id:S.buyer,p_data:Object.assign({},d,{_auth:G.pin})});
-  if(S.deliver==='stash'){for(const l of goods){const c=l.it;await rpc('stash_store',{p_party:G.code,p_char:null,p_pin:G.pin,p_who:nm,p_item:{key:c.id,id:c.id,name:c.name,cat:c.cat,rarity:c.rarity,desc:c.desc,base:c.base,bonus:c.bonus,hb:!!c.hb,armour:c.armour,icon:c.icon},p_qty:l.qty});}}
+  if(S.deliver==='stash'){for(const l of goods){const c=l.it;await rpc('stash_store',{p_party:G.code,p_char:null,p_pin:G.pin,p_who:nm,p_item:{key:c.id,id:c.id,name:c.name,cat:c.cat,rarity:c.rarity,desc:c.desc,base:c.base,bonus:c.bonus,hb:!!c.hb,armour:c.armour,icon:c.icon},p_qty:packQty(c,l.qty)});}}
   try{G.pchan.send({type:'broadcast',event:'changed',payload:{t:Date.now()}});}catch(err){}
   const what=S.cart.map(l=>`${l.it.name}${l.qty>1?' ×'+l.qty:''}`).join(', ');shopLog(s,{kind:'sell',who:nm,what,total});G.items.log.unshift(`${what} → ${nm} (bought at ${s.name}, ${fmt(total)})`);
   S.cart=[];toast(`Sold to ${nm} for ${fmt(total)}.`,true);await loadChars();render();
