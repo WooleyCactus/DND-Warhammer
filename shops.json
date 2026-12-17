@@ -294,7 +294,19 @@
 "std:bulwarkmaul",
 "std:cryoscythe",
 "std:officersdresssabre",
-"std:staffofoffice"
+"std:staffofoffice",
+"std:rebreatherhelm",
+"std:photovisorhelm",
+"std:flakpauldrons",
+"std:carapacepauldrons",
+"std:wristauspex",
+"std:gunbracer",
+"std:techadeptgloves",
+"std:shockgauntlets",
+"std:utilityharness",
+"std:lascellbandolier",
+"std:paddedfatigues",
+"std:magboots"
 ],
 "back": [
 "std:eviscerator",
@@ -346,7 +358,21 @@
 "std:mkviiicuirass",
 "std:commissarspowersabre",
 "std:duellistsforcerapier",
-"std:heraldsthunderstandard"
+"std:heraldsthunderstandard",
+"std:mkviiaquilahelm",
+"std:voxcommandhelm",
+"std:mkviipauldrons",
+"std:kineshieldvambraces",
+"std:ceramitevambraces",
+"std:mkviiservogauntlets",
+"std:mkviigreaves",
+"std:carapacegreaves",
+"std:mkviiboots",
+"std:voidrunnerboots",
+"std:helmofthewatchfuleye",
+"std:ironsaintpauldrons",
+"std:shroudweavegloves",
+"std:gravboots"
 ],
 "custom": [
 {
@@ -408,7 +434,8 @@
 "std:greatermedistimm",
 "std:blessedthrowingstars",
 "std:preachershailerpistol",
-"std:bellflail"
+"std:bellflail",
+"std:shroudring"
 ],
 "back": [
 "std:obscura",
@@ -420,7 +447,8 @@
 "std:sanctifiedpilum",
 "std:sanctifiedchainsword",
 "std:sanctifiedfirebomb",
-"std:ministorumbannerpike"
+"std:ministorumbannerpike",
+"std:ringoftheburningsaint"
 ],
 "custom": [
 {
@@ -2240,6 +2268,48 @@
 "std:commissarspowersabre",
 "std:duellistsforcerapier",
 "std:heraldsthunderstandard"
+]
+}
+},
+"6": {
+"hacksaw": {
+"shelf": [
+"std:rebreatherhelm",
+"std:photovisorhelm",
+"std:flakpauldrons",
+"std:carapacepauldrons",
+"std:wristauspex",
+"std:gunbracer",
+"std:techadeptgloves",
+"std:shockgauntlets",
+"std:utilityharness",
+"std:lascellbandolier",
+"std:paddedfatigues",
+"std:magboots"
+],
+"back": [
+"std:mkviiaquilahelm",
+"std:voxcommandhelm",
+"std:mkviipauldrons",
+"std:kineshieldvambraces",
+"std:ceramitevambraces",
+"std:mkviiservogauntlets",
+"std:mkviigreaves",
+"std:carapacegreaves",
+"std:mkviiboots",
+"std:voidrunnerboots",
+"std:helmofthewatchfuleye",
+"std:ironsaintpauldrons",
+"std:shroudweavegloves",
+"std:gravboots"
+]
+},
+"sundries": {
+"shelf": [
+"std:shroudring"
+],
+"back": [
+"std:ringoftheburningsaint"
 ]
 }
 }
