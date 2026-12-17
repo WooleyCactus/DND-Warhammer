@@ -162,7 +162,7 @@ label.ck{flex-direction:row;align-items:center;gap:6px;color:var(--ink);font-siz
 #join{position:fixed;inset:0;background:rgba(8,7,10,.92);display:grid;place-items:center;padding:20px;z-index:5}
 #join .box{background:var(--plate);border:1px solid var(--gold-dk);padding:20px;max-width:360px;width:100%;display:flex;flex-direction:column;gap:12px}
 #join h2{font:700 18px var(--f-display);color:var(--gold-hi);margin:0}
-body.embed header{min-height:40px;padding:4px 185px 4px 215px}
+body.embed header{min-height:40px;padding:4px 8px}
 body.embed #order{--capb:30.6px}
 /* a narrow Command Center column: the bar drops under the title row and gets the full width */
 @media (max-width:999px){body.embed header{padding:42px 6px 4px}}
@@ -223,6 +223,14 @@ body:not(.player) #rtm-voxfab{--rtm-fab-lift:50px}
 .pm .run button:hover{border-color:var(--gold)}
 .pm .run.oth{color:var(--muted)}
 #party .empty{color:var(--muted);font-size:13px;margin:0 2px}
+/* GM inside the Command Center: no sidebar. A tool (terrain editor, add enemies) slides in over the map's right edge. */
+body.embed.host main{grid-template-columns:1fr!important;grid-template-rows:minmax(0,1fr)!important;position:relative}
+body.embed.host aside{position:absolute;top:0;right:0;bottom:0;width:min(330px,92%);max-height:none;z-index:30;border:0;border-left:1px solid var(--gold-dk);
+ box-shadow:-14px 0 28px rgba(0,0,0,.65);transform:translateX(104%);transition:transform .22s ease;visibility:hidden}
+body.embed.host aside.open{transform:none;visibility:visible}
+body.embed.host aside .tabs{display:flex;align-items:center;padding:6px 10px}
+body.embed.host aside .tabs .ht{flex:1;font:700 13px var(--f-display);letter-spacing:.1em;text-transform:uppercase;color:var(--gold)}
+body.embed.host aside .tabs .hx{flex:none;padding:2px 9px}
 @media (min-width:540px){body.embed main{grid-template-columns:1fr 290px;grid-template-rows:minmax(0,1fr)}
  body.embed aside{max-height:none;border-top:0;border-left:1px solid var(--gold-dk)}
  body.embed aside.min .body{display:flex}
@@ -283,7 +291,6 @@ html{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:10
 <script src="isomap.js"></script>
 <script src="footfall-maps.js"></script>
 <script src="map-foes.js"></script>
-<script src="ff-events.js"></script>
 <script src="ai.js"></script>
 <script src="bestiary-data.js"></script>
 <script src="bestiary.js"></script>
@@ -399,7 +406,19 @@ function openBeast(id,t){const b=RTM_BESTIARY.byId[id];const u=RTM_BESTIARY.img(
 const EMBED=!!new URLSearchParams(location.search).get('embed')&&window.parent!==window;
 const hostPanel=()=>EMBED&&S.gm;
 function tellHost(id){if(!hostPanel())return;try{window.parent.postMessage({rtm:'pick',id:id||null},location.origin);}catch(e){}}
+function hostSay(msg){if(!EMBED)return;try{window.parent.postMessage(msg,location.origin);}catch(e){}}
+/* In the Command Center this sidebar is gone: the GM opens one tool at a time from the map bar above (🛠 Map tools),
+   and it slides in over the right edge of the map. Closing the terrain editor goes back to moving tokens. */
+const HOST_TOOLS={terrain:'✎ Terrain editor',add:'➕ Add enemies'};
+function setHostTool(k){k=HOST_TOOLS[k]&&S.meta?k:null;const was=S.hostTool;S.hostTool=k;
+ if(k==='terrain'){S.mode='paint';S.sel=null;if(!S.brush)S.brush='#';}else if(was==='terrain'){S.mode='move';}
+ terrainDirty();renderPanel(true);draw();hostSay({rtm:'tool',tool:k});}
+function hostToolPanel(){if(!S.hostTool||!S.meta)return'';
+ if(S.hostTool==='terrain')return terrainHtml()+legend();
+ if(S.hostTool==='add')return addHtml();return'';}
 window.addEventListener('message',e=>{if(e.source!==window.parent||e.origin!==location.origin)return;const d=e.data||{};
+ if(d.rtm==='tool'){setHostTool(d.tool);return;}
+ if(d.rtm==='act'&&S.gm&&d.act){const ds=Object.assign({act:d.act},d.id?{id:d.id}:{});onPanelClick({target:{matches:()=>false,closest:()=>({dataset:ds})},currentTarget:{id:'host'}});return;}
  if(d.rtm==='sel'){const id=d.id&&S.tokens[d.id]?d.id:null;if(S.sel===id)return;S.sel=id;S.cardOn=false;if(id&&d.center)centerOn(S.tokens[id]);changed();}});
 // A companion the GM handed to a player (character data.ctrl = the player's character id, set in the Command Center's party drawer).
 const runBy=t=>{const c=t&&t.kind==='pc'&&t.charId&&S.chars[t.charId];return c&&c.npc&&c.ctrl&&S.chars[c.ctrl]?c.ctrl:'';};
@@ -485,7 +504,7 @@ let metaT=null;
 function saveMeta(now){
  S.metaVer++;clearTimeout(metaT);
  const go=()=>{const meta=S.meta;const big=meta.live===false||JSON.stringify(meta).length>90000;send(big?'reload':'meta',big?{}:{meta});
-  rpc('map_save_meta',{p_party:S.code,p_pin:S.pin,p_meta:meta}).then(()=>{if(big)send('reload',{});}).catch(fail);};
+  rpc('map_save_meta',{p_party:S.code,p_pin:S.pin,p_meta:meta}).then(()=>{if(big)send('reload',{});hostSay({rtm:'meta'});}).catch(fail);};
  if(now)go();else metaT=setTimeout(go,500);
 }
 function occupied(x,y,s,skip){for(const t of Object.values(S.tokens)){if(t.id===skip)continue;const ts=t.size||1;
@@ -989,10 +1008,11 @@ function renderPanel(force){
  panelPending=false;renderParty();renderFoe();
  if(S.tab==='turn')S.tab='token';
  if(hostPanel())S.tab='gm';
- const tabs=hostPanel()?[['gm','GM tools']]:[['token','Token'],['gm','GM']];
- $('#tabs').innerHTML=tabs.map(([k,n])=>`<button data-tab="${k}" class="${S.tab===k?'on':''}">${n}</button>`).join('')+`<button class="grip" data-act="min" title="Show or hide panel">${S.min?'▴':'▾'}</button>`;
- side.classList.toggle('min',S.min);
- const html=S.tab==='token'?tokenPanel()+statCard()+(S.meta?legend():''):gmPanel();
+ const host=hostPanel();document.body.classList.toggle('host',host);if(host&&!S.meta)S.hostTool=null;side.classList.toggle('open',host&&!!S.hostTool);
+ const tabs=host?[]:[['token','Token'],['gm','GM']];
+ $('#tabs').innerHTML=host?`<b class="ht">${esc(HOST_TOOLS[S.hostTool]||'')}</b><button class="hx" data-act="hostx" title="Close">✕</button>`:tabs.map(([k,n])=>`<button data-tab="${k}" class="${S.tab===k?'on':''}">${n}</button>`).join('')+`<button class="grip" data-act="min" title="Show or hide panel">${S.min?'▴':'▾'}</button>`;
+ side.classList.toggle('min',S.min&&!host);
+ const html=host?hostToolPanel():S.tab==='token'?tokenPanel()+statCard()+(S.meta?legend():''):gmPanel();
  if(pn._h!==html){pn._h=html;pn.innerHTML=html;}if(S.tab===was&&pn.scrollTop!==keep)pn.scrollTop=keep;
  filterPick();
  cv.classList.toggle('paint',S.mode==='paint'&&S.gm);
@@ -1195,8 +1215,6 @@ function gmPanel(){
  <label>Find a location<input id="ffQ" placeholder="Start typing: grox, pit, guns, docks, Sabine…" autocomplete="off"></label>
  <div id="ffRes" style="max-height:260px;overflow:auto">${ffResults('','ffload')}</div>
  <p class="muted" style="margin:0">Click a result to load it (Enter loads the top one). 🕘 = loaded recently. Back rooms stay hidden from players until you tap them.</p>`:''}
- ${window.FF_EVENTS?`<h3>Footfall random events</h3><div class="chips">${FF_EVENTS.map(t=>`<button data-act="ffev" data-key="${t.key}" title="${esc(t.title)}">🎲 ${esc(t.title.split(' (')[0])} (${t.die})</button>`).join('')}</div>
- ${S.ffEv?(()=>{const t=FF_EVENTS.find(x=>x.key===S.ffEv.k);return t?`<div style="background:var(--sunk);border:1px solid var(--line);padding:8px"><b>${esc(t.title)} · ${t.die} = ${S.ffEv.n}</b><br>${esc(t.rows[S.ffEv.n-1])}${t.note?`<p class="muted" style="margin:4px 0 0">${esc(t.note)}</p>`:''}</div>`:''})():'<p class="muted" style="margin:0">Roll when they wander, stall, or after anything loud. Only you see the result.</p>'}`:''}
  <label class="ck"><input type="checkbox" id="gClear" checked> Remove enemies from the last fight</label>
  ${window.FF_FOES?`<label class="ck"><input type="checkbox" id="ffFoes" ${lsGet('rtm.map.fffoes')==='0'?'':'checked'}> Place the planned enemies (Pit ladder and quest fights)</label>`:''}
  <h3>Or generate a random map</h3>
@@ -1205,11 +1223,17 @@ function gmPanel(){
  <div class="row"><label style="flex:1">Seed (same seed = same map)<input id="gSeed" value="${esc(g.seed)}"></label><button data-act="reroll" title="New seed" style="align-self:flex-end">🎲</button></div>
  <button class="pri" data-act="gen">${S.meta?'Replace map':'Generate map'}</button>
  <p class="muted" style="margin:0">New maps start hidden from players. Starting combat reveals it, or use Reveal at the top of this tab.</p>
- ${S.meta?`<h3>Edit terrain</h3><div class="row"><button data-act="mode-move" class="${S.mode==='move'?'on':''}">Move tokens</button><button data-act="mode-paint" class="${S.mode==='paint'?'on':''}">Paint</button></div>
+ ${S.meta?`${terrainHtml()}
+ ${addHtml()}
+ <h3>Party</h3><button data-act="placeparty">Place every character from the party</button>
+ <h3>Clear</h3><div class="row"><button class="bad" data-act="clearnpc">Remove all enemies</button><button class="bad" data-act="clearall">Remove all tokens</button></div>`:''}
+ <p class="muted" style="margin:0">Party ${esc(S.code)} · Forgot the PIN? Ask Claude to reset it in the database.</p>`;
+}
+function terrainHtml(){return`<h3>Edit terrain</h3><div class="row"><button data-act="mode-move" class="${S.mode==='move'?'on':''}">Move tokens</button><button data-act="mode-paint" class="${S.mode==='paint'?'on':''}">Paint</button></div>
  ${S.mode==='paint'?`<div class="chips">${[['.','Floor'],['#','Wall'],['+','Door'],['c','Low cover'],['q','High cover'],['r','Railing'],['g','Glass'],['s','Stairs'],['l','Ladder'],['k','Catwalk'],['d','Rubble'],['h','Hazard'],[' ','Erase']].map(([k,n])=>`<button data-brush="${k}" class="${S.brush===k?'on':''}">${n}</button>`).join('')}</div>
  <div class="muted" style="margin:6px 0 2px">Height brush (paints the floor's height, not the terrain)</div><div class="chips">${[0,5,10,15,20,30,40].map(f=>`<button data-brush="^${f/5}" class="${S.brush==='^'+f/5?'on':''}">${f?f+' ft':'Ground'}</button>`).join('')}</div>
- <p class="muted" style="margin:0">Drag across the map to paint. Stairs and ladders join floors up to 10 ft apart; a raised floor next to a lower one is a ledge. Two fingers still pan and zoom.</p>`:''}
- <h3>Add enemies</h3>
+ <p class="muted" style="margin:0">Drag across the map to paint. Stairs and ladders join floors up to 10 ft apart; a raised floor next to a lower one is a ledge. Two fingers still pan and zoom.</p>`:''}`;}
+function addHtml(){return`<h3>Add enemies</h3>
  <input id="nFind" placeholder="Search the Bestiary: ork, eldar, servitor, CR 5…" autocomplete="off" value="${esc(S.npcFind||'')}">
  <div class="beast-pick" id="nPick">${RTM_BESTIARY.factions.map(f=>{const xs=RTM_BESTIARY.list.filter(b=>b.faction===f.id);return xs.length?`<div class="bp-f" data-f="${esc(f.id)}"><b>${RTM_BESTIARY.glyph(f.id)} ${esc(f.name)}</b><div class="chips">${xs.map(b=>`<button data-preset="${esc(b.id)}" data-q="${esc((b.name+' '+f.name+' '+b.group+' cr '+b.cr+' '+b.type).toLowerCase())}" class="${(S.npc||{}).typeId===b.id?'on':''}" title="${esc(b.desc)}">${esc(b.name)} <span class="muted">CR ${esc(b.cr)}</span></button>`).join('')}</div></div>`:'';}).join('')}</div>
  <div class="grid2"><label>Name<input id="nName" value="${esc((S.npc||{}).name||'Cultist')}"></label><label>How many<input id="nCount" type="number" min="1" max="20" value="${esc((S.npc||{}).count||1)}"></label>
@@ -1218,11 +1242,7 @@ function gmPanel(){
  <label class="ck"><input type="checkbox" id="nHid" ${(S.npc||{}).hidden?'checked':''}> Hidden until revealed</label>
  <label class="ck"><input type="checkbox" id="nAi" ${aiNamesOn()?'checked':''}> Give each one its own name (Claude makes them up)</label>
  <button class="pri" data-act="addnpc">Add to the middle of the screen</button>
- <p class="muted" style="margin:0">Picking a Bestiary monster fills HP, AC, speed and size, and gives each token its full stat card with rollable attacks. Typing any other name still works.</p>
- <h3>Party</h3><button data-act="placeparty">Place every character from the party</button>
- <h3>Clear</h3><div class="row"><button class="bad" data-act="clearnpc">Remove all enemies</button><button class="bad" data-act="clearall">Remove all tokens</button></div>`:''}
- <p class="muted" style="margin:0">Party ${esc(S.code)} · Forgot the PIN? Ask Claude to reset it in the database.</p>`;
-}
+ <p class="muted" style="margin:0">Picking a Bestiary monster fills HP, AC, speed and size, and gives each token its full stat card with rollable attacks. Typing any other name still works.</p>`;}
 function clearFoesLocal(){for(const t of Object.values(S.tokens))if(t.kind!=='pc')delToken(t.id);}
 // Planned enemies (map-foes.js): drop each group's Bestiary tokens near its room (or the map's enemy start).
 function ffKeyOfMeta(){const t=S.meta&&S.meta.title;const f=t&&typeof FOOTFALL_MAPS!=='undefined'&&FOOTFALL_MAPS.find(x=>x.name===t);return f&&window.FF_FOES&&FF_FOES[f.key]?f.key:null;}
@@ -1267,6 +1287,7 @@ function onPanelClick(e){
  if(['prev','sortinit','endcombat'].includes(b.dataset.act))S.oMenu=false;
  switch(b.dataset.act){
   case'min':S.min=!S.min;renderPanel(true);setTimeout(resize,0);break;
+  case'hostx':setHostTool(null);break;
   case'omenu':S.oMenu=!S.oMenu;renderPanel(true);break;
   case'omin':case'omax':S.oMenu=false;S.oMin=b.dataset.act==='omin';lsSet('rtm.map.omin',S.oMin?'1':null);renderPanel(true);break;
   case'cardx':S.cardOn=false;renderPanel(true);break;
