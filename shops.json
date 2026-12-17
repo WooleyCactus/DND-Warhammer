@@ -205,7 +205,7 @@
 "rarity": "uncommon",
 "cost": 5000,
 "back": true,
-"desc": "Brass Uncle's own +1 laspistol. Never jams. Only for trusted customers."
+"desc": "Brass Uncle's own +1 laspistol (mastercrafted): 1d6+1 radiant, 60/180 ft, +1 to hit, Light, Reliable. Never jams. Only for trusted customers."
 }
 ],
 "log": [],
@@ -485,7 +485,7 @@
 "rarity": "common",
 "cost": 10,
 "back": true,
-"desc": "A brass charm etched with three musical notes. Bram presses it on back-room customers. (Choir recruiting token.)"
+"desc": "A brass charm etched with three musical notes. Bram presses it on back-room customers. While you wear it openly, Hollow Choir faithful take you for one of their own: advantage on Deception and Persuasion checks with them. The hymn gets in, though: each long rest it stays on you, make a DC 10 Wis save or gain 1 Corruption. (Choir recruiting token.)"
 }
 ],
 "log": [],
@@ -678,7 +678,7 @@
 "rarity": "rare",
 "cost": 0,
 "back": true,
-"desc": "A vision of Oriel, alive, preaching. Costs a major memory, or the hymn-book."
+"desc": "A vision of Oriel, alive, preaching. Once: open the jar and live the memory (1 minute). The GM tells you one true thing about Oriel, and for 7 days you have advantage on Insight, History and Persuasion checks about Oriel or his followers. Costs a major memory, or the hymn-book."
 },
 {
 "id": "x:duellistjar",
@@ -2353,6 +2353,23 @@
 "a bribe of 1,000+ works"
 ]
 ]
+}
+},
+"9": {
+"sundries": {
+"customDesc": {
+"x:hymncharm": "A brass charm etched with three musical notes. Bram presses it on back-room customers. While you wear it openly, Hollow Choir faithful take you for one of their own: advantage on Deception and Persuasion checks with them. The hymn gets in, though: each long rest it stays on you, make a DC 10 Wis save or gain 1 Corruption. (Choir recruiting token.)"
+}
+},
+"ghhul": {
+"customDesc": {
+"x:orieljar": "A vision of Oriel, alive, preaching. Once: open the jar and live the memory (1 minute). The GM tells you one true thing about Oriel, and for 7 days you have advantage on Insight, History and Persuasion checks about Oriel or his followers. Costs a major memory, or the hymn-book."
+}
+},
+"brass": {
+"customDesc": {
+"x:margery": "Brass Uncle's own +1 laspistol (mastercrafted): 1d6+1 radiant, 60/180 ft, +1 to hit, Light, Reliable. Never jams. Only for trusted customers."
+}
 }
 }
 }
