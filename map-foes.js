@@ -17,12 +17,12 @@ window.FF_FOES={
  lament:[{id:'ff-crowmother-nix',n:1,at:"Nix's barge (Rustcrows)"},{id:'ff-rustcrow',n:4,at:"Nix's barge (Rustcrows)"},
   {id:'ff-rustcrow',n:2,at:'Cargo hold'},{id:'lament-reveller',n:4,at:"Founder's Promenade",hide:true},{id:'lament-prodigy',n:1,at:'Mirror salon (tonic bar)',hide:true},
   {id:'lament-warden',n:1,at:'Engine room'},{id:'lament-cherub',n:1,at:'Engine room'},
-  {id:'lament-castor',n:1,at:"Founder's sanctum (Navigator's chamber)",hide:true},{id:'lament-reveller',n:2,at:"Founder's sanctum (Navigator's chamber)",hide:true}],
+  {id:'lament-castor',n:1,at:"Founder's sanctum (Navigator's chamber)",hide:true},{id:'lament-reveller',n:2,at:"Founder's sanctum (Navigator's chamber)",hide:true,sc:[3,2,2,1,0]}],
  lpromenade:[{id:'lament-reveller',n:4,xy:[[13,9],[31,13],[14,17],[30,20]],hide:true,wave:'gala'},{id:'lament-prodigy',n:1,xy:[[5,9]],hide:true,wave:'gala'},
   {id:'lament-reveller',n:3,xy:[[16,26],[28,26],[25,2]],hide:true,wave:'balcony'},
   {id:'lament-warden',n:1,xy:[[37,26]],hide:true,wave:'warden'},{id:'lament-cherub',n:1,xy:[[40,27]],hide:true,wave:'warden'}],
- lsanctum:[{id:'lament-castor',n:1,xy:[[17,4]],hide:true,wave:'audience'},{id:'lament-reveller',n:2,xy:[[13,18],[22,18]],hide:true,wave:'audience'},
-  {id:'lament-prodigy',n:1,xy:[[30,15]],hide:true,wave:'audience'}],
+ lsanctum:[{id:'lament-castor',n:1,xy:[[17,4]],hide:true,wave:'audience'},{id:'lament-reveller',n:2,xy:[[13,18],[22,18]],hide:true,wave:'audience',sc:[3,2,2,1,0]},
+  {id:'lament-prodigy',n:1,xy:[[30,15]],hide:true,wave:'audience',sc:[1,1,1,0,0]}],
  hush:[{id:'ff-hush-mutant',n:4,at:'Corridors',hide:true}],
  singing:[{id:'choir-whisperer',n:2,at:'Catwalk (dry)'},{id:'choir-remade-preacher',n:1,at:'Flooded reactor hall'},
   {id:'choir-cultist',n:4,at:'Flooded reactor hall'},{id:'choir-remade',n:2,at:'Flooded reactor hall',hide:true}],
@@ -47,10 +47,22 @@ window.FF_WAVES={
  lsanctum:[
   {id:'audience',name:'An audience with the Founder',when:'As the party walks in under the dome.',
    gm:'Castor on his balcony, 20 ft up behind the railing (three-quarters cover from the floor), two revellers at the gala tables, a Prodigy on the east catwalk 10 ft over the vats. He talks first and offers them a Founding Membership. Phase 1 until he is Bloodied.'},
-  {id:'gala-goes-on',name:'The Gala Goes On (lair action)',lair:'The Gala Goes On',max:2,when:'Lair action on initiative 20, at most twice (four revellers in all).',
-   spawn:[{id:'lament-reveller',n:2,xy:[[2,24],[33,24]]}],gm:'Two corpses at the edges of the room sit up and start clapping.'},
-  {id:'eye',name:'The third eye opens (Castor Bloodied)',when:'The first time Castor drops to half HP or less (83).',heal:{typeId:'lament-castor',dice:'2d10'},
+  {id:'gala-goes-on',name:'The Gala Goes On (lair action)',lair:'The Gala Goes On',max:2,maxSc:[3,2,2,1,0],when:'Lair action on initiative 20, at most twice (four revellers in all).',
+   spawn:[{id:'lament-reveller',n:2,xy:[[2,24],[33,24]],sc:[2,2,2,1,1]}],gm:'Two corpses at the edges of the room sit up and start clapping.'},
+  {id:'eye',name:'The third eye opens (Castor Bloodied)',when:'The first time Castor drops to half his max HP or less (his token shows it).',heal:{typeId:'lament-castor',dice:'2d10'},
    gm:'He drinks Ilsabet\u2019s last vial (heals 2d10, done for you) and tears the cloth off his forehead. His refractor field shorts out (no more resistance to ranged attacks). Navigator\u2019s Gaze and Warp Step are live; refill his Gaze. Lights flicker.'},
-  {id:'warden',name:'Staff meeting: his Void-Warden',when:'Optional: if the party is winning too easily.',spawn:[{id:'lament-warden',n:1,xy:[[17,24]]}],
+  {id:'warden',name:'Staff meeting: his Void-Warden',when:'Optional: if the party is winning too easily.',maxSc:[1,1,1,0,0],spawn:[{id:'lament-warden',n:1,xy:[[17,24]]}],
    gm:'The sanctum doors buckle and a Void-Warden pushes in behind the party. Castor\u2019s Staff Meeting legendary action can move it and make it attack.'}]
+};
+
+// Scaling to who actually shows up (GM screen: ⚔ Encounter → Who's here). design = the party (character levels) each map's fight
+// was balanced for; the Lament fights were built for the whole crew (Antonio 6, Garrus 6, Talia 7, three cousins at 5), the rest
+// for the two players. foes = bosses' numbers per step [Tougher, As written, Reduced, Light, Minimal] (null = as written);
+// any other legendary foe just scales its HP. Groups use sc:[...] counts per step, waves maxSc:[...] launches per step.
+window.FF_SCALE={
+ design:{default:[6,6],lament:[6,6,7,5,5,5],lpromenade:[6,6,7,5,5,5],lsanctum:[6,6,7,5,5,5]},
+ foes:{
+  'lament-castor':[{hp:200,lres:3},null,{hp:140},{hp:115,leg:2},
+   {hp:85,leg:1,lres:1,abil:{"Navigator's Gaze":{dc:15,dmg:'4d8'},"Founder's Address":{drop:true}}}]
+ }
 };
