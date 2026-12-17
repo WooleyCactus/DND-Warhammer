@@ -45,6 +45,25 @@ Skills: Insight +5, Investigation +6, Persuasion +4
 
 **Loot:** Sealed letter from House Strand (proof of the debt sale). 300₮ in Guild notes.
 
+### Stacy Hopkins
+*Ledger House teller · front desk of the counting hall · recurring since 2026-12-16*
+
+- **Look:** Human woman in her mid-thirties, glossy dark-blonde hair pinned in a tight corporate bun, a fixed bright customer-service smile that never reaches her eyes. Grey Guild of Ledgerers blazer with the Ledger House crest pin, a headset vox-bead in one ear, a stylus behind the other, perfect nails tapping a brass cogitator terminal.
+- **Personality & voice:** Relentlessly cheerful bank-teller script, even when the topic is life-debt and organ collateral. Says "How fun!" about Ork debtors. Calls everything a "program" or a "plan". Voice: bright, chirpy, call-centre polite. "If you get a Vox survey, please leave me five stars!" Answers "Hail the Emperor" with "The Emperor protects" without missing a beat.
+- **Background:** Footfall-born, worked her way up from debt-hab to the front counter of the Ledger House. Knows every brochure on the wall (cage Premium Plus with spit shields, 229% APR Ledger loans, the Lament's paid "partner program" ad) and every collections contract that comes in. Single-threads contracts to one crew at a time so the collectors don't kill each other.
+- **Wants:** Five-star Vox surveys, a promotion off the front desk, and the collections queue cleared. Has the party on her list of available debt collectors as "Two Handsome Young Entrepreneurs with Hogs (Two G's) LLC".
+- **Secret / lever:** Her performance review is all survey stars and contracts closed. Crews who leave her five stars and bring their marks in alive get the juicier contracts first. She has heard Venn whimper through his office door more than once and finds it very funny. (Proposed, not yet canon.)
+- **How to run:** The party's friendly face at the Ledger House and their source of bounty work. Each visit: one new brochure, one new collections contract (Wazbolt, 3,000₮ debt, was the first), and a cheerful ping to Auditor Venn. She deflects personal questions with policy ("I couldn't possibly, that's Ledger policy!") but enjoys Antonio's flirting. Players loved her, so bring her back often.
+- **If attacked:** Ducks below the armoured counter and presses the warden alarm. 2 Claw Wardens arrive next round, Heat +2, and the party is struck off the collectors list.
+
+**Stats:** CR 0 · AC 10 · HP 4 (1d8) · Speed 30  
+STR 9 DEX 11 CON 10 INT 13 WIS 12 CHA 15  
+Skills: Insight +3, Persuasion +4, Deception +4  
+- Stylus. +2, 1 piercing.
+- Warden Alarm (1/day): a button under the counter; 2 Claw Wardens arrive in 1 round.
+
+**Loot:** Collections contract list, a Ledger House teller keycard (front counter only), 12₮ in tips.
+
 ### Dockmaster Mabrenn "Ironjaw"
 *Runs the Claw (docks) · crane-cab office*
 

@@ -12,6 +12,7 @@ SRC = ROOT / 'tools' / 'footfall-npc-sheets.md'
 META = {
  'Auditor Tobias Venn': ('venn', 'Footfall Guild of Ledgerers', ['ledger']),
  'Senior Assessor Lady Merrow Quill': ('quill', 'Footfall Guild of Ledgerers', ['ledger']),
+ 'Stacy Hopkins': ('stacy|hopkins', 'Footfall Guild of Ledgerers', ['ledger']),
  'Dockmaster Mabrenn "Ironjaw"': ('ironjaw|mabrenn', 'Footfall', ['claw']),
  'Warden-Captain Hesk Damarr': ('damarr', 'Claw Wardens', ['claw', 'town']),
  'Ma Ketta': ('ketta', 'Footfall', ['grox']),
