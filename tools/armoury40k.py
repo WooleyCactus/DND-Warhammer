@@ -216,13 +216,13 @@ ITEMS = [
  ('Plasma grenade','grenade','rare',2000,'Thrown 60 ft. 10-ft radius, DC 14 Dex save: 4d6 fire, half on a success.',{}),
  ('Demolition charge','grenade','rare',2500,'Placed, with a timer up to 1 hour or a remote detonator. 20-ft radius, DC 15 Dex save: 6d6 thunder, half on a success. Double damage to structures.',{}),
  # ammunition
- ('Dum-dum rounds','ammo','common',30,'Stub and autogun rounds that flatten on impact: +2 damage against targets without armour, −1 to hit against armoured targets. One reload.',{}),
- ('Man-stopper rounds','ammo','uncommon',200,'Stub, autogun and shotgun rounds with hardened tips: ignore resistance from mundane armour. One reload.',{}),
- ('Tox rounds','ammo','uncommon',300,'Stub, autogun and needle rounds coated in toxin: the weapon gains Toxic. One reload.',{}),
- ('Inferno shells','ammo','rare',800,'Shotgun shells packed with promethium: on a hit the target catches fire (1d4 fire at the start of each turn until doused). One reload.',{}),
- ('Hot-shot charge pack','ammo','rare',800,'Overcharged las power pack: +1d8 damage per hit, but the weapon gains Overheat while it is loaded. 5 shots.',{}),
- ('Kraken penetrator shells','ammo','veryrare',3000,'Bolt shells with adamantine cores: the weapon gains Rending and ignores resistance. One reload.',{}),
- ('Hellfire shells','ammo','veryrare',3500,'Bolt shells filled with mutagenic acid: +1d6 acid per hit, and the weapon gains Toxic. One reload.',{}),
+ ('Dum-dum rounds','ammo','common',30,'Stub and autogun rounds that flatten on impact: +2 damage against targets without armour, −1 to hit against armoured targets. Fits stub weapons and autoguns. One purchase = 2 clips. Load it into a weapon from its card on your sheet (an action in combat).',{'per':2}),
+ ('Man-stopper rounds','ammo','uncommon',200,'Stub, autogun and shotgun rounds with hardened tips: ignore resistance from mundane armour. Fits stub weapons, autoguns and shotguns. One purchase = 2 clips. Load it into a weapon from its card on your sheet (an action in combat).',{'per':2}),
+ ('Tox rounds','ammo','uncommon',300,'Stub, autogun and needle rounds coated in toxin: the weapon gains Toxic. Fits stub weapons, autoguns and needle weapons. One purchase = 2 clips. Load it into a weapon from its card on your sheet (an action in combat).',{'per':2}),
+ ('Inferno shells','ammo','rare',800,'Shotgun shells packed with promethium: on a hit the target catches fire (1d4 fire at the start of each turn until doused). Fits shotguns. One purchase = 2 clips. Load it into a weapon from its card on your sheet (an action in combat).',{'per':2}),
+ ('Hot-shot charge pack','ammo','rare',800,'Overcharged las power packs: +1d8 damage per hit, but the weapon gains Overheat while one is loaded. Fits las weapons. One purchase = 2 packs (each a full clip). Load it into a weapon from its card on your sheet (an action in combat).',{'per':2}),
+ ('Kraken penetrator shells','ammo','veryrare',3000,'Bolt shells with adamantine cores: the weapon gains Rending and ignores resistance. Fits bolt weapons. One purchase = 2 clips. Load it into a weapon from its card on your sheet (an action in combat).',{'per':2}),
+ ('Hellfire shells','ammo','veryrare',3500,'Bolt shells filled with mutagenic acid: +1d6 acid per hit, and the weapon gains Toxic. Fits bolt weapons. One purchase = 2 clips. Load it into a weapon from its card on your sheet (an action in combat).',{'per':2}),
  ('Frag missile','ammo','uncommon',300,'Missile launcher round: 4d6 fire, Blast. (This is what the launcher\'s card shows.)',{}),
  ('Krak missile','ammo','rare',1200,'Missile launcher round for armour: 6d10 force against one target, no Blast. Double damage against vehicles and structures.',{}),
  ('Melta canister','ammo','rare',1000,'Pressurised fuel for melta weapons and inferno pistols. One reload.',{}),
@@ -378,7 +378,7 @@ def build():
           " for(const [p,t] of Object.entries(PROPS)){if(!PROP_TEXT[p])PROP_TEXT[p]=t;}\n"
           " for(const x of STD_ITEMS){if(x.cost==null&&OLDCOST[x.name]!=null)x.cost=OLDCOST[x.name];}\n"
           " const have=new Set(STD_ITEMS.map(x=>x.id));\n"
-          " for(const it of ITEMS){const o=I(it.name,it.cat,it.rarity,it.desc,{cost:it.cost});for(const f of ['armour','slot','acb','pa','q','icon'])if(it[f]!=null)o[f]=it[f];if(!have.has(o.id))STD_ITEMS.push(o);}\n"
+          " for(const it of ITEMS){const o=I(it.name,it.cat,it.rarity,it.desc,{cost:it.cost});for(const f of ['armour','slot','acb','pa','q','icon','per'])if(it[f]!=null)o[f]=it[f];if(!have.has(o.id))STD_ITEMS.push(o);}\n"
           " for(const [k,a] of Object.entries(ATTX)){if(ATTACH[k])continue;ATTACH[k]=a;STD_ITEMS.push(I(a.n,'attachment',a.r,a.t+' Fits '+FIT_LABEL[a.for]+'.',{att:k,flavor:a.f}));}\n"
           "})();\n/* ARMOURY40K-END */\n")
     return js, neww
