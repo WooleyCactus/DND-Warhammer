@@ -2543,7 +2543,7 @@ window.RTM_PLANS=/*PLANS*/[
      {
       "ul": [
        "**Rescue her:** calm her with Persuasion or Medicine DC 13, or Garrus uses Healing Hands on her (automatic) and the violet drains out of her eyes. She falls asleep and wakes up as a normal, terrified eight-year-old called **Pim**. If the Warden is still alive, it kneels beside her and stays there, harmless. Ironjaw takes her in. Rewards: **Heroic Inspiration for everyone in the room**, and next session Pim brings them a present she found aboard: one random Clarity tonic. The bank also sends a letter saying Pim is their property and the party owes 300₮ for her. (Pay it, argue it, or let Antonio handle it.)",
-       "**Harvest her:** drain her tank into a **Vial of Pure Clarity**. It's a **permanent upgrade** for whoever drinks it (section 8). Pim doesn't wake up. Everyone in the room saw it happen. Talia hears about it either way and won't speak to whoever did it until the next long rest."
+       "**Harvest her:** drain her tank into **two Vials of Pure Clarity**, one for each of them (or one to fight over). Each is a **random permanent gift** for whoever drinks it (section 8). Pim doesn't wake up. Everyone in the room saw it happen. Talia hears about it either way and won't speak to whoever did it until the next long rest."
       ]
      },
      {
@@ -2779,29 +2779,116 @@ window.RTM_PLANS=/*PLANS*/[
         "750 / 1,250"
        ],
        [
-        "**Vial of Pure Clarity**",
+        "**Vial of Pure Clarity** ×2 (Legendary)",
         "Harvesting the girl",
-        "Permanent upgrade (below)",
-        "Not for sale"
+        "Random permanent gift (below)",
+        "Unknown"
        ]
       ]
      },
      {
-      "h": "The Vial of Pure Clarity (permanent)"
+      "h": "The Vial of Pure Clarity (two in the world)"
      },
      {
-      "p": "Whoever drinks it (once ever) permanently gets:"
+      "p": "Give the vials from the GM screen (**Give items**, \"Vial of Pure Clarity\"). Nobody knows what one is worth: no shop stocks it, and any buyer's offer is a guess. The vial sits in the **Stims** tab of the sheet. When a player presses **Use**, the app rolls a d20 for a permanent gift. A gift they already have (darkvision from their species, a skill they're trained in, an ability at 20) is rerolled automatically, so no vial is wasted."
      },
      {
       "ul": [
-       "Darkvision 60 ft (or +30 ft if they already have it).",
-       "They always see invisible creatures within 10 ft.",
-       "+1 Wisdom (to a maximum of 20).",
-       "Once per long rest, as a bonus action, truesight 60 ft for 1 minute (sees through illusions, invisibility and shapechanges)."
+       "Both of you get a toast with the result. On your GM screen a purple card appears bottom-left. **🎲 Reroll** it, pick a different gift from the list, or **✓ Confirm** it.",
+       "Confirming writes it onto their sheet. Ability scores, speed, max HP, saves and skills change for real, and every gift is added to their features text. Then a full-screen reveal plays on their screen, with a sound."
       ]
      },
      {
-      "p": "**The price:** roll Corruption twice right away, gain 1 Insanity, their eyes glow faint violet forever (disadvantage on Stealth in the dark), and the singing cult can sense them from now on. And Pim is dead."
+      "table": [
+       [
+        "d20",
+        "Gift",
+        "What it does"
+       ],
+       [
+        "1–5",
+        "**Clarity of Mind**",
+        "+1 to a random ability score that isn't already 20."
+       ],
+       [
+        "6",
+        "**Violet Sight**",
+        "Darkvision 60 ft. Your pupils glow faint violet in the dark."
+       ],
+       [
+        "7",
+        "**Warp-Sight**",
+        "Blindsight 10 ft: you perceive anything within 10 ft, invisible or not, even blind."
+       ],
+       [
+        "8",
+        "**Navigator's Glimpse**",
+        "Once per long rest, as a bonus action, you gain truesight 60 ft for 1 minute."
+       ],
+       [
+        "9",
+        "**Fleet of Foot**",
+        "Your walking speed increases by 5 ft."
+       ],
+       [
+        "10",
+        "**Tonic-Hardened**",
+        "Your max HP increases by your level, and by 1 more every level you gain."
+       ],
+       [
+        "11",
+        "**Iron Mind**",
+        "Proficiency in one saving throw you lacked."
+       ],
+       [
+        "12",
+        "**Clarity of Sight**",
+        "Proficiency in Perception."
+       ],
+       [
+        "13",
+        "**Read the Room**",
+        "Proficiency in Insight. You see the price of people."
+       ],
+       [
+        "14",
+        "**Psychic Callus**",
+        "Resistance to psychic damage."
+       ],
+       [
+        "15",
+        "**Unshaken**",
+        "Advantage on saving throws against being Frightened."
+       ],
+       [
+        "16",
+        "**Whisper-Link**",
+        "Telepathy 30 ft: you can speak mind to mind with any creature that knows a language."
+       ],
+       [
+        "17",
+        "**Warp Step**",
+        "Once per long rest you can cast Misty Step without a slot or components."
+       ],
+       [
+        "18",
+        "**Foresight Flinch**",
+        "Once per long rest, when you fail a saving throw, you can reroll it and must use the new roll."
+       ],
+       [
+        "19",
+        "**Ever-Awake**",
+        "You can't be surprised while you're conscious."
+       ],
+       [
+        "20",
+        "**The Market Provides**",
+        "+2 to one ability score (max 20). The jackpot."
+       ]
+      ]
+     },
+     {
+      "p": "No price beyond Pim. Their eyes catch the light violet for a moment when the gift lands."
      },
      {
       "h": "Other rewards"

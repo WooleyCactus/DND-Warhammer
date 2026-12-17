@@ -2,7 +2,7 @@
 The yacht is Patriarch Castor Vey's art-deco "free vessel" (a BioShock-style parody, all names original).
 Party level 6 (rt-relic-forge budget: Rare ~ +2; one step up, Very rare, for the boss's own weapons).
 Tonics: one-use spells of level 3-4, bought for Thrones from the yacht's vending shrine (Kevin: affordable, not cheap).
-Pure Clarity (harvested from a Vial-Cherub) is a permanent upgrade on purpose (Kevin's ask), with a real cost.
+Pure Clarity (harvested from a Vial-Cherub): a d20 table of permanent gifts, run by clarity.js (Kevin's 2026-12-17 design).
 Imported by tools/armoury40k.py (W5, PROPS5, ITEMS5) and tools/use40k.py (USE5)."""
 U, R, V, A = 'uncommon', 'rare', 'veryrare', 'legendary'
 L = None  # not for sale
@@ -38,7 +38,7 @@ LAMENT = [
  ('I','Clarity tonic: Doorway','consumable',V,1250,'Casts Dimension Door (level 4): teleport up to 500 ft with one willing creature you touch.'+_T,{'icon':'stimm'}),
  ('I','Clarity tonic: Gone','consumable',V,1250,'Casts Greater Invisibility (level 4) on you or a creature you touch: invisible for up to 1 minute even while attacking (concentration).'+_T,{'icon':'stimm'}),
  # ---- the harvest (permanent) ----
- ('I','Vial of Pure Clarity','consumable',A,L,'Harvested from a Vial-Cherub\'s tank. Drink it (action), once ever, PERMANENTLY: darkvision 60 ft (or +30 ft), you always see invisible creatures within 10 ft, +1 Wisdom (max 20), and once per long rest as a bonus action you gain truesight 60 ft for 1 minute. Cost: roll Corruption twice now, gain 1 Insanity, your eyes glow faint violet forever (disadvantage on Stealth in darkness), and the Choir can hear you.',{'icon':'relic'}),
+ ('I','Vial of Pure Clarity','consumable',A,L,'Only two were ever drawn from the Lament\'s cherubs, and nobody knows what one is worth. Drink it (action), once: roll a d20 for a PERMANENT gift of Navigator clarity (+1 or +2 to an ability, or one of 15 boons such as darkvision, warp-sight or a saving throw). You never get a gift you already have. The GM confirms the roll, then the sheet updates. Price: unknown.',{'icon':'relic'}),
 ]
 
 W5, ITEMS5 = [], []
@@ -47,6 +47,7 @@ for e in LAMENT:
 
 _D = {'a': 'Bonus action, then action', 'dur': '1 minute to cast'}
 USE5 = {
+ 'Vial of Pure Clarity': {'a': 'Action, once', 'eff': 'Roll d20 for a permanent gift. The GM confirms it.'},
  'Clarity tonic: Spark': {**_D, 'r': 'Self', 'area': '100-ft line', 'dmg': '8d6', 'dt': 'lightning', 'save': 'DEX 15', 'half': 1, 'eff': 'Lightning Bolt (level 3)'},
  'Clarity tonic: Kindle': {**_D, 'r': '150 ft', 'area': '20-ft radius', 'dmg': '8d6', 'dt': 'fire', 'save': 'DEX 15', 'half': 1, 'eff': 'Fireball (level 3)'},
  'Clarity tonic: Lullaby': {**_D, 'r': '120 ft', 'area': '30-ft cube', 'save': 'WIS 15', 'eff': 'Hypnotic Pattern (level 3): charmed + incapacitated'},
