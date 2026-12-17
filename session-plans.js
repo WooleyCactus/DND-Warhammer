@@ -1964,11 +1964,11 @@ window.RTM_PLANS=/*PLANS*/[
   "title": "Session 5 — Doorbusters and the Free Vessel",
   "date": "2026-12-22",
   "pdf": "session-5-doorbusters-and-the-free-vessel.pdf",
-  "sub": "GM run sheet · Party: Antonio Sopranius (Bard 6) and Garrus Rook (Eldritch Knight 6), plus Captain Talia and the cousins Gaius, Silvian and Paulie (you run them) · Prisoner: Dask · Ship: the *Reckoner's Due*, docked, broken drive · Money is Thrones (₮) only",
+  "sub": "GM run sheet · Party: Antonio Sopranius (Bard 6) and Garrus Rook (Eldritch Knight 6), with Captain Talia and the cousins Gaius, Silvian and Paulie on the ship (they come only if brought; you run them) · Prisoner: Dask · Ship: the *Reckoner's Due*, docked, broken drive · Money is Thrones (₮) only",
   "goals": [
    "Get out of the Pit: collect from Grubnatz, dodge Mikko's questions",
    "Shop for the Lament (void suits, medkits, Clarity tonics); roll for Morris",
-   "Strip the Saint Ossian's Lament and beat Castor Vey: drive, Ilsabet's log, the son's message"
+   "Strip the Saint Ossian's Lament and beat Castor Vey (tick Who's here in ⚔ Encounter): drive, Ilsabet's log, the son's message"
   ],
   "sections": [
    {
@@ -2010,6 +2010,7 @@ window.RTM_PLANS=/*PLANS*/[
        "**Grubnatz** (the tiny Ork bookie) still owes them **1,500₮** for poisoning Rokky's water. Rokky is dead. Nobody has caught them.",
        "They have won **1 of 10** Pit ladder fights. Fight 2 pays 1,000₮ each.",
        "Garrus has the **Salvage Writ**: Ironjaw's permission to strip the yacht, and a free tug ride out to it.",
+       "**Nobody is assumed on the yacht.** Talia and the cousins only come if the players bring them (or you write Talia in). When the boss map is up, open **⚔ Encounter**, tick **Who's here**, and Castor and his waves scale themselves (section 7).",
        "Also in their bags: about 10,000₮ of Ashgrave IOUs (hard to sell), a servo motor (sellable), a Medi-stimm and a detox injector. Dask is tied up in the cargo bay with Paulie guarding him."
       ]
      },
@@ -2542,7 +2543,7 @@ window.RTM_PLANS=/*PLANS*/[
      {
       "ul": [
        "**Rescue her:** calm her with Persuasion or Medicine DC 13, or Garrus uses Healing Hands on her (automatic) and the violet drains out of her eyes. She falls asleep and wakes up as a normal, terrified eight-year-old called **Pim**. If the Warden is still alive, it kneels beside her and stays there, harmless. Ironjaw takes her in. Rewards: **Heroic Inspiration for everyone in the room**, and next session Pim brings them a present she found aboard: one random Clarity tonic. The bank also sends a letter saying Pim is their property and the party owes 300₮ for her. (Pay it, argue it, or let Antonio handle it.)",
-       "**Harvest her:** drain her tank into a **Vial of Pure Clarity**. It's a **permanent upgrade** for whoever drinks it (section 8). Pim doesn't wake up. Everyone in the room saw it happen. Talia won't speak to whoever did it until the next long rest."
+       "**Harvest her:** drain her tank into a **Vial of Pure Clarity**. It's a **permanent upgrade** for whoever drinks it (section 8). Pim doesn't wake up. Everyone in the room saw it happen. Talia hears about it either way and won't speak to whoever did it until the next long rest."
       ]
      },
      {
@@ -2600,9 +2601,47 @@ window.RTM_PLANS=/*PLANS*/[
      {
       "ul": [
        "Antonio reading his mind, or Insight DC 14: he means every word, and he has already decided to kill them afterward.",
-       "If they somehow agree, Talia draws her pistol on him herself.",
+       "If they somehow agree: if Talia or a cousin is there, they draw on him. If it's just the two of them, Castor toasts them, and Ilsabet's corpse on the throne starts to sing.",
        "If they ask about Ilsabet, he admits it proudly: {{\"She was a shareholder who refused to vote. I simply... bought her out.\"}}"
       ]
+     },
+     {
+      "h": "Who's coming, and how hard it is"
+     },
+     {
+      "p": "The fight was built for the **whole crew** (Antonio and Garrus at 6, Talia at 7, three cousins at 5), but nobody has to come. In the GM screen, open **⚔ Encounter** on the sanctum map and tick who's actually there. The app works out how strong that group is and sets Castor up before you place him. If he's already placed, ticking a box rescales him. Damage already taken is kept, and hidden revellers are added or removed. **− Harder** and **Easier +** nudge it one step."
+     },
+     {
+      "table": [
+       [
+        "Step (the app picks it)",
+        "Typical group",
+        "What changes"
+       ],
+       [
+        "**As written**",
+        "Everyone",
+        "Castor 165 HP, 3 legendary actions. 2 revellers and a Prodigy. The Gala Goes On twice. The Void-Warden can join."
+       ],
+       [
+        "**Reduced**",
+        "Antonio, Garrus and the cousins (no Talia)",
+        "Castor 140 HP. Everything else as written."
+       ],
+       [
+        "**Light**",
+        "Antonio, Garrus and Talia, or one cousin",
+        "Castor 115 HP, 2 legendary actions. 1 reveller, no Prodigy. The Gala Goes On once. No Void-Warden."
+       ],
+       [
+        "**Minimal**",
+        "Antonio and Garrus alone",
+        "Castor 85 HP, 1 legendary action, 1 Legendary Resistance. Gaze 4d8 at DC 15, and no Founder's Address. No revellers at all, and no Warden. Still dangerous: one bad Gaze drops someone."
+       ]
+      ]
+     },
+     {
+      "p": "Why it matters: as written, Castor deals about 30 damage a round, and his Gaze hits about 27. Antonio has 48 HP and Garrus has 53. The Void-Warden earlier, in the engine room, is fine for just the two of them, because it only fights if they touch the girl."
      },
      {
       "h": "Who's in the fight"
@@ -2807,7 +2846,7 @@ window.RTM_PLANS=/*PLANS*/[
       "ul": [
        "**Sell the drive to Strand:** 3,000₮. Ironjaw hears within a day; no free repairs, no free docking, full price forever.",
        "**Pay Nix to fetch the drive for them:** 1,000₮ on top of her fee. They miss the logs, and Castor is still out there (he'll be back with a new yacht and a new sales pitch).",
-       "**Take Castor's deal:** Talia draws on him herself. If they really go through with it, it's a campaign-changing betrayal: stop and talk about it.",
+       "**Take Castor's deal:** any crew there draw on him themselves. If they really go through with it, it's a campaign-changing betrayal: stop and talk about it.",
        "**Never go:** Strand strips it in 3 days. Tobble's last recording shows up for sale in the night market. Repairs cost 6,000–8,000₮."
       ]
      }
