@@ -1,5 +1,5 @@
 /* Rogue Trader Manifest: the Vial of Pure Clarity (Session 5 legendary loot, two in the world).
- * Drinking one (Stims tab → Use) rolls a d20 for a permanent gift: 1-5 +1 to a random ability, 6-20 one of 15 boons.
+ * Drinking one (Stims tab → Use) rolls a d20 for one of 20 permanent gifts (20 = +2 to one ability score).
  * A gift the character already has (darkvision from their species, a maxed ability, a skill they're already trained in...)
  * is rerolled, so nobody wastes a vial. The result waits on the GM: the GM screen shows a card to reroll, change or confirm.
  * On confirm the GM screen writes it to the sheet (ability scores, speed, max HP, saves and skills change for real; every
@@ -16,6 +16,11 @@
  const DV_RACE=/elf|drow|dwarf|duergar|gnome|orc|goliath|tiefling|aasimar|dragonborn|abhuman|ogryn|ratling|squat|aeldari|eldar|kroot|navigator/i;
  // 15 boons (6-20). has(s,ch) = the character already has it, so it can't be rolled. apply(d) changes the sheet for real.
  const BOONS=[
+  {r:1,k:'voidlungs',n:'Void-Lungs',t:'You can hold your breath for 1 hour, and you survive 10 minutes in vacuum without a void suit.',has:s=>/vacuum|hold (your|its) breath/i.test(txt(s))},
+  {r:2,k:'irongut',n:'Iron Gut',t:'Resistance to poison damage, and advantage on saving throws against being Poisoned.',has:s=>/resist[^.]{0,60}poison|poison resist/i.test(txt(s))},
+  {r:3,k:'stealth',n:'Shadow of the Gala',t:'Proficiency in Stealth (already added).',has:s=>prof(s,'stealth'),apply:d=>{d.src.skills=d.src.skills||{};d.src.skills.stealth=1;}},
+  {r:4,k:'endure',n:'Not Today',t:'Once per long rest, when you drop to 0 HP but aren\'t killed outright, you drop to 1 HP instead.',has:s=>/relentless endurance|drop to 1 (hit point|hp) instead/i.test(txt(s))},
+  {r:5,k:'compass',n:"Navigator's Compass",t:'You always know which way is spinward and the direction to any ship you have been aboard, and you have advantage on checks to navigate or to avoid getting lost.',has:s=>/always know which way/i.test(txt(s))},
   {r:6,k:'darkvision',n:'Violet Sight',t:'Darkvision 60 ft. Your pupils glow faint violet in the dark.',
    has:s=>/darkvision/i.test(txt(s))||DV_RACE.test(s.race||'')},
   {r:7,k:'warpsight',n:'Warp-Sight',t:'Blindsight 10 ft: you perceive anything within 10 ft, invisible or not, even blind.',has:s=>/blindsight/i.test(txt(s))},
@@ -40,7 +45,7 @@
  const STAT={k:'plus1',n:'Clarity of Mind',t:'+1 to one ability score (max 20) (already added).',
   has:s=>ABK.every(a=>+s.abilities[a]>=20),pick:s=>{const L=ABK.filter(a=>+s.abilities[a]<20);return L[Math.floor(Math.random()*L.length)];},
   apply:(d,e)=>{d.src.abilities[e.ab]=Math.min(20,(+d.src.abilities[e.ab]||10)+1);},label:e=>`+1 ${ABN[e.ab]}`};
- const byRoll=r=>r<=5?STAT:BOONS.find(b=>b.r===r);
+ const byRoll=r=>BOONS.find(b=>b.r===r); // STAT (+1, old 1-5) is kept only so older results still read
  const byKey=k=>k==='plus1'?STAT:BOONS.find(b=>b.k===k);
  const doneKeys=st=>(st&&st.clarity||[]).filter(e=>e.status==='confirmed').map(e=>e.k);
  // Can this character still get gift g? (not already part of the character, not already given by an earlier vial)
@@ -54,7 +59,7 @@
  const name=e=>{const g=byKey(e.k);return g?g.n:e.k;};
  const what=e=>{const g=byKey(e.k);if(!g)return e.k;return g.label?g.label(e):g.n;};
  const text=e=>{const g=byKey(e.k);if(!g)return'';return g.label?`${g.label(e)}, permanently. It's already on your sheet.`:g.t;};
- const options=(s,st)=>{const out=[];ABK.forEach(a=>{if(+s.abilities[a]<20)out.push({v:'plus1:'+a,l:'1-5 · +1 '+ABN[a]});});
+ const options=(s,st)=>{const out=[];
   BOONS.forEach(b=>{if(b.k==='plus2'){ABK.forEach(a=>{if(+s.abilities[a]<19)out.push({v:'plus2:'+a,l:'20 · +2 '+ABN[a]});});return;}
    if(b.k==='save'){ABK.forEach(a=>{if(!(s.saves||{})[a])out.push({v:'save:'+a,l:'11 · '+b.n+' ('+ABN[a]+' saves)'});});return;}
    out.push({v:b.k,l:b.r+' · '+b.n+(ok(b,s,st)?'':' (already has it)'),off:!ok(b,s,st)});});return out;};
@@ -135,7 +140,7 @@
    <div class="row"><button data-c="reroll" ${gmBusy?'disabled':''}>🎲 Reroll</button><button class="go" data-c="ok" ${gmBusy?'disabled':''}>✓ Confirm</button></div>
    <div class="muted" style="margin-top:6px">Confirm writes it to the sheet and plays the reveal on ${esc(nm)}'s screen.</div>`;
   box.querySelector('[data-c=reroll]').onclick=()=>gmSet(r.id,e.id,d=>{const n=roll(d.src,Object.assign({},d.state,{clarity:(d.state.clarity||[]).filter(x=>x.id!==e.id)}));delete n.first;return n;});
-  box.querySelector('[data-c=pick]').onchange=ev=>{const[k,ab]=ev.target.value.split(':');const gg=byKey(k);gmSet(r.id,e.id,()=>({k,ab:ab||undefined,roll:k==='plus1'?(e.k==='plus1'?e.roll:1+Math.floor(Math.random()*5)):gg.r}));};
+  box.querySelector('[data-c=pick]').onchange=ev=>{const[k,ab]=ev.target.value.split(':');const gg=byKey(k);gmSet(r.id,e.id,()=>({k,ab:ab||undefined,roll:gg.r}));};
   box.querySelector('[data-c=ok]').onclick=()=>gmSet(r.id,e.id,null,true);}
  function gmSet(charId,eid,fn,confirm){if(gmBusy)return;gmBusy=true;gmTick();
   pcWrite(charId,d=>{d.state=d.state||{};const L=d.state.clarity||[];const e=L.find(x=>x.id===eid);if(!e||e.status!=='pending')return;

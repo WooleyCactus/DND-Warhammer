@@ -2790,7 +2790,7 @@ window.RTM_PLANS=/*PLANS*/[
       "h": "The Vial of Pure Clarity (two in the world)"
      },
      {
-      "p": "Give the vials from the GM screen (**Give items**, \"Vial of Pure Clarity\"). Nobody knows what one is worth: no shop stocks it, and any buyer's offer is a guess. The vial sits in the **Stims** tab of the sheet. When a player presses **Use**, the app rolls a d20 for a permanent gift. A gift they already have (darkvision from their species, a skill they're trained in, an ability at 20) is rerolled automatically, so no vial is wasted."
+      "p": "Give the vials from the GM screen (**Give items**, \"Vial of Pure Clarity\"). Nobody knows what one is worth: no shop stocks it, and any buyer's offer is a guess. The vial sits in the **Stims** tab of the sheet. When a player presses **Use**, the app rolls a d20 for a permanent gift. A gift they already have (darkvision from their species, a skill they're trained in, poison resistance) is rerolled automatically, so no vial is wasted."
      },
      {
       "ul": [
@@ -2806,9 +2806,29 @@ window.RTM_PLANS=/*PLANS*/[
         "What it does"
        ],
        [
-        "1–5",
-        "**Clarity of Mind**",
-        "+1 to a random ability score that isn't already 20."
+        "1",
+        "**Void-Lungs**",
+        "You can hold your breath for 1 hour, and you survive 10 minutes in vacuum without a void suit."
+       ],
+       [
+        "2",
+        "**Iron Gut**",
+        "Resistance to poison damage, and advantage on saving throws against being Poisoned."
+       ],
+       [
+        "3",
+        "**Shadow of the Gala**",
+        "Proficiency in Stealth."
+       ],
+       [
+        "4",
+        "**Not Today**",
+        "Once per long rest, when you drop to 0 HP but aren't killed outright, you drop to 1 HP instead."
+       ],
+       [
+        "5",
+        "**Navigator's Compass**",
+        "You always know which way is spinward and the direction to any ship you have been aboard, and you have advantage on checks to navigate or to avoid getting lost."
        ],
        [
         "6",
@@ -2883,7 +2903,7 @@ window.RTM_PLANS=/*PLANS*/[
        [
         "20",
         "**The Market Provides**",
-        "+2 to one ability score (max 20). The jackpot."
+        "+2 to one of their six ability scores (Str, Dex, Con, Int, Wis or Cha), picked at random among those under 19, max 20. You can switch it to another ability on your GM card before confirming. The jackpot."
        ]
       ]
      },
