@@ -1411,7 +1411,7 @@ function derive(ch){
  const armor=s.armor?armorTo(s.armor):null;
  const trad=cast.primaryTrad||'psyker';
  const fsp=featSpellList(s);const spSeen=new Set();const spNames=[...(s.spells||[]),...fsp.map(x=>x.name)].filter(n=>{const k=N((SPELLS[N(n)]||{}).name||n);if(spSeen.has(k))return false;spSeen.add(k);return true;});
- const spells=spNames.map(n=>{const sp=SPELLS[N(n)];const r=spell40k(sp?sp.name:n,trad);const fx=fsp.find(y=>N(y.name)===N(sp?sp.name:n));return {src:sp?sp.name:n,lvl:sp?sp.lvl:null,school:sp?SCHOOL[sp.school]:null,...r,perils:trad==='psyker'&&!!sp&&sp.lvl>0,feat:fx?fx.feat:null,free:fx?fx.free:false};})
+ const spells=spNames.map(n=>{const sp=SPELLS[N(n)];const r=spell40k(sp?sp.name:n,trad);const fx=fsp.find(y=>N(y.name)===N(sp?sp.name:n));return {src:sp?sp.name:n,lvl:sp?sp.lvl:null,school:sp?SCHOOL[sp.school]:null,...r,perils:trad==='psyker'&&!!sp&&sp.lvl>0&&!(fx&&fx.noPerils),feat:fx?fx.feat:null,free:fx?fx.free:false};})
   .sort((a,b)=>(a.lvl??99)-(b.lvl??99)||a.name40k.localeCompare(b.name40k));
  const feats=[];careers.forEach(c=>{CLASSES[c.cls].feats.forEach(f=>{if(f[0]<=c.level)feats.push({cls:c.name,lvl:f[0],from:f[1],to:f[1]==='Spellcasting'?(TRAD[cast.list.find(x=>x.cls===c.cls)?.trad||CLASSES[c.cls].trad]?.power||f[2]):f[2],text:typeof featText==='function'?featText(c.cls,f[1]):''});});
   if(c.sub){const sl=c.cls==='cleric'||c.cls==='sorcerer'||c.cls==='warlock'?1:c.cls==='druid'||c.cls==='wizard'?2:3;feats.push({cls:c.name,lvl:sl,from:c.sub,to:c.sub40,sub:true,text:typeof subDesc==='function'?subDesc(c.sub):''});
@@ -1728,7 +1728,9 @@ function featLabel(pick){if(!pick)return '';if(pick.type==='asi'){const b=featBo
    The chosen one is stored on the feat record as f.spell; feat powers are added to the sheet in derive(), not to src.spells. */
 const FEAT_SPELLS={feytouched:{fixed:['Misty Step'],pick:{lvl:1,schools:['D','E'],label:'Divination or Enchantment'}},
  shadowtouched:{fixed:['Invisibility'],pick:{lvl:1,schools:['I','N'],label:'Illusion or Necromancy'}},
- telepathic:{fixed:['Detect Thoughts']},telekinetic:{fixed:['Mage Hand']}};
+ telepathic:{fixed:['Detect Thoughts']},telekinetic:{fixed:['Mage Hand']},
+ /* Vial of Pure Clarity d20 gift (clarity.js): any level 3 power, once per long rest, never Perils */
+ pureclarity:{fixed:[],pick:{lvl:3,schools:['A','C','D','E','V','I','N','T'],label:'Navigator-gifted'},noPerils:true}};
 function featPickOptions(fs){const seen=new Set();return Object.values(SPELLS).filter(x=>x.lvl===fs.pick.lvl&&fs.pick.schools.includes(x.school)&&!seen.has(x.name)&&seen.add(x.name)).map(x=>x.name).sort();}
 /* species that grant powers: [race pattern, [character level, power]...]. Added in derive() like feat powers; levelled ones get one free cast per long rest.
    Drow Magic is left out on purpose: the Drukhari origin turns it into the Agonizer trait. Tiefling uses the Infernal legacy. */
@@ -1738,7 +1740,7 @@ function speciesSpellList(src){const r=String(src.race||'');const hit=SPECIES_SP
  const lvl=(src.classes||[]).reduce((a,x)=>a+(+x.level||0),0)||1;const tag=r.trim()+' heritage';
  return hit[1].filter(([l])=>l<=lvl).map(([,n])=>{const sp=SPELLS[N(n)];return {name:sp?sp.name:n,feat:tag,species:true,free:!!(sp&&sp.lvl>0)};});}
 function featSpellList(src){const out=[];(src.feats||[]).forEach((f,i)=>{const fs=FEAT_SPELLS[f.key];if(!fs)return;
- [...fs.fixed,...(fs.pick&&f.spell?[f.spell]:[])].forEach(n=>{const sp=SPELLS[N(n)];out.push({name:sp?sp.name:n,feat:f.w40||f.name,fi:i,free:!!(sp&&sp.lvl>0)});});});return out.concat(speciesSpellList(src));}
+ [...fs.fixed,...(fs.pick&&f.spell?[f.spell]:[])].forEach(n=>{const sp=SPELLS[N(n)];out.push({name:sp?sp.name:n,feat:f.w40||f.name,fi:i,free:!!(sp&&sp.lvl>0),noPerils:!!fs.noPerils});});});return out.concat(speciesSpellList(src));}
 function featRecord(pick,level){if(!pick)return null;if(pick.type==='asi')return {level,key:'asi',name:'Ability Score Improvement',w40:'Characteristic Advance',text:featLabel(pick)};const F=FEATS[pick.key];if(!F)return null;return {level,key:pick.key,name:F.name,w40:F.w40,text:F.text+(pick.abil?` (${pick.abil.toUpperCase()} +1)`:''),abil:pick.abil||null};}
 function spellbookSize(level){return 6+2*(Math.max(1,level)-1);}
 function spellLimits(cls,level,sub,opts){

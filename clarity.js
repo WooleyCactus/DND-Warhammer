@@ -16,11 +16,12 @@
  const DV_RACE=/elf|drow|dwarf|duergar|gnome|orc|goliath|tiefling|aasimar|dragonborn|abhuman|ogryn|ratling|squat|aeldari|eldar|kroot|navigator/i;
  // 15 boons (6-20). has(s,ch) = the character already has it, so it can't be rolled. apply(d) changes the sheet for real.
  const BOONS=[
-  {r:1,k:'voidlungs',n:'Void-Lungs',t:'You can hold your breath for 1 hour, and you survive 10 minutes in vacuum without a void suit.',has:s=>/vacuum|hold (your|its) breath/i.test(txt(s))},
+  {r:1,k:'quick',n:'Warp-Quick',t:'+3 to your initiative rolls. You move a heartbeat before anyone else.',has:s=>/\balert\b|bonus to initiative|initiative rolls/i.test(txt(s))},
   {r:2,k:'irongut',n:'Iron Gut',t:'Resistance to poison damage, and advantage on saving throws against being Poisoned.',has:s=>/resist[^.]{0,60}poison|poison resist/i.test(txt(s))},
   {r:3,k:'stealth',n:'Shadow of the Gala',t:'Proficiency in Stealth (already added).',has:s=>prof(s,'stealth'),apply:d=>{d.src.skills=d.src.skills||{};d.src.skills.stealth=1;}},
   {r:4,k:'endure',n:'Not Today',t:'Once per long rest, when you drop to 0 HP but aren\'t killed outright, you drop to 1 HP instead.',has:s=>/relentless endurance|drop to 1 (hit point|hp) instead/i.test(txt(s))},
-  {r:5,k:'compass',n:"Navigator's Compass",t:'You always know which way is spinward and the direction to any ship you have been aboard, and you have advantage on checks to navigate or to avoid getting lost.',has:s=>/always know which way/i.test(txt(s))},
+  {r:5,k:'spell3',n:"Navigator's Gift",t:'Choose any level 3 power on your Spells tab. You can cast it once per long rest without using a slot, and it never risks Perils of the Warp.',
+   apply:d=>{d.src.feats=(d.src.feats||[]).concat([{level:lvlOf(d.src),key:'pureclarity',name:'Pure Clarity',w40:"Navigator's Gift",text:'One level 3 power of your choice, once per long rest without a slot, never Perils.'}]);}},
   {r:6,k:'darkvision',n:'Violet Sight',t:'Darkvision 60 ft. Your pupils glow faint violet in the dark.',
    has:s=>/darkvision/i.test(txt(s))||DV_RACE.test(s.race||'')},
   {r:7,k:'warpsight',n:'Warp-Sight',t:'Blindsight 10 ft: you perceive anything within 10 ft, invisible or not, even blind.',has:s=>/blindsight/i.test(txt(s))},

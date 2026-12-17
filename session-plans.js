@@ -2807,8 +2807,8 @@ window.RTM_PLANS=/*PLANS*/[
        ],
        [
         "1",
-        "**Void-Lungs**",
-        "You can hold your breath for 1 hour, and you survive 10 minutes in vacuum without a void suit."
+        "**Warp-Quick**",
+        "+3 to your initiative rolls. You move a heartbeat before anyone else."
        ],
        [
         "2",
@@ -2827,8 +2827,8 @@ window.RTM_PLANS=/*PLANS*/[
        ],
        [
         "5",
-        "**Navigator's Compass**",
-        "You always know which way is spinward and the direction to any ship you have been aboard, and you have advantage on checks to navigate or to avoid getting lost."
+        "**Navigator's Gift**",
+        "They choose any level 3 power on their Spells tab (a dropdown appears there). They can cast it once per long rest without a slot, and it never risks Perils of the Warp."
        ],
        [
         "6",
