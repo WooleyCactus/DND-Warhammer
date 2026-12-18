@@ -38,7 +38,7 @@ LAMENT = [
  ('I','Clarity tonic: Doorway','consumable',V,1250,'Casts Dimension Door (level 4): teleport up to 500 ft with one willing creature you touch.'+_T,{'icon':'stimm'}),
  ('I','Clarity tonic: Gone','consumable',V,1250,'Casts Greater Invisibility (level 4) on you or a creature you touch: invisible for up to 1 minute even while attacking (concentration).'+_T,{'icon':'stimm'}),
  # ---- the harvest (permanent) ----
- ('I','Vial of Pure Clarity','consumable',A,L,'Only two were ever drawn from the Lament\'s cherubs, and nobody knows what one is worth. Drink it (action), once: roll a d20 for a PERMANENT gift of Navigator clarity (+1 or +2 to an ability, or one of 15 boons such as darkvision, warp-sight or a saving throw). You never get a gift you already have. The GM confirms the roll, then the sheet updates. Price: unknown.',{'icon':'relic'}),
+ ('I','Vial of Pure Clarity','consumable',A,L,'Only two were ever drawn from the Lament\'s cherubs, and nobody knows what one is worth. Drink it (action), once: roll a d20 for one of 20 PERMANENT gifts of Navigator clarity (darkvision, warp-sight, a saving throw, +2 to an ability on a 20...). You never get a gift you already have. The GM confirms the roll, then the sheet updates. Price: unknown.',{'icon':'relic'}),
 ]
 
 W5, ITEMS5 = [], []
