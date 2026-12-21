@@ -27,6 +27,12 @@ LAMENT = [
  ('W','Gala derringer','pistol',U,'1d6','piercing','30/90',2,['Light','Hidden'],500,'A tiny gold two-shot pistol that fits in an evening glove. Every Founding Member carried one. Etiquette.'),
  # ---- boss trinket ----
  ('I','Castor\'s gold Founder\'s pin','curio',R,800,'A gold sunburst pin. Doors, servitors and locks on any Vey family property treat you as a Founder. Once per long rest, flash it at someone rich: advantage on one Persuasion or Deception check with them.',{'icon':'coin'}),
+ # ---- Session 6 quest items (Kevin 2026-12-21): Crake's things from the frisked seller, the 14C lockbox, and Polly's mail-order pin ----
+ ('I','Crake\'s gold eye pin','gear',U,L,'A gold Founder\'s pin shaped like a staring eye, the Lament\'s insignia, engraved A. CRAKE on the back. Oddly genuine. Aboard the Saint Ossian\'s Lament it opens the grand airlock and every members-only door. The yacht logs the wearer as Aurelian Crake, who is dead: using it at the grand airlock adds 1 to Castor\'s alarm, and Castor wants to know who you are.',{'icon':'coin'}),
+ ('I','Half-empty vial of violet tonic','consumable',U,L,'Taken off the membership seller ("for my anxiety, man"). Half a dose of Clarity. Drink it (bonus action): for 1 hour you can\'t hear the three notes, and you have advantage on saves against being charmed or frightened. Then roll a d20: on a 1-5 you gain 1 Insanity and hum for an hour.',{'icon':'stimm'}),
+ ('I','Coffin Stack key, room 14C','gear','common',L,'A brass key on a plastic fob shaped like a coffin: FLOPHOUSE ROW · THE COFFIN STACK · 14C. The late Aurelian Crake\'s bunk. Nessa Brill would like it back, and would like you to strip the bed.',{'icon':'key'}),
+ ('I','Crake\'s gala invitation','gear',U,L,'A gold-edged card: "The Founder requests the pleasure of your company. Black tie. Admit one Founder." Aboard the Lament, show it to a Gilded Reveller (action): it bows and escorts you and your companions as honoured guests instead of attacking, until anyone hurts it. One use: the reveller keeps the card.',{'icon':'scroll'}),
+ ('I','Polly\'s bronze Founding Member pin','gear','common',L,'Plastic, a bit bent, came in the post: FOUNDING MEMBER #48,113 · BRONZE TIER. Aboard the Lament it opens the servants\' door into the cargo hold (bronze members use the tradesman\'s entrance) without raising the alarm. Castor recognises it on sight and will not stop talking about it.',{'icon':'coin'}),
  # ---- tonics: one-use spells (vending shrine, Thrones) ----
  ('I','Clarity tonic: Spark','consumable',R,750,'Casts Lightning Bolt (level 3): a 100-ft line, 8d6 lightning, Dex save half.'+_T,{'icon':'stimm'}),
  ('I','Clarity tonic: Kindle','consumable',R,750,'Casts Fireball (level 3): a 20-ft radius within 150 ft, 8d6 fire, Dex save half.'+_T,{'icon':'stimm'}),
@@ -47,6 +53,7 @@ for e in LAMENT:
 
 _D = {'a': 'Bonus action, then action', 'dur': '1 minute to cast'}
 USE5 = {
+ 'Half-empty vial of violet tonic': {'a': 'Bonus action', 'dur': '1 hour', 'eff': 'No three notes; advantage on saves vs charmed and frightened. Then d20: 1-5 = 1 Insanity.'},
  'Vial of Pure Clarity': {'a': 'Action, once', 'eff': 'Roll d20 for a permanent gift. The GM confirms it.'},
  'Clarity tonic: Spark': {**_D, 'r': 'Self', 'area': '100-ft line', 'dmg': '8d6', 'dt': 'lightning', 'save': 'DEX 15', 'half': 1, 'eff': 'Lightning Bolt (level 3)'},
  'Clarity tonic: Kindle': {**_D, 'r': '150 ft', 'area': '20-ft radius', 'dmg': '8d6', 'dt': 'fire', 'save': 'DEX 15', 'half': 1, 'eff': 'Fireball (level 3)'},

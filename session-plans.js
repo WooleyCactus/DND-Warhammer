@@ -3285,7 +3285,8 @@ window.RTM_PLANS=/*PLANS*/[
        "Tonight's fights and how hard they are",
        "The cousins in combat: how it works",
        "Random events",
-       "Vox, endings and table tools"
+       "Vox, endings and table tools",
+       "If they wander: the side threads (Wazbolt, Gristle's banner, Pit fight 2, Dask, Mother Sabine, Brennick)"
       ]
      }
     ]
@@ -3301,7 +3302,7 @@ window.RTM_PLANS=/*PLANS*/[
       "ul": [
        "Session 5 ended inside the **Hacksaw Saint** after the shopping. The plan they said out loud: **room 14C on Flophouse Row first, then the *Lament***. Tonight opens with them standing on Flophouse Row, about to go in.",
        "They have the **key to 14C** (it was sewn into the gold-suit seller's jacket). Lord Aurelian Crake, a founding member of the yacht, came back by lifeboat and died in that bunk two weeks ago, humming and writing on the walls.",
-       "Garrus is carrying the seller's **gold eye pin** (it's Crake's real Founder's pin) and a **half-empty vial of violet tonic**. They also hold a receipt for 50 V-Marks (worthless).",
+       "Garrus is carrying what they took off the seller (Brennick Saul): **Crake's gold eye pin** (Crake's real Founder's pin), the **Coffin Stack key, room 14C** and a **half-empty vial of violet tonic**. All three are on his sheet now as Codex items, with what they do. Polly's plastic **bronze Founding Member pin** is on Polly's sheet. They also hold a receipt for 50 V-Marks (worthless).",
        "**Strand's people bought Crake's gold keycard** for 2,000₮ yesterday. The receipt was signed \"P. Strand\". That's **Percival Strand**, the Factor's 19-year-old nephew. GM secret: he used the keycard to join Nix's wreck tour this morning and is now trapped aboard (room 5).",
        "Garrus has the **Salvage Writ**: Ironjaw's permission to strip the yacht, plus a tug.",
        "Money on the sheets: Garrus 1,591₮, Antonio 2,074₮."
@@ -3558,7 +3559,7 @@ window.RTM_PLANS=/*PLANS*/[
      {
       "ul": [
        "**One Clarity tonic, \"Doorway\"** (Dimension Door, section 9). Give it from the GM screen: Give items → \"Doorway\".",
-       "**A gold-edged invitation:** {{\"The Founder requests the pleasure of your company. Black tie. Admit one Founder.\"}} On the yacht, showing it to a Gilded Reveller makes that reveller bow and escort them instead of attacking, until someone hurts it. One use.",
+       "**A gold-edged invitation:** {{\"The Founder requests the pleasure of your company. Black tie. Admit one Founder.\"}} On the yacht, showing it to a Gilded Reveller makes that reveller bow and escort them instead of attacking, until someone hurts it. One use. Give it from the GM screen: Give items → \"Crake's gala invitation\".",
        "120₮, and a photograph of a young man and a Navigator girl at a gala, both laughing. On the back: {{\"Ilsabet's 16th. Best party of my life.\"}}"
       ]
      },
@@ -4509,6 +4510,7 @@ window.RTM_PLANS=/*PLANS*/[
        "**Flophouse Row:** Nessa's check-in message · the cleaners' van (Antonio only, after 14C)",
        "**The Claw:** Ironjaw: no pilot · Silvian: family rate · Oskar: Strand's shuttle fuelled (send at the start) · Oskar: it just left (race 2) · Strand: have you seen my nephew? (race 2)",
        "**The yacht:** the Founder's welcome · Nix · the servants' door reader (Polly's pin) · Castor: a bronze member · Castor live 1–4 · Strand's permit (race 3) · Antonio only: the sanctum",
+       "**Side threads (section 14):** S6 Pit · fight 2 promo · S6 Brennick: no hard feelings (Antonio and Garrus)",
        "**After:** Ironjaw: thank you · Antonio only: she sang beautifully · Thank you for bringing her home · Nessa: your review"
       ]
      },
@@ -4554,6 +4556,183 @@ window.RTM_PLANS=/*PLANS*/[
      },
      {
       "p": "Nothing to type: the Wednesday transcript job logs it. Say out loud at the table what they read on Crake's wall, which door they used, what happened to Pim, whether Castor is dead, and whether Ironjaw got her son's message."
+     }
+    ]
+   },
+   {
+    "id": "14-if-they-wander-the-side-threads",
+    "title": "14 · If they wander: the side threads",
+    "blocks": [
+     {
+      "p": "The Lament is tonight's job, and you're steering them there. But if they detour first, every open thread below is ready: a map with the enemies already placed (🗺 Maps, search the name, \"Place the planned enemies\" ticked) and set for the four in **⚔ Encounter → Who's here**."
+     },
+     {
+      "p": "**The lever that pulls them back:** every side trip they take before the yacht puts **Strand's race +1**. Say it out loud the first time: Oskar on the Vox, {{\"Strand's shuttle is fuelling. Just saying.\"}} At race 2 his shuttle leaves (section 1)."
+     },
+     {
+      "table": [
+       [
+        "Thread",
+        "Map (🗺 Maps, search)",
+        "Enemies placed for the four",
+        "How hard"
+       ],
+       [
+        "Wazbolt's contract",
+        "\"Wazbolt's Kustom Shop\"",
+        "**Wazbolt the Mek** + **3 Gretchin**; wave: **3 Ork Boy**",
+        "Easy. The hard part is taking him alive."
+       ],
+       [
+        "Gristle's banner (stealing it)",
+        "\"Da Rusty Fangz' bunk-hull\"",
+        "**Gorbad Bigmouf**, **6 Ork Boy**, **8 Gretchin**, **3 Attack Squig** (the app adds one of each group for four)",
+        "Medium to hard if they wake the whole hold. Sneaking in skips most of it."
+       ],
+       [
+        "Gristle's banner (the ring)",
+        "\"The Pit (Ork bar and fight ring)\"",
+        "**Gorbad Bigmouf** alone, one fighter",
+        "Medium for one character."
+       ],
+       [
+        "Pit fight 2: Squig Stampede",
+        "\"Pit ladder 2: Squig Stampede\"",
+        "**8 Attack Squig** + **1 Bomb Squig** if all four fight",
+        "Easy and loud. The Bomb Squig is the danger."
+       ],
+       [
+        "The Choir comes for Dask",
+        "\"The Claw docks\", wave \"The Choir comes for Dask\"",
+        "**Choir Whisperer** + **2 Choir Cultist**",
+        "Easy. Only if they leave him with Gaius alone overnight."
+       ],
+       [
+        "Mother Sabine: the Hush",
+        "\"The Hush (dark lower decks)\"",
+        "**5 Hush Mutant** (hidden)",
+        "Easy. Or pay the smugglers 50₮."
+       ],
+       [
+        "Mother Sabine: the singing room",
+        "\"The singing room (flooded reactor hall)\"",
+        "**Remade Preacher** (Brother Hollis), **3 Choir Whisperer**, **5 Choir Cultist**, **3 Remade** rise in round 2",
+        "Medium to hard. Don't run this AND the Lament in one night."
+       ]
+      ]
+     },
+     {
+      "h": "Wazbolt's contract (Ledger House collections)"
+     },
+     {
+      "p": "Stacy's contract, as they took it: Wazbolt owes the Ledger House **3,000₮**. Bring him in alive and he works it off in a cage over the docks, and they get the full fee; if he dies, half. One crew per contract. He's at his **Kustom Shop**, a shack welded out of a crashed Ork fighter next to the Pit."
+     },
+     {
+      "p": "A Gretchin assistant is on fire when they arrive (it's fine, it happens). Wazbolt is thrilled to see customers, then sees the Ledger House seal and hides behind an engine."
+     },
+     {
+      "p": "{{\"Look, look. I ain't got da teef. I spent it on a coil. Off dat big gold yacht, da dead one. I been ON it, see? Da drive's still in dere. I know how ta pull it wivout it goin' BOOM. You lose dat paper, I tell ya how. An' I fix yer ship. Free.\"}}"
+     },
+     {
+      "ul": [
+       "**His deal is real:** if they take it, they get **advantage on pulling the drive** in the engine room (same as bringing Dask), and he fixes the *Reckoner* for free later. Stacy is unhappy: the Ledger House debt clock +1.",
+       "**Talking him in:** Intimidation DC 12 and he folds; Persuasion DC 14 and he comes quietly if they promise to \"lose\" some of the paperwork at the bank.",
+       "**If it's a fight:** he throws Stikkbombs and runs for the back room (his stash). The leaking engine on the east side is a hazard. To take him alive, drop him with a melee hit and say he's knocked out, or grapple and tie him up (he's only Str 14).",
+       "**Wave \"Gitgrabba's boyz\"** (⚔ Encounter): round 3, or when Wazbolt drops below half. Three Ork Boyz vault the fence for the Kaptin's mek. Showing the contract, or Wazbolt already tied up, plus Persuasion or Intimidation DC 13, and they stand around arguing instead.",
+       "**Fallout:** if they cage him, Gitgrabba is cold to them (the banner job price drops to 1,000₮). The Pit's repairs now cost money."
+      ]
+     },
+     {
+      "h": "Gristle's banner"
+     },
+     {
+      "p": "Three people want one banner. All three have a point."
+     },
+     {
+      "ul": [
+       "**Kaptin Gitgrabba** (hired them): {{\"Da Rusty Fangz won me banner at dice. CHEATED. I fink.\"}} Pays **2,000₮**, something shiny from his loot pile, and an Ork favour.",
+       "**Da Rusty Fangz** won it fair at dice and hung it over Gorbad's bunk.",
+       "**Sister Gristle** (the Hacksaw Saint) says it's **hers**, and offers the **Saint's Second Skin** armour for it."
+      ]
+     },
+     {
+      "p": "**The truth (GM only):** under the Orky paint it's the battle standard of Gristle's old squad of Battle Sisters. Gitgrabba's boyz took it off her squad years ago. That's the \"disagreement\" she won't talk about: she lost it, and her Order threw her out for it. Anyone who looks closely at the banner (Investigation or Religion DC 13) sees a stitched saint under the red paint and a list of names, the last one **Sr. Gristle**."
+     },
+     {
+      "p": "**Getting it** (from the quest log): win it at dice (a 300₮ stake), beat Gorbad in the ring (one fighter; \"The Pit\" map), or steal it from the bunk-hull (the \"Da Rusty Fangz' bunk-hull\" map; the banner hangs over Gorbad's bunk, which starts hidden)."
+     },
+     {
+      "p": "**Who gets it:**"
+     },
+     {
+      "ul": [
+       "**Gitgrabba:** 2,000₮, the shiny, the favour. Gristle won't serve them again.",
+       "**Gristle:** the Saint's Second Skin, and she sings (badly). Gitgrabba hears; the next Pit ladder fight gets **2 extra Ork Boyz** (\"for da banner fiefs\").",
+       "**Both (the clever one):** Orks only care about the paint. Polly or Silvian paints a copy (Sleight of Hand or a painter's kit, DC 15). Gitgrabba gets the copy, Gristle gets the real one. If the roll fails, the copy says \"WAAGH\" backwards."
+      ]
+     },
+     {
+      "h": "Pit fight 2: Squig Stampede"
+     },
+     {
+      "p": "Send the Vox \"S6 Pit · fight 2 promo\" if they're near the Pit. **1,000₮ a head**, anything goes, the only foul is hitting after {{\"ENUFF!\"}} All four can go in. Snikrot the ticket grot takes bets (Garrus likes even money)."
+     },
+     {
+      "ul": [
+       "The map has two packs of Attack Squigs (pen gate and far side) and one **Bomb Squig**. With all four fighting, the app adds one squig to each pack.",
+       "**The Bomb Squig** runs at whoever hit it last and explodes. Spotting which one is ticking: Perception DC 13 (Polly, Gloom Stalker, has advantage in the dim pen).",
+       "**Grubnatz's offer:** 25% of their winnings and he \"helps\". He spikes the squig feed: the squigs have disadvantage on attacks for the first 2 rounds. Mikko (Rokky's old coach) is in the crowd watching Grubnatz's hands. If they say no, Grubnatz bets against them.",
+       "**After:** the announcer teases that **Logan Brawl** may headline next week."
+      ]
+     },
+     {
+      "h": "Dask's sale"
+     },
+     {
+      "ul": [
+       "**Venn:** 600₮, delivered unbound to his office at the Ledger House, no pickup.",
+       "**Talia's buyer:** 800₮. GM secret: it's **Strand**. The handoff is at Strand's trading post. Strand wants Dask because Dask knows drives: if they sell him to Strand, **Strand's race +1**, and his men get advantage on pulling the drive.",
+       "**Bring him to the yacht:** he's useful in the engine room (**advantage on pulling the drive**; he sabotaged theirs), and he stops humming the moment they board. He's terrified of the ship.",
+       "**Leave him on the ship with only Gaius:** at night, wave **\"The Choir comes for Dask\"** on \"The Claw docks\" map. If the Choir gets him, the trail leads into the Hush (Mother Sabine's thread)."
+      ]
+     },
+     {
+      "h": "Mother Sabine (if they follow the clipboard)"
+     },
+     {
+      "p": "Mr. Spotless's clipboard names the **Shrine of the Last Light**. If they go: run Sabine's pitch from the quest log (twelve faithful gone into the Hush, the rest hum three notes, 3,000₮ is all the shrine has). The maps are ready: \"Shrine of the Last Light\", \"The Hush\", \"The singing room\"."
+     },
+     {
+      "p": "**Steering them back to the Lament** (use one or all):"
+     },
+     {
+      "ul": [
+       "Sabine can't pay until Sunday's collection. {{\"Come back after. They've been gone a month. God-Emperor forgive me, one more night won't change it.\"}}",
+       "Antonio hears the three notes in a dozen heads in the nave, and under them, for the first time, a fourth note, high and violet. It's coming from outside the station, toward the dead yacht.",
+       "Ironjaw on the Vox: {{\"Tug leaves in one hour. With you or without you. Strand's shuttle is warming up.\"}} (Strand's race +1.)"
+      ]
+     },
+     {
+      "h": "Brennick Saul, the gold-suit seller (recurring)"
+     },
+     {
+      "p": "The membership seller they robbed and kicked in the jaw last week. He's back. He's always back. His jaw is wired shut, so he talks through his teeth, and he holds no grudge he can't sell. Roll for his latest grift every time they cross Footfall:"
+     },
+     {
+      "h": "Brennick's next grift (d6)"
+     },
+     {
+      "ol": [
+       "\"Lament salvage futures\": shares in whatever the party pulls off the yacht. He's already sold 40% of their drive.",
+       "He has a copy of the 14C key and is \"rent-to-owning\" Crake's bunk to a family of four.",
+       "Knock-off violet \"Clarity\" in unmarked vials, 20₮ each. It's grape cordial. One in six is real (roll).",
+       "A \"victim of crime\" donation tin with a painting of Antonio and Garrus as the villains. It's doing very well.",
+       "DraftSquigz \"Bonus Bets\" referral codes. He wants a cut of their next Pit fight and calls himself their \"manager\".",
+       "He's hired a lawyer-servitor and serves Garrus papers for \"one jacket, gold, emotional damages\". 50₮ makes it go away. For now."
+      ]
+     },
+     {
+      "p": "Vox: **\"S6 Brennick: no hard feelings\"** (to Antonio and Garrus) whenever you want him back in their lives."
      }
     ]
    }

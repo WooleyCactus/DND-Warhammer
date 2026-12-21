@@ -31,6 +31,8 @@ window.FF_FOES={
  hush:[{id:'ff-hush-mutant',n:4,at:'Corridors',hide:true}],
  singing:[{id:'choir-whisperer',n:2,at:'Catwalk (dry)'},{id:'choir-remade-preacher',n:1,at:'Flooded reactor hall'},
   {id:'choir-cultist',n:4,at:'Flooded reactor hall'},{id:'choir-remade',n:2,at:'Flooded reactor hall',hide:true}],
+ // Session 6 side threads (Kevin 2026-12-21: "prepare all those, including their maps"), built for the four (Antonio, Garrus, Polly, Silvian).
+ wazbolt:[{id:'ffn-wazbolt-the-mek',n:1,xy:[[12,9]]},{id:'gretchin',n:3,xy:[[9,10],[16,8],[18,15],[22,5]],sc:[4,3,2,2,1]}],
  fangz:[{id:'ffn-gorbad-bigmouf',n:1,at:"Gorbad's bunk (the banner)"},{id:'ork-boy',n:5,at:'Bunk hold'},{id:'gretchin',n:6,at:'Gretchin corner'},{id:'squig-attack',n:2,at:'Squig pen'}]
 };
 
@@ -61,6 +63,14 @@ window.FF_WAVES={
   {id:'alarm',name:'Castor sends the help (alarm clock full)',when:'Only if Castor\u2019s alarm clock is full (they were loud) while they\u2019re in the engine room.',maxSc:[1,1,1,0,0],
    spawn:[{id:'lament-reveller',n:3,xy:[[2,10],[3,12],[2,13]],sc:[4,3,2,2,0]}],
    gm:'Three masked guests stroll in from the service corridor behind the party, clapping. Castor on the speakers: \u201cStaff meeting! If you\u2019d be so good.\u201d They don\u2019t touch the girl.'}],
+ wazbolt:[
+  {id:'boyz',name:'Gitgrabba\u2019s boyz (Wazbolt yells for help)',when:'Round 3 if Wazbolt is still loose, or the moment he drops below half HP. He\u2019s the Kaptin\u2019s mek.',maxSc:[1,1,1,1,0],
+   spawn:[{id:'ork-boy',n:3,xy:[[24,3],[24,16],[23,3],[24,17]],sc:[4,3,2,2,0]}],
+   gm:'Three Ork Boyz vault the yard fence: \u201cOi! Dat\u2019s DA KAPTIN\u2019S MEK!\u201d They want Wazbolt back, not a war: if the party shows the Ledger House contract (or Wazbolt is already tied up), Persuasion or Intimidation DC 13 and they stand around arguing instead. If Wazbolt is badly hurt, Gitgrabba hears about it either way.'}],
+ claw:[
+  {id:'dask',name:'The Choir comes for Dask (night, at the berth)',when:'Only if they keep Dask on the ship and leave it with nobody but Gaius on guard, or Dask gets loose. Night, at the Reckoner\u2019s berth.',
+   spawn:[{id:'choir-whisperer',n:1,xy:[[16,3]]},{id:'choir-cultist',n:2,xy:[[14,4],[18,4],[15,6]],sc:[3,2,2,1,1]}],
+   gm:'Humming from the gantry. Two \u201cdock workers\u201d and a Whisperer walk down to the berth to take Dask home. Gaius holds the hatch for two rounds. If they get Dask, he\u2019s back with the Choir and the trail leads into the Hush (Mother Sabine\u2019s quest).'}],
  lsanctum:[
   {id:'audience',name:'An audience with the Founder',when:'As the party walks in under the dome.',
    gm:'Castor on his balcony, 20 ft up behind the railing (three-quarters cover from the floor), two revellers at the gala tables, a Prodigy on the east catwalk 10 ft over the vats. He talks first and offers them a Founding Membership. Phase 1 until he is Bloodied.'},
@@ -77,7 +87,7 @@ window.FF_WAVES={
 // maps and room 14C for Session 6's four (Antonio 6, Garrus 6, two cousins at 5); the rest for the two players. foes = bosses' numbers per step [Tougher, As written, Reduced, Light, Minimal] (null = as written);
 // any other legendary foe just scales its HP. Groups use sc:[...] counts per step, waves maxSc:[...] launches per step.
 window.FF_SCALE={
- design:{default:[6,6],lament:[6,6,5,5],lpromenade:[6,6,5,5],lcoffin:[6,6,5,5],lengine:[6,6,5,5],lsanctum:[6,6,7,5,5,5]},
+ design:{default:[6,6],lament:[6,6,5,5],lpromenade:[6,6,5,5],lcoffin:[6,6,5,5],lengine:[6,6,5,5],lsanctum:[6,6,7,5,5,5],wazbolt:[6,6,5,5],claw:[6,6,5,5]},
  foes:{
   'lament-castor':[{hp:200,lres:3},null,{hp:140},{hp:115,leg:2,abil:{"Navigator's Gaze":{dc:16,dmg:'5d8'},"Founder's Address":{dc:15}}},
    {hp:85,leg:1,lres:1,abil:{"Navigator's Gaze":{dc:15,dmg:'4d8'},"Founder's Address":{drop:true}}}]
