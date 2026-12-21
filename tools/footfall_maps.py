@@ -156,6 +156,8 @@ TAGS = {
     'singing': 'singing room hush choir hollis sabine flooded reactor water faithful remade whisperers star map wall cult',
     'fangz': 'rusty fangz orks ork bunk hull lander gorbad banner gitgrabba squig gretchin boyz steal',
     'flophouse': 'flophouse row vosk rooftops snipers ambush night street',
+    'lcoffin': 'flophouse row coffin stack 14c crake bunk capsule landlord cleaners choir cult walls session 6',
+    'lengine': 'lament yacht engine room drive core void warden vial cherub little girl pim coolant catwalk session 6',
     **{f'ladder{i}': f'pit ladder {i} arena fight orks fight night session 4' for i in range(1, 11)},
     'picket': 'picket toll ambush boarding ship corvette reckoner dues pirates rustcrows krell nix orks rusty fangz wardens shakedown void session 3',
 }
@@ -810,6 +812,87 @@ def flophouse():
     m.start = (17, 4); m.foe = (16, 21)
     return m
 
+
+
+# ---------------------------------------------------------------- SESSION 6 (room 14C on Flophouse Row; the Lament's engine room)
+@reg
+def lcoffin():
+    m = M('lcoffin', "Flophouse Row: the Coffin Stack (room 14C)", 34, 24,
+          "Session 6. A capsule flophouse on Flophouse Row: coffin bunks stacked three high in a terraced hall. Ground aisle (free-standing bunk stacks are high cover), "
+          "Tier B gantry 10 ft up and Tier C gantry 20 ft up, each behind a railing, linked by ladders (west) and stairs (east). Room 14C, Lord Crake's bunk, is on Tier C, its walls covered in his writing. "
+          "The landlord's caged booth is in the lobby; a back fire door opens onto the street. A fake 'bereavement cleaning' crew (Choir cultists) is painting over the walls when the party arrives.")
+    # street
+    m.fill(1, 19, 32, 22); m.room('Flophouse Row (street)', 1, 19, 32, 22)
+    m.pts('c', (14, 20), (15, 20), (16, 20), (14, 21), (15, 21), (16, 21))  # the cleaners' van
+    m.pts('c', (27, 21), (8, 22))  # carts
+    # building shell
+    m.wallbox(0, 0, 33, 18)
+    # lobby
+    m.fill(1, 10, 8, 17); m.room("Lobby (landlord's booth)", 1, 10, 8, 17)
+    m.vline(9, 10, 17, '#'); m.hline(1, 8, 9, '#')
+    m.fill(2, 11, 3, 12, 'q')  # the caged booth
+    m.pts('c', (6, 16), (7, 16))  # bench, a 'complimentary' vending servitor
+    m.pts('+', (4, 18), (5, 18), (9, 13), (9, 14))
+    # the stack hall: ground aisle
+    m.fill(10, 10, 32, 17); m.room('The Stack: ground aisle', 10, 10, 32, 17)
+    for x0 in (13, 19, 25):  # free-standing bunk stacks (high cover)
+        m.fill(x0, 12, x0 + 1, 15, 'q')
+    m.pts('d', (17, 11), (23, 16), (29, 12))  # paint buckets, drop cloths
+    m.pts('+', (24, 18))  # back fire door
+    # Tier B gantry (10 ft)
+    m.fill(10, 6, 32, 8); m.lift(10, 6, 32, 8, 10); m.room('Tier B gantry (10 ft)', 10, 6, 32, 8)
+    for x in range(13, 30): m.at('r', 10, (x, 9))
+    m.at('l', 5, (12, 9)); m.at('s', 5, (30, 9), (31, 9))
+    m.at('r', 10, (10, 9), (11, 9), (32, 9))
+    # Tier C gantry (20 ft), room 14C off it
+    m.fill(10, 3, 32, 4); m.lift(10, 3, 32, 4, 20); m.room('Tier C gantry (20 ft)', 10, 3, 32, 4)
+    for x in range(14, 30): m.at('r', 20, (x, 5))
+    m.at('l', 15, (13, 5)); m.at('s', 15, (30, 5), (31, 5))
+    m.at('r', 20, (10, 5), (11, 5), (12, 5), (32, 5))
+    m.hline(10, 32, 2, '#')
+    m.fill(25, 1, 29, 2); m.lift(25, 1, 29, 2, 20); m.room("Room 14C (Crake's bunk)", 25, 1, 29, 2)
+    m.at('c', 20, (28, 1))  # the coffin bunk itself
+    m.hline(1, 8, 5, '#')
+    m.fill(1, 1, 8, 8); m.room('Washroom and lockers', 1, 1, 8, 8)
+    m.vline(9, 1, 8, '#')
+    m.pts('c', (2, 2), (4, 2), (6, 2), (2, 7))
+    m.hline(1, 8, 9, '#')
+    m.pts('+', (5, 9))
+    m.start = (5, 21); m.foe = (26, 3)
+    return m
+
+
+@reg
+def lengine():
+    m = M('lengine', "Lament: the engine room (the drive)", 36, 22,
+          "Session 6. The yacht's engine room: the drive core (the prize) in the middle, ringed by hot plasma vents, with grated catwalks 10 ft up along the north and south walls (ladders at the ends; you can shoot under a catwalk). "
+          "In the coolant bay to the east a Vial-Cherub kneels by a dead guest while her Void-Warden watches. The coolant shut-off valve is on the east wall. The party comes in from the service corridor in the west; a cramped maintenance crawlway runs along the north.")
+    m.fill(1, 9, 4, 14); m.room('Service corridor', 1, 9, 4, 14)
+    m.wallbox(5, 0, 35, 21)
+    m.pts('+', (5, 11), (5, 12))
+    m.fill(6, 1, 34, 20); m.room('Engine floor', 6, 6, 25, 17)
+    # catwalks
+    for y in (3, 4):
+        for x in range(8, 33): m.at('k', 10, (x, y))
+    for y in (19, 20):
+        for x in range(8, 33): m.at('k', 10, (x, y))
+    m.at('l', 5, (7, 3), (7, 20)); m.at('l', 5, (33, 4), (33, 19))
+    m.room('North catwalk (10 ft)', 7, 3, 33, 4); m.room('South catwalk (10 ft)', 7, 19, 33, 20)
+    m.fill(6, 1, 34, 1, 'd'); m.room('Maintenance crawlway', 6, 1, 34, 1)
+    m.hline(6, 34, 2, '#'); m.pts('.', (6, 2), (34, 2))
+    # the drive core
+    m.fill(14, 9, 19, 14, '#'); m.room('The drive core', 13, 8, 20, 15)
+    m.pts('h', (13, 8), (20, 8), (13, 15), (20, 15), (16, 7), (17, 16))  # plasma vents
+    m.pts('d', (12, 11), (12, 12), (21, 10), (21, 13))  # cables
+    # coolant bay
+    m.fill(26, 6, 34, 17); m.room('Coolant bay (the girl)', 26, 6, 34, 17)
+    m.fill(31, 7, 33, 9, 'q')  # coolant tank
+    m.fill(31, 14, 33, 16, 'q')  # coolant tank
+    m.pts('d', (29, 12), (30, 11), (28, 14))  # dead guests
+    m.pts('c', (34, 12))  # the shut-off valve
+    m.pts('c', (10, 7), (10, 16), (23, 7), (23, 16))  # toolboxes, generators
+    m.start = (2, 11); m.foe = (29, 11)
+    return m
 
 FIND_JS = r"""// Type-ahead lookup: every word typed must appear in the map's name, description or room names. Recently loaded maps rank first.
 function ffRecent(){try{return JSON.parse(localStorage.getItem('rtm.ff.recent')||'[]');}catch(e){return[];}}

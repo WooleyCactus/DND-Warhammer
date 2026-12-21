@@ -1006,6 +1006,10 @@ function planSt(id){const S=G.data.planState;return S[id]=S[id]||{done:{},notes:
 function rich(t){return esc(t).replace(/\{\{(.+?)\}\}/gs,'<span class="say">$1</span>').replace(/\*\*(.+?)\*\*/gs,'<b>$1</b>').replace(/\*(.+?)\*/gs,'<i>$1</i>').replace(/\n/g,'<br>');}
 /* Standing random-event tables (ff-events.js, kind 'event') are reused every visit to their area. Tonight's page adds them as a
    last section unless the plan already has its own table with that name (Session 5 wrote its own street events). */
+// A plan's mission timers (plan.clocks [{id,name,size,filled}]) go into the Pressure clocks when it's set as tonight's plan:
+// a clock with the same id is renamed and resized (its filled count is kept unless the plan says reset:true); a new one is added.
+function planClocks(p){const cs=G.data.story.clocks;let n=0;(p.clocks||[]).forEach(c=>{if(!c||!c.name)return;const size=Math.max(1,+c.size||6);
+  const o=cs.find(x=>x.id===c.id);if(o){o.name=c.name;o.size=size;o.filled=Math.min(size,c.reset?(+c.filled||0):o.filled);}else cs.push({id:c.id||uid(),name:c.name,size,filled:Math.min(size,+c.filled||0)});n++;});return n;}
 function planFull(p){if(!p)return p;const have=new Set();(p.sections||[]).forEach(s=>(s.blocks||[]).forEach(b=>{if(b.h!=null)have.add(plainH(b.h).replace(/\s*\(.*$/,'').trim().toLowerCase());}));
  const by={};(window.FF_EVENTS||[]).filter(t=>(t.kind||'event')==='event'&&!have.has(t.title.toLowerCase())).forEach(t=>{(by[t.area||'Footfall']=by[t.area||'Footfall']||[]).push(t);});
  const extra=Object.entries(by).map(([a,T])=>({id:'std-'+a.toLowerCase().replace(/[^a-z0-9]+/g,'-'),title:`${a} standing tables (reused every visit)`,
@@ -1974,7 +1978,7 @@ root.addEventListener('click',async e=>{
   case'qstep':{const inp=$('#qStepIn');const t=inp&&inp.value.trim();if(!t)return;const q=D.quests[+b.dataset.i];if(!q)return;(q.steps=q.steps||[]).push({t,done:false});inp.value='';dirty();render();setTimeout(()=>{const n=$('#qStepIn');if(n)n.focus();},30);break;}
   case'cview':setView(b.dataset.v);break;
   case'plantonight':{const p=(window.RTM_PLANS||[]).find(x=>x.id===b.dataset.id);if(!p)return;D.tonight=p.id;G.planId=p.id;
-   if((p.goals||[]).length)D.story.goals=p.goals.map(t=>({id:uid(),text:t,done:false}));dirty();render();toast(`${p.title}: set as tonight's plan${(p.goals||[]).length?', goals loaded':''}.`,true);break;}
+   if((p.goals||[]).length)D.story.goals=p.goals.map(t=>({id:uid(),text:t,done:false}));const nc=planClocks(p);dirty();render();toast(`${p.title}: set as tonight's plan${(p.goals||[]).length?', goals loaded':''}${nc?`, ${nc} clock${nc>1?'s':''} set`:''}.`,true);break;}
   case'plangoals':{const p=(window.RTM_PLANS||[]).find(x=>x.id===b.dataset.id);if(!p)return;D.story.goals=(p.goals||[]).map(t=>({id:uid(),text:t,done:false}));dirty();render();break;}
   case'rsjump':{const el=document.getElementById('rs-'+b.dataset.id);if(el)el.scrollIntoView({behavior:'smooth',block:'start'});break;}
   case'rsroll':{const p=planFull(curPlan());const r=p&&rsRolls(p).find(x=>x.id===b.dataset.id);if(!r)return;G.rsHit=G.rsHit||{};let n=1+Math.floor(Math.random()*r.n);G.rsHit[r.id]=n;render();

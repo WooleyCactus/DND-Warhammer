@@ -3,7 +3,7 @@
 so the GM Command Center's "Tonight's session" tab shows the same run sheet as the PDF.
 
 Usage:
-  python3 tools/session_plan.py PACKET.html --id s4 --n 4 --date 2026-12-08 [--pdf "session-4.pdf"] [--goal "..."]...
+  python3 tools/session_plan.py PACKET.html --id s4 --n 4 --date 2026-12-08 [--pdf "session-4.pdf"] [--goal "..."]... [--clock "id|name|size|filled"]...
 It adds the plan to session-plans.js, or replaces the plan with the same id.
 
 Packet layout it understands (the format the prep PDFs already use):
@@ -123,11 +123,18 @@ def slug(s):
     return re.sub(r'[^a-z0-9]+', '-', s.lower()).strip('-')[:40] or 'sec'
 
 
+def clock(spec):
+    i, name, size, filled = (spec.split('|') + ['', '', '6', '0'])[:4]
+    return {'id': i, 'name': name, 'size': int(size or 6), 'filled': int(filled or 0)}
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('packet'); ap.add_argument('--id', required=True); ap.add_argument('--n', type=int)
     ap.add_argument('--date', default=''); ap.add_argument('--pdf', default=''); ap.add_argument('--title')
     ap.add_argument('--goal', action='append', default=[]); ap.add_argument('--out', default='session-plans.js')
+    ap.add_argument('--clock', action='append', default=[],
+                    help='mission timer "id|name|size|filled" (an existing clock id is renamed/resized when the plan is run)')
     o = ap.parse_args()
     p = Packet(); p.feed(open(o.packet, encoding='utf-8').read()); p.flush()
     secs = []
@@ -137,7 +144,7 @@ def main():
         while any(x['id'] == sid for x in secs): sid = f'{base}-{k}'; k += 1
         secs.append({'id': sid, 'title': s['title'], 'blocks': s['blocks']})
     plan = {'id': o.id, 'n': o.n, 'title': o.title or p.title, 'date': o.date, 'pdf': o.pdf, 'sub': p.sub,
-            'goals': o.goal, 'sections': secs}
+            'goals': o.goal, 'clocks': [clock(c) for c in o.clock], 'sections': secs}
     plan = {k: v for k, v in plan.items() if v not in (None, '', [])}
     write(o.out, plan)
     print(f"{plan['id']}: {len(secs)} sections, {sum(len(s['blocks']) for s in secs)} blocks -> {o.out}")
