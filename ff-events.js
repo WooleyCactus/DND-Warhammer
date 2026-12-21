@@ -1,7 +1,7 @@
 /* Footfall random event tables for the GM Command Center (from the Session 4 cheat sheet, section 6). Edit freely. */
 /* kind 'event' = town events, rolled from the Tonight's session tab; kind 'rumour' = the 🍺 Rumours button over the map
    (taverns and bars). area = where the table applies, so a town's tables are reused every visit. Add new tables only when
-   Kevin asks for new ones while planning a session. */
+   Kevin asks for new ones while planning a session. Session 6 (2026-12-21) added Flophouse Row, the tug ride and the Lament. */
 window.FF_EVENTS=[
 {
 "key": "street",
@@ -99,5 +99,56 @@ window.FF_EVENTS=[
 ],
 "area": "Footfall",
 "kind": "rumour"
+},
+{
+"key": "flophouse",
+"kind": "event",
+"area": "Flophouse Row",
+"title": "Flophouse Row street events",
+"die": "d8",
+"rows": [
+"Micro-living open house. A realtor in a sash leads six couples through a single coffin bunk: \"Cozy, walkable, steps from the reactor. Three hundred thousand Thrones, and that's a steal in this market.\" The couples start a bidding war. One asks Antonio if he's the seller.",
+"Rent-a-Saint. A man in a cardboard halo blesses bunks for 5₮, and un-blesses your neighbour's for 10₮. Two flophousers are about to knife each other over a \"blessing dispute\". Breaking it up: Persuasion DC 12, or Polly just stands between them.",
+"The rent strike. Forty bunkers are picketing \"dynamic pricing\" (the rent goes up while you sleep). They want the party to sign the petition. Signing: the landlord Nessa won't tell them anything for free. Refusing: they boo, and someone throws a shoe.",
+"Gig courier. A servitor in a SwiftGrot cap delivers a cold stew to the wrong coffin, rates Antonio one star and rolls off. For the rest of the night, every shopkeeper on Footfall can see Antonio is a one-star customer (+10% prices until he fixes it).",
+"The guard board. \"GUARDS WANTED. 100₮ A DAY. BRING YOUR OWN GUN, ARMOUR AND BLOOD.\" A queue of sad hard men. For 100₮ one of them will stand on the tug's dock and \"watch it\" (he does; nothing more).",
+"The doom-scroller. A man in bunk 9A reads the Ledger feed out loud to nobody: Strand's shares are up, Ledger loans are 229%, and \"Founding Memberships are BACK, by popular demand.\" He also says Strand's shuttle has been fuelling since dawn.",
+"The recruiter is back. \"Servus Ben Doveris! Rock star! Your access codes bounced.\" He offers a \"second-round interview\". If they mouth off, it becomes the recruiter's fight (map \"Flophouse Row\", wave \"The recruiter's crew\").",
+"Every bunk on Tier C hums three notes at the same moment, then stops. Nessa, without looking up: \"Pipes.\""
+]
+},
+{
+"key": "tug",
+"kind": "event",
+"area": "The tug",
+"title": "On the tug out",
+"die": "d6",
+"rows": [
+"Hold music. Silvian insists the tug has \"the good vox\". It only plays the Ledger House's hold music: \"Your debt is important to us. You are caller number... four hundred... and twelve.\" For the whole trip.",
+"Space toll. An Ork toll-drone pulls alongside: \"SPACE ROAD TAX. TWENTY FRONES.\" Silvian outflies it (Dex DC 12), or they pay, or it slaps a parking clamp on the tug. The tug flies fine; it just honks every ten seconds until someone shoots the clamp off.",
+"Champagne debris. Frozen bottles from the yacht drift past the window. One is real amasec (150₮). Garrus's mag boots let him walk out on the hull and grab it (Athletics DC 10); anyone else, DC 15 or they're dangling on a tether.",
+"Overtaken. Strand's shuttle flashes past, all cream and gold, and its pilot says on the open channel: \"On your left.\" (If Strand's race is at 1, it's behind them instead, and Silvian floors it: they arrive first.)",
+"Space-sick. Polly throws up in his helmet. He blames the sandwiches. His Founding Member pin floats off; catching it is a Dex DC 10. If nobody catches it, Polly sulks: disadvantage on his first attack aboard, and he can't use the servants' door.",
+"A beacon. Nix's little tour pod is drifting loose with its pilot, Kettle, inside, out of fuel and terrified. Towing it costs ten minutes. Kettle tells them three tourists are still alive in the radio room, and one of them is \"a Strand\"."
+]
+},
+{
+"key": "lament",
+"kind": "event",
+"area": "The Lament",
+"title": "Aboard the Lament",
+"die": "d10",
+"rows": [
+"The ship's speakers play an ad: \"Tired of paying for things? Become the thing people pay for. Founding Membership: because the Throne never sent YOU a thank-you card.\" Castor's voice. Nothing else happens.",
+"A cleaning servitor has polished the same brass statue of Castor for a year and worn its face off. If anyone talks to it, it follows them politely offering warm towels, which helps nobody, all night.",
+"The tipping machine. A gilded automat at the next doorway asks: \"Would you like to leave a tip? 18% · 22% · 25%.\" Ignoring it locks the door for one round. Punching it opens it. It says \"Thank you!\" either way.",
+"Lights out for a minute. A little girl giggles from inside a vent. When the lights come back, a trail of Thrones leads toward the engine room (1d6 × 10₮ if they pick it up).",
+"A frozen guest at a table is still holding a full bottle of Clarity. Taking it: one random tonic (section 9). The hand comes with it.",
+"A camera-skull follows them and reads out each person's estimated net worth. Garrus scores highest. Antonio comes out negative. Polly's says \"BRONZE\". Silvian's says \"UNDISCLOSED\", and he looks very pleased.",
+"Gravity hiccup. The deck tilts ten degrees for a moment. Glasses, chairs and Thrones slide; 1d6 × 10₮ ends up at someone's feet, and anyone on a railing or gallery makes a Dex save DC 10 or falls prone.",
+"Two Gilded Revellers waltz past, oblivious. They only fight if someone interrupts: \"Excuse me, we're DANCING.\" (On whatever map you're on: ⚔ Encounter → quick add → \"Gilded Reveller\" × 2.)",
+"A brass plaque plays one of Castor's speeches by itself. Under it, Antonio hears the three notes. Wisdom save DC 12 or 1 Insanity.",
+"A Void-Warden's whale-groan shakes the whole deck. Somewhere far off, a girl's voice: \"Mister Warden! More guests!\" Tick Strand's race if they're dawdling."
+]
 }
 ];

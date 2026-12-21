@@ -1,4 +1,4 @@
-// Planned enemies for the ready-made Footfall maps (Session 4-5 quest fights + the Pit ladder).
+// Planned enemies for the ready-made Footfall maps (Session 4-6 quest fights + the Pit ladder).
 // When the GM loads one of these maps with "Place the planned enemies" ticked (map.html or the Command Center), these
 // Bestiary tokens are added. Each group: id = Bestiary id, n = how many, at = a room name on that map
 // ('@foe' = the map's enemy start point, '@start' = the party's), or xy = [[x,y],...] exact squares, hide = start hidden
@@ -17,10 +17,15 @@ window.FF_FOES={
  lament:[{id:'ff-crowmother-nix',n:1,at:"Nix's barge (Rustcrows)"},{id:'ff-rustcrow',n:4,at:"Nix's barge (Rustcrows)"},
   {id:'ff-rustcrow',n:2,at:'Cargo hold'},{id:'lament-reveller',n:4,at:"Founder's Promenade",hide:true},{id:'lament-prodigy',n:1,at:'Mirror salon (tonic bar)',hide:true},
   {id:'lament-warden',n:1,at:'Engine room'},{id:'lament-cherub',n:1,at:'Engine room'},
-  {id:'lament-castor',n:1,at:"Founder's sanctum (Navigator's chamber)",hide:true},{id:'lament-reveller',n:2,at:"Founder's sanctum (Navigator's chamber)",hide:true,sc:[3,2,2,1,0]}],
+  // the boss fight has its own map (lsanctum), so Castor isn't placed on the overview
+  ],
  lpromenade:[{id:'lament-reveller',n:4,xy:[[13,9],[31,13],[14,17],[30,20]],hide:true,wave:'gala'},{id:'lament-prodigy',n:1,xy:[[5,9]],hide:true,wave:'gala'},
-  {id:'lament-reveller',n:3,xy:[[16,26],[28,26],[25,2]],hide:true,wave:'balcony'},
-  {id:'lament-warden',n:1,xy:[[37,26]],hide:true,wave:'warden'},{id:'lament-cherub',n:1,xy:[[40,27]],hide:true,wave:'warden'}],
+  {id:'lament-reveller',n:3,xy:[[16,26],[28,26],[25,2]],hide:true,wave:'balcony'}],
+ // Session 6: the Void-Warden and its Vial-Cherub are met in the engine room (lengine), not on the Promenade.
+ lengine:[{id:'lament-warden',n:1,xy:[[27,10]]},{id:'lament-cherub',n:1,xy:[[29,12]]}],
+ lcoffin:[{id:'choir-whisperer',n:1,xy:[[26,1]]},{id:'choir-whisperer',n:1,xy:[[21,7]],sc:[2,1,1,1,0]},
+  {id:'choir-cultist',n:5,xy:[[22,3],[30,3],[16,11],[28,16],[11,7]],sc:[6,5,4,3,2]},
+  {id:'choir-cultist',n:2,xy:[[23,19],[25,19]],hide:true,wave:'van',sc:[3,2,2,1,0]}],
  lsanctum:[{id:'lament-castor',n:1,xy:[[17,4]],hide:true,wave:'audience'},{id:'lament-reveller',n:2,xy:[[13,18],[22,18]],hide:true,wave:'audience',sc:[3,2,2,1,0]},
   {id:'lament-prodigy',n:1,xy:[[30,15]],hide:true,wave:'audience',sc:[1,1,1,0,0]}],
  hush:[{id:'ff-hush-mutant',n:4,at:'Corridors',hide:true}],
@@ -46,8 +51,16 @@ window.FF_WAVES={
    gm:'Three more revellers lean over the gallery railings 20 ft up with gold derringers. From below they have three-quarters cover (only head and shoulders show); from the galleries they shoot down over the railings with none.'},
   {id:'late',name:'Fashionably late',when:'If the fight is too easy, or someone runs for the airlock.',
    spawn:[{id:'lament-reveller',n:2,xy:[[42,12],[42,15]]}],gm:'Two more guests stroll in through the airlock behind the party: \u201cDid we miss the toast?\u201d'},
-  {id:'warden',name:'Collection time (Warden and cherub)',when:'After the gala fight, or when the humming starts.',reveal:['Service hatch'],
-   gm:'A Vial-Cherub skips out of the service hatch to draw tonic from the bodies, her Void-Warden lumbering behind. Neither attacks unless the girl is touched (then Guardian\u2019s Fury). This is the free-or-harvest choice.'}],
+  {id:'strand',name:'Strand\u2019s men (race clock at 3)',when:'Strand\u2019s race hits 3 while they\u2019re aboard, or they\u2019re slow or loud on the way back out.',maxSc:[1,1,1,1,0],
+   spawn:[{id:'household-trooper',n:4,xy:[[41,11],[41,16],[40,12],[40,15]],sc:[5,4,3,2,0]}],
+   gm:'A sleek shuttle clamps on at the lounge airlock and House Troopers in cream and gold walk out. Strand on the Vox: \u201cGentlemen. I have a permit that says this is mine.\u201d They wait for orders if talked to (Persuasion or Intimidation DC 14) and retreat to the shuttle at half strength.'}],
+ lcoffin:[
+  {id:'van',name:'Backup from the van',when:'Round 3, or when someone runs for the back fire door.',
+   gm:'Two more \u201ccleaners\u201d in white hazmat hoods come in through the back fire door from the van, humming. If the Whisperer in 14C is down, they turn and run instead.'}],
+ lengine:[
+  {id:'alarm',name:'Castor sends the help (alarm clock full)',when:'Only if Castor\u2019s alarm clock is full (they were loud) while they\u2019re in the engine room.',maxSc:[1,1,1,0,0],
+   spawn:[{id:'lament-reveller',n:3,xy:[[2,10],[3,12],[2,13]],sc:[4,3,2,2,0]}],
+   gm:'Three masked guests stroll in from the service corridor behind the party, clapping. Castor on the speakers: \u201cStaff meeting! If you\u2019d be so good.\u201d They don\u2019t touch the girl.'}],
  lsanctum:[
   {id:'audience',name:'An audience with the Founder',when:'As the party walks in under the dome.',
    gm:'Castor on his balcony, 20 ft up behind the railing (three-quarters cover from the floor), two revellers at the gala tables, a Prodigy on the east catwalk 10 ft over the vats. He talks first and offers them a Founding Membership. Phase 1 until he is Bloodied.'},
@@ -60,13 +73,13 @@ window.FF_WAVES={
 };
 
 // Scaling to who actually shows up (GM screen: ⚔ Encounter → Who's here). design = the party (character levels) each map's fight
-// was balanced for; the Lament fights were built for the whole crew (Antonio 6, Garrus 6, Talia 7, three cousins at 5), the rest
-// for the two players. foes = bosses' numbers per step [Tougher, As written, Reduced, Light, Minimal] (null = as written);
+// was balanced for. Castor's sanctum was built for the whole crew (Antonio 6, Garrus 6, Talia 7, three cousins at 5); the other Lament
+// maps and room 14C for Session 6's four (Antonio 6, Garrus 6, two cousins at 5); the rest for the two players. foes = bosses' numbers per step [Tougher, As written, Reduced, Light, Minimal] (null = as written);
 // any other legendary foe just scales its HP. Groups use sc:[...] counts per step, waves maxSc:[...] launches per step.
 window.FF_SCALE={
- design:{default:[6,6],lament:[6,6,7,5,5,5],lpromenade:[6,6,7,5,5,5],lsanctum:[6,6,7,5,5,5]},
+ design:{default:[6,6],lament:[6,6,5,5],lpromenade:[6,6,5,5],lcoffin:[6,6,5,5],lengine:[6,6,5,5],lsanctum:[6,6,7,5,5,5]},
  foes:{
-  'lament-castor':[{hp:200,lres:3},null,{hp:140},{hp:115,leg:2},
+  'lament-castor':[{hp:200,lres:3},null,{hp:140},{hp:115,leg:2,abil:{"Navigator's Gaze":{dc:16,dmg:'5d8'},"Founder's Address":{dc:15}}},
    {hp:85,leg:1,lres:1,abil:{"Navigator's Gaze":{dc:15,dmg:'4d8'},"Founder's Address":{drop:true}}}]
  }
 };
