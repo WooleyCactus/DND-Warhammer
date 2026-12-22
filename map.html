@@ -43,6 +43,7 @@ main{position:relative;display:grid;grid-template-columns:1fr 340px;min-height:0
 #stage{position:relative;min-height:0;overflow:hidden;touch-action:none;background:#08070a;user-select:none;-webkit-user-select:none}
 #cv{display:block;width:100%;height:100%;cursor:grab}
 #cv.paint{cursor:crosshair}
+#patBar{position:absolute;left:50%;top:12px;transform:translateX(-50%);z-index:6;display:flex;gap:8px;align-items:center;max-width:calc(100% - 20px);background:rgba(13,30,28,.96);border:1px solid #7fd0c6;padding:7px 10px;box-shadow:0 6px 20px rgba(0,0,0,.6)}
 .hud{position:absolute;left:10px;bottom:10px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
 .hud button{width:36px;height:36px;padding:0;background:rgba(27,24,21,.92);font-size:18px;line-height:1}
 .chip{font:12px var(--f-mono);color:var(--muted);background:rgba(13,12,10,.85);border:1px solid var(--line);padding:4px 8px;border-radius:2px}
@@ -307,6 +308,7 @@ html{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:10
 <script src="ai.js"></script>
 <script src="bestiary-data.js"></script>
 <script src="bestiary.js"></script>
+<script src="patrol.js"></script>
 <script src="encounters.js"></script>
 <script src="portraits.js"></script>
 <script src="knowledge.js"></script>
@@ -342,10 +344,11 @@ async function connect(code){
  RTM_KNOW.onChange=()=>{RTM_KNOW.refresh();renderFoe();cdxLink();};
  const room=code.replace('-','');
  S.mchan=S.client.channel('map-'+room,{config:{broadcast:{self:false}}});
- S.mchan.on('broadcast',{event:'tok'},({payload})=>{const t=payload&&payload.t;if(!t)return;S.tokens[t.id]=t;changed();})
-  .on('broadcast',{event:'hid'},({payload})=>{if(S.gm)loadMap();else{delete S.tokens[payload.id];changed();}})
+ S.mchan.on('broadcast',{event:'tok'},({payload})=>{const t=payload&&payload.t;if(!t)return;S.tokens[t.id]=t;delete PAT.pos[t.id];changed();})
+  .on('broadcast',{event:'hid'},({payload})=>{delete PAT.pos[payload.id];if(S.gm)loadMap();else{delete S.tokens[payload.id];changed();}})
   .on('broadcast',{event:'del'},({payload})=>{if(payload.id==='*')S.tokens={};else delete S.tokens[payload.id];if(S.sel&&!S.tokens[S.sel])S.sel=null;changed();})
   .on('broadcast',{event:'drag'},({payload})=>{const t=S.tokens[payload.id];if(t&&!(S.drag&&S.drag.id===t.id)){t.x=payload.x;t.y=payload.y;changed(true);}})
+  .on('broadcast',{event:'pat'},({payload})=>patHeard(payload))
   .on('broadcast',{event:'meta'},({payload})=>{if(!S.gm&&payload.meta&&payload.meta.live===false){loadMap();return;}S.meta=payload.meta;terrainDirty();changed();})
   .on('broadcast',{event:'reload'},()=>loadMap())
   .on('broadcast',{event:'know'},()=>RTM_KNOW.load(S.client,S.code))
@@ -381,7 +384,7 @@ async function loadMap(){
   S.gm=S.role==='gm'&&!!r.gm;
   const m=r.meta&&r.meta.cells?r.meta:null;
   if(!S.meta||!m||m.cells!==S.meta.cells||m.elev!==S.meta.elev||m.w!==S.meta.w||JSON.stringify(m.rooms||0)!==JSON.stringify(S.meta.rooms||0))terrainDirty();
-  S.meta=m;S.tokens=r.tokens||{};S.veiled=!m&&!!r.meta&&r.meta.live===false;S.pmeta=S.veiled?r.meta:null;
+  S.meta=m;S.tokens=r.tokens||{};if(m)patKeep();S.veiled=!m&&!!r.meta&&r.meta.live===false;S.pmeta=S.veiled?r.meta:null;
   if(S.drag&&S.tokens[S.drag.id]){S.tokens[S.drag.id].x=S.drag.x;S.tokens[S.drag.id].y=S.drag.y;}
   if(S.sel&&!S.tokens[S.sel])S.sel=null;
   setStatus(S.status==='off'?'connecting':S.status);
@@ -431,7 +434,7 @@ function hostToolPanel(){if(!S.hostTool||!S.meta)return'';
  if(S.hostTool==='add')return addHtml();return'';}
 window.addEventListener('message',e=>{if(e.source!==window.parent||e.origin!==location.origin)return;const d=e.data||{};
  if(d.rtm==='tool'){setHostTool(d.tool);return;}
- if(d.rtm==='act'&&S.gm&&d.act){const ds=Object.assign({act:d.act},d.id?{id:d.id}:{});onPanelClick({target:{matches:()=>false,closest:()=>({dataset:ds})},currentTarget:{id:'host'}});return;}
+ if(d.rtm==='act'&&S.gm&&d.act){const ds=Object.assign({act:d.act},d.id?{id:d.id}:{},d.m!=null?{m:d.m}:{},d.to?{to:d.to}:{});onPanelClick({target:{matches:()=>false,closest:()=>({dataset:ds})},currentTarget:{id:'host'}});return;}
  if(d.rtm==='sel'){const id=d.id&&S.tokens[d.id]?d.id:null;if(S.sel===id)return;S.sel=id;S.cardOn=false;if(id&&d.center)centerOn(S.tokens[id]);changed();}});
 // A companion the GM handed to a player (character data.ctrl = the player's character id, set in the Command Center's party drawer).
 const runBy=t=>{const c=t&&t.kind==='pc'&&t.charId&&S.chars[t.charId];return c&&c.npc&&c.ctrl&&S.chars[c.ctrl]?c.ctrl:'';};
@@ -447,7 +450,8 @@ const shown=t=>!t.hidden&&(t.kind==='pc'||!S.meta||S.meta.live!==false);
 const inRoom=(r,x,y,pad)=>x>=r.x0-pad&&x<=r.x1+pad&&y>=r.y0-pad&&y<=r.y1+pad;
 function cellVisible(x,y){const R=S.meta&&S.meta.rooms;if(!R||!R.length||S.gm)return true;return R.some(r=>r.on&&inRoom(r,x,y,1));}
 function cellOpen(x,y){const R=S.meta&&S.meta.rooms;if(!R||!R.length)return true;return R.some(r=>r.on&&inRoom(r,x,y,1));}
-function toggleRoom(id){const r=(S.meta.rooms||[]).find(x=>x.id===id);if(!r)return;r.on=!r.on;terrainDirty();saveMeta(true);changed();toast(r.on?r.name+' revealed.':r.name+' hidden.');}
+function toggleRoom(id){const r=(S.meta.rooms||[]).find(x=>x.id===id);if(!r)return;r.on=!r.on;terrainDirty();saveMeta(true);const seen=r.on?patSpotted():(patUnseen(),[]);changed();
+ toast((r.on?r.name+' revealed.':r.name+' hidden.')+(seen.length?' \u{1F463} Patrol stopped: '+seen.join(', ')+'.':''));}
 function toggleOverlay(id){const o=(S.meta.overlays||[]).find(x=>x.id===id);if(!o)return;const m=S.meta;const g=m.cells.split('');
  o.on=!o.on;o.cells.forEach(([x,y],k)=>{g[y*m.w+x]=o.on?o.c:(o.orig||'.')[k]||'.';});m.cells=g.join('');terrainDirty();saveMeta(true);changed();toast(o.on?o.name+' revealed!':o.name+' removed.');}
 // GM-only stat card for the selected enemy. token.sheet={abilities:[{n,t:'atk'|'dmg'|'use'|'trait',hit?,dmg?,uses?,used?,text?}],tactics?}
@@ -505,7 +509,7 @@ function saveToken(t){
  (S.gm?rpc('map_token_put',{p_party:S.code,p_pin:S.pin,p_token:t}):rpc('map_pc_put',{p_party:S.code,p_token:t})).catch(fail);
 }
 function moveToken(t,x,y){
- t.x=x;t.y=y;changed();
+ delete PAT.pos[t.id];t.x=x;t.y=y;changed();
  send(shown(t)?'tok':'hid',shown(t)?{t}:{id:t.id});
  (S.gm?rpc('map_token_put',{p_party:S.code,p_pin:S.pin,p_token:t}):rpc('map_move',{p_party:S.code,p_id:t.id,p_x:x,p_y:y})).catch(fail);
 }
@@ -537,6 +541,63 @@ function ensureMyToken(){
  if(ensureMyToken.busy)return;ensureMyToken.busy=true;setTimeout(()=>ensureMyToken.busy=false,3000);
  saveToken(pcToken(S.chars[S.role]));
 }
+
+/* ---------- patrols (patrol.js) ----------
+   One GM screen runs the clock: every few seconds each patrol takes a step. If several GM screens are open they hear each other's
+   'pat' broadcasts and only one keeps going. Steps go out as light position updates and are saved every few steps (and when one stops),
+   so PAT.pos keeps the walked-to square when the map reloads from the server in between. (No save on page close: the Command Center
+   reloads this frame right after clearing or moving tokens, and a late save would bring them back.) */
+const PAT={me:uid(),mem:{},pos:{},n:0,lead:false,heard:null,draw:null};const GLIDE={},GLIDE_MS=450;
+const patOn=()=>S.gm&&S.meta&&Object.values(S.tokens).some(RTM_PATROL.isPatrol);
+function patKeep(){const now=Date.now();for(const id in PAT.pos){const t=S.tokens[id],p=PAT.pos[id];if(!t||p.map!==S.meta.cells||p.saved&&now-p.saved>5000){delete PAT.pos[id];continue;}t.x=p.x;t.y=p.y;}}
+function patSave(id){const t=S.tokens[id];const p=PAT.pos[id];if(!t||!p)return;p.saved=Date.now();
+ rpc('map_token_put',{p_party:S.code,p_pin:S.pin,p_token:t}).catch(()=>{p.saved=0;});}
+function patMove(id,x,y){const t=S.tokens[id];if(!t)return;GLIDE[id]={x:t.x,y:t.y,at:performance.now()};t.x=x;t.y=y;}
+function patHeard(p){if(!p)return;if(S.gm&&p.by&&p.by!==PAT.me){PAT.heard={by:p.by,at:Date.now()};if(p.by<PAT.me)PAT.lead=false;}
+ let k=0;(p.m||[]).forEach(([id,x,y])=>{const t=S.tokens[id];if(t&&t.kind!=='pc'&&!(S.drag&&S.drag.id===id)){delete PAT.pos[id];patMove(id,x,y);k++;}});if(k)changed(true);}
+// Players have just been shown these patrols' room: they stop for good where they stand, and that spot is saved straight away.
+function patSpotted(){const out=[];if(!S.gm||!S.meta)return out;Object.values(S.tokens).forEach(t=>{if(!RTM_PATROL.isPatrol(t)||t.patrol.s||RTM_PATROL.state(S.meta,t)!=='seen')return;
+  delete PAT.pos[t.id];delete PAT.mem[t.id];out.push(t.name||'?');saveToken(Object.assign({},t,{patrol:Object.assign({},t.patrol,{s:1})}));});return out;}
+// A room was closed again (a mis-click, or they left): patrols standing in it carry on.
+function patUnseen(){Object.values(S.tokens).forEach(t=>{if(RTM_PATROL.isPatrol(t)&&t.patrol.s&&!RTM_PATROL.seen(S.meta,t))patSet(t,Object.assign({},t.patrol,{s:undefined}));});}
+function patSet(t,p){delete PAT.mem[t.id];const n=Object.assign({},t);if(p)n.patrol=JSON.parse(JSON.stringify(p));else delete n.patrol;saveToken(n);}
+function patTick(){if(!patOn()||S.status==='off'||S.mode==='paint'||PAT.draw)return;const sec=RTM_PATROL.secOf(S.meta);
+ const other=PAT.heard&&Date.now()-PAT.heard.at<Math.max(8000,sec*3000);if(other&&!(PAT.lead&&PAT.me<PAT.heard.by)){PAT.lead=false;return;}PAT.lead=true;
+ const r=RTM_PATROL.tick(S.meta,S.tokens,PAT.mem,{skip:id=>!!(S.drag&&S.drag.id===id)});
+ if(r.spotted.length){const n=patSpotted();if(n.length)toast('\u{1F463} Patrol stopped, the players can see: '+n.join(', ')+'.');}
+ r.moves.forEach(m=>{patMove(m.id,m.x,m.y);PAT.pos[m.id]={x:m.x,y:m.y,map:S.meta.cells,saved:0};});
+ // hidden tokens never go out to the players' screens
+ send('pat',{by:PAT.me,m:r.moves.filter(m=>shown(S.tokens[m.id])).map(m=>[m.id,m.x,m.y])});
+ if(r.moves.length){hostSay({rtm:'pat',m:r.moves});changed(true);}
+ if(++PAT.n%4===0||!r.moves.length)patFlush();}
+function patFlush(){for(const id in PAT.pos)if(!PAT.pos[id].saved)patSave(id);}
+(function patLoop(){setTimeout(()=>{try{patTick();}catch(e){console.error(e);}patLoop();},RTM_PATROL.secOf(S.meta)*1000);})();
+// Where to draw a token: gliding between squares for a moment after a patrol step.
+const patCalm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+function drawGeo(t){const b=tokGeo(t),g=GLIDE[t.id];if(!g)return b;const k=(performance.now()-g.at)/GLIDE_MS;
+ if(k>=1||patCalm||S.drag&&S.drag.id===t.id||g.x>=S.meta.w||g.y>=S.meta.h){delete GLIDE[t.id];return b;}
+ const a=tokGeo(t,g.x,g.y),q=k*k*(3-2*k),o={iso:b.iso,sz:b.sz};for(const f of['x0','y0','cx','cy','fx','fy'])o[f]=a[f]+(b[f]-a[f])*q;draw();return o;}
+/* Drawing a route: the GM clicks squares, Enter or Done saves it, Escape leaves the old one alone. */
+function patDraw(t){PAT.draw={id:t.id,pts:[]};S.sel=t.id;S.hov=null;patBar();changed();}
+function patDrawAdd(c){const D=PAT.draw,t=S.tokens[D.id];if(!t){patDrawEnd(false);return;}const s=t.size||1;
+ if(!walkable(S.meta,c.x,c.y,s)){toast('It can\'t stand there. Click a floor square.');return;}
+ if(cellAtM(S.meta,c.x,c.y)==='h'){toast('Patrols keep off hazards. Click another square.');return;}
+ const l=D.pts[D.pts.length-1]||[t.x,t.y];if(l[0]===c.x&&l[1]===c.y)return;
+ if(flood(S.meta,l[0],l[1],s)[c.y*S.meta.w+c.x]<0){toast('There\'s no way to walk there from the last point.');return;}
+ if(D.pts.length>=RTM_PATROL.MAX_PTS){toast(`A route can have ${RTM_PATROL.MAX_PTS} points.`);return;}
+ D.pts.push([c.x,c.y]);patBar();draw();}
+function patDrawEnd(save){const D=PAT.draw;PAT.draw=null;patBar();const t=D&&S.tokens[D.id];
+ if(save&&t&&D.pts.length){const pts=D.pts.slice();if(pts.length===1)pts.unshift([t.x,t.y]);patSet(t,{m:'route',pts});toast('Route saved. '+(t.name||'It')+(RTM_PATROL.seen(S.meta,t)?' starts walking once its room is hidden from the players.':' is on patrol.'));}
+ changed();}
+function patBar(){let b=$('#patBar');const D=PAT.draw;if(!D){if(b)b.remove();return;}if(!b){b=document.createElement('div');b.id='patBar';$('#stage').appendChild(b);
+  b.addEventListener('click',e=>{const k=e.target.dataset.k;if(!k||!PAT.draw)return;if(k==='undo'){PAT.draw.pts.pop();patBar();draw();}else patDrawEnd(k==='done');});}
+ const n=D.pts.length,t=S.tokens[D.id];b.innerHTML=`<b>\u{1F463} ${esc(t&&t.name||'Patrol')}</b><span>${n?n+' point'+(n>1?'s':''):'Click the squares it should walk to, in order'}</span><button data-k="undo" ${n?'':'disabled'}>Undo</button><button data-k="done" class="pri" ${n?'':'disabled'}>Done</button><button data-k="cancel">Cancel</button>`;}
+// GM only: the selected patrol's route (or the one being drawn) as a numbered dotted line on the floor.
+function patPaint(cs){if(!S.gm)return;const D=PAT.draw,t=S.tokens[D?D.id:S.sel];if(!t)return;const own=t.patrol&&t.patrol.m==='route'&&t.patrol.pts||[];const P=D?D.pts:own;if(!P.length)return;
+ const s=(t.size||1)/2,at=p=>PT(p[0]+s,p[1]+s,flZ(p[0],p[1]));const L=(D?[[t.x,t.y]]:[]).concat(P).map(at);
+ ctx.strokeStyle='#7fd0c6';ctx.lineWidth=2.5*dpr;ctx.setLineDash([3*dpr,6*dpr]);ctx.beginPath();L.forEach((q,i)=>i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]));if(!D&&P.length>2)ctx.closePath();ctx.stroke();ctx.setLineDash([]);
+ ctx.textAlign='center';ctx.textBaseline='middle';const r=Math.max(8*dpr,cs*.17);ctx.font=`700 ${r*1.2}px 'Share Tech Mono',monospace`;
+ P.map(at).forEach((q,i)=>{ctx.fillStyle='rgba(13,30,28,.95)';ctx.beginPath();ctx.arc(q[0],q[1],r,0,7);ctx.fill();ctx.strokeStyle='#7fd0c6';ctx.lineWidth=1.5*dpr;ctx.stroke();ctx.fillStyle='#d8fffa';ctx.fillText(i+1,q[0],q[1]+1);});}
 
 /* ---------- map drawing ---------- */
 const cv=$('#cv'),ctx=cv.getContext('2d');let dpr=1,terr=null,terrStale=true,rangeCache=null;
@@ -720,11 +781,12 @@ function paint(){
   ctx.font=`700 ${13*dpr}px 'Share Tech Mono',monospace`;const tw=ctx.measureText(txt).width;const lx=b.x-tw/2-6*dpr,ly=b.y-s*cs/2-30*dpr;
   ctx.fillStyle='rgba(13,12,10,.92)';ctx.fillRect(lx,ly,tw+12*dpr,22*dpr);ctx.fillStyle=bad||ft>sp?'#f08080':'#EBCB7A';ctx.textAlign='left';ctx.textBaseline='middle';ctx.fillText(txt,lx+6*dpr,ly+11*dpr);}
  aimPaintUnder(ox,oy,cs);
+ patPaint(cs);
  // tokens
  const cur=curTurnId(),now=performance.now();
  const gD=G(),list=Object.values(S.tokens).sort((p,q)=>(p.id===S.sel)-(q.id===S.sel)||(gD.iso?gD.depth(p.x+(p.size||1)/2,p.y+(p.size||1)/2)-gD.depth(q.x+(q.size||1)/2,q.y+(q.size||1)/2):0)||(p.kind==='pc')-(q.kind==='pc'));
  drawRoomLabels(ox,oy,cs);
- for(const t of list){if(!S.gm&&t.kind!=='pc'&&!cellVisible(t.x,t.y))continue;const s=t.size||1,st=stats(t);const TG=tokGeo(t),x0=TG.x0,y0=TG.y0,sz=TG.sz,cx=TG.cx,cy=TG.cy;
+ for(const t of list){if(!S.gm&&t.kind!=='pc'&&!cellVisible(t.x,t.y))continue;const s=t.size||1,st=stats(t);const TG=drawGeo(t),x0=TG.x0,y0=TG.y0,sz=TG.sz,cx=TG.cx,cy=TG.cy;
   const pic=t.kind==='pc'?RTM_PORTRAITS.image(pcOf(t)):(t.npcRef&&npcFace(t)&&RTM_PORTRAITS.image({id:t.npcRef,name:t.name}))||(t.typeId&&RTM_BESTIARY.image(t.typeId));const r=sz*(pic?.47:.4);
   const dead=st.maxHp&&st.hp<=0;ctx.globalAlpha=t.hidden?.5:dead?.55:1;
   if(t.id===cur){const p=(Math.sin(now/260)+1)/2;ctx.strokeStyle=`rgba(235,203,122,${.5+p*.5})`;ctx.lineWidth=(3+p*3)*dpr;ctx.beginPath();ctx.arc(cx,cy,r+6*dpr+p*3*dpr,0,7);ctx.stroke();}
@@ -749,6 +811,8 @@ function paint(){
    const f=Math.max(0,Math.min(1,st.hp/st.maxHp));ctx.fillStyle=f>.5?'#7FA36A':f>.25?'#D08A2E':'#B3262A';ctx.fillRect(bx,by,bw*f,bh);}
   {const z=zOf(t);if(z>0&&!dead){const tx=(t.fly?'✈':'▲')+z,fs2=Math.max(9*dpr,cs*.2);ctx.font=`700 ${fs2}px 'Share Tech Mono',monospace`;const tw=ctx.measureText(tx).width+6*dpr;
    ctx.fillStyle='rgba(13,12,10,.88)';ctx.fillRect(x0+1,y0+1,tw,fs2+4*dpr);ctx.strokeStyle='#e0bd62';ctx.lineWidth=1;ctx.strokeRect(x0+1.5,y0+1.5,tw-1,fs2+4*dpr-1);ctx.fillStyle='#e0bd62';ctx.textAlign='left';ctx.fillText(tx,x0+4*dpr,y0+3*dpr+fs2/2);ctx.textAlign='center';}}
+  if(S.gm&&RTM_PATROL.isPatrol(t)&&!dead){const w=RTM_PATROL.state(m,t)==='walking',pr=Math.max(7*dpr,cs*.15),px=x0+pr*.8,py=y0+sz-pr*1.5;ctx.fillStyle=w?'#1d6b62':'#4a4640';ctx.beginPath();ctx.arc(px,py,pr,0,7);ctx.fill();ctx.strokeStyle=w?'#7fd0c6':'#8a8272';ctx.lineWidth=1*dpr;ctx.stroke();
+   ctx.fillStyle='#fff';if(w){ctx.beginPath();ctx.moveTo(px-pr*.35,py-pr*.5);ctx.lineTo(px+pr*.55,py);ctx.lineTo(px-pr*.35,py+pr*.5);ctx.fill();}else{ctx.fillRect(px-pr*.4,py-pr*.42,pr*.28,pr*.84);ctx.fillRect(px+pr*.12,py-pr*.42,pr*.28,pr*.84);}}
   if(t.cond&&t.cond.length){ctx.fillStyle='#8E5BC4';ctx.beginPath();ctx.arc(x0+sz-cs*.16,y0+cs*.16,cs*.12,0,7);ctx.fill();ctx.fillStyle='#fff';ctx.font=`700 ${cs*.16}px sans-serif`;ctx.fillText(t.cond.length,x0+sz-cs*.16,y0+cs*.17);}
   ctx.globalAlpha=1;
   if(t.id===S.sel){ctx.strokeStyle='#fff';ctx.lineWidth=1.5*dpr;ctx.setLineDash([5*dpr,4*dpr]);if(TG.iso){quadPath(t.x,t.y,t.x+s,t.y+s,zOf(t)-(+t.fly||0));ctx.stroke();}else ctx.strokeRect(x0+1,y0+1,sz-2,sz-2);ctx.setLineDash([]);
@@ -937,7 +1001,7 @@ cv.addEventListener('pointerdown',e=>{
  clearTimeout(lpT);lpT=setTimeout(()=>{if(S.press&&!S.press.moved&&ptrs.size===1){S.press.pinged=true;revertDrag();S.pan=null;doPing(c);}},550);
  if(S.mode==='paint'&&S.gm){S.painting=true;paintCell(c);return;}
  const t=tokAt(e.offsetX,e.offsetY,c);
- if(t&&canMove(t)&&!ACT.aim){const iso=G().iso,T=iso?tokGeo(t):null,hs=((t.size||1)-1)>>1;S.drag={id:t.id,ox:t.x,oy:t.y,x:t.x,y:t.y,gx:iso?hs:c.x-t.x,gy:iso?hs:c.y-t.y,lift:iso?(T.fy-T.cy)/dpr:0,moved:false};}
+ if(t&&canMove(t)&&!ACT.aim&&!PAT.draw){const iso=G().iso,T=iso?tokGeo(t):null,hs=((t.size||1)-1)>>1;S.drag={id:t.id,ox:t.x,oy:t.y,x:t.x,y:t.y,gx:iso?hs:c.x-t.x,gy:iso?hs:c.y-t.y,lift:iso?(T.fy-T.cy)/dpr:0,moved:false};}
  else S.pan={x:e.offsetX,y:e.offsetY,vx:S.view.x,vy:S.view.y};
 });
 cv.addEventListener('pointermove',e=>{
@@ -957,6 +1021,7 @@ function endPtr(e){
  if(S.pinch){if(ptrs.size<2)S.pinch=null;S.pan=null;S.press=null;return;}
  if(S.painting){S.painting=false;if(S.painted){S.painted=false;saveMeta();}return;}
  const pr=S.press;S.press=null;S.pan=null;
+ if(PAT.draw){if(pr&&!pr.moved&&!pr.pinged)patDrawAdd(pr.cell);return;}
  if(ACT.aim&&pr&&!pr.moved&&!pr.pinged){S.drag=null;aimClick(pr);return;}
  if(S.drag){const d=S.drag;const t=S.tokens[d.id];
   if(!d.moved||!t){S.drag=null;if(pr&&!pr.pinged){S.sel=d.id;changed();tellHost(d.id);const ai=actChar(t);if(ai)openAct(ai);}return;}
@@ -967,7 +1032,7 @@ function endPtr(e){
  if(pr&&!pr.moved&&!pr.pinged){const t=tokAt(pr.x,pr.y,pr.cell);if(!S.gm)openFoe(t&&isFoe(t)?t:null);{const ai=actChar(t);if(ai)openAct(ai);}S.sel=t?t.id:null;if(t&&window.innerWidth<=760&&S.tab!=='token'&&!hostPanel()){S.tab='token';}changed();tellHost(S.sel);}
 }
 cv.addEventListener('pointerup',endPtr);cv.addEventListener('pointercancel',endPtr);
-cv.addEventListener('dblclick',e=>doPing(cellAt(e.offsetX,e.offsetY)));
+cv.addEventListener('dblclick',e=>PAT.draw||doPing(cellAt(e.offsetX,e.offsetY)));
 cv.addEventListener('wheel',e=>{e.preventDefault();zoomAt(Math.exp(-e.deltaY*.0015),e.offsetX,e.offsetY);},{passive:false});
 cv.addEventListener('contextmenu',e=>{e.preventDefault();if(ACT.aim)aimOff(true);});
 cv.addEventListener('mousemove',e=>{if(ACT.aim&&!S.pan&&!S.pinch)aimMove(e);
@@ -983,6 +1048,7 @@ $('#zMe').onclick=()=>{const t=(S.role&&S.tokens['pc-'+S.role])||S.tokens[curTur
 window.addEventListener('resize',resize);
 if(window.ResizeObserver)new ResizeObserver(()=>resize()).observe($('#stage'));
 document.addEventListener('keydown',e=>{if(e.target.matches('input,select,textarea'))return;const t=S.sel&&S.tokens[S.sel];
+ if(PAT.draw){if(e.key==='Enter'){e.preventDefault();patDrawEnd(true);}else if(e.key==='Escape')patDrawEnd(false);else if(e.key==='Backspace'){PAT.draw.pts.pop();patBar();draw();}return;}
  if(e.key==='Escape'&&ACT.aim){aimOff(true);return;}
  if(e.key==='Escape'){S.sel=null;S.foe=null;S.cardOn=false;changed();tellHost(null);}
  if(t&&canMove(t)&&S.meta){const k={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[e.key];if(k){e.preventDefault();const x=t.x+k[0],y=t.y+k[1];
@@ -1244,6 +1310,7 @@ function tokenPanel(){
  else if(t.cond&&t.cond.length)h+=`<div class="muted">Conditions: ${esc(t.cond.join(', '))}</div>`;
  if(gm)h+=`<label class="ck"><input type="checkbox" data-flag="hidden" ${t.hidden?'checked':''}> Hidden from players</label>
   ${pc?'':`<label class="ck"><input type="checkbox" data-flag="free" ${t.free?'checked':''}> Players can move it (familiar, drone, ally)</label>`}
+  ${RTM_PATROL.tokHTML(S.meta,S.tokens,t)}
   <div class="row">${pc?'':'<button data-act="dup">Duplicate</button>'}<button class="bad" data-act="del">Remove from map</button></div>`;
  const rb=runBy(t);if(rb)h+=`<p class="muted" style="margin:0">${rb===S.role?'You\'re running this companion. Click the token for its weapons, powers and skills.':`Run by ${esc(S.chars[rb].name)} this fight.`}</p>`;
  if(!canMove(t))h+=`<p class="muted" style="margin:0">${pc?'Only this character\'s player and the GM can move it.':'Only the GM can move this.'}</p>`;
@@ -1256,6 +1323,7 @@ function gmPanel(){
  return`${S.meta?`<div class="row" style="justify-content:space-between;background:var(--sunk);border:1px solid ${S.meta.live===false?'var(--blood-dk)':'var(--line)'};padding:8px"><span>${S.meta.live===false?'🔒 Map hidden from players':'👁 Players can see the map'}</span><button data-act="${S.meta.live===false?'reveal':'veil'}">${S.meta.live===false?'Reveal':'Hide'}</button></div>`+roomsPanel():''}
  ${S.meta&&ffKeyOfMeta()&&!Object.values(S.tokens).some(t=>t.kind!=='pc')?`<button class="pri" data-act="ffseed" style="width:100%;margin-top:6px">⚔ Place this map's planned enemies</button>`:''}
  ${wavesPanel()}
+ ${RTM_PATROL.mapHTML(S.meta,S.tokens)}
  ${typeof FOOTFALL_MAPS!=='undefined'?`<h3>Footfall locations</h3>
  <label>Find a location<input id="ffQ" placeholder="Start typing: grox, pit, guns, docks, Sabine…" autocomplete="off"></label>
  <div id="ffRes" style="max-height:260px;overflow:auto">${ffResults('','ffload')}</div>
@@ -1365,6 +1433,10 @@ function onPanelClick(e){
   case'wave':launchWave(b.dataset.id);break;
   case'ffseed':{const key=ffKeyOfMeta();if(!key)return;const nf=ffSeed(key);changed();toast(nf?`Placed ${nf} planned enem${nf>1?'ies':'y'}.`:'No room left on the map.');break;}
   case'room':toggleRoom(b.dataset.id);break;
+  case'patset':{const k=S.tokens[b.dataset.id],how=b.dataset.m;if(!k||!S.gm)return;if(how==='route'){patDraw(k);return;}
+   patSet(k,how==='off'?null:how==='follow'?{m:how,id:b.dataset.to}:{m:how});break;}
+  case'patgo':{const k=S.tokens[b.dataset.id];if(k&&k.patrol)patSet(k,Object.assign({},k.patrol,{s:undefined}));break;}
+  case'patpause':case'patspd':{const p=S.meta.patrol=Object.assign({},S.meta.patrol);if(b.dataset.act==='patpause')p.off=!p.off;else p.sec=+b.dataset.m||3;patFlush();saveMeta(true);changed();break;}
   case'rinit':rollRoomInit(b.dataset.id);break;
   case'sroll':if(t&&t.sheet)sheetRoll(t,+b.dataset.i);break;
   case'suse':if(t&&t.sheet)sheetUse(t,+b.dataset.i);break;

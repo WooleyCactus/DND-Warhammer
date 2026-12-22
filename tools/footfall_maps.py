@@ -611,7 +611,7 @@ def picket():
 @reg
 def lament():
     m = M('lament', "The Saint Ossian's Lament (derelict yacht)", 46, 24,
-          "Ironjaw's salvage job: the Vey family's art-deco \"free vessel\", dead in the dark. Nix's Rustcrow barge is clamped on by a boarding tube. The Founder's Promenade (toppled brass statues of Patriarch Vey; masked gala guests lying very still), the mirror salon and tonic bar, the astropath's comms nook, the cargo hold (two live Rustcrows, barricaded), the engine room with the drive core (a Void-Warden and its Vial-Cherub work here), and the Founder's sanctum under the black dome, where Castor Vey holds court (starts hidden).")
+          "Ironjaw's salvage job: the Vey family's art-deco \"free vessel\", dead in the dark. Nix's Rustcrow barge is clamped on by a boarding tube. The Founder's Promenade (toppled brass statues of Patriarch Vey; masked gala guests lying very still), the mirror salon and tonic bar, the astropath's comms nook, the cargo hold (two live Rustcrows, barricaded), the engine room with the drive core (a Void-Warden and its Vial-Cherub work here), and the Founder's sanctum under the black dome, where Castor Vey holds court. Only the barge and the boarding tube start open: reveal the yacht room by room, and whatever is patrolling in the dark keeps moving until you do.")
     # Nix's barge (west)
     m.box(1, 5, 9, 18); m.room("Nix's barge (Rustcrows)", 2, 6, 8, 17)
     m.fill(3, 7, 4, 8, 'c'); m.fill(6, 14, 7, 15, 'c'); m.pts('c', (3, 12), (7, 9))  # salvage crates
@@ -619,23 +619,23 @@ def lament():
     m.pts('.', (9, 11), (9, 12))
     m.fill(10, 11, 13, 12, 'd'); m.room('Boarding tube', 10, 11, 13, 12)
     # the yacht
-    m.box(14, 9, 44, 14); m.room("Founder's Promenade", 15, 10, 43, 13)
+    m.box(14, 9, 44, 14); m.room("Founder's Promenade", 15, 10, 43, 13, on=False)
     m.pts('+', (14, 11), (14, 12))  # yacht airlock
     m.pts('c', (18, 10), (24, 13), (31, 10), (37, 13))  # toppled brass statues of the Founder
     m.pts('d', (27, 11), (28, 11))  # open duct grille
-    m.box(14, 1, 26, 9); m.room('Mirror salon (tonic bar)', 15, 2, 25, 8)
+    m.box(14, 1, 26, 9); m.room('Mirror salon (tonic bar)', 15, 2, 25, 8, on=False)
     m.fill(17, 2, 23, 2, '#')  # the long mirror wall
     m.pts('c', (19, 4), (21, 4), (16, 7), (24, 7))  # couches; the two dead Rustcrows face the mirror
-    m.box(26, 1, 33, 9); m.room('Comms nook (astropath)', 27, 2, 32, 8)
+    m.box(26, 1, 33, 9); m.room('Comms nook (astropath)', 27, 2, 32, 8, on=False)
     m.fill(29, 3, 30, 4, 'c')  # astropath's cradle and signals log
     m.box(33, 1, 44, 9); m.room("Founder's sanctum (Navigator's chamber)", 34, 2, 43, 8, on=False)
     m.fill(35, 2, 42, 2, 'h')  # cracked tonic vats along the black glass dome
     m.pts('h', (34, 3), (43, 3))
     m.fill(38, 5, 39, 5, 'c')  # Ilsabet's throne
-    m.box(14, 14, 28, 22); m.room('Cargo hold', 15, 15, 27, 21)
+    m.box(14, 14, 28, 22); m.room('Cargo hold', 15, 15, 27, 21, on=False)
     m.hline(18, 24, 17, 'c'); m.pts('c', (18, 18), (24, 18))  # the Rustcrows' barricade
     m.fill(16, 20, 17, 21, 'c'); m.fill(25, 20, 26, 21, 'c')
-    m.box(28, 14, 44, 22); m.room('Engine room', 29, 15, 43, 21)
+    m.box(28, 14, 44, 22); m.room('Engine room', 29, 15, 43, 21, on=False)
     m.fill(33, 17, 37, 19, '#')  # the drive core (the prize)
     m.pts('h', (32, 16), (38, 20), (42, 16))  # plasma vents
     m.pts('d', (30, 20), (31, 20), (40, 18), (41, 18))  # cables
@@ -885,7 +885,7 @@ def lengine():
     m.pts('h', (13, 8), (20, 8), (13, 15), (20, 15), (16, 7), (17, 16))  # plasma vents
     m.pts('d', (12, 11), (12, 12), (21, 10), (21, 13))  # cables
     # coolant bay
-    m.fill(26, 6, 34, 17); m.room('Coolant bay (the girl)', 26, 6, 34, 17)
+    m.fill(26, 6, 34, 17); m.room('Coolant bay (the girl)', 26, 6, 34, 17, on=False)
     m.fill(31, 7, 33, 9, 'q')  # coolant tank
     m.fill(31, 14, 33, 16, 'q')  # coolant tank
     m.pts('d', (29, 12), (30, 11), (28, 14))  # dead guests

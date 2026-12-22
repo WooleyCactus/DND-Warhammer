@@ -2,7 +2,9 @@
 // When the GM loads one of these maps with "Place the planned enemies" ticked (map.html or the Command Center), these
 // Bestiary tokens are added. Each group: id = Bestiary id, n = how many, at = a room name on that map
 // ('@foe' = the map's enemy start point, '@start' = the party's), or xy = [[x,y],...] exact squares, hide = start hidden
-// from players (ambushes, things that rise later), wave = the scripted wave (FF_WAVES below) that reveals them.
+// from players (ambushes, things that rise later), wave = the scripted wave (FF_WAVES below) that reveals them,
+// patrol = walks by itself until the players are shown its room (patrol.js): 'room', 'map' or {route:[[x,y],...]}; escort = this group
+// walks with the patrol listed just before it.
 window.FF_FOES={
  ladder1:[{id:'snotling-mob',n:2,at:'Pen gate'},{id:'gretchin',n:6,at:'Pen gate'},{id:'gretchin',n:6,at:'@foe'}],
  ladder2:[{id:'squig-attack',n:3,at:'Pen gate'},{id:'squig-bomb',n:1,at:'Pen gate'},{id:'squig-attack',n:3,at:'@foe'}],
@@ -15,14 +17,14 @@ window.FF_FOES={
  ladder9:[{id:'ff-ivan-drakka',n:1,at:'@foe'}],
  ladder10:[{id:'squiggoth',n:1,at:'@foe'},{id:'gretchin',n:4,at:'Pen gate'}],
  lament:[{id:'ff-crowmother-nix',n:1,at:"Nix's barge (Rustcrows)"},{id:'ff-rustcrow',n:4,at:"Nix's barge (Rustcrows)"},
-  {id:'ff-rustcrow',n:2,at:'Cargo hold'},{id:'lament-reveller',n:4,at:"Founder's Promenade",hide:true},{id:'lament-prodigy',n:1,at:'Mirror salon (tonic bar)',hide:true},
-  {id:'lament-warden',n:1,at:'Engine room'},{id:'lament-cherub',n:1,at:'Engine room'},
+  {id:'ff-rustcrow',n:2,at:'Cargo hold',patrol:'room'},{id:'lament-reveller',n:4,at:"Founder's Promenade",hide:true},{id:'lament-prodigy',n:1,at:'Mirror salon (tonic bar)',hide:true},
+  {id:'lament-warden',n:1,at:'Engine room',patrol:'room'},{id:'lament-cherub',n:1,at:'Engine room',patrol:'room',escort:true},
   // the boss fight has its own map (lsanctum), so Castor isn't placed on the overview
   ],
  lpromenade:[{id:'lament-reveller',n:4,xy:[[13,9],[31,13],[14,17],[30,20]],hide:true,wave:'gala'},{id:'lament-prodigy',n:1,xy:[[5,9]],hide:true,wave:'gala'},
   {id:'lament-reveller',n:3,xy:[[16,26],[28,26],[25,2]],hide:true,wave:'balcony'}],
  // Session 6: the Void-Warden and its Vial-Cherub are met in the engine room (lengine), not on the Promenade.
- lengine:[{id:'lament-warden',n:1,xy:[[27,10]]},{id:'lament-cherub',n:1,xy:[[29,12]]}],
+ lengine:[{id:'lament-warden',n:1,xy:[[27,10]],patrol:'room'},{id:'lament-cherub',n:1,xy:[[29,12]]}],
  lcoffin:[{id:'choir-whisperer',n:1,xy:[[26,1]]},{id:'choir-whisperer',n:1,xy:[[21,7]],sc:[2,1,1,1,0]},
   {id:'choir-cultist',n:5,xy:[[22,3],[30,3],[16,11],[28,16],[11,7]],sc:[6,5,4,3,2]},
   {id:'choir-cultist',n:2,xy:[[23,19],[25,19]],hide:true,wave:'van',sc:[3,2,2,1,0]}],

@@ -504,6 +504,7 @@ details.qg-twists{border-color:var(--blood-dk)}details.qg-truth{border-color:#45
 <script src="bestiary.js"></script>
 <script src="map-foes.js"></script>
 <script src="ff-events.js"></script>
+<script src="patrol.js"></script>
 <script src="encounters.js"></script>
 <script src="clarity.js" defer></script>
 <script src="portraits.js"></script>
@@ -1195,6 +1196,7 @@ function vTok(id){const t=mapToks()[id];if(!t){G.drawer=null;return'';}const ref
  <h2>Loot</h2>${vLoot('tok:'+id,'Roll loot'+(max&&hp<=0?' (it’s down)':''))}
  ${t.typeId&&RTM_BESTIARY.byId[t.typeId]?RTM_KNOW.gmHTML(t.typeId):''}
  <div class="row" style="gap:14px"><label class="ck"><input type="checkbox" data-tf="hidden" ${t.hidden?'checked':''}> Hidden from players</label><label class="ck"><input type="checkbox" data-tf="free" ${t.free?'checked':''}> Players can move it</label></div>
+ ${RTM_PATROL.tokHTML(G.map&&G.map.meta,mapToks(),t)}
  <div class="tk-foot">${ref?`<button class="sm" data-act="dnpc" data-id="${esc(ref.id)}">Open ${esc(ref.name)} in NPC list</button><button class="metb${ref.met?' on':''}" data-act="npcmet" data-id="${esc(ref.id)}" title="${ref.met?'In the players\' Codex. Click to take them out.':'Adds them to the players\' Codex (People met)'}">${ref.met?'✓ Met':'Mark met'}</button>`:`<button class="sm" data-act="tok2npc" data-id="${esc(id)}">Save to NPC list</button>`}<button class="sm" data-act="tokmenu" data-id="${esc(id)}" title="Colour, size, duplicate">🎨 Token options</button><span style="flex:1"></span><button class="sm bad" data-act="tdel" data-id="${esc(id)}">Remove from map</button></div>`;}
 /* Token options overlay (🎨 Token above the battle map): colour, size, hidden, players can move, duplicate. */
 const PC_COLORS=['#C8A24A','#4F8FD6','#7FA36A','#8E5BC4','#D08A2E','#3FB3A8','#D06A9C','#C9C9C9'];
@@ -1218,7 +1220,9 @@ function pickFromMap(id){if(!id){if(G.drawer&&(G.drawer.type==='tok'||G.drawer.t
  if(G.drawer&&G.drawer.type==='tok'&&G.drawer.id===id){render();return;}
  openDrawer('tok',id,true);}
 window.addEventListener('message',e=>{const f=$('#mapf');if(!f||e.source!==f.contentWindow||e.origin!==location.origin)return;const d=e.data||{};if(d.rtm==='pick')pickFromMap(d.id);
- else if(d.rtm==='tool'){G.mapTool=d.tool||null;render();}else if(d.rtm==='meta')loadMapSoon();});
+ else if(d.rtm==='tool'){G.mapTool=d.tool||null;render();}else if(d.rtm==='meta')loadMapSoon();
+ // patrols walk inside the map frame: keep our copy's positions current, so saving a token here never drags it back
+ else if(d.rtm==='pat')(d.m||[]).forEach(p=>{const t=mapToks()[p.id];if(t){t.x=p.x;t.y=p.y;}});});
 const PC_CONDS=['Blinded','Charmed','Deafened','Exhaustion','Frightened','Grappled','Incapacitated','Invisible','Paralyzed','Petrified','Poisoned','Prone','Restrained','Stunned','Unconscious','Concentrating'];
 function pcConds(r){const c=r&&r.data&&r.data.state&&r.data.state.cond;return Array.isArray(c)?c.filter(x=>typeof x==='string'&&x):[];}
 /* GM writes to a player's sheet. Each change shows at once, then is queued per character and re-applied to the freshest copy, so quick clicks never undo each other. */
@@ -2128,6 +2132,7 @@ root.addEventListener('click',async e=>{
   case'dnewmap':G.pop=null;if(G.drawer&&G.drawer.type==='newmap')closeDrawer();else openDrawer('newmap');break;
   case'mpop':{const k=b.dataset.p;G.pop=G.pop===k?null:k;G.popX=b.offsetLeft;G.tokMenu=false;G.encMenu=false;render();break;}
   case'mpopx':G.pop=null;render();break;
+  case'patset':case'patgo':case'patpause':case'patspd':mapSay({rtm:'act',act:b.dataset.act,id:b.dataset.id,m:b.dataset.m,to:b.dataset.to});break; // the map frame saves it and tells us to reload
   case'mlocnpcs':{G.pop=null;const loc=mapLoc();const m=G.map&&G.map.meta;if(!loc||!m)return;const k=await placeLocNpcs(m,loc.key);pingMap();await loadMap();reloadMapFrame();toast(k?`Placed ${k} of the people at ${loc.name}.`:'No room, or they’re all on the map already.',true);break;}
   case'evroll':{const t=(window.FF_EVENTS||[]).find(x=>x.key===b.dataset.key);if(!t)return;G.evHit=G.evHit||{};G.evHit[t.key]=1+Math.floor(Math.random()*t.rows.length);render();break;}
   case'mroom':mapSay({rtm:'act',act:'room',id:b.dataset.id});setTimeout(loadMap,600);break;
@@ -2214,6 +2219,7 @@ function vEncMenu(){const m=G.map&&G.map.meta;const T=mapToks();const head=`<div
     ${w.when?`<div class="wv-w">When: ${esc(w.when)}</div>`:''}${[preTxt,sp,w.heal?'heals '+w.heal.dice:''].filter(Boolean).length?`<div class="wv-f">${esc([preTxt,sp,w.heal?'heals '+w.heal.dice:''].filter(Boolean).join(' · '))}</div>`:''}${w.gm?`<div class="wv-g">${esc(w.gm)}</div>`:''}</div>`;}).join('')
    +`<p class="muted" style="margin:0;font-size:12px">Launching reveals the wave's enemies (and their room), rolls their initiative and slots them into the turn order if combat is on.</p>`;}
  else if(!plan)h+=`<p class="muted" style="margin:0;font-size:13px">This map has no scripted waves. Add enemies below.</p>`;
+ h+=RTM_PATROL.mapHTML(m,T);
  const q=G.qa;const words=q.q.toLowerCase().split(/\s+/).filter(Boolean);
  const list=words.length?RTM_BESTIARY.list.filter(b=>{const hay=(b.name+' '+b.group+' '+(RTM_BESTIARY.faction(b.faction)||{}).name+' cr '+b.cr+' '+b.type).toLowerCase();return words.every(w=>hay.includes(w));}).slice(0,24):[];
  const sel=RTM_BESTIARY.byId[q.id];
