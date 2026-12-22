@@ -124,6 +124,10 @@ header #order:not([hidden])+.sp{display:none}
 #tcard{position:absolute;right:10px;top:12px;width:310px;max-width:calc(100% - 20px);max-height:calc(100% - 120px);overflow:auto;z-index:3;background:rgba(27,24,21,.94);border:1px solid var(--gold-dk);box-shadow:0 8px 28px rgba(0,0,0,.6);padding:10px;display:flex;flex-direction:column;gap:8px}
 #tcard .qn{font:700 15px var(--f-display);color:var(--gold-hi);flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #tcard .row button{padding:4px 8px}
+/* a building's card (click it, or a token stops on its door tile) and the GM's way back out */
+#bld{position:absolute;left:50%;bottom:62px;transform:translateX(-50%);z-index:4;width:min(400px,calc(100% - 24px));background:linear-gradient(180deg,#2a241c,#17130f);border:1px solid var(--gold-dk);border-top:3px solid var(--gold);box-shadow:0 10px 30px rgba(0,0,0,.7);padding:12px 14px}
+#bld b{font:700 17px var(--f-display);color:var(--gold-hi)}#bld p{margin:4px 0 0}#bld .row{margin-top:10px}#bld .row button{flex:1}#bld .bx{position:absolute;top:6px;right:6px;padding:0 8px;border:0;background:none;color:var(--muted)}
+#goOut{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);z-index:3;border-color:var(--gold-dk);background:rgba(27,24,21,.94);color:var(--gold-hi);max-width:80%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #toast{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);background:#2b1214;border:1px solid var(--blood);padding:8px 14px;max-width:90%;font-size:14px;pointer-events:none}
 aside{border-left:1px solid var(--gold-dk);background:var(--plate);display:flex;flex-direction:column;min-height:0}
 .tabs{display:flex;border-bottom:1px solid var(--line)}
@@ -281,6 +285,8 @@ html{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:10
     <span class="chip">1 square = 5 ft</span>
    </div>
    <div id="tcard" hidden></div>
+   <div id="bld" hidden></div>
+   <button id="goOut" hidden></button>
    <div id="banner" hidden></div>
    <div id="toast" hidden></div>
   </div>
@@ -301,6 +307,7 @@ html{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:10
 </div></div>
 
 <script src="mapgen.js"></script>
+<script src="structures.js"></script>
 <script src="isomap.js"></script>
 <script src="footfall-maps.js"></script>
 <script src="map-foes.js"></script>
@@ -342,10 +349,10 @@ async function connect(code){
  RTM_KNOW.onChange=()=>{RTM_KNOW.refresh();renderFoe();cdxLink();};
  const room=code.replace('-','');
  S.mchan=S.client.channel('map-'+room,{config:{broadcast:{self:false}}});
- S.mchan.on('broadcast',{event:'tok'},({payload})=>{const t=payload&&payload.t;if(!t)return;S.tokens[t.id]=t;changed();})
+ S.mchan.on('broadcast',{event:'tok'},({payload})=>{const t=payload&&payload.t;if(!t)return;const was=S.tokens[t.id];S.tokens[t.id]=t;changed();if(!was||was.x!==t.x||was.y!==t.y||S.doorDrag===t.id){S.doorDrag=null;atDoor(t);}})
   .on('broadcast',{event:'hid'},({payload})=>{if(S.gm)loadMap();else{delete S.tokens[payload.id];changed();}})
   .on('broadcast',{event:'del'},({payload})=>{if(payload.id==='*')S.tokens={};else delete S.tokens[payload.id];if(S.sel&&!S.tokens[S.sel])S.sel=null;changed();})
-  .on('broadcast',{event:'drag'},({payload})=>{const t=S.tokens[payload.id];if(t&&!(S.drag&&S.drag.id===t.id)){t.x=payload.x;t.y=payload.y;changed(true);}})
+  .on('broadcast',{event:'drag'},({payload})=>{const t=S.tokens[payload.id];if(t&&!(S.drag&&S.drag.id===t.id)){t.x=payload.x;t.y=payload.y;S.doorDrag=t.id;changed(true);}})
   .on('broadcast',{event:'meta'},({payload})=>{if(!S.gm&&payload.meta&&payload.meta.live===false){loadMap();return;}S.meta=payload.meta;terrainDirty();changed();})
   .on('broadcast',{event:'reload'},()=>loadMap())
   .on('broadcast',{event:'know'},()=>RTM_KNOW.load(S.client,S.code))
@@ -488,14 +495,16 @@ function roomsPanel(){const m=S.meta;if(!S.gm||!m||!(m.rooms||[]).length&&!(m.ov
  return`<h3>Rooms</h3><div class="chips">${(m.rooms||[]).map(r=>`<button data-act="room" data-id="${esc(r.id)}" class="${r.on?'on':''}">${r.on?'👁 ':'🔒 '}${esc(r.name)}</button>`).join('')}</div>
  ${(m.overlays||[]).map(o=>`<button data-act="ovl" data-id="${esc(o.id)}" style="width:100%;margin-top:6px" class="${o.on?'':'pri'}">${o.on?'Close':'Open'} ${esc(o.name)}</button>`).join('')}
  <p class="muted" style="margin:0">Players only see open rooms. Enemies inside a closed room stay hidden from them.</p>`;}
-function drawRoomLabels(ox,oy,cs){const m=S.meta,R=m&&m.rooms;S.badges=[];if(!R)return;ctx.textAlign='left';ctx.textBaseline='middle';
+function drawRoomLabels(ox,oy,cs,signs){const m=S.meta,R=m&&m.rooms;S.badges=[];if(!R)return;ctx.textAlign='left';ctx.textBaseline='middle';
  const fs=Math.max(11*dpr,Math.min(16*dpr,cs*.42)),ph=fs+10*dpr;
  const pill=(txt,x,y,on,act,id,hot,mid)=>{ctx.font=`700 ${fs}px 'Alegreya Sans',sans-serif`;const w=ctx.measureText(txt).width+14*dpr;if(mid){x-=w/2;y-=ph/2;}
   ctx.fillStyle=hot?'rgba(120,20,30,.95)':on?'rgba(13,12,10,.85)':'rgba(60,45,15,.95)';ctx.fillRect(x,y,w,ph);
   ctx.strokeStyle=hot?'#ff6060':on?'rgba(235,203,122,.5)':'#EBCB7A';ctx.lineWidth=(S.gm&&!on?2:1)*dpr;ctx.strokeRect(x+.5,y+.5,w-1,ph-1);
   ctx.fillStyle=hot?'#fff':'#EBCB7A';ctx.fillText(txt,x+7*dpr,y+ph/2+1);if(act)S.badges.push({x:x/dpr,y:y/dpr,w:w/dpr,h:ph/dpr,act,id});};
+ const taken=[];if(signs&&signs.length&&G().iso){for(const q of signs){taken.push(q.box);const o=RTM_STRUCT.outline(G(),m,q.s).map(p=>[S.view.x*dpr+p[0]*kS()*dpr,S.view.y*dpr+p[1]*kS()*dpr]);taken.push([Math.min(...o.map(p=>p[0])),Math.min(...o.map(p=>p[1])),Math.max(...o.map(p=>p[0])),Math.max(...o.map(p=>p[1]))]);}}
  for(const r of R){if(!S.gm&&!r.on)continue;const nm=r.name.toUpperCase();
-  const iso=G().iso,mx=(r.x0+r.x1+1)/2,my=r.y0+.6,q=iso?PT(mx,my,flZ(mx,my)):PT(r.x0,r.y0,0);pill(S.gm?(r.on?'👁 '+nm:'🔒 '+nm+' · TAP TO REVEAL'):nm,iso?q[0]:q[0]+3*dpr,iso?q[1]:q[1]+3*dpr,r.on,S.gm?'room':null,r.id,false,iso);}
+  const iso=G().iso,mx=(r.x0+r.x1+1)/2,my=r.y0+.6,txt=S.gm?(r.on?'👁 '+nm:'🔒 '+nm+' · TAP TO REVEAL'):nm;ctx.font=`700 ${fs}px 'Alegreya Sans',sans-serif`;
+  const q=taken.length?clearSpot(r,ctx.measureText(txt).width+14*dpr,ph,taken):iso?PT(mx,my,flZ(mx,my)):PT(r.x0,r.y0,0);pill(txt,iso?q[0]:q[0]+3*dpr,iso?q[1]:q[1]+3*dpr,r.on,S.gm?'room':null,r.id,false,iso);}
  if(S.gm)for(const o of(m.overlays||[])){const xs=o.cells.map(c=>c[0]),ys=o.cells.map(c=>c[1]);
   const q=PT(Math.min(...xs),Math.max(...ys)+1,flZ(Math.min(...xs),Math.max(...ys)));pill(o.on?'✕ CLOSE '+o.name.toUpperCase():'⚠ OPEN '+o.name.toUpperCase(),q[0],q[1]+4*dpr,o.on,'ovl',o.id,!o.on);}}
 /*ROOMS-END*/
@@ -505,7 +514,7 @@ function saveToken(t){
  (S.gm?rpc('map_token_put',{p_party:S.code,p_pin:S.pin,p_token:t}):rpc('map_pc_put',{p_party:S.code,p_token:t})).catch(fail);
 }
 function moveToken(t,x,y){
- t.x=x;t.y=y;changed();
+ t.x=x;t.y=y;changed();atDoor(t);
  send(shown(t)?'tok':'hid',shown(t)?{t}:{id:t.id});
  (S.gm?rpc('map_token_put',{p_party:S.code,p_pin:S.pin,p_token:t}):rpc('map_move',{p_party:S.code,p_id:t.id,p_x:x,p_y:y})).catch(fail);
 }
@@ -575,7 +584,7 @@ function viewBtns(){const a=$('#zIso'),b=$('#zRot');if(!a)return;a.textContent=V
  const w=$('#zArch');w.hidden=!VW.iso;w.textContent=ARCH_ICON[VW.arch];w.title='Walls: '+ARCH_NAME[VW.arch]+'. Click to change.';}
 function buildTerrain(){
  terrStale=false;const m=S.meta;if(!m){terr=null;return;}
- {const g=G();if(g.iso){const tk=Math.max(1,Math.min(2,Math.sqrt(16e6/(g.baseW*g.baseH))));terr=RTM_ISO.build(m,g,{k:tk,canvas:terr||document.createElement('canvas'),vis:cellVisible,open:cellOpen,gm:S.gm,arch:VW.arch,palette:RTM_ISO.palette(RTM_ENC.keyOf(m))});return;}}
+ {const g=G();if(g.iso){const tk=Math.max(1,Math.min(2,Math.sqrt(16e6/(g.baseW*g.baseH))));terr=RTM_ISO.build(m,g,{k:tk,canvas:terr||document.createElement('canvas'),vis:cellVisible,open:cellOpen,gm:S.gm,arch:VW.arch,fade:s=>FADE.has(s.id),palette:RTM_ISO.palette(RTM_ENC.keyOf(m))});return;}}
  terr=terr||document.createElement('canvas');const tk=Math.max(1,Math.min(2,Math.sqrt(16e6/(m.w*m.h*TP*TP))));terr.width=Math.round(m.w*TP*tk);terr.height=Math.round(m.h*TP*tk);const c=terr.getContext('2d');c.setTransform(tk,0,0,tk,0,0);
  const at=(x,y)=>cellAtM(m,x,y),P=TP,E=(x,y)=>elevAt(m,x,y),vis=(x,y)=>cellVisible(x,y);
  const TW=m.w*TP,TH=m.h*TP;c.fillStyle='#08070a';c.fillRect(0,0,TW,TH);
@@ -642,6 +651,7 @@ function buildTerrain(){
   if(ch==='h'){c.fillStyle='rgba(179,38,42,.28)';c.fillRect(X,Y,P,P);c.save();c.beginPath();c.rect(X,Y,P,P);c.clip();c.strokeStyle='rgba(220,60,50,.5)';c.lineWidth=3;c.beginPath();
    for(let k=-P;k<P;k+=12){c.moveTo(X+k,Y);c.lineTo(X+k+P,Y+P);}c.stroke();c.restore();}
  }
+ for(const s of RTM_STRUCT.list(m))if(structShown(s))RTM_STRUCT.flat(c,P,s);
  // heights: shadows thrown onto lower squares, a bright lip along every ledge, and tall things casting short shadows
  for(let y=0;y<m.h;y++)for(let x=0;x<m.w;x++){const ch=at(x,y);if(ch===' '||ch==='#'||!vis(x,y))continue;const e=E(x,y),X=x*P,Y=y*P;
   for(const[dx,dy]of[[0,-1],[1,0],[0,1],[-1,0]]){const nx=x+dx,ny=y+dy,nc=at(nx,ny);if(nc===' '||nc==='#'||!vis(nx,ny))continue;const ne=E(nx,ny);
@@ -665,6 +675,46 @@ function buildTerrain(){
    c.fillStyle='rgba(13,12,10,.8)';c.fillRect(lx-tw/2,ly-P*.3,tw,P*.6);c.strokeStyle='rgba(224,189,98,.9)';c.lineWidth=1.5;c.strokeRect(lx-tw/2+.5,ly-P*.3+.5,tw-1,P*.6-1);
    c.fillStyle='#e0bd62';c.fillText(txt,lx,ly+1);}}
 }
+/* Buildings and landmarks (meta.structs, structures.js). One with somebody behind it goes faint in the 3D view. */
+let FADE=new Set(),fadeKey='';
+const structShown=s=>{for(let y=s.y;y<s.y+s.h;y++)for(let x=s.x;x<s.x+s.w;x++)if(cellVisible(x,y))return true;return false;};
+function fadeCheck(){const m=S.meta,g=G(),L=RTM_STRUCT.list(m);if(!L.length){fadeKey='';FADE=new Set();return;}const on=new Set();
+ if(g.iso){const k=kS();for(const t of Object.values(S.tokens)){if(!S.gm&&t.kind!=='pc'&&!cellVisible(t.x,t.y))continue;const n=t.size||1,T=tokGeo(t),by=(T.cy/dpr-S.view.y)/k;for(const s of L)if(!on.has(s.id)&&RTM_STRUCT.hides(g,m,s,t.x+n/2,t.y+n/2,by))on.add(s.id);}}
+ const key=[...on].sort().join();if(key!==fadeKey){fadeKey=key;FADE=on;terrStale=true;}}
+// Where every sign goes this frame (device px): the round symbol above the roof, the name plate under it, and the box both need.
+function signSpots(cs){const m=S.meta,g=G(),k=kS()*dpr,out=[];for(const s of RTM_STRUCT.list(m)){if(!s.n||!structShown(s))continue;const b=RTM_STRUCT.top(g,m,s),x=S.view.x*dpr+b[0]*k,y=S.view.y*dpr+b[1]*k;
+  const R=Math.max(9*dpr,Math.min(20*dpr,cs*.5)),fs=Math.max(11*dpr,Math.min(16*dpr,cs*.42)),h=fs+7*dpr,name=cs>=15*dpr; // zoomed far out: symbols alone, names would cover the map
+  ctx.font=`700 ${fs}px 'Alegreya Sans',sans-serif`;const w=name?ctx.measureText(s.n).width+14*dpr:R*2.2;
+  const ly=g.iso?y-h:S.view.y*dpr+(s.y+s.h)*cs-h-3*dpr,cy=g.iso?(name?ly-R*1.05:y-R*.6):y;out.push({s,x,cy,ly,w,h,R,fs,name,box:[x-w/2,g.iso?cy-R*1.1:Math.min(ly,cy-R),x+w/2,g.iso?y:ly+h]});}return out;}
+function drawSigns(sp){for(const q of sp){const glow=RTM_STRUCT.glow(q.s);if(G().iso)RTM_STRUCT.sign(ctx,[q.x,q.cy],q.s,q.R,glow);if(!q.name)continue;
+  ctx.font=`700 ${q.fs}px 'Alegreya Sans',sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';
+  ctx.fillStyle='rgba(21,17,13,.9)';ctx.fillRect(q.x-q.w/2,q.ly,q.w,q.h);ctx.strokeStyle=glow;ctx.lineWidth=1.2*dpr;ctx.strokeRect(q.x-q.w/2+.5,q.ly+.5,q.w-1,q.h-1);ctx.fillStyle='#F6EBCF';ctx.fillText(q.s.n,q.x,q.ly+q.h/2+1);}}
+// A room's name moves to the clearest spot in its room when buildings and their signs are in the way. Returns the label's middle (device px).
+function clearSpot(r,w,h,taken){let best=null;const hit=(a,b)=>Math.max(0,Math.min(a[2],b[2])-Math.max(a[0],b[0]))*Math.max(0,Math.min(a[3],b[3])-Math.max(a[1],b[1]));
+ for(let j=0;j<7;j++)for(const f of[.5,.35,.65,.2,.8]){const x=r.x0+(r.x1+1-r.x0)*f,y=r.y0+.6+(r.y1-r.y0)*j/6,q=PT(x,y,flZ(x,y)),b=[q[0]-w/2,q[1]-h/2,q[0]+w/2,q[1]+h/2];let c=j*2+Math.abs(f-.5)*4;for(const t of taken)c+=hit(b,t)/(w*h)*200;if(!best||c<best.c)best={c,q,b};}
+ taken.push(best.b);return best.q;}
+// The card of a building. The GM can take the party inside; players read what the place is.
+let BLD=null;
+function openBld(s,who){BLD=s?{id:s.id,who:who||'',t:S.meta.title}:null;renderBld();}
+const hereNow=()=>Object.values(S.tokens).filter(t=>t.kind!=='pc'&&!t.free&&!t.bystander&&!isDead(t)).length;
+function renderBld(){const el=$('#bld'),m=S.meta,s=BLD&&m&&m.title===BLD.t&&RTM_STRUCT.list(m).find(q=>q.id===BLD.id);
+ if(!s){BLD=null;el.hidden=true;}
+ else{const inn=S.gm&&s.to,f=inn&&FOOTFALL_MAPS.find(q=>q.key===s.to),n=inn?hereNow():0;el.hidden=false;
+  el.innerHTML=`<button class="bx" data-bld="x" aria-label="Close">✕</button><b>${RTM_STRUCT.icon(s)} ${esc(s.n)}</b>${BLD.who?`<p class="muted">${esc(BLD.who)} is at the door.</p>`:''}${s.i?`<p>${esc(s.i)}</p>`:''}
+   ${inn?`<div class="row"><button class="pri" data-bld="in">Go inside</button></div><p class="muted" style="font-size:13px">Loads “${esc(f?f.name:s.to)}” for everyone.${n?` ${n>1?`The ${n} enemies`:'The enemy'} here will be waiting when you come back out.`:''}</p>`:''}`;}
+ const b=S.gm&&m?RTM_STRUCT.back(m):null,o=$('#goOut');o.hidden=!b||!el.hidden;if(b)o.textContent='🚪 Back out to '+b.f.name.replace(/:.*$/,'');}
+$('#bld').addEventListener('click',e=>{const a=e.target.closest('[data-bld]');if(!a)return;const s=BLD&&RTM_STRUCT.list(S.meta).find(q=>q.id===BLD.id);openBld(null);if(a.dataset.bld==='in'&&s)goMap(s.to,s);});
+$('#goOut').addEventListener('click',()=>{const b=RTM_STRUCT.back(S.meta);if(b)goMap(b.f.key,null);});
+// A character stopped on a door tile: the GM gets the building's card.
+function atDoor(t){if(!S.gm||!t||t.kind!=='pc'||!S.meta)return;const s=RTM_STRUCT.door(S.meta,t.x,t.y,t.size||1);if(s)openBld(s,firstName(stats(t).name));else if(BLD&&BLD.who)openBld(null);}
+let going=false;
+// Through a door, in or out. In the Command Center the host page does it (it also scales the fight and places the people who live there).
+function goMap(key,s){if(!S.gm||going)return;if(EMBED){hostSay({rtm:'go',key,id:s?s.id:null});return;}
+ going=true;setTimeout(()=>going=false,600);const tr=RTM_STRUCT.trip(S.code,S.meta,S.tokens,key,s);if(!tr)return;ffTouch(key);clearFoesLocal();
+ const m=tr.meta;S.meta=m;S.sel=null;terrainDirty();S.fitted=true;saveMeta(true);tr.npcs.forEach(saveToken);
+ const a=tr.at||m.start,put=tr.npcs.slice();Object.values(S.tokens).filter(t=>t.kind==='pc').forEach(tk=>{const n=tk.size||1;
+  const p=nearestWalk(m,a.x,a.y,n,(x,y,q)=>put.some(o=>{const z=o.size||1;return x<o.x+z&&x+q>o.x&&y<o.y+z&&y+q>o.y;}));if(!p)return;const t=Object.assign({},tk,{x:p.x,y:p.y});put.push(t);saveToken(t);});
+ const n=tr.fresh&&window.FF_FOES&&FF_FOES[key]?ffSeed(key):0;changed();firstView();toast(m.title+(n?`: ${n} planned enemies placed. Hidden from players until you reveal it.`:m.live===false?'. Hidden from players until you reveal it.':'.'));}
 let lastSize=null;
 // Sizes are rounded to whole pixels, and the view only shifts when the size really changes, so sub-pixel layout wobble can't nudge the map up and down.
 function resize(){const b=$('#stage').getBoundingClientRect(),r={width:Math.round(b.width),height:Math.round(b.height)},nd=Math.min(2,window.devicePixelRatio||1);
@@ -708,7 +758,7 @@ function paint(){
  const W=cv.width,H=cv.height;ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#08070a';ctx.fillRect(0,0,W,H);
  if(!S.meta){ctx.fillStyle='#A0957D';ctx.font=`${16*dpr}px 'Alegreya Sans',sans-serif`;ctx.textAlign='center';
   ctx.fillText(S.code?(S.gm?'No map yet — make one on the GM tab.':S.veiled?'The GM hasn\u2019t revealed the map yet.':'Waiting for the GM to set up a map…'):'',W/2,H/2);return;}
- if(terrStale)buildTerrain();
+ fadeCheck();if(terrStale)buildTerrain();
  const cs=CELL*S.view.s*dpr,ox=S.view.x*dpr,oy=S.view.y*dpr,m=S.meta;
  {const g=G(),k=kS()*dpr;ctx.imageSmoothingEnabled=true;ctx.drawImage(terr,ox,oy,g.baseW*k,g.baseH*k);}
  const selT=S.sel&&S.tokens[S.sel];
@@ -726,7 +776,7 @@ function paint(){
  // tokens
  const cur=curTurnId(),now=performance.now();
  const gD=G(),list=Object.values(S.tokens).sort((p,q)=>(p.id===S.sel)-(q.id===S.sel)||(gD.iso?gD.depth(p.x+(p.size||1)/2,p.y+(p.size||1)/2)-gD.depth(q.x+(q.size||1)/2,q.y+(q.size||1)/2):0)||(p.kind==='pc')-(q.kind==='pc'));
- drawRoomLabels(ox,oy,cs);
+ const signs=signSpots(cs);drawRoomLabels(ox,oy,cs,signs);drawSigns(signs);
  for(const t of list){if(!S.gm&&t.kind!=='pc'&&!cellVisible(t.x,t.y))continue;const s=t.size||1,st=stats(t);const TG=tokGeo(t),x0=TG.x0,y0=TG.y0,sz=TG.sz,cx=TG.cx,cy=TG.cy;
   const pic=t.kind==='pc'?RTM_PORTRAITS.image(pcOf(t)):(t.npcRef&&npcFace(t)&&RTM_PORTRAITS.image({id:t.npcRef,name:t.name}))||(t.typeId&&RTM_BESTIARY.image(t.typeId));const r=sz*(pic?.47:.4);
   const dead=st.maxHp&&st.hp<=0;ctx.globalAlpha=t.hidden?.5:dead?.55:1;
@@ -967,7 +1017,7 @@ function endPtr(e){
   if((ok||S.gm&&walkable(S.meta,d.x,d.y,t.size||1)&&!occupied(d.x,d.y,t.size||1,t.id))&&(d.x!==d.ox||d.y!==d.oy)){S.drag=null;moveToken(t,d.x,d.y);}
   else{if(d.x!==d.ox||d.y!==d.oy)toast('Can\'t end there.');revertDrag();}
   return;}
- if(pr&&!pr.moved&&!pr.pinged){const t=tokAt(pr.x,pr.y,pr.cell);if(!S.gm)openFoe(t&&isFoe(t)?t:null);{const ai=actChar(t);if(ai)openAct(ai);}S.sel=t?t.id:null;if(t&&window.innerWidth<=760&&S.tab!=='token'&&!hostPanel()){S.tab='token';}changed();tellHost(S.sel);}
+ if(pr&&!pr.moved&&!pr.pinged){const t=tokAt(pr.x,pr.y,pr.cell);{const k=kS(),s=!t&&S.meta&&RTM_STRUCT.at(G(),S.meta,(pr.x-S.view.x)/k,(pr.y-S.view.y)/k);openBld(s&&structShown(s)?s:null);}if(!S.gm)openFoe(t&&isFoe(t)?t:null);{const ai=actChar(t);if(ai)openAct(ai);}S.sel=t?t.id:null;if(t&&window.innerWidth<=760&&S.tab!=='token'&&!hostPanel()){S.tab='token';}changed();tellHost(S.sel);}
 }
 cv.addEventListener('pointerup',endPtr);cv.addEventListener('pointercancel',endPtr);
 cv.addEventListener('dblclick',e=>doPing(cellAt(e.offsetX,e.offsetY)));
@@ -1033,7 +1083,7 @@ function renderPanel(force){
  if(pn._h!==html){pn._h=html;pn.innerHTML=html;}if(S.tab===was&&pn.scrollTop!==keep)pn.scrollTop=keep;
  filterPick();
  cv.classList.toggle('paint',S.mode==='paint'&&S.gm);
- renderOrder();renderCard();renderBanner();
+ renderOrder();renderCard();renderBanner();renderBld();
 }
 /* ---------- player view: party list on the left, enemy window on click ---------- */
 const isPlayerView=()=>!EMBED&&S.role!=='gm';
