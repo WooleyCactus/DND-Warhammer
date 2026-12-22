@@ -277,7 +277,7 @@ html{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:10
   <div id="stage">
    <canvas id="cv"></canvas>
    <div class="hud">
-    <button id="zIn" title="Zoom in">+</button><button id="zOut" title="Zoom out">−</button><button id="zFit" title="Fit map">⤢</button><button id="zMe" title="Find my token">◎</button><button id="zIso" title="Switch between the 3D (isometric) view and the flat top-down view">▦</button><button id="zRot" title="Turn the 3D view a quarter turn">⟳</button>
+    <button id="zIn" title="Zoom in">+</button><button id="zOut" title="Zoom out">−</button><button id="zFit" title="Fit map">⤢</button><button id="zMe" title="Find my token">◎</button><button id="zIso" title="Switch between the 3D (isometric) view and the flat top-down view">▦</button><button id="zRot" title="Turn the 3D view a quarter turn">⟳</button><button id="zArch" title="See-through walls and ceilings"></button>
     <span class="chip">1 square = 5 ft</span>
    </div>
    <div id="tcard" hidden></div>
@@ -544,7 +544,9 @@ function terrainDirty(){terrStale=true;rangeCache=null;GEO=null;}
 /* View projection. The map can be drawn flat (top-down squares) or isometric (isomap.js: walls, raised floors and cover stand up).
    Everything is placed through G().B(x,y,z) in "base px" (TP per square when flat), scaled to the screen by kS(); the rules
    underneath (moves, range, cover) never change. Painting terrain always uses the flat view. Each person's choice is kept per device. */
-const VW={iso:lsGet('rtm.map.iso')!=='0',rot:(+lsGet('rtm.map.rot')||0)%4};let GEO=null;
+// How walls are drawn in 3D: see-through with ceilings, see-through without, or solid. Looks only, the rules don't change.
+const ARCH=['roof','walls','solid'],ARCH_ICON={roof:'⌂',walls:'◫',solid:'■'},ARCH_NAME={roof:'see-through walls and ceilings',walls:'see-through walls, no ceilings',solid:'solid walls'};
+const VW={iso:lsGet('rtm.map.iso')!=='0',rot:(+lsGet('rtm.map.rot')||0)%4,arch:ARCH.includes(lsGet('rtm.map.arch'))?lsGet('rtm.map.arch'):'roof'};let GEO=null;
 const isoOn=()=>VW.iso&&!(S.mode==='paint'&&S.gm);
 function G(){const m=S.meta;if(GEO&&GEO.m===m&&GEO.iso===isoOn()&&(!GEO.iso||GEO.rot===VW.rot))return GEO;if(!m)return{iso:false,baseW:1,baseH:1,B:()=>[0,0],inv:()=>[0,0],depth:()=>0};
  GEO=isoOn()?RTM_ISO.geo(m,VW.rot,TP):{iso:false,baseW:m.w*TP,baseH:m.h*TP,B:(x,y)=>[x*TP,y*TP],inv:(bx,by)=>[bx/TP,by/TP],depth:(x,y)=>x+y};GEO.m=m;return GEO;}
@@ -569,10 +571,11 @@ function cellIso(px,py){const g=G(),m=S.meta,k=kS(),bx=(px-S.view.x)/k,by=(py-S.
 function setView(iso,rot){const r=$('#stage').getBoundingClientRect();let c=null;if(S.meta){const k=kS(),f=G().inv((r.width/2-S.view.x)/k,(r.height/2-S.view.y)/k,0);c={x:f[0],y:f[1]};}
  VW.iso=iso;VW.rot=((rot%4)+4)%4;lsSet('rtm.map.iso',iso?null:'0');lsSet('rtm.map.rot',VW.rot?String(VW.rot):null);terrainDirty();viewBtns();
  if(c&&S.meta){const b=G().B(c.x,c.y,0),k=kS();S.view.x=r.width/2-b[0]*k;S.view.y=r.height/2-b[1]*k;}draw();}
-function viewBtns(){const a=$('#zIso'),b=$('#zRot');if(!a)return;a.textContent=VW.iso?'▦':'◆';a.title=VW.iso?'Flat top-down view':'3D (isometric) view';b.hidden=!VW.iso;}
+function viewBtns(){const a=$('#zIso'),b=$('#zRot');if(!a)return;a.textContent=VW.iso?'▦':'◆';a.title=VW.iso?'Flat top-down view':'3D (isometric) view';b.hidden=!VW.iso;
+ const w=$('#zArch');w.hidden=!VW.iso;w.textContent=ARCH_ICON[VW.arch];w.title='Walls: '+ARCH_NAME[VW.arch]+'. Click to change.';}
 function buildTerrain(){
  terrStale=false;const m=S.meta;if(!m){terr=null;return;}
- {const g=G();if(g.iso){const tk=Math.max(1,Math.min(2,Math.sqrt(16e6/(g.baseW*g.baseH))));terr=RTM_ISO.build(m,g,{k:tk,canvas:terr||document.createElement('canvas'),vis:cellVisible,open:cellOpen,gm:S.gm,palette:RTM_ISO.palette(RTM_ENC.keyOf(m))});return;}}
+ {const g=G();if(g.iso){const tk=Math.max(1,Math.min(2,Math.sqrt(16e6/(g.baseW*g.baseH))));terr=RTM_ISO.build(m,g,{k:tk,canvas:terr||document.createElement('canvas'),vis:cellVisible,open:cellOpen,gm:S.gm,arch:VW.arch,palette:RTM_ISO.palette(RTM_ENC.keyOf(m))});return;}}
  terr=terr||document.createElement('canvas');const tk=Math.max(1,Math.min(2,Math.sqrt(16e6/(m.w*m.h*TP*TP))));terr.width=Math.round(m.w*TP*tk);terr.height=Math.round(m.h*TP*tk);const c=terr.getContext('2d');c.setTransform(tk,0,0,tk,0,0);
  const at=(x,y)=>cellAtM(m,x,y),P=TP,E=(x,y)=>elevAt(m,x,y),vis=(x,y)=>cellVisible(x,y);
  const TW=m.w*TP,TH=m.h*TP;c.fillStyle='#08070a';c.fillRect(0,0,TW,TH);
@@ -978,7 +981,8 @@ $('#zIn').onclick=()=>{const r=$('#stage').getBoundingClientRect();zoomAt(1.25,r
 $('#zOut').onclick=()=>{const r=$('#stage').getBoundingClientRect();zoomAt(.8,r.width/2,r.height/2);};
 $('#zFit').onclick=()=>fit();
 $('#zIso').onclick=()=>setView(!VW.iso,VW.rot);
-$('#zRot').onclick=()=>setView(true,VW.rot+1);viewBtns();
+$('#zRot').onclick=()=>setView(true,VW.rot+1);
+$('#zArch').onclick=()=>{VW.arch=ARCH[(ARCH.indexOf(VW.arch)+1)%ARCH.length];lsSet('rtm.map.arch',VW.arch==='roof'?null:VW.arch);terrStale=true;viewBtns();draw();toast(ARCH_NAME[VW.arch][0].toUpperCase()+ARCH_NAME[VW.arch].slice(1)+'.');};viewBtns();
 $('#zMe').onclick=()=>{const t=(S.role&&S.tokens['pc-'+S.role])||S.tokens[curTurnId()]||S.tokens[S.sel];if(t)centerOn(t);else toast('No token to find yet.');};
 window.addEventListener('resize',resize);
 if(window.ResizeObserver)new ResizeObserver(()=>resize()).observe($('#stage'));
