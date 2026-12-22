@@ -5,7 +5,10 @@
  *
  *   RTM_ISO.geo(m,rot,TP)  projection for map m turned rot quarter-turns, at TP base px per square:
  *       {iso:true, baseW, baseH, B(x,y,z)->[bx,by] base px, inv(bx,by,z)->[x,y] grid (float), depth(x,y)}
- *   RTM_ISO.build(m,g,opt) draws the terrain into a canvas in base px * opt.k; opt = {k, vis(x,y), open(x,y), gm, palette}
+ *   RTM_ISO.build(m,g,opt) draws the terrain into a canvas in base px * opt.k; opt = {k, vis(x,y), open(x,y), gm, palette, arch}
+ *       arch: 'roof' see-through walls and ceilings, 'walls' see-through walls only, 'solid' (default) opaque walls, cut low at the front.
+ *       See-through is only a look: walls still block movement, sight and shots. Squares that vis() hides get no walls or ceiling.
+ *       A ceiling covers each walled-in space; streets and yards (room names matching OUTDOOR, or room.sky:true) and the 'open' theme stay open.
  *   RTM_ISO.palette(key)   colours for a map ('deco' for the Saint Ossian's Lament maps, 'hull' otherwise)
  */
 (function(){
@@ -27,6 +30,9 @@ function geo(m,rot,TP){
 const PAL={
  hull:{floor:['#2c2822','#29251f'],hi:[70,54,26],wall:'#2f2a24',wallTop:'#4a4034',trim:'#b8933f',face:.62,side:.8,crate:'#6b5434',pillar:'#3b342b',bg:'#08070a'},
  deco:{floor:['#20302f','#1c2928'],lv:{10:['#4b1f27','#451c23'],20:['#4a3424','#443022']},hi:[60,40,18],wall:'#26302e',wallTop:'#3a4744',trim:'#c9a24a',face:.62,side:.8,crate:'#7a5a32',pillar:'#36403d',bg:'#07090b'}};
+// the warm smoke of see-through walls; armourglass stays blue so the two can't be mistaken for each other
+const GHOST={face:'rgba(214,178,112,.13)',side:'rgba(214,178,112,.19)',top:'rgba(235,205,140,.10)',edge:'rgba(232,196,112,.62)',roof:'rgba(206,190,160,.075)',shut:'rgba(10,8,12,.30)',rib:'rgba(232,206,150,.2)',rim:'rgba(236,206,136,.42)'};
+const OUTDOOR=/\b(street|spine|aisle|alley|dock|docks|dockside|berth|yard|scrapyard|wreck|steps|ramp|rooftops|breach)\b/i;
 function palette(key){return key&&/^l(promenade|sanctum)/.test(key)?PAL.deco:PAL.hull;}
 function hex(c){if(c[0]!=='#'){const a=c.match(/[\d.]+/g).map(Number);return[a[0],a[1],a[2]];}const n=parseInt(c.slice(1),16);return[n>>16,n>>8&255,n&255];}
 function shade(c,k){const a=Array.isArray(c)?c:hex(c);const f=v=>Math.max(0,Math.min(255,Math.round(v*k)));return`rgb(${f(a[0])},${f(a[1])},${f(a[2])})`;}
@@ -43,6 +49,19 @@ function build(m,g,opt){
  const floorish=ch=>ch!==' '&&ch!=='#'&&FLOORISH.includes(ch);
  const wallTop=(u,v)=>{let mx=0;for(let dv=-1;dv<=1;dv++)for(let du=-1;du<=1;du++){const ch=cell(u+du,v+dv);if(floorish(ch))mx=Math.max(mx,ev(u+du,v+dv));}
   const near=cell(u+1,v)===' '||cell(u,v+1)===' '||cell(u+1,v+1)===' ';return mx+(near?2.5:10);};
+ const arch=opt.arch||'solid',ghost=arch!=='solid';
+ // ceilings: every walled-in space (floor joined up without crossing a door) gets one, 10 ft above its highest floor
+ const roofs=[],roofOf=new Map();
+ if(arch==='roof'&&m.theme!=='open'){
+  const area=r=>(r.x1-r.x0+1)*(r.y1-r.y0+1),rooms=(m.rooms||[]).slice().sort((a,b)=>area(a)-area(b));
+  const sky=(u,v)=>{const s=src(u,v),r=rooms.find(r=>s[0]>=r.x0&&s[0]<=r.x1&&s[1]>=r.y0&&s[1]<=r.y1);return!!r&&(r.sky!=null?r.sky:OUTDOOR.test(r.name||''));};
+  const roofed=(u,v)=>floorish(cell(u,v))&&!sky(u,v),D=[[1,0],[-1,0],[0,1],[0,-1]];
+  for(let v=0;v<Hr;v++)for(let u=0;u<Wr;u++){if(roofOf.has(u+','+v)||cell(u,v)==='+'||!roofed(u,v))continue;
+   const R={cells:[[u,v]],z:0};roofOf.set(u+','+v,R);
+   for(let i=0;i<R.cells.length;i++){const[a,b]=R.cells[i];R.z=Math.max(R.z,ev(a,b)+10);if(cell(a,b)==='+')continue;
+    for(const[du,dv]of D){const n=(a+du)+','+(b+dv);if(roofOf.has(n)||!roofed(a+du,b+dv))continue;roofOf.set(n,R);R.cells.push([a+du,b+dv]);}}
+   roofs.push(R);}}
+ const ghostTop=(u,v)=>{let mx=0;for(let dv=-1;dv<=1;dv++)for(let du=-1;du<=1;du++){const R=roofOf.get((u+du)+','+(v+dv));if(R)mx=Math.max(mx,R.z);else if(floorish(cell(u+du,v+dv)))mx=Math.max(mx,ev(u+du,v+dv)+10);}return mx||10;};
  const hAt=(u,v)=>{const ch=cell(u,v);if(ch===' ')return 0;if(ch==='#')return wallTop(u,v);if(ch==='q')return ev(u,v)+12;return ev(u,v);};
  const poly=(pts,fill,stroke,lw)=>{c.beginPath();pts.forEach((q,i)=>i?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1]));c.closePath();if(fill){c.fillStyle=fill;c.fill();}if(stroke){c.strokeStyle=stroke;c.lineWidth=lw||1;c.stroke();}};
  const top=(u0,v0,u1,v1,z,fill,stroke,lw)=>poly([P(u0,v0,z),P(u1,v0,z),P(u1,v1,z),P(u0,v1,z)],fill,stroke,lw);
@@ -56,9 +75,31 @@ function build(m,g,opt){
  const shadowK=(u,v,e)=>{let s=1;if(hAt(u,v-1)>e+2)s*=.6;if(hAt(u-1,v)>e+2)s*=.7;else if(hAt(u-1,v-1)>e+2)s*=.85;return s;};
  const runsAlong=(u,v,ch)=>{const a=cell(u-1,v),b=cell(u+1,v);return a===ch||b===ch||((a==='#'||b==='#')&&cell(u,v-1)!==ch&&cell(u,v+1)!==ch);};
  const upDir=(u,v)=>{let best=[0,-1],bd=-1;for(const[du,dv]of[[0,-1],[1,0],[0,1],[-1,0]]){const ch=cell(u+du,v+dv);if(!floorish(ch))continue;const d=ev(u+du,v+dv)-ev(u,v);if(d>bd){bd=d;best=[du,dv];}}return best;};
+ const seg=(a,b)=>{c.moveTo(a[0],a[1]);c.lineTo(b[0],b[1]);};
+ // a see-through wall square: a solid kerb on the floor, clear faces above it, lines only where the wall ends or changes height
+ const KERB=1.4;
+ const ghostWall=(u,v,dim)=>{const z=ghostTop(u,v),nz=(du,dv)=>cell(u+du,v+dv)==='#'?ghostTop(u+du,v+dv):0;
+  const f=nz(0,1),r=nz(1,0),b=nz(0,-1),l=nz(-1,0);
+  box(u,v,u+1,v+1,0,KERB,pal.wall,null,pal.wallTop);if(dim)top(u,v,u+1,v+1,KERB,'rgba(8,7,10,.55)');
+  const zf=Math.max(KERB,f),zr=Math.max(KERB,r);
+  if(z>zf)poly([P(u,v+1,zf),P(u+1,v+1,zf),P(u+1,v+1,z),P(u,v+1,z)],GHOST.face);
+  if(z>zr)poly([P(u+1,v,zr),P(u+1,v+1,zr),P(u+1,v+1,z),P(u+1,v,z)],GHOST.side);
+  top(u,v,u+1,v+1,z,GHOST.top);
+  c.strokeStyle=GHOST.edge;c.lineWidth=1.2;c.beginPath();
+  if(f<z)seg(P(u,v+1,z),P(u+1,v+1,z));if(r<z)seg(P(u+1,v,z),P(u+1,v+1,z));if(b<z)seg(P(u,v,z),P(u+1,v,z));if(l<z)seg(P(u,v,z),P(u,v+1,z));
+  if(f<z&&r<z)seg(P(u+1,v+1,Math.max(zf,zr)),P(u+1,v+1,z));
+  c.stroke();
+  c.strokeStyle=pal.trim;c.lineWidth=1.1;c.beginPath();if(!f)seg(P(u,v+1,KERB),P(u+1,v+1,KERB));if(!r)seg(P(u+1,v,KERB),P(u+1,v+1,KERB));c.stroke();};
+ // a ceiling: one faint pane (one path, so no seams), ribs every 4 squares, a bright rim. GM: rooms still closed to the players wear a smoked one.
+ const ceiling=R=>{const z=R.z,has=(u,v)=>roofOf.get(u+','+v)===R,shut=opt.gm?R.cells.filter(([u,v])=>{const s=src(u,v);return!open(s[0],s[1]);}):[];
+  const pane=(cells,fill)=>{c.beginPath();for(const[u,v]of cells){[P(u,v,z),P(u+1,v,z),P(u+1,v+1,z),P(u,v+1,z)].forEach((q,i)=>i?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1]));c.closePath();}c.fillStyle=fill;c.fill();};
+  pane(R.cells,GHOST.roof);if(shut.length)pane(shut,GHOST.shut);
+  c.strokeStyle=GHOST.rib;c.lineWidth=1.6;c.beginPath();for(const[u,v]of R.cells){if(u%4===0&&has(u-1,v))seg(P(u,v,z),P(u,v+1,z));if(v%4===0&&has(u,v-1))seg(P(u,v,z),P(u+1,v,z));}c.stroke();
+  c.strokeStyle=GHOST.rim;c.lineWidth=1.3;c.beginPath();for(const[u,v]of R.cells){if(!has(u,v-1))seg(P(u,v,z),P(u+1,v,z));if(!has(u,v+1))seg(P(u,v+1,z),P(u+1,v+1,z));if(!has(u-1,v))seg(P(u,v,z),P(u,v+1,z));if(!has(u+1,v))seg(P(u+1,v,z),P(u+1,v+1,z));}c.stroke();};
  c.lineJoin='round';
  for(let s=0;s<=Wr+Hr;s++)for(let u=Math.max(0,s-Hr+1);u<=Math.min(Wr-1,s);u++){const v=s-u;const ch=cell(u,v);if(ch===' ')continue;
   const e=ev(u,v);const sc=src(u,v);const dim=opt.gm&&!open(sc[0],sc[1]);
+  if(ch==='#'&&ghost){ghostWall(u,v,dim);continue;}
   if(ch==='#'){box(u,v,u+1,v+1,0,wallTop(u,v),pal.wall,pal.trim,pal.wallTop);if(dim)top(u,v,u+1,v+1,wallTop(u,v),'rgba(8,7,10,.55)');continue;}
   let fc=floorCol(u,v,e);if(ch==='h')fc='#5a1d16';
   const sk=shadowK(u,v,e);
@@ -96,6 +137,7 @@ function build(m,g,opt){
    hor?box(u,v+.46,u+1,v+.54,e+3.2,e+3.7,'#e3bf66'):box(u+.46,v,u+.54,v+1,e+3.2,e+3.7,'#e3bf66');}
   if(dim)top(u,v,u+1,v+1,e,'rgba(8,7,10,.55)');
  }
+ roofs.sort((a,b)=>a.z-b.z).forEach(ceiling);
  // "▲ 20 FT UP" tag on each raised area
  if(m.elev&&opt.labels!==false){const seen=new Set();c.textAlign='center';c.textBaseline='middle';c.font=`700 ${g.IH*.5}px 'Share Tech Mono',monospace`;
   for(let v=0;v<Hr;v++)for(let u=0;u<Wr;u++){const key=u+','+v;const e=ev(u,v),ch=cell(u,v);if(seen.has(key)||!e||!'.cdhk'.includes(ch))continue;
