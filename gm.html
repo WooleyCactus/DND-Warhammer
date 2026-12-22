@@ -482,7 +482,6 @@ details.qg-twists{border-color:var(--blood-dk)}details.qg-truth{border-color:#45
   <section class="box mapbox" id="vMap"><h2 id="mapBar"></h2>
    <iframe id="mapf" title="Battle map" loading="eager"></iframe><div id="tokMenu" hidden></div><div id="encMenu" hidden></div><div id="mapPop" hidden></div></section>
   <section class="box" id="pTonight" hidden></section><section class="box" id="pQuests" hidden></section><section class="box" id="pLog" hidden></section>
-  <section class="box" id="pSession"></section>
  </div>
  <div class="colR"><section class="box" id="pNpcs"></section><section class="box" id="pGoals"></section><section class="box" id="pStory"></section><section class="box" id="pPolls"></section><section class="box" id="pClocks"></section></div>
 </div>
@@ -539,6 +538,7 @@ const G={code:'',pin:'',client:null,data:null,chars:[],allChars:[],showTest:!!ls
 /* ---------- connection ---------- */
 function loadScript(src){return new Promise((ok,no)=>{if(window.supabase)return ok();const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.appendChild(s);});}
 async function rpc(fn,args){const{data,error}=await G.client.rpc(fn,args);if(error)throw error;return data;}
+/* sessions + notes: the old Session notes box and Scratchpad (removed; the Session log tab replaced them). Kept so saves carry the old text along. */
 function blank(){return{v:1,story:{arcs:[],goals:[],clocks:[]},npcs:[],factions:[],sessions:[],notes:'',pcNotes:{},seen:{},voxReady:[],quests:[],planState:{}};}
 function norm(d){const b=blank();d=Object.assign(b,d||{});d.story=Object.assign(blank().story,d.story||{});d.pcNotes=d.pcNotes||{};d.seen=d.seen||{};d.voxReady=d.voxReady||[];return d;}
 async function unlock(code,pin){
@@ -645,7 +645,7 @@ function paint(sel,html){const el=$(sel);if(!el)return;const a=document.activeEl
 document.addEventListener('toggle',e=>{const d=e.target;if(d.dataset&&d.dataset.evk){G.evOpen=G.evOpen||{};G.evOpen[d.dataset.evk]=d.open;return;}if(!d.matches||!d.matches('details.qg'))return;const f=d.dataset.qf;const shut=!d.open;if(!!QFOLD[f]===shut)return;QFOLD[f]=shut;lsSet('rtm.gm.qfold',JSON.stringify(QFOLD));},true);
 document.addEventListener('focusout',()=>setTimeout(()=>{const a=document.activeElement;[...pend].forEach(sel=>{const el=$(sel);if(!(a&&el&&el.contains(a)&&a.matches('input,textarea,select'))){pend.delete(sel);render();}});},0));
 let rT=0;function render(){if(rT)return;rT=requestAnimationFrame(()=>{rT=0;if(!G.data)return;
- paint('#cmd',vCmd());paint('#pParty',vParty());paint('#pSession',vSession());paint('#pGoals',vGoals());paint('#pStory',vStory());paint('#pPolls',vPolls());paint('#pNpcs',vNpcs());paint('#pClocks',vClocks());
+ paint('#cmd',vCmd());paint('#pParty',vParty());paint('#pGoals',vGoals());paint('#pStory',vStory());paint('#pPolls',vPolls());paint('#pNpcs',vNpcs());paint('#pClocks',vClocks());
  paint('#ctabs',vCtabs());if(G.view==='quests')paint('#pQuests',vQuests());if(G.view==='tonight')paint('#pTonight',vTonight());if(G.view==='log')paint('#pLog',vLog());
  paint('#tabs',vTabs());{const tv=$('#tabView');const onCC=G.tab==='cc';$('#cc').hidden=!onCC;tv.hidden=onCC;if(!onCC)paint('#tabView',G.tab==='items'?`<section class="box"><h2>Give items</h2>${vItemsDrawer()}</section>`:G.tab==='codex'?`<section class="box"><h2>${G.cx.view==='beasts'?'Codex · Bestiary':'Codex · every weapon, armour and item'}</h2>${vCodex()}</section>`:G.tab==='vox'?vVoxTab():vShops());}
  if(G.drawer){$('#drawer').hidden=false;$('#drawer').classList.toggle('wide',G.drawer.type==='codex');$('#drawer').classList.toggle('mid',G.drawer.type==='pc'||G.drawer.type==='beast');$('#drawer').classList.toggle('peek',G.drawer.type==='tok'||G.drawer.type==='pc');$('#drawer').classList.toggle('tokp',G.drawer.type==='tok');$('#dTitle').textContent=drawerTitle();paint('#dBody',vDrawer());}else $('#drawer').hidden=true;
@@ -855,12 +855,6 @@ function vParty(){
   ${byst.length?`<h2 style="margin-top:6px">People on the map<span class="sp"></span><span class="n">${byst.length}</span></h2><p class="muted" style="margin:0;font-size:12.5px">Not in initiative. Give one an initiative number to pull them into a fight.</p><div class="row" style="flex-wrap:wrap;gap:4px">${byst.map(t=>`<button class="sm" data-act="dtok" data-id="${esc(t.id)}">${t.hidden?'🔒 ':''}${esc(t.name||'?')}</button>`).join('')}</div>`:''}
   <h2 style="margin-top:6px">Enemies on Map<span class="sp"></span><span class="n">${foes.length}</span></h2>${foeHtml?`<div class="pcs lst">${foeHtml}</div>`:`<p class="empty">${G.map&&G.map.meta&&G.map.meta.cells?'No enemies or NPCs on the map. Add them from ⚔ Encounter above the map, or from the NPC list.':'No battle map yet.'}</p>`}`;
 }
-function curSession(){return G.data.sessions[0]||null;}
-function vSession(){const s=curSession();
- return`<h2>Session notes<span class="sp"></span><button class="sm" data-act="addsession">New session</button>${G.data.sessions.length>1?`<button class="sm ghost" data-act="dsessions">All (${G.data.sessions.length})</button>`:''}</h2>
-  ${s?`<div class="row"><input type="date" data-k="sessions.0.date" value="${esc(s.date||'')}"><input class="grow" data-k="sessions.0.title" value="${esc(s.title||'')}" placeholder="Session title"></div>
-  <textarea data-k="sessions.0.notes" style="min-height:110px" placeholder="What happened, what the players invented, loose ends">${esc(s.notes||'')}</textarea>`:'<p class="empty">Start a session to take notes as you play.</p>'}
-  <details ${G.data.notes?'open':''}><summary>Scratchpad</summary><textarea data-k="notes" style="margin-top:6px" placeholder="Anything">${esc(G.data.notes||'')}</textarea></details>`;}
 function vGoals(){const g=G.data.story.goals;const d=g.filter(x=>x.done).length;
  return`<h2>Tonight's goals<span class="sp"></span><span class="n">${d}/${g.length}</span>${d?'<button class="sm ghost" data-act="cleargoals">Clear done</button>':''}</h2>
   ${g.length?`<div class="lst">${g.map((x,i)=>`<div class="ck-row ${x.done?'done':''}"><input type="checkbox" data-ck="story.goals.${i}.done" ${x.done?'checked':''} aria-label="Done"><input type="text" data-k="story.goals.${i}.text" value="${esc(x.text)}"><button class="sm ghost" data-act="rm" data-p="story.goals" data-i="${i}" aria-label="Remove">✕</button></div>`).join('')}</div>`:''}
@@ -1093,7 +1087,7 @@ function drawerTitle(){const d=G.drawer;if(!d)return'';
  if(d.type==='pc')return charName(d.id);
  if(d.type==='tok'){const t=mapToks()[d.id];return !t?'Token':t.npcRef?'NPC on the map':t.free?'Ally on the map':'Enemy on the map';}
  if(d.type==='beast'){const b=RTM_BESTIARY.byId[d.id];return b?b.name:'Bestiary';}
- return{codex:'Codex · every weapon, armour and item',items:'Give items',vox:'Vox transmissions',poll:'Polls',factions:'Factions',import:'Import / export story',sessions:'All sessions',newmap:'New battle map'}[d.type]||'';}
+ return{codex:'Codex · every weapon, armour and item',items:'Give items',vox:'Vox transmissions',poll:'Polls',factions:'Factions',import:'Import / export story',newmap:'New battle map'}[d.type]||'';}
 const LORE_L=[['tagline','In one line'],['look','Look'],['personality','Personality & voice'],['background','Background'],['wants','Wants'],['lever','Secret / lever'],['howto','How to run them'],['attacked','If attacked'],['stats','Stat block (5e 2024)'],['loot','Loot']];
 function loreFmt(t){return esc(t).split('\n').map(l=>{l=l.replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\*(.+?)\*/g,'<i>$1</i>');return /^- /.test(l)?`<div class="lb">• ${l.slice(2)}</div>`:`<div>${l}</div>`;}).join('');}
 /* Backstory reveals: GM-only stages of an NPC's story. Ticking "Revealed" puts that stage's player text on the
@@ -1157,7 +1151,6 @@ function vDrawer(){const d=G.drawer;
  if(d.type==='import')return`<p class="muted" style="margin:0">Paste story JSON from a Claude skill to add arcs, milestones, goals and clocks. Nothing is overwritten; an arc with the same name gets the new milestones added.</p>
    <textarea id="impTxt" style="min-height:200px" placeholder='{"arcs":[{"title":"The Inheritance","kind":"main","milestones":["Clear the Footfall debt","Find Oriel"]}],"goals":["..."],"clocks":[{"name":"...","size":6}]}'></textarea>
    <div class="row"><button class="pri" data-act="import">Import</button><button data-act="export">Copy current story as JSON</button></div>`;
- if(d.type==='sessions')return G.data.sessions.map((x,i)=>`<div class="pc" style="cursor:default"><div class="row"><input type="date" data-k="sessions.${i}.date" value="${esc(x.date||'')}"><input class="grow" data-k="sessions.${i}.title" value="${esc(x.title||'')}"><button class="sm ghost" data-act="rmconfirm" data-p="sessions" data-i="${i}" data-name="${esc(x.title||'this session')}" aria-label="Remove">✕</button></div><textarea data-k="sessions.${i}.notes">${esc(x.notes||'')}</textarea></div>`).join('');
  if(d.type==='newmap'){const g=G.gen||(G.gen={theme:'ship',size:'m',seed:String(1000+Math.floor(Math.random()*9000))});const has=G.map&&G.map.meta&&G.map.meta.cells;
   return`${typeof FOOTFALL_MAPS!=='undefined'?`<h3 style="margin:0">Footfall locations</h3>
    <label>Find a location<input id="ffQ" placeholder="Start typing: grox, pit, guns, docks, Sabine…" autocomplete="off"></label>
@@ -2175,7 +2168,6 @@ root.addEventListener('click',async e=>{
   case'vdel':if(confirm('Retract this vox? It disappears from players’ logs.')){try{await rpc('vox_delete',{p_party:G.code,p_pin:G.pin,p_id:b.dataset.id});const r=D.voxReady.find(x=>x.sentId===b.dataset.id);if(r){delete r.sentAt;delete r.sentId;dirty();}await loadVox();}catch(err){toast(err.message);}}break;
   case'dfactions':openDrawer('factions');break;
   case'dimport':openDrawer('import');break;
-  case'dsessions':openDrawer('sessions');break;
   case'dnewmap':G.pop=null;if(G.drawer&&G.drawer.type==='newmap')closeDrawer();else openDrawer('newmap');break;
   case'mpop':{const k=b.dataset.p;G.pop=G.pop===k?null:k;G.popX=b.offsetLeft;G.tokMenu=false;G.encMenu=false;render();break;}
   case'mpopx':G.pop=null;render();break;
@@ -2203,7 +2195,6 @@ root.addEventListener('click',async e=>{
   case'up':{const l=getPath(D,b.dataset.p),i=+b.dataset.i;if(i>0){[l[i-1],l[i]]=[l[i],l[i-1]];dirty();render();}break;}
   case'addfac':{const t=val('newFac');if(t){D.factions.push({id:uid(),name:t,motive:'',standing:0,notes:''});dirty();render();}break;}
   case'addnpc':{const t=val('newNpc');if(!t)return;const id=uid();D.npcs.unshift({id,name:t,faction:'',role:'',attitude:0,status:'alive',where:'',notes:'',secret:''});dirty();openDrawer('npc',id);break;}
-  case'addsession':{const d=new Date();const iso=new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10);D.sessions.unshift({id:uid(),date:iso,title:'Session '+(D.sessions.length+1),notes:''});dirty();render();break;}
   case'import':{let j;try{j=JSON.parse($('#impTxt').value);}catch(err){toast('That isn’t valid JSON.');return;}
    let n=0;(j.arcs||[]).forEach(x=>{const title=String(x.title||x.name||'').trim();if(!title)return;let arc=D.story.arcs.find(a=>a.title.toLowerCase()===title.toLowerCase());
     if(!arc){arc={id:uid(),title,kind:KINDS[x.kind]?x.kind:'main',status:STATUS[x.status]?x.status:'active',summary:x.summary||'',milestones:[]};D.story.arcs.push(arc);n++;}
