@@ -5,8 +5,9 @@ Terrain codes match mapgen.js: ' ' void, '.' floor, '#' wall, '+' door, 'c' cove
 'g' armourglass (see through, can't shoot through), 'q' high cover (three-quarters).
 Heights: m.lift(x0, y0, x1, y1, ft) raises squares (5 ft steps); the map then carries 'elev' (base 36, ft / 5 per cell).
 Rooms are labelled zones; rooms with on=False start hidden from players.
+Buildings on the hub and overview maps: m.struct(kind, name, x, y, w, h, ft, doors, to, info), drawn by structures.js.
 Run: python3 tools/footfall_maps.py  (writes footfall-maps.js next to map.html)."""
-import json, os
+import json, os, re
 
 
 class M:
@@ -14,6 +15,7 @@ class M:
         s.key, s.name, s.w, s.h, s.blurb = key, name, w, h, blurb
         s.g = [[' '] * w for _ in range(h)]
         s.rooms = []
+        s.structs = []
         s.start = s.foe = None
         s.e = [[0] * w for _ in range(h)]
 
@@ -64,8 +66,25 @@ class M:
     def pts(s, c, *xy):
         for x, y in xy: s.put(x, y, c)
 
-    def room(s, name, x0, y0, x1, y1, on=True):
-        s.rooms.append({'id': 'r%d' % (len(s.rooms) + 1), 'name': name, 'x0': x0, 'y0': y0, 'x1': x1, 'y1': y1, 'on': on})
+    def room(s, name, x0, y0, x1, y1, on=True, sky=None):
+        """sky=True: no ceiling drawn over it in the 3D view (streets, yards)."""
+        s.rooms.append({'id': 'r%d' % (len(s.rooms) + 1), 'name': name, 'x0': x0, 'y0': y0, 'x1': x1, 'y1': y1, 'on': on,
+                        **({} if sky is None else {'sky': sky})})
+
+    def struct(s, kind, name, x, y, w, h, ft, doors='', to=None, info='', solid=True, v=0):
+        """A little building or landmark on an overview map (kinds: structures.js). doors: sides with a door tile in front, e.g. 's' or 'se'
+        (a number after the side shifts that door along the wall from the middle: 's-2'). to: key of the map inside.
+        info: one line PLAYERS can read, so no secrets. solid=False keeps the terrain under it (stalls on low cover); name '' = scenery.
+        v: which look, for kinds with several (cart: 0 food, 1 recruiter, 2 membership seller, 3 Grotflix screen, 4 scrap)."""
+        if solid:
+            s.fill(x, y, x + w - 1, y + h - 1, '#')
+        mats = []
+        for side, off in re.findall(r'([nesw])(-?\d*)', doors):
+            o = int(off or 0)
+            cx, cy = x + (w - 1) // 2 + o, y + (h - 1) // 2 + o
+            mats.append({'n': [cx, y - 1, 'n'], 's': [cx, y + h, 's'], 'w': [x - 1, cy, 'w'], 'e': [x + w, cy, 'e']}[side])
+        s.structs.append({'id': 'b%d' % (len(s.structs) + 1), 'k': kind, 'n': name, 'x': x, 'y': y, 'w': w, 'h': h, 'z': ft,
+                          **({'m': mats} if mats else {}), **({'to': to} if to else {}), **({'v': v} if v else {}), **({'i': info} if info else {})})
 
     def edge_walls(s):
         """Any void touching floor becomes wall, so open edges read as the edge of the map."""
@@ -108,6 +127,9 @@ class M:
         cut = [p for p in total if p not in seen]
         if cut:
             print('WARN', s.key, 'unreachable cells:', len(cut), cut[:6])
+        for b in s.structs:
+            for x, y, _ in b.get('m', []):
+                assert (x, y) in seen, (s.key, b['n'], 'door tile not reachable', x, y)
         if s.rooms:
             lost = [p for p in total if not any(r['x0'] - 1 <= p[0] <= r['x1'] + 1 and r['y0'] - 1 <= p[1] <= r['y1'] + 1 for r in s.rooms)]
             if lost:
@@ -128,6 +150,8 @@ class M:
         if any(v for r in s.e for v in r):
             d36 = '0123456789abcdefghijklmnopqrstuvwxyz'
             extra['elev'] = ''.join(d36[s.e[y][x] // 5] for y in range(s.h) for x in range(s.w))
+        if s.structs:
+            extra['structs'] = s.structs
         return {**extra, 'key': s.key, 'name': s.name, 'blurb': s.blurb, 'tags': TAGS.get(s.key, ''), 'w': s.w, 'h': s.h, 'theme': 'footfall',
                 'seed': s.key, 'cells': ''.join(''.join(r) for r in s.g),
                 'start': {'x': s.start[0], 'y': s.start[1]}, 'foe': {'x': s.foe[0], 'y': s.foe[1]},
@@ -172,109 +196,94 @@ def reg(f):
 @reg
 def town():
     m = M('town', 'Footfall: the Spine and districts', 84, 60,
-          'The whole town at 5 ft squares: the Spine runs east to west, every district opens off it. Use for chases, ambushes in the street, or a riot.')
+          "The whole town as a walk-around map: the Spine runs east to west, every district opens off it, and each shop, bar and landmark is a small building with a glowing door tile. "
+          "Click a building (or walk a token onto its door tile) to take the party inside: it loads that building's own map. Also good for chases, ambushes in the street, or a riot.")
     # The Spine: main street, y 26..33
     m.fill(1, 26, 82, 33)
     m.room('The Spine', 1, 26, 82, 33)
     # market carts / barricades along the Spine
-    for x in (8, 22, 36, 50, 64, 76):
+    for x, a, b in ((8, 4, 0), (22, 3, 1), (36, 0, 2), (50, 2, 3), (64, 0, 4), (76, 3, 0)):
         m.pts('c', (x, 28), (x + 1, 28), (x, 31), (x + 1, 31))
+        for y, v in ((28, a), (31, b)):
+            m.struct('cart', '', x, y, 2, 1, 8, solid=False, v=v)
     m.pts('d', (30, 29), (31, 29), (31, 30), (57, 30), (58, 30), (58, 31))
-    # --- The Claw (docks), west, north of Spine
+    # --- The Claw (docks), west, north of Spine: two berths (open drops) and the cargo decks
     m.fill(1, 2, 24, 25)
     m.room('The Claw (docks)', 1, 2, 24, 25)
-    # docking pads: open drops (hazard) with walkways
-    m.fill(3, 4, 10, 10, 'h'); m.fill(14, 4, 22, 10, 'h')
-    m.hline(3, 10, 11, '.'); m.hline(14, 22, 11, '.')
-    # cargo stacks
-    for (x, y) in ((3, 14), (7, 14), (11, 14), (15, 14), (19, 14), (3, 19), (11, 19), (19, 19)):
-        m.fill(x, y, x + 2, y + 1, 'c')
-    m.fill(6, 21, 9, 23, '#')  # crane foot
-    m.wallbox(13, 21, 18, 25); m.fill(14, 22, 17, 24, '.'); m.put(15, 25, '+')
-    m.room("Ironjaw's crane", 14, 22, 17, 24)
-    # --- Junk Tithe: west, south of Spine (the Claw)
+    m.fill(3, 4, 10, 10, 'h'); m.fill(13, 4, 22, 10, 'h')
+    for (x, y) in ((3, 14), (7, 14), (19, 14), (3, 18), (21, 19), (3, 22)):
+        m.fill(x, y, x + 1, y + 1, 'c')
+    m.struct('ship', "The Reckoner's Due", 14, 5, 8, 5, 12, '', None, 'Your ship, clamped into her berth. 50 Thrones a day.')
+    m.struct('crane', "Ironjaw's crane", 12, 18, 4, 4, 22, 's', 'claw', "The dockmaster's office: berths, repairs, crew and salvage rights.")
+    # --- The Junk Tithe: west, south of the Spine
     m.wallbox(1, 34, 20, 47); m.fill(2, 35, 19, 46, '.')
     m.put(10, 34, '+'); m.put(11, 34, '+')
-    for (x, y) in ((3, 37), (8, 38), (14, 37), (4, 42), (10, 43), (15, 42)):
+    for (x, y) in ((3, 37), (15, 36), (3, 43), (13, 44), (16, 41)):
         m.fill(x, y, x + 2, y + 1, 'd')
-    m.pts('c', (7, 40), (13, 40), (17, 45))
-    m.room('The Junk Tithe', 2, 35, 19, 46)
-    # --- The Hush: south-west lower decks via a ramp
+    m.pts('c', (4, 40), (15, 39), (17, 45))
+    m.room('The Junk Tithe (scrapyard)', 2, 35, 19, 46)
+    m.struct('scrap', 'The Junk Tithe', 7, 37, 6, 4, 19, 's', 'junk', "Granny Ferris's scrapyard: gear, cybernetics and curios.")
+    # --- The Hush: south-west lower decks, reached through Flophouse Row only
     m.wallbox(1, 47, 34, 58); m.fill(2, 48, 33, 57, '.')
-    m.put(18, 47, '+')
     for i in range(14):
         m.put(3 + (i * 7) % 29, 49 + (i * 5) % 8, 'd'); m.put(4 + (i * 7) % 29, 49 + (i * 5) % 8, 'd')
-    m.fill(24, 50, 27, 53, 'h')  # flooded sump
+    m.fill(22, 50, 25, 53, 'h')  # flooded sump
     m.fill(8, 51, 9, 55, '#'); m.fill(15, 49, 16, 52, '#'); m.fill(30, 54, 31, 57, '#')
     m.room('The Hush (lower decks)', 2, 48, 33, 57)
-    # ramp from Spine down to the Hush
+    m.struct('hatch', 'Down into the Hush', 18, 51, 3, 3, 6, 's', 'hush', 'A service ramp into the decks where the lights died.')
+    # --- Flophouse Row
     m.wallbox(21, 34, 34, 47); m.fill(22, 35, 33, 46, '.')
     m.put(27, 34, '+'); m.put(28, 34, '+'); m.put(26, 47, '+'); m.put(27, 47, '+')
-    m.fill(22, 41, 24, 46, 'd'); m.pts('c', (30, 37), (31, 37))
-    # the Hush door on south wall of ramp hall leads into the Hush
-    m.room('Flophouse row', 22, 35, 33, 46)
-    m.put(18, 47, '#')  # keep Hush reached through flophouse row only
+    m.pts('d', (22, 45), (23, 45), (23, 46), (31, 45), (32, 46))
+    m.room('Flophouse Row', 22, 35, 33, 46)
+    m.struct('flop', "Vosk's flophouse", 22, 37, 4, 4, 16, 's', 'flophouse', 'Cheap bunks, no questions.')
+    m.struct('stack', 'The Coffin Stack', 30, 37, 4, 5, 20, 's', 'lcoffin', 'A capsule flophouse: coffin bunks, three tiers high.')
     # --- Bazaar of Hulls: north centre, big gutted battleship hall
     m.wallbox(25, 1, 54, 25); m.fill(26, 2, 53, 24, '.')
     for x in (30, 31, 39, 40, 48, 49):
         m.put(x, 25, '+')
-    # stall rows (cover)
-    for y in (5, 10, 15, 20):
+    m.fill(35, 4, 35, 5, '#'); m.fill(44, 4, 44, 5, '#')  # fallen bulkhead pillars
+    m.room('Bazaar of Hulls', 26, 2, 53, 24)
+    m.struct('turret', "Brass Uncle's Arms", 28, 4, 5, 4, 13, 's', 'brass', 'Weapons and ammunition, out of an old gun turret. Honest prices, no credit.')
+    m.struct('guns', "Strand's More Guns", 37, 4, 6, 4, 13, 's', None, "Factor Iolo Strand's shop, right across from Brass Uncle's. The sign is bigger. So are the prices.")
+    m.struct('tent', "Gaunt-Ghhul's Memory Stall", 47, 4, 4, 4, 14, 's', 'ghhul', 'A Stryxis trader. Sells memories in jars; pays in stranger things.')
+    for y in (12, 16, 20):  # stall rows (low cover)
         for x0 in (28, 37, 46):
             m.fill(x0, y, x0 + 4, y, 'c')
-    # fallen bulkhead pillars
-    m.fill(34, 7, 34, 8, '#'); m.fill(43, 12, 43, 13, '#'); m.fill(34, 17, 34, 18, '#')
-    m.room('Bazaar of Hulls', 26, 2, 53, 24)
-    # Brass Uncle's turret stall in the bazaar corner
-    m.wallbox(26, 2, 31, 6); m.fill(27, 3, 30, 5, '.'); m.put(29, 6, '+')
-    m.fill(28, 5, 30, 5, '.')
-    m.room("Brass Uncle's", 27, 3, 30, 5)
-    m.wallbox(48, 2, 53, 6); m.fill(49, 3, 52, 5, '.'); m.put(50, 6, '+')
-    m.room("Gaunt-Ghhul's stall", 49, 3, 52, 5)
-    # --- The Pit: north-east
+            m.struct('stall', '', x0, y, 5, 1, 8, solid=False)
+    # --- The Pit: north-east, the Ork quarter
     m.wallbox(55, 1, 82, 25); m.fill(56, 2, 81, 24, '.')
     m.put(66, 25, '+'); m.put(67, 25, '+'); m.put(75, 25, '+')
-    # the ring
-    m.wallbox(61, 7, 72, 17); m.fill(62, 8, 71, 16, '.')
-    m.put(66, 7, '+'); m.put(66, 17, '+')
-    m.pts('h', (64, 10), (69, 14))  # blood-slick
-    # tables
-    for (x, y) in ((57, 4), (57, 20), (76, 4), (76, 10), (58, 12)):
+    for (x, y) in ((57, 4), (57, 18), (62, 20), (71, 20), (72, 3)):
         m.fill(x, y, x + 1, y + 1, 'c')
-    m.room('The Pit', 56, 2, 81, 24)
-    # Wazbolt's crashed fighter shack
-    m.wallbox(74, 18, 81, 24); m.fill(75, 19, 80, 23, '.'); m.put(74, 21, '+')
-    m.pts('c', (76, 20), (79, 22))
-    m.room("Wazbolt's", 75, 19, 80, 23)
-    # --- Gilded Grox: south of Spine, centre
-    m.wallbox(35, 34, 52, 46); m.fill(36, 35, 51, 45, '.')
-    m.put(43, 34, '+'); m.put(44, 34, '+')
-    for (x, y) in ((38, 37), (42, 37), (46, 37), (38, 41), (42, 41)):
-        m.fill(x, y, x + 1, y + 1, 'c')
-    m.hline(47, 50, 41, 'c')  # bar
-    m.room('The Gilded Grox', 36, 35, 51, 45)
-    # --- Shrine of the Last Light: south centre-east
+    m.pts('d', (73, 10), (74, 10), (80, 12), (58, 15), (59, 15))
+    m.room('The Pit (Ork quarter)', 56, 2, 81, 24)
+    m.struct('ork', 'The Pit', 60, 5, 10, 8, 15, 's', 'pit', "Kaptin Gitgrabba's bar and fighting ring. Bets taken at the door.")
+    m.struct('wreck', "Wazbolt's Kustom Shop", 74, 16, 7, 5, 10, 's', 'wazbolt', 'An Ork mek in a crashed fighter. Fixes anything by hitting it.')
+    m.struct('lander', "Da Rusty Fangz' lander", 75, 4, 5, 4, 11, 's', 'fangz', 'A rival Ork crew sleeps in this one.')
+    # --- South of the Spine, centre: one open plaza with the Gilded Grox, a gambling den and the Hacksaw Saint
+    m.wallbox(35, 34, 60, 47); m.fill(36, 34, 59, 46, '.')
+    m.pts('c', (36, 37), (36, 41), (36, 45), (49, 45), (50, 45))
+    m.room('Spine plaza', 36, 34, 59, 46)
+    m.struct('tavern', 'The Gilded Grox', 38, 36, 9, 7, 14, 'sn', 'grox', "Ma Ketta's tavern. Rooms, food, rumours, and no blood on her floors.")
+    m.struct('den', 'Gambling den', 49, 37, 4, 4, 10, 's', 'den', 'Dice, cards, and people who are owed money.')
+    m.struct('forge', 'The Hacksaw Saint', 55, 36, 4, 5, 12, 's', 'hacksaw', "Sister Gristle's forge: blades, armour and shields.")
+    # --- Shrine of the Last Light: south, below the plaza
     m.wallbox(35, 47, 60, 58); m.fill(36, 48, 59, 57, '.')
-    m.put(47, 46, '+'); m.put(48, 46, '+')  # from the Grox? no: from passage below
-    m.put(47, 46, '#'); m.put(48, 46, '#')
-    for y in (50, 52, 54):
-        m.hline(39, 44, y, 'c'); m.hline(50, 55, y, 'c')
-    m.fill(46, 56, 49, 57, 'c')  # altar
-    m.room('Shrine of the Last Light', 36, 48, 59, 57)
-    # passage from Spine down to Shrine
-    m.wallbox(53, 34, 60, 47); m.fill(54, 35, 59, 46, '.')
-    m.put(56, 34, '+'); m.put(57, 34, '+'); m.put(56, 47, '+'); m.put(57, 47, '+')
-    m.pts('c', (54, 40), (59, 42))
-    m.room('Hacksaw Saint forge', 54, 35, 59, 46)
-    m.fill(58, 36, 59, 37, 'h')  # forge mouth
-    # --- Ledger House: east, south of Spine
-    m.wallbox(61, 34, 82, 50); m.fill(62, 35, 81, 49, '.')
-    m.put(70, 34, '+'); m.put(71, 34, '+')
-    m.hline(63, 80, 44, '#'); m.put(71, 44, '+')
-    for x in (64, 68, 72, 76):
-        m.fill(x, 38, x + 1, 39, 'c')
-    m.room('Ledger House', 62, 35, 81, 43)
-    m.room('Vault (Ledger House)', 62, 45, 81, 49, on=False)
+    m.put(47, 47, '+'); m.put(48, 47, '+')
+    for (x, y) in ((38, 50), (38, 54), (57, 50), (57, 54)):
+        m.put(x, y, 'c')  # cracked saints on plinths
+    m.room('Shrine close', 36, 48, 59, 57)
+    m.struct('chapel', 'Shrine of the Last Light', 43, 50, 9, 5, 14, 's', 'shrine', "Mother Sabine's chapel. Healing, and Saints & Sundries at the back.")
+    # --- Ledger House: east, south of the Spine
+    m.wallbox(61, 34, 82, 50); m.fill(62, 34, 81, 49, '.')
+    for x in (63, 80):
+        for y in (37, 41, 45):
+            m.put(x, y, 'c')  # white stone planters
+    m.room('Ledger steps', 62, 34, 81, 49)
+    m.struct('bank', 'The Ledger House', 66, 37, 12, 8, 15, 'sn', 'ledger', "The Ledgerers' bank: silent, white, and it knows what you owe.")
+    for r in m.rooms:
+        r['sky'] = True  # hub map: no ceilings over the buildings
     m.start = (3, 29)
     m.foe = (80, 30)
     return m
@@ -611,32 +620,39 @@ def picket():
 @reg
 def lament():
     m = M('lament', "The Saint Ossian's Lament (derelict yacht)", 46, 24,
-          "Ironjaw's salvage job: the Vey family's art-deco \"free vessel\", dead in the dark. Nix's Rustcrow barge is clamped on by a boarding tube. The Founder's Promenade (toppled brass statues of Patriarch Vey; masked gala guests lying very still), the mirror salon and tonic bar, the astropath's comms nook, the cargo hold (two live Rustcrows, barricaded), the engine room with the drive core (a Void-Warden and its Vial-Cherub work here), and the Founder's sanctum under the black dome, where Castor Vey holds court (starts hidden).")
+          "Ironjaw's salvage job: the Vey family's art-deco \"free vessel\", dead in the dark. Nix's Rustcrow barge is clamped on by a boarding tube. The Founder's Promenade (toppled brass statues of Patriarch Vey; masked gala guests lying very still), the mirror salon and tonic bar, the astropath's comms nook, the cargo hold (two live Rustcrows, barricaded), the engine room with the drive core (a Void-Warden and its Vial-Cherub work here), and the Founder's sanctum under the black dome, where Castor Vey holds court. Only the barge and the boarding tube start open: reveal the yacht room by room, and whatever is patrolling in the dark keeps moving until you do.")
     # Nix's barge (west)
     m.box(1, 5, 9, 18); m.room("Nix's barge (Rustcrows)", 2, 6, 8, 17)
     m.fill(3, 7, 4, 8, 'c'); m.fill(6, 14, 7, 15, 'c'); m.pts('c', (3, 12), (7, 9))  # salvage crates
     m.fill(2, 16, 3, 17, '#')  # barge cockpit bulkhead
+    m.struct('pod', "Nix's tour pod", 2, 16, 2, 2, 9, '', None, "A brass ball with portholes. WRECK TOURS: Nix's Haunted Experience.")
     m.pts('.', (9, 11), (9, 12))
     m.fill(10, 11, 13, 12, 'd'); m.room('Boarding tube', 10, 11, 13, 12)
     # the yacht
-    m.box(14, 9, 44, 14); m.room("Founder's Promenade", 15, 10, 43, 13)
+    m.box(14, 9, 44, 14); m.room("Founder's Promenade", 15, 10, 43, 13, on=False)
     m.pts('+', (14, 11), (14, 12))  # yacht airlock
-    m.pts('c', (18, 10), (24, 13), (31, 10), (37, 13))  # toppled brass statues of the Founder
+    for x, y in ((18, 10), (24, 13), (31, 10), (37, 13)):  # toppled brass statues of the Founder
+        m.put(x, y, 'c'); m.struct('fallen', '', x, y, 1, 1, 2, solid=False)
+    m.struct('motto', '', 22, 9, 7, 1, 10)  # the Founder's motto, on the promenade's north wall
+    m.struct('spiral', 'The Spiral', 42, 10, 2, 2, 10, 's', 'lpromenade', 'A grand brass stair up to the galleries.')
     m.pts('d', (27, 11), (28, 11))  # open duct grille
-    m.box(14, 1, 26, 9); m.room('Mirror salon (tonic bar)', 15, 2, 25, 8)
-    m.fill(17, 2, 23, 2, '#')  # the long mirror wall
+    m.box(14, 1, 26, 9); m.room('Mirror salon (tonic bar)', 15, 2, 25, 8, on=False)
+    m.struct('bar', 'Tonic bar and the galleries', 17, 2, 7, 1, 9, 's', 'lpromenade', 'A long mirror, a brass counter, and a great many bottles.')  # the long mirror wall
     m.pts('c', (19, 4), (21, 4), (16, 7), (24, 7))  # couches; the two dead Rustcrows face the mirror
-    m.box(26, 1, 33, 9); m.room('Comms nook (astropath)', 27, 2, 32, 8)
+    m.struct('clarity', 'The Clarity Bar', 16, 7, 1, 1, 8, info="A tonic machine with the Founder's smiling face on it. It takes Thrones.", solid=False)
+    m.box(26, 1, 33, 9); m.room('Comms nook (astropath)', 27, 2, 32, 8, on=False)
     m.fill(29, 3, 30, 4, 'c')  # astropath's cradle and signals log
+    m.struct('cradle', "Astropath's cradle", 29, 3, 2, 2, 8, info='The seat where the ship listened to the void.', solid=False)
     m.box(33, 1, 44, 9); m.room("Founder's sanctum (Navigator's chamber)", 34, 2, 43, 8, on=False)
     m.fill(35, 2, 42, 2, 'h')  # cracked tonic vats along the black glass dome
     m.pts('h', (34, 3), (43, 3))
     m.fill(38, 5, 39, 5, 'c')  # Ilsabet's throne
-    m.box(14, 14, 28, 22); m.room('Cargo hold', 15, 15, 27, 21)
+    m.struct('throne', "The Navigator's throne", 38, 5, 2, 1, 8, 's', 'lsanctum', 'An empty throne under a black glass dome.', solid=False)
+    m.box(14, 14, 28, 22); m.room('Cargo hold', 15, 15, 27, 21, on=False)
     m.hline(18, 24, 17, 'c'); m.pts('c', (18, 18), (24, 18))  # the Rustcrows' barricade
     m.fill(16, 20, 17, 21, 'c'); m.fill(25, 20, 26, 21, 'c')
-    m.box(28, 14, 44, 22); m.room('Engine room', 29, 15, 43, 21)
-    m.fill(33, 17, 37, 19, '#')  # the drive core (the prize)
+    m.box(28, 14, 44, 22); m.room('Engine room', 29, 15, 43, 21, on=False)
+    m.struct('core', 'The drive core', 33, 17, 5, 3, 9, 's', 'lengine', 'The warp drive, still warm.')  # the prize
     m.pts('h', (32, 16), (38, 20), (42, 16))  # plasma vents
     m.pts('d', (30, 20), (31, 20), (40, 18), (41, 18))  # cables
     m.pts('+', (20, 9), (30, 9), (38, 9), (21, 14), (36, 14))
@@ -670,7 +686,7 @@ def lpromenade():
     m.put(37, 6, '.'); m.room('The Spiral', 35, 1, 39, 5)
     # tonic bar on a 10 ft mezzanine (west), behind armourglass
     m.fill(1, 6, 8, 23); m.lift(1, 6, 8, 23, 10); m.room('Tonic bar (mirror salon, 10 ft)', 1, 6, 8, 23)
-    m.hline(1, 7, 6, '#')  # the long mirror
+    m.hline(1, 7, 6, '#'); m.struct('bar', '', 1, 6, 7, 1, 9)  # the long mirror
     for x in range(2, 8): m.at('q', 10, (x, 7))  # back bar: tonic shelves
     for x in range(3, 7): m.at('q', 10, (x, 10))  # the counter
     for xy in ((3, 14), (6, 14), (3, 18), (6, 18), (2, 21), (5, 21)): m.at('c', 10, xy)  # tables
@@ -682,7 +698,9 @@ def lpromenade():
     # Promenade dressing: deck chairs with masked guests, toppled statues (high cover), the dry fountain
     m.pts('c', (13, 9), (14, 9), (13, 13), (14, 13), (13, 17), (14, 17), (13, 20), (30, 9), (31, 9), (30, 13), (31, 13), (30, 17), (31, 17), (30, 20))
     m.pts('q', (18, 10), (18, 19), (26, 10), (26, 19))
-    m.fill(21, 13, 24, 16, 'd'); m.fill(22, 14, 23, 15, 'q')
+    m.fill(21, 13, 24, 16, 'd'); m.fill(22, 14, 23, 15, 'q'); m.struct('fountain', '', 22, 14, 2, 2, 9, solid=False)
+    for x, y in ((18, 10), (18, 19), (26, 10), (26, 19)):
+        m.struct('fallen', '', x, y, 1, 1, 3, solid=False)
     m.pts('c', (37, 9), (40, 9), (37, 18), (40, 18))  # lounge couches
     # east hull: big armourglass windows on the void, the airlock between them
     for y in range(8, 21): m.put(43, y, 'g')
@@ -718,8 +736,11 @@ def lsanctum():
     m.room('West vats (catwalk 10 ft)', 2, 9, 7, 23); m.room('East vats (catwalk 10 ft)', 28, 9, 33, 23)
     # floor dressing
     m.fill(17, 14, 18, 15, 'q')  # Ilsabet's throne
+    m.struct('throne', "The Navigator's throne", 17, 14, 2, 2, 11, solid=False)
     m.pts('c', (11, 13), (13, 18), (22, 18), (24, 13), (15, 22), (20, 22), (12, 24), (23, 24))  # gala tables
     m.pts('q', (9, 11), (26, 11), (9, 21), (26, 21))  # brass pillars
+    for x, y in ((9, 11), (26, 11), (9, 21), (26, 21)):
+        m.struct('statue', '', x, y, 1, 1, 11, solid=False)  # each one is the Founder
     m.pts('d', (15, 11), (20, 11), (17, 19), (18, 19))  # spilled tonic, bodies
     m.pts('+', (17, 27), (18, 27))
     m.start = (17, 25); m.foe = (17, 4)
@@ -881,11 +902,11 @@ def lengine():
     m.fill(6, 1, 34, 1, 'd'); m.room('Maintenance crawlway', 6, 1, 34, 1)
     m.hline(6, 34, 2, '#'); m.pts('.', (6, 2), (34, 2))
     # the drive core
-    m.fill(14, 9, 19, 14, '#'); m.room('The drive core', 13, 8, 20, 15)
+    m.struct('core', 'The drive core', 14, 9, 6, 6, 14, info='The warp drive, still warm.'); m.room('The drive core', 13, 8, 20, 15)
     m.pts('h', (13, 8), (20, 8), (13, 15), (20, 15), (16, 7), (17, 16))  # plasma vents
     m.pts('d', (12, 11), (12, 12), (21, 10), (21, 13))  # cables
     # coolant bay
-    m.fill(26, 6, 34, 17); m.room('Coolant bay (the girl)', 26, 6, 34, 17)
+    m.fill(26, 6, 34, 17); m.room('Coolant bay (the girl)', 26, 6, 34, 17, on=False)
     m.fill(31, 7, 33, 9, 'q')  # coolant tank
     m.fill(31, 14, 33, 16, 'q')  # coolant tank
     m.pts('d', (29, 12), (30, 11), (28, 14))  # dead guests

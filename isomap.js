@@ -9,6 +9,8 @@
  *       arch: 'roof' see-through walls and ceilings, 'walls' see-through walls only, 'solid' (default) opaque walls, cut low at the front.
  *       See-through is only a look: walls still block movement, sight and shots. Squares that vis() hides get no walls or ceiling.
  *       A ceiling covers each walled-in space; streets and yards (room names matching OUTDOOR, or room.sky:true) and the 'open' theme stay open.
+ *       Buildings and landmarks (meta.structs, structures.js) are drawn in place of the squares under them; opt.fade(s) = true draws one faint
+ *       (someone is behind it), and arch 'walls' draws them all half see-through.
  *   RTM_ISO.palette(key)   colours for a map ('deco' for the Saint Ossian's Lament maps, 'hull' otherwise)
  */
 (function(){
@@ -17,7 +19,7 @@ function geo(m,rot,TP){
  rot=((rot|0)%4+4)%4;const W=m.w,H=m.h,Wr=rot%2?H:W,Hr=rot%2?W:H;
  const IW=TP*SQ,IH=IW/2,ZPX=IH*.9/5;
  let maxE=0;if(m.elev)for(let i=0;i<m.elev.length;i++){const n=parseInt(m.elev[i]||'0',36)*5;if(n>maxE)maxE=n;}
- const PADX=IW*.6,PADT=(maxE+16)*ZPX+IH*.6;
+ const PADX=IW*.6,PADT=Math.max(maxE+16,window.RTM_STRUCT?RTM_STRUCT.maxZ(m):0)*ZPX+IH*.6;
  const fw=(x,y)=>rot===0?[x,y]:rot===1?[H-y,x]:rot===2?[W-x,H-y]:[y,W-x];
  const bk=(u,v)=>rot===0?[u,v]:rot===1?[v,H-u]:rot===2?[W-u,H-v]:[W-v,u];
  const P=(u,v,z)=>[PADX+(u-v+Hr)*IW/2,PADT+(u+v)*IH/2-(z||0)*ZPX];
@@ -97,7 +99,23 @@ function build(m,g,opt){
   c.strokeStyle=GHOST.rib;c.lineWidth=1.6;c.beginPath();for(const[u,v]of R.cells){if(u%4===0&&has(u-1,v))seg(P(u,v,z),P(u,v+1,z));if(v%4===0&&has(u,v-1))seg(P(u,v,z),P(u+1,v,z));}c.stroke();
   c.strokeStyle=GHOST.rim;c.lineWidth=1.3;c.beginPath();for(const[u,v]of R.cells){if(!has(u,v-1))seg(P(u,v,z),P(u+1,v,z));if(!has(u,v+1))seg(P(u,v+1,z),P(u+1,v+1,z));if(!has(u-1,v))seg(P(u,v,z),P(u,v+1,z));if(!has(u+1,v))seg(P(u+1,v,z),P(u+1,v+1,z));}c.stroke();};
  c.lineJoin='round';
- for(let s=0;s<=Wr+Hr;s++)for(let u=Math.max(0,s-Hr+1);u<=Math.min(Wr-1,s);u++){const v=s-u;const ch=cell(u,v);if(ch===' ')continue;
+ // Buildings: which squares each covers, and its door tiles (in turned squares).
+ const ST=window.RTM_STRUCT,stAt=new Map(),matAt=new Map();
+ if(ST)for(const s of ST.list(m)){let seen=false;for(let y=s.y;y<s.y+s.h&&!seen;y++)for(let x=s.x;x<s.x+s.w&&!seen;x++)seen=m.cells[y*m.w+x]!==' '&&vis(x,y);if(!seen)continue;
+  const r=ST.rect(g,s),o={s,u0:Math.round(r.u0),v0:Math.round(r.v0),u1:Math.round(r.u1),v1:Math.round(r.v1),done:false};
+  for(let v=o.v0;v<o.v1;v++)for(let u=o.u0;u<o.u1;u++)stAt.set(u+','+v,o);
+  for(const d of s.m||[]){const q=g.fw(d[0]+.5,d[1]+.5);matAt.set(Math.floor(q[0])+','+Math.floor(q[1]),{s,d});}}
+ // Back to front. A building is one block, so it comes after everything behind any of its squares and before everything in front of it.
+ const order=[],put=new Set();
+ const place=(u,v)=>{if(u<0||v<0||u>=Wr||v>=Hr)return;const o=stAt.get(u+','+v);
+  if(o){if(o.done)return;o.done=true;for(let i=o.u0;i<o.u1;i++)place(i,o.v0-1);for(let j=o.v0;j<o.v1;j++)place(o.u0-1,j);order.push(o);return;}
+  const k=v*Wr+u;if(put.has(k))return;put.add(k);place(u-1,v);place(u,v-1);order.push([u,v]);};
+ for(let s=0;s<=Wr+Hr;s++)for(let u=Math.max(0,s-Hr+1);u<=Math.min(Wr-1,s);u++)place(u,s-u);
+ for(const at of order){
+  if(at.s){const s=at.s,z=ST.baseZ(m,s),shut=opt.gm&&!open(s.x+(s.w>>1),s.y+(s.h>>1));
+   for(let v=at.v0;v<at.v1;v++)for(let u=at.u0;u<at.u1;u++){const e=ev(u,v);if(e>0)box(u,v,u+1,v+1,0,e,shade(floorCol(u,v,e),1.75),null,shade(floorCol(u,v,e),.8));else top(u,v,u+1,v+1,0,shade(floorCol(u,v,0),.8));}
+   ST.draw(c,g,m,s,z,(opt.fade&&opt.fade(s)?.3:arch==='walls'?.55:1)*(shut?.5:1));continue;}
+  const[u,v]=at,ch=cell(u,v);if(ch===' ')continue;
   const e=ev(u,v);const sc=src(u,v);const dim=opt.gm&&!open(sc[0],sc[1]);
   if(ch==='#'&&ghost){ghostWall(u,v,dim);continue;}
   if(ch==='#'){box(u,v,u+1,v+1,0,wallTop(u,v),pal.wall,pal.trim,pal.wallTop);if(dim)top(u,v,u+1,v+1,wallTop(u,v),'rgba(8,7,10,.55)');continue;}
@@ -119,6 +137,7 @@ function build(m,g,opt){
    c.stroke();}
   else top(u,v,u+1,v+1,0,shade(fc,sk));
   if(floorish(ch))top(u,v,u+1,v+1,e,null,'rgba(232,210,150,.12)',.7);
+  if(matAt.has(u+','+v)){const q=matAt.get(u+','+v);ST.mat(c,g,q.s,q.d,e);}
   if(ch==='h'){c.save();top(u,v,u+1,v+1,e,null);c.clip();c.strokeStyle='rgba(230,70,50,.55)';c.lineWidth=2;c.beginPath();for(let i=-1;i<=1;i+=.34){const a=P(u+i,v,e),b=P(u+i+1,v+1,e);c.moveTo(a[0],a[1]);c.lineTo(b[0],b[1]);}c.stroke();c.restore();}
   if(ch==='d'){let h=(sc[0]*73856093^sc[1]*19349663)>>>0;const r=()=>(h=(h*1103515245+12345)>>>0)/4294967296;c.fillStyle='#5a4c3e';for(let i=0;i<6;i++){const q=P(u+.15+r()*.7,v+.15+r()*.7,e);c.beginPath();c.ellipse(q[0],q[1],2+r()*3,1.2+r()*1.6,0,0,7);c.fill();}}
   if(ch==='s'){const[du,dv]=upDir(u,v);c.strokeStyle='rgba(240,215,150,.6)';c.lineWidth=1.4;c.beginPath();for(let i=1;i<4;i++){const f=i/4;let a,b;if(du){a=P(u+f,v+.08,e);b=P(u+f,v+.92,e);}else{a=P(u+.08,v+f,e);b=P(u+.92,v+f,e);}c.moveTo(a[0],a[1]);c.lineTo(b[0],b[1]);}c.stroke();

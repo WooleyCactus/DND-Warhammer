@@ -112,14 +112,16 @@
   return{maxHp:mx,sheet,rule:r};}
  // New tokens for groups (does not save them). tokens = what's on the map now (object or array). tier: scaling step
  // (defaults to the map's saved one); a group with exact:true keeps its count (the GM typed it).
- function build(meta,tokens,groups,extra,tier){const T=Object.values(tokens||{}).slice();const out=[];if(tier==null)tier=tierOf(meta);
+ function build(meta,tokens,groups,extra,tier){const T=Object.values(tokens||{}).slice();const out=[];let boss=null;if(tier==null)tier=tierOf(meta);
   (groups||[]).forEach(g=>{const b=RTM_BESTIARY.byId[g.id];if(!b)return;const s=b.size||1;const n=countFor(g,tier);if(n<1)return;
-   const nm=names(b,n,T.map(t=>t.name));const col=NPC_COL[hashStr(b.name)%NPC_COL.length];const sc=scaled(b,tier);
+   const nm=names(b,n,T.map(t=>t.name));const col=NPC_COL[hashStr(b.name)%NPC_COL.length];const sc=scaled(b,tier);const made=[];
    for(let i=0;i<n;i++){const a=anchor(meta,g,i);const p=nearestWalk(meta,a.x,a.y,s,(x,y,ss)=>occ(T,x,y,ss));if(!p)break;
     const tk={id:'n-'+Math.random().toString(36).slice(2,9),kind:'npc',name:nm[i],label:label(nm[i]),color:col,x:p.x,y:p.y,size:s,hp:sc.maxHp,maxHp:sc.maxHp,ac:b.ac,speed:b.speed,
      hidden:!!g.hide,cond:[],type:b.name,typeId:b.id};
     if(sc.sheet)tk.sheet=JSON.parse(JSON.stringify(sc.sheet));if(sc.rule)tk.sc=tier;if(g.wave)tk.wave=g.wave;if(g.fly)tk.fly=g.fly;if(extra)Object.assign(tk,extra);
-    T.push(tk);out.push(tk);}});
+    T.push(tk);out.push(tk);made.push(tk);}
+   // g.patrol: 'room' | 'map' | {route:[[x,y],...]}; g.escort: this group walks with the patrol built just before it
+   if(made.length&&window.RTM_PATROL){if(g.patrol)boss=RTM_PATROL.assign(g.patrol,made,g.escort?boss:null);else boss=null;}});
   return out;}
  function keyOf(meta){const t=meta&&meta.title;if(!t||typeof FOOTFALL_MAPS==='undefined')return null;const f=FOOTFALL_MAPS.find(x=>x.name===t);return f?f.key:null;}
  const waves=meta=>{const k=keyOf(meta);return k&&window.FF_WAVES&&FF_WAVES[k]||[];};
