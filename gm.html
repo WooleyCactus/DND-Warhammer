@@ -60,6 +60,7 @@ h2 .n{font:12px var(--f-mono);color:var(--muted);letter-spacing:0;text-transform
 #mapPop .mt button small{display:block;color:var(--muted);font-size:12px}#mapPop .mt button.bad{border-color:var(--blood-dk)}#mapPop .mt hr{border:0;border-top:1px solid var(--line);margin:3px 0;width:100%}
 .ev-roll{background:var(--sunk);border:1px solid var(--gold-dk);padding:8px 10px;font-size:14.5px;line-height:1.45}.ev-roll b.n{font:700 13px var(--f-mono);color:var(--gold-hi);margin-right:4px}
 .ev-tbl{margin:0;padding-left:26px;font-size:13.5px;line-height:1.4;color:var(--ink)}.ev-tbl li{margin:2px 0;padding:1px 4px}.ev-tbl li.hit{background:#2b2312;outline:1px solid var(--gold-dk);color:var(--gold-hi)}
+.br{border:1px solid var(--line);padding:6px 9px;font-size:14px;line-height:1.45}.br.hit{border-color:var(--gold)}.br summary{cursor:pointer;display:flex;align-items:center;gap:8px}.br .br-t{flex:1;font-weight:700;color:var(--ink)}.br p{margin:6px 0 0}.br-x{white-space:pre-wrap;background:var(--sunk);border-left:3px solid var(--gold-dk);padding:8px 10px;margin-top:7px}
 .ev-tbl li::marker{color:var(--muted);font-family:var(--f-mono)}
 #tokMenu{position:absolute;left:12px;top:48px;z-index:8;width:340px;max-width:calc(100% - 24px);max-height:calc(100% - 52px);overflow:auto;background:rgba(27,24,21,.98);border:1px solid var(--gold-dk);box-shadow:0 10px 30px rgba(0,0,0,.65);padding:10px 12px;display:flex;flex-direction:column;gap:9px}
 #encMenu{position:absolute;left:12px;top:48px;z-index:8;width:430px;max-width:calc(100% - 24px);max-height:calc(100% - 52px);overflow:auto;background:rgba(27,24,21,.98);border:1px solid var(--gold-dk);box-shadow:0 10px 30px rgba(0,0,0,.65);padding:10px 12px;display:flex;flex-direction:column;gap:8px}
@@ -506,6 +507,7 @@ details.qg-twists{border-color:var(--blood-dk)}details.qg-truth{border-color:#45
 <script src="bestiary.js"></script>
 <script src="map-foes.js"></script>
 <script src="ff-events.js"></script>
+<script src="brochures.js"></script>
 <script src="patrol.js"></script>
 <script src="encounters.js"></script>
 <script src="clarity.js" defer></script>
@@ -674,6 +676,7 @@ function vMapBar(){const m=(G.map&&G.map.meta)||{};const has=!!m.cells;const fig
   ${rooms?B('mpop','🚪 Rooms ▾','Reveal or lock rooms (back rooms start locked)',pop==='rooms','data-p="rooms"'):''}
   ${has?`<button class="sm" data-act="tokmenu" id="tokBtn" title="Recolour, resize, hide or duplicate a token">🎨 Token ▾</button><button class="sm" data-act="encmenu" id="encBtn" title="Launch this map's scripted waves, place its planned enemies, or add enemies from the Bestiary">⚔ Encounter ▾</button>`:''}
   ${fight?'':B('mpop','🍺 Rumours ▾','Roll what they overhear in a tavern or bar',pop==='rum','data-p="rum"')}
+  ${!fight&&brochHere()?B('mpop','📄 Brochures ▾','The brochures on the Ledger House walls. Send one to the players’ wrist-boxes as a Vox',pop==='broch','data-p="broch"'):''}
   ${has&&!fight?B('mpop','🛠 Map tools ▾','Terrain editor, add enemies, place the party, clear tokens',pop==='tools'||!!G.mapTool,'data-p="tools"'):''}
   ${fight?`<span class="mb-fight" title="Map building is hidden while combat runs. End combat on the turn order bar to get it back.">⚔ In combat · round ${+(m.init.round)||1}</span>`:''}
   <span class="sp"></span><button class="sm" data-act="bigmap" id="bigBtn" title="${big?'Make the map smaller':'Make the map bigger'}">${big?'⤡':'⤢'}</button><a class="mb-a" href="map.html" target="_blank" rel="noopener" title="Open the map full screen in a new tab" style="white-space:nowrap">↗ Full</a>`;}
@@ -683,6 +686,13 @@ function vEvTables(kind,hint){const T=(window.FF_EVENTS||[]).filter(t=>(t.kind||
   ${n?`<div class="ev-roll"><b class="n">d${t.rows.length} = ${n}</b>${esc(t.rows[n-1])}</div>`:''}
   <details${G.evOpen&&G.evOpen[t.key]?' open':''} data-evk="${esc(t.key)}"><summary class="muted" style="font-size:12.5px;cursor:pointer">All ${t.rows.length}</summary><ol class="ev-tbl">${t.rows.map((r,i)=>`<li class="${n===i+1?'hit':''}">${esc(r)}</li>`).join('')}</ol></details>`;}).join('')
   +(hint?`<p class="muted" style="margin:0;font-size:12.5px">${esc(hint)}</p>`:'');}
+/* 📄 Brochures (brochures.js): shown on the Ledger House and town maps. Send pops the brochure up for the party as a Vox. */
+function brochHere(){const l=mapLoc();return!!(window.LEDGER_BROCHURES&&l&&(l.key==='ledger'||l.key==='town'));}
+const brochSent=()=>{try{return JSON.parse(lsGet('rtm.gm.broch.'+G.code))||{};}catch(e){return{};}};
+function vBroch(){const R=LEDGER_BROCHURES.rows;const sent=brochSent();const n=G.brHit;
+ return`<div class="row"><span class="muted" style="flex:1;font-size:12.5px">They see the brochure. Only you see Stacy’s line and what happens if they sign up.</span><button class="sm" data-act="brroll" title="Picks one you haven’t sent yet">🎲 Roll d${R.length}</button></div>
+  ${R.map((b,i)=>`<details class="br${n===i+1?' hit':''}" data-evk="br${i}"${G.evOpen&&G.evOpen['br'+i]?' open':''}><summary><span class="br-t">${i+1}. ${esc(b.t)}</span>${sent[b.t]?'<span class="muted">✓ sent</span>':''}<button class="sm pri" data-act="brsend" data-i="${i}">Send</button></summary>
+   <div class="br-x">${esc(b.text)}</div><p><b>Stacy:</b> “${esc(b.stacy)}”</p><p><b>If they sign up:</b> ${esc(b.gm)}</p></details>`).join('')}`;}
 function mapSay(msg){const f=$('#mapf');try{f.contentWindow.postMessage(msg,location.origin);}catch(e){}}
 function vMapPop(){const m=(G.map&&G.map.meta)||{};const T=mapToks();const close='<button class="sm ghost" data-act="mpopx" aria-label="Close">✕</button>';
  if(G.pop==='rooms'){return`<div class="tm-h"><b>🚪 Rooms</b>${close}</div>
@@ -690,6 +700,7 @@ function vMapPop(){const m=(G.map&&G.map.meta)||{};const T=mapToks();const close
   ${(m.overlays||[]).map(o=>`<button data-act="movl" data-id="${esc(o.id)}" class="${o.on?'':'pri'}">${o.on?'Close':'Open'} ${esc(o.name)}</button>`).join('')}
   <p class="muted" style="margin:0;font-size:13px">Players only see open rooms. Enemies inside a locked room stay hidden from them. You can also tap a room’s label on the map.</p>`;}
  if(G.pop==='rum')return`<div class="tm-h"><b>🍺 Rumours</b>${close}</div>${vEvTables('rumour','Roll one per drink, bribe or favour. Only you see the result.')}`;
+ if(G.pop==='broch'&&brochHere())return`<div class="tm-h"><b>📄 Ledger House brochures</b>${close}</div>${vBroch()}`;
  if(G.pop==='tools'){const foes=Object.values(T).filter(t=>t.kind!=='pc').length,all=Object.keys(T).length;const loc=mapLoc();const plan=loc&&window.FF_FOES&&FF_FOES[loc.key]&&!foes;
   const I=(act,ico,t,sub,cls)=>`<button data-act="${act}" class="${cls||''}"><span>${ico}</span><span>${t}${sub?`<small>${sub}</small>`:''}</span></button>`;
   return`<div class="tm-h"><b>🛠 Map tools</b>${close}</div><div class="mt">
@@ -2165,6 +2176,10 @@ root.addEventListener('click',async e=>{
   case'mpopx':G.pop=null;render();break;
   case'patset':case'patgo':case'patpause':case'patspd':mapSay({rtm:'act',act:b.dataset.act,id:b.dataset.id,m:b.dataset.m,to:b.dataset.to});break; // the map frame saves it and tells us to reload
   case'mlocnpcs':{G.pop=null;const loc=mapLoc();const m=G.map&&G.map.meta;if(!loc||!m)return;const k=await placeLocNpcs(m,loc.key);pingMap();await loadMap();reloadMapFrame();toast(k?`Placed ${k} of the people at ${loc.name}.`:'No room, or they’re all on the map already.',true);break;}
+  case'brroll':{const R=LEDGER_BROCHURES.rows;const s=brochSent();let L=R.map((x,i)=>i).filter(i=>!s[R[i].t]);if(!L.length)L=R.map((x,i)=>i);const i=L[Math.floor(Math.random()*L.length)];
+   G.brHit=i+1;G.evOpen={...(G.evOpen||{})};R.forEach((x,j)=>{G.evOpen['br'+j]=j===i;});render();setTimeout(()=>{const el=document.querySelector('#mapPop .br.hit');if(el)el.scrollIntoView({block:'nearest'});},60);break;}
+  case'brsend':{e.preventDefault();const x=LEDGER_BROCHURES.rows[+b.dataset.i];if(!x||!confirm(`Send “${x.t}” to the whole party now?`))break;
+   if(await voxSend({from:LEDGER_BROCHURES.from,text:x.text,style:'clear',to:[]})){lsSet('rtm.gm.broch.'+G.code,JSON.stringify(Object.assign(brochSent(),{[x.t]:1})));render();}break;}
   case'evroll':{const t=(window.FF_EVENTS||[]).find(x=>x.key===b.dataset.key);if(!t)return;G.evHit=G.evHit||{};G.evHit[t.key]=1+Math.floor(Math.random()*t.rows.length);render();break;}
   case'mroom':mapSay({rtm:'act',act:'room',id:b.dataset.id});setTimeout(loadMap,600);break;
   case'movl':mapSay({rtm:'act',act:'ovl',id:b.dataset.id});setTimeout(loadMap,600);break;
