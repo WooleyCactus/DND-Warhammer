@@ -1914,7 +1914,7 @@ function vVoxTab(){const D=G.voxDraft;const chars=G.chars.map(charInfo);const R=
   ${vVoxMaps(D)}
   <div><div class="muted" style="margin-bottom:4px">Send to (none picked = whole party)</div><div class="row">${chars.map(c=>`<button class="sm ${D.to.includes(c.id)?'on':''}" data-act="vto" data-id="${esc(c.id)}">${esc(c.name)}</button>`).join('')}${D.to.length?'<button class="sm ghost" data-act="vtoall">Whole party</button>':''}</div></div>
   <div class="row"><span style="flex:1"></span><button data-act="vsave">${D.editing?'Update ready':'Save as ready'}</button><button class="pri" data-act="vsend">Send now</button></div></section>
- <section class="box"><h2>Ready to send<span class="sp"></span><span class="n">${R.length}</span></h2>${R.length?vVoxReady(R):'<p class="empty">Nothing ready yet. Write your session’s transmissions on the left and save them as ready.</p>'}</section>
+ <section class="box"><h2>Ready to send<span class="sp"></span><span class="n">${R.filter(r=>!r.sentAt).length}</span></h2>${R.length?vVoxReady(R):'<p class="empty">Nothing ready yet. Write your session’s transmissions on the left and save them as ready.</p>'}</section>
  <section class="box vsent"><h2>Sent<span class="sp"></span><span class="n">${G.vox.length}</span></h2>${G.vox.length?G.vox.slice(0,40).map(v=>`<div class="pc" style="cursor:default"><div class="row"><b class="grow">${esc((v.data||{}).from||'Unknown source')}</b><span class="muted">${esc(new Date(v.created_at).toLocaleString([],{weekday:'short',hour:'numeric',minute:'2-digit'}))}</span><button class="sm ghost" data-act="vdel" data-id="${esc(v.id)}" title="Remove from players' logs">Retract</button></div><div class="muted">→ ${esc(voxTo(v.chars))}</div><div style="white-space:pre-wrap">${esc((v.data||{}).text||'')}</div></div>`).join(''):'<p class="empty">Nothing sent yet.</p>'}</section></div>`;}
 /* Which battle maps a ready vox belongs to (Footfall map keys). r.maps (picked in the form, or written by session prep) wins;
  * then VOX_AT for messages written before r.maps existed; then the maps of the NPC who sends it. The Pit covers its ladder rings. */
@@ -1931,11 +1931,15 @@ function voxMaps(r){if(Array.isArray(r.maps))return r.maps;if(VOX_AT[r.id])retur
 const voxHere=(r,loc)=>{if(!loc)return false;const M=voxMaps(r);return M.includes(loc.key)||(/^ladder\d+$/.test(loc.key)&&M.includes('pit'));};
 const mapName=k=>{const f=typeof FOOTFALL_MAPS!=='undefined'&&FOOTFALL_MAPS.find(f=>f.key===k);return f?f.name:k;};
 function voxCard(r,i,here){const D=G.voxDraft;return`<div class="pc" style="cursor:default${D.editing===r.id?';border-color:var(--gold)':''}"><div class="row"><b class="grow">📡 ${esc(r.label||r.from||'Vox')}</b><button class="sm pri" data-act="vfire" data-id="${esc(r.id)}">Send</button><button class="sm" data-act="vedit" data-id="${esc(r.id)}">Edit</button>${here?'':`<button class="sm ghost" data-act="up" data-p="voxReady" data-i="${i}" aria-label="Move up" ${i?'':'disabled'}>↑</button>`}<button class="sm ghost" data-act="vrm" data-id="${esc(r.id)}" aria-label="Remove">✕</button></div><div class="muted">${esc(r.from||'Unknown source')} → ${esc(voxTo(r.to))} · ${esc((VSTY[r.style]||'').split(' ')[0])}${here&&r.group?' · '+esc(r.group):''}</div><div style="white-space:pre-wrap">${esc(r.text)}</div></div>`;}
+// A sent ready message leaves the list (kept folded at the bottom). Put back, editing it or retracting the vox returns it.
+function voxMarkSent(r,sid){if(!r||!sid)return;r.sentAt=Date.now();r.sentId=sid;dirty();render();}
+function vVoxDone(L){return`<details data-evk="voxdone"${G.evOpen&&G.evOpen.voxdone?' open':''}><summary class="muted" style="cursor:pointer;margin-top:6px">Already sent (${L.length})</summary>${L.map(r=>`<div class="pc" style="cursor:default;margin-top:8px"><div class="row"><b class="grow">✓ ${esc(r.label||r.from||'Vox')}</b><button class="sm" data-act="vback" data-id="${esc(r.id)}" title="Return it to the ready list">Put back</button><button class="sm ghost" data-act="vrm" data-id="${esc(r.id)}" aria-label="Remove">✕</button></div></div>`).join('')}</details>`;}
 // Ready list: the loaded map's messages on top, everything else below in its quest groups.
-function vVoxReady(R){const loc=mapLoc();const here=[],rest=[];R.forEach((r,i)=>(voxHere(r,loc)?here:rest).push([r,i]));
+function vVoxReady(R){const loc=mapLoc();const here=[],rest=[],done=[];R.forEach((r,i)=>r.sentAt?done.push(r):(voxHere(r,loc)?here:rest).push([r,i]));
  return(here.length?`<div class="voxhere"><h3>📍 ${esc(loc.name)} <span class="muted">(${here.length})</span></h3>${here.map(([r,i])=>voxCard(r,i,true)).join('')}</div>`
    :loc?`<p class="muted" style="margin:0">📍 No ready messages for ${esc(loc.name)}.</p>`:'')
-  +voxGroups(rest).map(([g,L])=>`<h3 style="margin:10px 0 4px">${esc(g)} <span class="muted">(${L.length})</span></h3>`+L.map(([r,i])=>voxCard(r,i)).join('')).join('');}
+  +voxGroups(rest).map(([g,L])=>`<h3 style="margin:10px 0 4px">${esc(g)} <span class="muted">(${L.length})</span></h3>`+L.map(([r,i])=>voxCard(r,i)).join('')).join('')
+  +(here.length||rest.length?'':'<p class="empty">Everything here has been sent.</p>')+(done.length?vVoxDone(done):'');}
 // "Maps" picker in the form. No choice made = automatic (voxMaps works it out).
 function vVoxMaps(D){if(typeof FOOTFALL_MAPS==='undefined')return'';const auto=!Array.isArray(D.maps);const M=voxMaps(Object.assign({},D,{id:D.editing}));
  return`<div><div class="muted" style="margin-bottom:4px">Top of the list on these maps (ready only)</div><div class="row">${M.map(k=>`<button class="sm on" data-act="vmaprm" data-v="${esc(k)}" title="Remove this map">${esc(mapName(k))} ✕</button>`).join('')}
@@ -1948,7 +1952,7 @@ async function voxSend(m){if(!m.text){toast('Write the message first.');return f
  const id='v'+Date.now().toString(36)+uid().slice(0,4);
  try{await rpc('vox_send',{p_party:G.code,p_pin:G.pin,p_id:id,p_chars:m.to||[],p_data:{from:m.from,text:m.text,style:m.style}});
   try{G.vchan.send({type:'broadcast',event:'vox',payload:{chars:m.to||[]}});}catch(err){}
-  toast('Vox sent to '+voxTo(m.to)+'.',true);await loadVox();return true;}catch(err){toast(err.message||'Couldn’t send.');return false;}}
+  toast('Vox sent to '+voxTo(m.to)+'.',true);await loadVox();return id;}catch(err){toast(err.message||'Couldn’t send.');return false;}}
 
 /* ---------- events ---------- */
 const root=document.body;
@@ -2160,14 +2164,15 @@ root.addEventListener('click',async e=>{
   case'vto':{const t=G.voxDraft.to;const i=t.indexOf(b.dataset.id);i<0?t.push(b.dataset.id):t.splice(i,1);Object.assign(G.voxDraft,voxFromForm(),{to:t});render();break;}
   case'vmaprm':{const m=voxMaps(Object.assign(voxFromForm(),{id:G.voxDraft.editing})).filter(k=>k!==b.dataset.v);Object.assign(G.voxDraft,voxFromForm(),{maps:m});render();break;}
   case'vtoall':Object.assign(G.voxDraft,voxFromForm(),{to:[]});render();break;
-  case'vsend':{const m=voxFromForm();if(await voxSend(m)){G.voxDraft={to:[],style:m.style};pend.delete('#tabView');$('#tabView')._h='';render();}break;}
+  case'vsend':{const m=voxFromForm();const ed=G.voxDraft.editing;const sid=await voxSend(m);if(sid){voxMarkSent(D.voxReady.find(x=>x.id===ed),sid);G.voxDraft={to:[],style:m.style};pend.delete('#tabView');$('#tabView')._h='';render();}break;}
   case'vnew':G.voxDraft={to:[],style:G.voxDraft.style||'static'};pend.delete('#tabView');$('#tabView')._h='';render();break;
   case'vsave':{const m=voxFromForm();if(!m.text){toast('Write the message first.');break;}const R=D.voxReady;const ed=G.voxDraft.editing;const i=ed?R.findIndex(r=>r.id===ed):-1;
    const r=Object.assign({id:ed||uid()},m);i>=0?R.splice(i,1,r):R.push(r);dirty();G.voxDraft={to:[],style:m.style};pend.delete('#tabView');$('#tabView')._h='';toast('Saved to Ready to send.',true);render();break;}
-  case'vfire':{const r=D.voxReady.find(x=>x.id===b.dataset.id);if(!r)break;if(!confirm(`Send “${r.label||r.from}” to ${voxTo(r.to)} now?`))break;await voxSend(r);break;}
+  case'vfire':{const r=D.voxReady.find(x=>x.id===b.dataset.id);if(!r)break;if(!confirm(`Send “${r.label||r.from}” to ${voxTo(r.to)} now?`))break;voxMarkSent(r,await voxSend(r));break;}
+  case'vback':{const r=D.voxReady.find(x=>x.id===b.dataset.id);if(!r)break;delete r.sentAt;delete r.sentId;dirty();render();break;}
   case'vedit':{const r=D.voxReady.find(x=>x.id===b.dataset.id);if(!r)break;G.voxDraft=Object.assign({},r,{to:[...(r.to||[])],editing:r.id});if(G.tab!=='vox')setTab('vox');pend.delete('#tabView');$('#tabView')._h='';render();window.scrollTo(0,0);break;}
   case'vrm':{const i=D.voxReady.findIndex(x=>x.id===b.dataset.id);if(i>=0&&confirm('Remove this ready message?')){D.voxReady.splice(i,1);dirty();render();}break;}
-  case'vdel':if(confirm('Retract this vox? It disappears from players’ logs.')){try{await rpc('vox_delete',{p_party:G.code,p_pin:G.pin,p_id:b.dataset.id});await loadVox();}catch(err){toast(err.message);}}break;
+  case'vdel':if(confirm('Retract this vox? It disappears from players’ logs.')){try{await rpc('vox_delete',{p_party:G.code,p_pin:G.pin,p_id:b.dataset.id});const r=D.voxReady.find(x=>x.sentId===b.dataset.id);if(r){delete r.sentAt;delete r.sentId;dirty();}await loadVox();}catch(err){toast(err.message);}}break;
   case'dfactions':openDrawer('factions');break;
   case'dimport':openDrawer('import');break;
   case'dsessions':openDrawer('sessions');break;
