@@ -70,7 +70,7 @@ function pen(c,g,z0){
   ell:(u,v,z,rr,fill,stroke,lw)=>{const q=P(u,v,z);c.beginPath();c.ellipse(q[0],q[1],rr*g.IW/Math.SQRT2,rr*g.IH/Math.SQRT2,0,0,7);if(fill){c.fillStyle=fill;c.fill();}if(stroke){c.strokeStyle=stroke;c.lineWidth=lw||1;c.stroke();}},
   cyl(u,v,rr,a,b,col,topCol,trim){const q=P(u,v,a),t=P(u,v,b),rx=rr*g.IW/Math.SQRT2,ry=rr*g.IH/Math.SQRT2;const gr=c.createLinearGradient(q[0]-rx,0,q[0]+rx,0);gr.addColorStop(0,sh(col,.5));gr.addColorStop(.65,sh(col,1.05));gr.addColorStop(1,sh(col,.75));
    c.fillStyle=gr;c.beginPath();c.ellipse(q[0],q[1],rx,ry,0,0,Math.PI);c.lineTo(t[0]-rx,t[1]);c.ellipse(t[0],t[1],rx,ry,0,Math.PI,0,true);c.closePath();c.fill();D.ell(u,v,b,rr,topCol||sh(col,1.2),trim,1.3);},
-  dome(u,v,rr,z,hh,col){const q=P(u,v,z),rx=rr*g.IW/Math.SQRT2,ry=rr*g.IH/Math.SQRT2,H=hh*g.ZPX;const gr=c.createLinearGradient(q[0]-rx,0,q[0]+rx,0);gr.addColorStop(0,sh(col,.55));gr.addColorStop(.62,sh(col,1.25));gr.addColorStop(1,sh(col,.8));
+  dome(u,v,rr,z,hh,col){const q=P(u,v,z),rx=rr*g.IW/Math.SQRT2,ry=rr*g.IH/Math.SQRT2,H=Math.max(hh*g.ZPX,ry*1.45);const gr=c.createLinearGradient(q[0]-rx,0,q[0]+rx,0);gr.addColorStop(0,sh(col,.55));gr.addColorStop(.62,sh(col,1.25));gr.addColorStop(1,sh(col,.8));
    c.fillStyle=gr;c.beginPath();c.ellipse(q[0],q[1],rx,ry,0,0,Math.PI);c.ellipse(q[0],q[1],rx,H,0,Math.PI,0);c.closePath();c.fill();},
   glow(q,r,col,a){const gr=c.createRadialGradient(q[0],q[1],0,q[0],q[1],r);gr.addColorStop(0,al(col,a));gr.addColorStop(1,al(col,0));c.fillStyle=gr;c.beginPath();c.arc(q[0],q[1],r,0,7);c.fill();},
   smoke(u,v,z){for(let i=0;i<4;i++){const q=P(u,v,z+3+i*3.2);c.fillStyle=`rgba(150,140,130,${.3-i*.06})`;c.beginPath();c.arc(q[0]+i*4,q[1],g.IH*(.16+i*.07),0,7);c.fill();}}};
@@ -105,7 +105,7 @@ const ART={
   const[u,v]=ax(r,.78,.5),t={u0:u-.8,v0:v-.8,u1:u+.8,v1:v+.8};D.box(t,H*.55,H*1.05,k.wall,{trim:'#c9a24a'});D.wins(t,H*.78,H*.98,1.6,k.glow,{w:.5,arch:1});D.hip({u0:u-.95,v0:v-.95,u1:u+.95,v1:v+.95},H*1.05,H*1.75,.92,.92,k.roof,'#c9a24a');
   const q=D.P(u,v,H*1.75);D.line(q,[q[0],q[1]-D.g.IH*.6],'#e3bf66',2.2);D.line([q[0]-4,q[1]-D.g.IH*.4],[q[0]+4,q[1]-D.g.IH*.4],'#e3bf66',2.2);D.glow([q[0],q[1]-D.g.IH*.4],D.g.IH*.7,k.glow,.5);},
  bank(D,r,H,k,ds){D.box(r,0,1,'#a8a290',{trim:'#e3d9b8'});const b=inset(r,.35);D.box(b,1,H*.66,k.wall);for(const f of['v','u']){const n=Math.round(D.len(b,f)/1.1);for(let i=0;i<=n;i++){const a=(i+.0)/n;if(ds.some(d=>d.f===f&&Math.abs(d.a-a)<.04))continue;D.line(D.F(b,f,a,1),D.F(b,f,a,H*.64),'#f1ecdc',4.5);D.line(D.F(b,f,a,1),D.F(b,f,a,H*.64),'rgba(120,112,92,.5)',1);}}
-  doorway(D,b,ds,7.5,'#c9a24a',k.glow);D.box(inset(r,.12),H*.66,H*.8,k.roof,{trim:'#c9a24a',lw:2});const[u,v]=mid(r),R=Math.min(r.u1-r.u0,r.v1-r.v0)*.27;D.cyl(u,v,R,H*.8,H*.95,k.wall,null,'#c9a24a');D.dome(u,v,R*.96,H*.95,H*.42,'#c9a24a');const q=D.P(u,v,H*1.36);D.line(q,[q[0],q[1]-D.g.IH*.6],'#ffe9a8',2.5);},
+  doorway(D,b,ds,7.5,'#c9a24a',k.glow);D.box(inset(r,.12),H*.66,H*.8,k.roof,{trim:'#c9a24a',lw:2});const[u,v]=mid(r),R=Math.min(r.u1-r.u0,r.v1-r.v0)*.27;D.cyl(u,v,R,H*.8,H*.95,k.wall,null,'#c9a24a');D.dome(u,v,R*.96,H*.95,H*.42,'#c9a24a');const q=D.P(u,v,H*.95);q[1]-=Math.max(H*.42*D.g.ZPX,R*.96*D.g.IH/Math.SQRT2*1.45);D.line(q,[q[0],q[1]-D.g.IH*.6],'#ffe9a8',2.5);},
  ork(D,r,H,k,ds){const b=inset(r,.15),c=D.c;D.box(b,0,H*.75,k.wall,{trim:'#c26a2a'});let h=7;const R=()=>(h=(h*1103515245+12345)>>>0)/4294967296;for(const f of['v','u'])for(let i=0;i<10;i++){const a=R()*.86,z=R()*H*.55;D.fq(b,f,a,a+.05+R()*.09,z,z+1.6+R()*2.6,['#8f4a22','#5a4632','#4c5a38','#a3582a'][i%4],'rgba(0,0,0,.45)',1);}
   D.wins(b,4,6.4,2.2,k.glow,{skip:skipDoor(ds),dark:4});
   // the jaw over the door: iron teeth round the way in
@@ -150,7 +150,7 @@ const ART={
 function sign(c,q,s,R,glow){const ic=kind(s).ic;if(!ic)return;c.save();c.shadowColor='rgba(0,0,0,.8)';c.shadowBlur=6;c.fillStyle='#15110d';c.beginPath();c.arc(q[0],q[1],R,0,7);c.fill();c.shadowBlur=0;c.lineWidth=R*.16;c.strokeStyle=glow;c.stroke();
  c.font=`${R*1.05}px 'Segoe UI Emoji','Apple Color Emoji','Noto Color Emoji',sans-serif`;c.textAlign='center';c.textBaseline='middle';c.fillStyle='#fff';c.fillText(ic,q[0],q[1]+R*.06);c.restore();}
 // extra height above s.z that a kind's art reaches (chimneys, spires, booms), as a share of s.z
-const TALL={chapel:1.95,tavern:1.6,forge:1.9,ork:1.75,crane:1.6,wreck:1.5,lander:1.6,den:1.5,scrap:1.5,bank:1.55};
+const TALL={chapel:1.95,tavern:1.6,forge:1.9,ork:1.75,crane:1.6,wreck:1.5,lander:1.6,den:1.5,scrap:1.5,bank:1.95};
 const reach=s=>(s.z||10)*(TALL[s.k]||1.15)+2;
 const maxZ=m=>list(m).reduce((a,s)=>Math.max(a,baseZ(m,s)+reach(s)),0);
 function draw(c,g,m,s,z0,a){const r=rect(g,s),k=kind(s),D=pen(c,g,z0||0);c.save();if(a!=null&&a<1)c.globalAlpha=a;c.lineJoin='round';
