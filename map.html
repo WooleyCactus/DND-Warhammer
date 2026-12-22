@@ -6,7 +6,14 @@
 <title>Battle Map · Rogue Trader Manifest</title>
 <link rel="icon" href="img/icon/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="img/icon/favicon-32.png" sizes="32x32" type="image/png">
-<link rel="apple-touch-icon" href="img/icon/apple-touch-icon.png">
+<link rel="apple-touch-icon" href="img/icon/app-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0D0C0A">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Rogue Trader">
+<script src="pwa.js" defer></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:ital,wght@0,400;0,500;0,700;1,400&family=Cinzel:wght@500;700&family=Share+Tech+Mono&display=swap">
@@ -190,6 +197,8 @@ body.embed .hud .chip{display:none}
  h1 .long{display:none}
  .code{display:none}
 }
+/* Upright tablet: the turn strip gets its own row, or it is squeezed to nothing between the title and the links */
+@media (min-width:761px) and (max-width:999px){body:not(.embed) header{flex-wrap:wrap}body:not(.embed) #order{order:9;flex-basis:100%;margin:0 0 -40px}}
 /* Actions panel (your Loadout + Spells, index.html?panel=<id>) slides over the left of the map; the zoom buttons move beside it. */
 #act{position:absolute;left:0;top:0;bottom:0;width:min(420px,62vw);z-index:5;background:var(--plate);border-right:1px solid var(--gold-dk);box-shadow:10px 0 28px rgba(0,0,0,.65)}
 #act iframe{display:block;width:100%;height:100%;border:0;background:#14110e}

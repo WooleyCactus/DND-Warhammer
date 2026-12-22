@@ -7,7 +7,14 @@
 <title>GM Command Center · Rogue Trader Manifest</title>
 <link rel="icon" href="img/icon/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="img/icon/favicon-32.png" sizes="32x32" type="image/png">
-<link rel="apple-touch-icon" href="img/icon/apple-touch-icon.png">
+<link rel="apple-touch-icon" href="img/icon/gm-180.png">
+<link rel="manifest" href="gm.webmanifest">
+<meta name="theme-color" content="#0D0C0A">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="GM Command">
+<script src="pwa.js" defer></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:ital,wght@0,400;0,500;0,700;1,400&family=Cinzel:wght@500;700&family=Share+Tech+Mono&display=swap">
@@ -210,6 +217,7 @@ details>summary{cursor:pointer;color:var(--muted);font-size:13px}
 /* One-click "the party has met them" on each NPC row (and in the NPC token drawer). Unmet rows show it on hover. */
 .metb{font:600 11px var(--f-caps,Cinzel,serif);letter-spacing:.08em;text-transform:uppercase;padding:2px 8px;background:none;border:1px solid var(--line);color:var(--muted);cursor:pointer;white-space:nowrap;opacity:0;transition:opacity .12s}
 .li:hover .metb,.metb:focus-visible,.metb.on,.tk-foot .metb{opacity:1}
+@media (hover:none){.metb{opacity:1}}
 .metb:hover{border-color:var(--gold-dk);color:var(--gold-hi)}
 .metb.on{color:var(--gold-hi);border-color:var(--gold-dk);background:rgba(200,162,74,.08)}
 button.sm.ghost.on{color:var(--gold-hi);border-color:var(--gold-dk)}
@@ -374,6 +382,8 @@ html{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:10
 /* QUESTS-CSS: centre tabs (Map / Tonight's session / Quest log), styled like the player sheet's Loadout / Spells tabs */
 .ctabs{display:flex;gap:2px;border-bottom:1px solid var(--line);background:linear-gradient(180deg,#1a1613,#120f0d);padding:0 8px;margin-bottom:-4px}
 .ctab{background:none;border:0;border-bottom:2px solid transparent;border-radius:0;padding:10px 14px 8px;font:700 13px var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);white-space:nowrap}
+/* Tablets and phones: the four tabs fit, or scroll sideways, instead of being cut off */
+@media (max-width:1240px){.ctabs{overflow-x:auto;scrollbar-width:none}.ctabs::-webkit-scrollbar{display:none}.ctab{flex:none;padding:10px 10px 8px;letter-spacing:.08em}}
 .ctab:hover{color:var(--ink);border-color:transparent transparent var(--gold-dk)}
 .ctab.on{color:var(--gold-hi);border-bottom-color:var(--blood)}
 .ctab i{font:700 11px/15px var(--f-mono);font-style:normal;letter-spacing:0;margin-left:6px;padding:1px 5px 0;color:#E6C878;background:#3a1012;border:1px solid var(--gold-dk)}
@@ -2182,7 +2192,7 @@ root.addEventListener('click',async e=>{
   case'movl':mapSay({rtm:'act',act:'ovl',id:b.dataset.id});setTimeout(loadMap,600);break;
   case'mtool-terrain':case'mtool-add':{const k=b.dataset.act.slice(6);G.mapTool=G.mapTool===k?null:k;G.pop=null;mapSay({rtm:'tool',tool:G.mapTool});render();break;}
   case'mact-ffseed':case'mact-placeparty':case'mact-clearall':G.pop=null;mapSay({rtm:'act',act:b.dataset.act.slice(5)});render();setTimeout(loadMap,900);break;
-  case'bigmap':{const on=$('#cc').classList.toggle('bigmap');b.textContent=on?'⤡':'⤢';lsSet('rtm.gm.bigmap',on?'1':null);render();break;}
+  case'bigmap':{const on=$('#cc').classList.toggle('bigmap');b.textContent=on?'⤡':'⤢';lsSet('rtm.gm.bigmap',on?'1':'0');render();break;}
   case'addgoal':{const t=val('newGoal');if(t){D.story.goals.push({id:uid(),text:t,done:false});dirty();render();setTimeout(()=>{const n=$('#newGoal');if(n)n.focus();},30);}break;}
   case'cleargoals':D.story.goals=D.story.goals.filter(g=>!g.done);dirty();render();break;
   case'addarc':{const t=val('newArc');if(!t)return;const id=uid();D.story.arcs.push({id,title:t,kind:$('#newKind').value,status:'active',summary:'',milestones:[]});dirty();openDrawer('arc',id);setTimeout(()=>{const n=$('#newMs');if(n)n.focus();},60);break;}
@@ -2386,7 +2396,8 @@ $('#lockBtn').onclick=()=>{lsSet('rtm.map.pin.'+G.code,null);location.reload();}
 document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if($('#ladPrev')){$('#ladPrev').remove();return;}if(e.target.id==='tkName'){e.target.value=e.target.defaultValue;G.tkRen=null;e.target.blur();render();return;}if(G.tokMenu){G.tokMenu=false;render();return;}if(G.encMenu){G.encMenu=false;render();return;}if(G.pop){G.pop=null;render();return;}if(G.drawer)closeDrawer();});
 (function init(){
  applyView();
- if(lsGet('rtm.gm.bigmap'))$('#cc').classList.add('bigmap');
+ // Tablets start with the big map (full width, above the party); the ⤢ button's last setting wins after that.
+ {const v=lsGet('rtm.gm.bigmap');if(v?v!=='0':matchMedia('(pointer:coarse) and (min-width:761px)').matches)$('#cc').classList.add('bigmap');}
  const code=normCode(lsGet('rtm.party.code'));const pin=code.length===9?lsGet('rtm.map.pin.'+code):null;
  if(code.length===9&&pin)unlock(code,pin).then(()=>{if(!G.data)relock();});
  else relock();
