@@ -6,7 +6,14 @@
 <title>Rogue Trader Player Guide</title>
 <link rel="icon" href="img/icon/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="img/icon/favicon-32.png" sizes="32x32" type="image/png">
-<link rel="apple-touch-icon" href="img/icon/apple-touch-icon.png">
+<link rel="apple-touch-icon" href="img/icon/app-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0D0C0A">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Rogue Trader">
+<script src="pwa.js" defer></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:ital,wght@0,400;0,500;0,700;1,400&family=Cinzel:wght@500;700&family=Share+Tech+Mono&display=swap">
@@ -2382,7 +2389,11 @@ parts.push(sec('start','How it works','Your character keeps every 5e number: lev
 <p class="note">Join the party with the code your GM gives you (Party page) and your sheet is saved online, so it follows you to any device. A character made without a party code is saved only in that browser.</p>`));
 
 parts.push(sec('app','Using the app','A tour of the sheet, the battle map and the extras your GM uses at the table.',
-`<h3 class="sub-h">Your sheet</h3><ul class="g-list">
+`<h3 class="sub-h">Put it on your home screen</h3><ul class="g-list">
+<li><b>iPad or iPhone:</b> open the character sheets page in Safari, tap <b>Share</b>, then <b>Add to Home Screen</b> (leave <b>Open as Web App</b> on). It opens full screen from its own icon. Type the party code once the first time, because the app doesn't share Safari's saved code.</li>
+<li><b>Android or a computer:</b> in Chrome or Edge, use <b>Install</b> or <b>Add to Home screen</b> in the browser menu.</li>
+<li>It still needs internet. When the app has been updated, a <b>Reload</b> button appears at the bottom.</li></ul>
+<h3 class="sub-h">Your sheet</h3><ul class="g-list">
 <li><b>Name and title.</b> Your name stays short; an optional title (Lord Captain, Sister Superior…) shows small underneath on your sheet, the party cards and the GM screen.</li>
 <li><b>Tabs:</b> Loadout, Spells (casters), Powers &amp; features (charges, class features with rules text, and what you can do on your turn), Stims, Gear, Vox, Codex and Notes. Short Rest and Long Rest are in the header; Heal, Damage and Temp HP are by your hit points.</li>
 <li><b>Conditions and meters.</b> Corruption and Insanity sit in the second row. You and the GM can both add or clear conditions such as Exhaustion.</li></ul>
