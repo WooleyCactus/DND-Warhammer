@@ -302,6 +302,7 @@ html{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:10
 
 <script src="mapgen.js"></script>
 <script src="isomap.js"></script>
+<script src="minimap.js"></script>
 <script src="footfall-maps.js"></script>
 <script src="map-foes.js"></script>
 <script src="ai.js"></script>
@@ -539,7 +540,7 @@ function ensureMyToken(){
 }
 
 /* ---------- map drawing ---------- */
-const cv=$('#cv'),ctx=cv.getContext('2d');let dpr=1,terr=null,terrStale=true,rangeCache=null;
+const cv=$('#cv'),ctx=cv.getContext('2d');let dpr=1,terr=null,terrStale=true,terrGM=false,rangeCache=null;
 function terrainDirty(){terrStale=true;rangeCache=null;GEO=null;}
 /* View projection. The map can be drawn flat (top-down squares) or isometric (isomap.js: walls, raised floors and cover stand up).
    Everything is placed through G().B(x,y,z) in "base px" (TP per square when flat), scaled to the screen by kS(); the rules
@@ -563,7 +564,9 @@ function tokGeo(t,x,y){const s=t.size||1,cs=CELL*S.view.s*dpr;x=x==null?t.x:x;y=
  if(!G().iso){const x0=S.view.x*dpr+x*cs,y0=S.view.y*dpr+y*cs,sz=s*cs;return{x0,y0,sz,cx:x0+sz/2,cy:y0+sz/2,fx:x0+sz/2,fy:y0+sz/2,iso:false};}
  const f=PT(x+s/2,y+s/2,zOf(t,x,y)),sz=s*cs*.95,cx=f[0],cy=f[1]-sz*.5-cs*.2;return{x0:cx-sz/2,y0:cy-sz/2,sz,cx,cy,fx:f[0],fy:f[1],iso:true};}
 let LVL=null;function levels(){const m=S.meta;if(LVL&&LVL.e===m.elev)return LVL.l;const set=new Set([0]);if(m.elev)for(let i=0;i<m.elev.length;i++)set.add((parseInt(m.elev[i],36)||0)*5);LVL={e:m.elev,l:[...set].sort((a,b)=>b-a)};return LVL.l;}
-function cellIso(px,py){const g=G(),m=S.meta,k=kS(),bx=(px-S.view.x)/k,by=(py-S.view.y)/k;let best=null;
+function cellIso(px,py){const k=kS();return cellBase((px-S.view.x)/k,(py-S.view.y)/k);}
+// the square at a point in base px: in 3D, the nearest floor drawn there
+function cellBase(bx,by){const g=G(),m=S.meta;let best=null;if(!g.iso){const f=g.inv(bx,by);return{x:Math.floor(f[0]),y:Math.floor(f[1])};}
  for(const z of levels()){const f=g.inv(bx,by,z),x=Math.floor(f[0]),y=Math.floor(f[1]);if(x<0||y<0||x>=m.w||y>=m.h)continue;if(cellAtM(m,x,y)===' '||elevAt(m,x,y)!==z)continue;const d=g.depth(x+.5,y+.5);if(!best||d>best.d)best={x,y,d};}
  if(best)return{x:best.x,y:best.y};const f=g.inv(bx,by,0);return{x:Math.floor(f[0]),y:Math.floor(f[1])};}
 function setView(iso,rot){const r=$('#stage').getBoundingClientRect();let c=null;if(S.meta){const k=kS(),f=G().inv((r.width/2-S.view.x)/k,(r.height/2-S.view.y)/k,0);c={x:f[0],y:f[1]};}
@@ -571,7 +574,7 @@ function setView(iso,rot){const r=$('#stage').getBoundingClientRect();let c=null
  if(c&&S.meta){const b=G().B(c.x,c.y,0),k=kS();S.view.x=r.width/2-b[0]*k;S.view.y=r.height/2-b[1]*k;}draw();}
 function viewBtns(){const a=$('#zIso'),b=$('#zRot');if(!a)return;a.textContent=VW.iso?'▦':'◆';a.title=VW.iso?'Flat top-down view':'3D (isometric) view';b.hidden=!VW.iso;}
 function buildTerrain(){
- terrStale=false;const m=S.meta;if(!m){terr=null;return;}
+ terrStale=false;terrGM=S.gm;RTM_MINI.stale();const m=S.meta;if(!m){terr=null;return;}
  {const g=G();if(g.iso){const tk=Math.max(1,Math.min(2,Math.sqrt(16e6/(g.baseW*g.baseH))));terr=RTM_ISO.build(m,g,{k:tk,canvas:terr||document.createElement('canvas'),vis:cellVisible,open:cellOpen,gm:S.gm,palette:RTM_ISO.palette(RTM_ENC.keyOf(m))});return;}}
  terr=terr||document.createElement('canvas');const tk=Math.max(1,Math.min(2,Math.sqrt(16e6/(m.w*m.h*TP*TP))));terr.width=Math.round(m.w*TP*tk);terr.height=Math.round(m.h*TP*tk);const c=terr.getContext('2d');c.setTransform(tk,0,0,tk,0,0);
  const at=(x,y)=>cellAtM(m,x,y),P=TP,E=(x,y)=>elevAt(m,x,y),vis=(x,y)=>cellVisible(x,y);
@@ -703,9 +706,9 @@ function changed(soft){pruneTest();S.ver++;if(!soft)renderPanel();draw();}
 function draw(){if(raf)return;raf=requestAnimationFrame(()=>{raf=0;paint();});}
 function paint(){
  const W=cv.width,H=cv.height;ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#08070a';ctx.fillRect(0,0,W,H);
- if(!S.meta){ctx.fillStyle='#A0957D';ctx.font=`${16*dpr}px 'Alegreya Sans',sans-serif`;ctx.textAlign='center';
+ if(!S.meta){RTM_MINI.paint();ctx.fillStyle='#A0957D';ctx.font=`${16*dpr}px 'Alegreya Sans',sans-serif`;ctx.textAlign='center';
   ctx.fillText(S.code?(S.gm?'No map yet — make one on the GM tab.':S.veiled?'The GM hasn\u2019t revealed the map yet.':'Waiting for the GM to set up a map…'):'',W/2,H/2);return;}
- if(terrStale)buildTerrain();
+ if(terrStale||terrGM!==S.gm)buildTerrain(); // the GM sees closed rooms, a player doesn't: redraw when this device switches role
  const cs=CELL*S.view.s*dpr,ox=S.view.x*dpr,oy=S.view.y*dpr,m=S.meta;
  {const g=G(),k=kS()*dpr;ctx.imageSmoothingEnabled=true;ctx.drawImage(terr,ox,oy,g.baseW*k,g.baseH*k);}
  const selT=S.sel&&S.tokens[S.sel];
@@ -761,6 +764,7 @@ function paint(){
  S.pings=S.pings.filter(p=>now-p.t<2200);
  for(const p of S.pings){const k=(now-p.t)/2200;const pp=PT(p.x+.5,p.y+.5,flZ(p.x,p.y)),cx=pp[0],cy=pp[1],isoP=G().iso;ctx.strokeStyle=p.c||'#EBCB7A';ctx.globalAlpha=1-k;ctx.lineWidth=3*dpr;
   for(const o of[0,.33]){const kk=(k+o)%1,R=cs*(.3+kk*1.6);ctx.beginPath();ctx.ellipse(cx,cy,R,isoP?R/2:R,0,0,7);ctx.stroke();}ctx.globalAlpha=1;}
+ RTM_MINI.paint();
  if(S.pings.length||cur)draw();
 }
 // A monster portrait inside its token: a dark disc with only a faint wash of the token colour, the picture drawn from a
@@ -776,6 +780,12 @@ function drawFace(pic,cx,cy,r,col){ctx.save();ctx.beginPath();ctx.arc(cx,cy,r,0,
  ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.drawImage(shrunk(pic,dw),cx-dw/2,cy-dh*0.38,dw,dh);
  const g=ctx.createLinearGradient(0,cy+r*.35,0,cy+r);g.addColorStop(0,'rgba(0,0,0,0)');g.addColorStop(1,'rgba(0,0,0,.7)');ctx.fillStyle=g;ctx.fillRect(cx-r,cy,2*r,r);
  ctx.restore();}
+/* Mini map (minimap.js) on large maps. Its tokens pass the same tests as the ones on the big map. */
+RTM_MINI.init({map:()=>S.meta,gm:()=>S.gm,geo:G,k:kS,vis:cellVisible,open:cellOpen,z:(x,y)=>flZ(x,y),cellBase,get:lsGet,set:lsSet,
+ view:()=>({x:S.view.x,y:S.view.y,w:lastSize?lastSize.w:1,h:lastSize?lastSize.h:1}),
+ tokens:()=>Object.values(S.tokens).filter(t=>S.gm||t.kind==='pc'||(shown(t)&&cellVisible(t.x,t.y))),
+ me:t=>mine(t),turn:curTurnId,zoom:f=>zoomAt(f,lastSize.w/2,lastSize.h/2),
+ moveTo:(bx,by)=>{const k=kS();S.view.x=lastSize.w/2-bx*k;S.view.y=lastSize.h/2-by*k;draw();}});
 function addPing(x,y,c){S.pings.push({x,y,c,t:performance.now()});draw();}
 
 /*ACT-START*/
