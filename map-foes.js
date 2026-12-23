@@ -34,6 +34,8 @@ window.FF_FOES={
  singing:[{id:'choir-whisperer',n:2,at:'Catwalk (dry)'},{id:'choir-remade-preacher',n:1,at:'Flooded reactor hall'},
   {id:'choir-cultist',n:4,at:'Flooded reactor hall'},{id:'choir-remade',n:2,at:'Flooded reactor hall',hide:true}],
  // Session 6 side threads (Kevin 2026-12-21: "prepare all those, including their maps"), built for the four (Antonio, Garrus, Polly, Silvian).
+ // Luigi's Final Appeal (side quest, 2026-12-23): the night shift on the hospital's second floor. Built for Antonio and Garrus.
+ medicae2:[{id:'halo-orderly',n:2,at:'Night desk',sc:[3,2,2,1,1]},{id:'ffn-nurse-kay',n:1,xy:[[30,20]]}],
  wazbolt:[{id:'ffn-wazbolt-the-mek',n:1,xy:[[12,9]]},{id:'gretchin',n:3,xy:[[9,10],[16,8],[18,15],[22,5]],sc:[4,3,2,2,1]}],
  fangz:[{id:'ffn-gorbad-bigmouf',n:1,at:"Gorbad's bunk (the banner)"},{id:'ork-boy',n:5,at:'Bunk hold'},{id:'gretchin',n:6,at:'Gretchin corner'},{id:'squig-attack',n:2,at:'Squig pen'}]
 };
@@ -44,6 +46,17 @@ window.FF_FOES={
 // `heal` = {typeId, dice}: heals that enemy (Castor's third eye). `lair` = the lair action that launches it from the stat card.
 // `when` and `gm` are GM-only reminders.
 window.FF_WAVES={
+ medicae2:[
+  {id:'halolift',name:'Red Halo comes up in the lift',when:'Hospital alert reaches 6 (Luigi\u2019s Final Appeal). Two rounds after the call.',
+   spawn:[{id:'halo-trooper',n:2,at:'Second floor lobby',sc:[3,2,2,1,1]},{id:'ffn-marius-verdigris',n:1,at:'Second floor lobby',sc:[1,1,1,1,1]}],
+   gm:'Two Troopers and a short, loud medic. With only two players the medic, Marius Verdigris, hangs back and holds his fire. Say \u201cLuigi\u201d and he lowers his gun for two rounds. Nobody in this team will shoot toward Ward 9.'}],
+ medicae:[
+  {id:'scramble',name:'Red Halo scrambles',when:'Someone fires a gun inside the hospital, or tries to walk out with a client.',
+   spawn:[{id:'halo-trooper',n:2,at:'Red Halo ready room'},{id:'halo-medicae',n:1,at:'Red Halo ready room'}],
+   gm:'The duty team comes out of the ready room with their coffee still warm. They want the shooting to stop, not a massacre: guns down and hands up ends it, with a fine.'},
+  {id:'orderlies',name:'Admissions calls the orderlies',when:'A patient, relative or player raises their voice at the front desk.',
+   spawn:[{id:'halo-orderly',n:3,at:'Waiting hall'}],
+   gm:'Three very large orderlies with one very small smile between them. They restrain and escort out. They only fight back.'}],
  flophouse:[
   {id:'recruiter',name:'The recruiter\u2019s crew (the fake codes)',when:'Night, after the party fed the job-interview \u201crecruiter\u201d fake ship codes and he found out.',
    spawn:[{id:'bounty-hunter',n:1,at:'Flophouse Row (street)'},{id:'underhive-ganger',n:3,at:'Flophouse Row (street)'}],

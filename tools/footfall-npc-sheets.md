@@ -64,6 +64,81 @@ Skills: Insight +3, Persuasion +4, Deception +4
 
 **Loot:** Collections contract list, a Ledger House teller keycard (front counter only), 12₮ in tips.
 
+### Florence "Flo" Progressa
+*Client Happiness, St. Deductius Medicae · sells the Red Halo policies*
+
+- **Look:** Human woman in her thirties, big dark bouffant held by a white headband, bright red lips, spotless white apron over white scrubs, a name badge that just says HAPPY.
+- **Personality & voice:** Delighted by everything, including your chances of dying. Talks in slogans and exclamation marks. Voice: fast, sunny, daytime-advert. "Oh, you're going to the Hush? I LOVE that for our actuaries!"
+- **Background:** Born in the hospital during a billing dispute and raised by the claims desk until it was settled. She has sold more cover than anyone on Footfall and has never been approved for any herself.
+- **Wants:** To hit Platinum quota, and a Gold policy of her own.
+- **Secret / lever:** She keeps a private list of who on Footfall is insured and at what tier, enemies included. She'd trade a look at it for a Gold policy in her name.
+- **How to run:** The friendly face of a horrible company. Offer the tiers in the 🚑 Red Halo menu on the map bar, one line each. She always asks who the beneficiary's enemies are, "just for the flight plan".
+- **If attacked:** Slaps the red button under the desk. Three Restraint Orderlies arrive next round and Red Halo the round after. She keeps smiling.
+
+**Stats:** CR 0 · AC 11 · HP 9 (2d8) · Speed 30  
+STR 9 DEX 12 CON 10 INT 13 WIS 13 CHA 18  
+Skills: Insight +3, Persuasion +6, Deception +6  
+- Price Gun. +3, 1 piercing, and the target is labelled.
+- Red Button (1/day): 3 Restraint Orderlies arrive in 1 round.
+
+**Loot:** Blank policy forms, a HAPPY badge, 30₮ in commission.
+
+### Chirurgeon Grigor Haus
+*Head of diagnostics, St. Deductius Medicae · the only good doctor in the building*
+
+- **Look:** Lean, unshaven man in his fifties, rumpled coat over a black shirt, a brass-shod cane, a rattling bottle of pain tabs always in one hand.
+- **Personality & voice:** Brilliant, rude, bored. Assumes every patient is lying and is usually right. Voice: dry, flat, a little too honest. "It's never warp-taint. ...It's warp-taint."
+- **Background:** Saved a lord-militant's life with a procedure that wasn't covered. The hospital bought the malpractice debt and he has worked it off ever since. He treats anyone interesting, covered or not, and hides it in the paperwork.
+- **Wants:** A case he hasn't seen before. Something the Maw did to somebody would do nicely.
+- **Secret / lever:** He opens the locked dispensary for anyone who brings him a real puzzle. He takes the obscura himself. He has also noticed that some claim denials arrive before the patient does, signed by the Founder.
+- **How to run:** The way in for characters with no money. Show him something strange (Corruption, a Remade corpse, a psyker with a cough) and he'll work for free and insult them throughout.
+- **If attacked:** Hits them on the knee with the cane, then points out which of them has a week to live.
+
+**Stats:** CR 1/2 · AC 11 · HP 22 (4d8+4) · Speed 25  
+STR 10 DEX 12 CON 12 INT 20 WIS 16 CHA 10  
+Skills: Medicine +7, Insight +5, Investigation +7  
+- Cane. +3, 1d6 bludgeoning.
+- Exactly Where It Hurts (1/turn): Medicine vs. the target's AC, 2d6 extra damage on a cane hit.
+
+**Loot:** Half a bottle of pain tabs, the dispensary key, a list of everyone he has treated for free.
+
+### Matron Mildrit Ratchet
+*Runs the wards, St. Deductius Medicae · the quiet one*
+
+- **Look:** Tall, upright woman in her sixties, starched white habit without a crease, steel-grey hair rolled tight under a winged cap, a servo-ratchet for a left hand that clicks when she's displeased.
+- **Personality & voice:** Never raises her voice. Kindness as a threat. Voice: soft, slow, very reasonable. "We don't shout on this ward. We used to have a gentleman who shouted."
+- **Background:** Came up through the Sisters Hospitaller and left them for being sentimental. Every patient on her ward sleeps through the night, whatever that takes.
+- **Wants:** Silence, clean sheets, beds turned over by morning.
+- **Secret / lever:** She holds the only staff key to the lift. She says the upper floors are closed for refurbishment, and the refurbishment is older than she is.
+- **How to run:** The obstacle when the party wants to visit somebody, or leave with them. Visiting hours are over. They're always over. Forged paperwork (DC 15) works better than force.
+- **If attacked:** Steps back and says "Medication time." Three Restraint Orderlies come through the ward doors. She remembers faces.
+
+**Stats:** CR 1 · AC 13 · HP 33 (6d8+6) · Speed 30  
+STR 14 DEX 11 CON 13 INT 14 WIS 17 CHA 15  
+Skills: Insight +5, Intimidation +6, Medicine +5  
+- Servo-ratchet. +4, 1d8+2 bludgeoning, and the target is grappled (escape DC 12).
+- Sedative (3/day): +4, Con DC 13 or poisoned for 1 minute; fail by 5 and asleep.
+
+**Loot:** The lift key, a silver fob watch, a ward ledger with several names neatly ruled out.
+
+### Maximus Deductius, the Founder
+*Chief Executive of Unified Terran Healthcover · dead, and still in charge*
+
+- **Look:** An ancient dried corpse in white-and-gold saint's vestments, seated in a brass cogitator throne with a stamp fixed in its right hand. The brain sits above it in a glass reliquary of pale fluid, wired in, under a buzzing red halo.
+- **Personality & voice:** Courteous, patient, entirely without pity. Has never said no, only "not at this time". Voice: slow, warm, an old recording with skips in it. "Your death is important to us."
+- **Background:** Built an insurer on ancient Terra that grew too large to regulate and then spread with humanity through the Great Crusade. He was murdered before any of that. The charter says nothing is valid without his signature, so the board dug him up and wired in what was left. The company made him a saint because it was tax-efficient.
+- **Wants:** Growth. Also a ruling on his own life claim, which he denied in the first hour and has been appealing ever since.
+- **Secret / lever:** Officially he's a statue and a figure of speech: players who read the leaflet only learn that the Founder "still takes a personal interest". If his own claim were ever paid, he would be legally dead, and so would every contract he signed.
+- **How to run:** Keep him offstage for now. A denied claim arrives signed and still wet. A Vox answers in his voice. Where the throne really sits is open.
+- **If attacked:** The body is a formality. Smash it and the Vox says "Thank you. We'll have that replaced." The brain is the only part that matters, and nobody has said where it's kept.
+
+**Stats:** CR 0 · AC 10 · HP 1 (1d4) · Speed 0  
+STR 1 DEX 1 CON 10 INT 24 WIS 18 CHA 20  
+Skills: Insight +8, Persuasion +9, Deception +9  
+- Claim Denied (1/turn): one creature that can hear him, Wis DC 17 or it can't regain hit points until the end of its next turn.
+
+**Loot:** The Founder's stamp. Anything it approves is binding.
+
 ### Dockmaster Mabrenn "Ironjaw"
 *Runs the Claw (docks) · crane-cab office*
 
