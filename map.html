@@ -835,10 +835,10 @@ const label=t=>{if(t.kind==='pc')return firstName(stats(t).name);if(t.npcRef&&(!
 const isDead=t=>!!t&&t.kind!=='pc'&&+t.maxHp>0&&t.hp!=null&&t.hp!==''&&+t.hp<=0;
 function curTurnId(){const I=(S.meta||S.pmeta||{}).init;if(!I||!I.on)return null;return I.order[I.turn]||null;}
 let raf=0;
-// Red Halo rescue (halo.js, called from the GM screen): the 30 ft danger zone round the client, dashed while the team is on its way.
+// Trauma team rescue (halo.js, called from the GM screen): the 30 ft danger zone round the client, dashed while the team is on its way.
 function haloPaint(){const L=S.meta&&S.meta.halo;if(!Array.isArray(L))return;for(const c of L){const t=S.tokens[c.id];if(!t||!S.gm&&t.kind!=='pc'&&!cellVisible(t.x,t.y))continue;const s=t.size||1,z=tokZ(t),R=6,x0=t.x-R,y0=t.y-R,x1=t.x+s+R,y1=t.y+s+R;
   ctx.fillStyle=c.on?'rgba(212,42,42,.13)':'rgba(212,42,42,.05)';quadPath(x0,y0,x1,y1,z);ctx.fill();ctx.strokeStyle='#ff4a40';ctx.lineWidth=(c.on?3:2)*dpr;if(!c.on)ctx.setLineDash([10*dpr,7*dpr]);quadPath(x0,y0,x1,y1,z);ctx.stroke();ctx.setLineDash([]);
-  const q=PT((x0+x1)/2,y1,z),tx=c.on?'RED HALO · STAND CLEAR · 30 FT':`RED HALO · ${c.r} ROUND${c.r===1?'':'S'} OUT`;ctx.font=`700 ${13*dpr}px 'Share Tech Mono',monospace`;const w=ctx.measureText(tx).width;
+  const q=PT((x0+x1)/2,y1,z),tx=c.on?'CLAIMS ADJUSTERS · STAND CLEAR · 30 FT':`CLAIMS ADJUSTERS · ${c.r} ROUND${c.r===1?'':'S'} OUT`;ctx.font=`700 ${13*dpr}px 'Share Tech Mono',monospace`;const w=ctx.measureText(tx).width;
   ctx.fillStyle='rgba(42,10,10,.94)';ctx.fillRect(q[0]-w/2-7*dpr,q[1]-11*dpr,w+14*dpr,22*dpr);ctx.fillStyle='#ffd9d2';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(tx,q[0],q[1]);}}
 function isTestTok(t){return !!t&&(t.test||(S.testIds&&S.testIds.has(t.charId)));}
 function pruneTest(){if(S.gm)return;for(const id in S.tokens){const t=S.tokens[id];if(isTestTok(t)&&t.charId!==S.role)delete S.tokens[id];}if(S.sel&&!S.tokens[S.sel])S.sel=null;}

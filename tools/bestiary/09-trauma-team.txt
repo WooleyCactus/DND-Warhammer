@@ -1,0 +1,134 @@
+# The trauma team of St. Deductius Medicae, Footfall's hospital (Kevin's trauma-team idea, 2026-12-23). They come as enemies when somebody
+# else is the client and as allies when a party member is. The team's brand lives only in halo.js (TEAM).
+# To rename one of them, change its name: line and run build.py. Everything else says soldier, sniper, medic or commander on purpose.
+# Who turns up for which d6 roll is also in halo.js (SQUAD). desc and lore are player-visible: GM notes go in "tactics".
+
+@trauma-veteran
+name: Copay Commando
+faction: footfall
+group: Trauma Team (hospital)
+type: Medium humanoid (human)
+cr: 4
+ac: 17 (white carapace)
+hp: 78 (12d8+24)
+speed: 30 ft.
+abil: 16 14 15 11 13 10
+saves: Con +4
+skills: Athletics +5, Medicine +3, Perception +3
+senses: darkvision 60 ft. (visor), passive Perception 13
+lang: Low Gothic
+src: Campaign: St. Deductius Medicae
+desc: A hospital soldier in spotless white armour. The armour is spotless because they hose it down after every client.
+lore: Ex-Guard, all of them, and all of them survived something they shouldn't have. The hospital hires for that. They get one instruction: the client comes home.
+tactics: Lands beside the client and makes a wall. Warns once, then shoots the nearest armed person within 30 ft who isn't covered. Ignores anyone who drops their weapon or gets clear. As an ally: same rules, and it will shoot a party member's friend who isn't on the list.
+look: A broad human veteran soldier in clean white carapace armour with red trim, helmet hooked on the belt, a heavy hellgun held low, a folded stretcher on the back, small wax seals and barcodes on the chest plate, a tidy row of tallies in surgical tape. Face: square, sunburnt, a split lip and a boxer's ear, chewing gum with the jaw pushed to one side, eyebrows up in bored disbelief, eyes half-lidded and looking down past the viewer, head tipped back.
+trait Client First | While the client is within 5 feet of the soldier, attack rolls against the client have Disadvantage.
+act Multiattack | The soldier makes two Hellgun attacks or two Shock Maul attacks.
+atk Hellgun | R +6 | 120/360 ft | 2d8+3 radiant |
+atk Shock Maul | M +5 | 5 ft | 1d8+3 bludgeoning + 1d8 lightning | The target can't take Reactions until the start of its next turn.
+save Clear the Area (1/Fight) | DC 14 Con | - | Each creature of the soldier's choice in a 10-foot-radius sphere within 60 feet has the Blinded condition until the end of its next turn, on a failed save.
+react Body Shield | When a creature within 5 feet that the soldier can see is hit by an attack, the soldier takes the hit instead.
+
+@trauma-longshot
+name: Telehealth Specialist
+faction: footfall
+group: Trauma Team (hospital)
+type: Medium humanoid (human)
+cr: 5
+ac: 15 (white scout carapace)
+hp: 71 (13d8+13)
+speed: 30 ft.
+abil: 11 18 13 14 17 9
+saves: Dex +7, Wis +6
+skills: Perception +9, Stealth +7
+senses: darkvision 120 ft. (scope), passive Perception 19
+lang: Low Gothic
+src: Campaign: St. Deductius Medicae
+desc: The one you don't see. You see the red dot.
+lore: The sniper gets out of the gunship first and somewhere else. The hospital bills each round to the client as "preventative care".
+tactics: Drops 40 ft or more away, up high if the map allows. Paints whoever is hurting the client most, says nothing, fires. Relocates if anyone gets close. As an ally: covers the client, not the party.
+look: A lean human sniper in light white scout armour under a pale grey hooded cloak, a very long slender las-rifle wrapped in white bandage tape, a thin red laser line from the barrel, a small brass headset microphone at the cheek. Face: narrow and freckled, one eye squeezed shut and the other wide open behind a long brass targeting scope with a red glow, tongue tip caught between the teeth in concentration, nose wrinkled, head tilted hard onto the rifle stock in near profile.
+trait No Safe Distance | The sniper ignores Half Cover and Three-Quarters Cover, and long range doesn't give it Disadvantage.
+act Multiattack | The sniper makes two Long-las attacks.
+atk Long-las | R +7 | 300/1200 ft | 2d10+4 radiant |
+atk Scalpel | M +7 | 5 ft | 1d4+4 piercing |
+save Preventative Care (Recharge 5-6) | DC 15 Dex | 6d10 radiant | half | One creature within 300 feet that the sniper can see. The red dot sits on it from the end of the sniper's last turn, so everybody knows who is next.
+bonus Relocate | The sniper fires a grapple line and moves up to 30 feet in any direction, up included, without provoking Opportunity Attacks.
+
+@trauma-surgeon
+name: Primary Care Provider
+faction: footfall
+group: Trauma Team (hospital)
+type: Medium humanoid (human)
+cr: 4
+ac: 15 (surcoat over carapace)
+hp: 66 (12d8+12)
+speed: 30 ft.
+abil: 10 14 13 16 18 12
+saves: Con +3, Wis +6
+skills: Insight +6, Medicine +8
+senses: passive Perception 14
+lang: Low Gothic, High Gothic
+src: Campaign: St. Deductius Medicae
+desc: A field surgeon in a white surcoat, with a bone-saw on one arm and your blood type written on the other.
+lore: Nobody dies on the medic's shift without filling in the form. That covers the client and the whole team.
+tactics: Straight to the client, and stays there. Keeps the client breathing first, the commander second, everyone else third. The team can't leave without the medic's word, so this is the one to stop, and the team knows it. If the medic goes down, a soldier takes over and needs one more full turn.
+look: A human field surgeon in a stained white surcoat over light white armour, brass magnifier goggles pushed up into messy hair, a mechanical bone-saw gauntlet on one forearm, racks of glowing red vials, a pair of crackling brass resuscitation paddles in use. Face: round and flushed, mouth wide open mid-shout, brows slammed together, deep lines round the eyes, sweat on the forehead, looking sharply over one shoulder at someone out of frame.
+trait Lift Out | If the medic starts and ends its turn within 5 feet of the client, the client is ready to fly. The whole team leaves at the end of that turn and takes the client along.
+act Multiattack | The medic makes one Bone-saw attack and uses Stim if it's available.
+atk Bone-saw | M +6 | 5 ft | 2d8+4 slashing | The target can't regain Hit Points until the start of the medic's next turn.
+atk Needle Pistol | R +4 | 60/180 ft | 1d6+2 piercing + 2d6 poison |
+act Stim (Recharge 4-6) | One creature within 30 feet regains {3d8+4} Hit Points.
+act Shock Them Back (1/Fight) | One creature within 5 feet that dropped to 0 Hit Points or died in the last minute gets up with {4d8+4} Hit Points.
+react Not On My Shift (2/Fight) | When a creature the medic can see within 30 feet would drop to 0 Hit Points, it drops to 1 instead.
+
+@trauma-commander
+name: Underwriter
+faction: footfall
+group: Trauma Team (hospital)
+type: Medium humanoid (human)
+cr: 8
+ac: 18 (master-crafted white carapace)
+hp: 136 (16d8+64)
+speed: 30 ft.
+abil: 15 18 18 14 16 17
+saves: Dex +7, Con +7, Wis +6
+skills: Insight +6, Intimidation +9, Perception +6
+senses: darkvision 60 ft. (visor), passive Perception 16
+lang: Low Gothic, High Gothic
+src: Campaign: St. Deductius Medicae
+desc: The officer who reads you your options. There are two.
+lore: The officer carries a slate with the client's face on it, and a much longer list of people who aren't covered. When one steps off the ramp, old hands on Footfall lie face down without being asked.
+tactics: Only comes with four or more. Talks first, exactly once: "Weapons down, thirty feet back. You have until I finish this sentence." Marks the most dangerous person who stays and the whole team shoots them. Leaves the moment the client is aboard, even mid-fight.
+look: A tall human officer in ornate white and gold carapace with a crimson half-cape, white helmet under one arm, a crackling power sabre resting point-down, a glowing data-slate in the other hand, gold policy seals hanging from the belt. Face: long and scarred with cropped silver hair, lips pressed into a thin sympathetic smile that is clearly not sympathetic, one eyebrow slightly raised, eyes lowered to read the slate, chin tucked, head turned three-quarters away.
+trait Paid In Advance | The commander and the rest of the team within 60 feet of it are immune to the Charmed and Frightened conditions.
+act Multiattack | The commander makes three attacks, using Power Sabre or Hellpistol in any combination.
+atk Power Sabre | M +7 | 5 ft | 1d8+4 slashing + 1d8 lightning |
+atk Hellpistol | R +7 | 60/180 ft | 2d6+4 radiant |
+bonus Risk Factor | The commander marks one creature it can see within 60 feet. Until the start of the commander's next turn, every attack the team makes against that creature has Advantage.
+act Danger Close (1/Fight) | The gunship rakes a line 60 feet long and 10 feet wide that the commander can see. Each creature of its choice there makes a DC 15 Dexterity save, taking {8d6 piercing} on a failure or half on a success. Outdoors or in big halls only.
+react Overruled | When a creature within 30 feet hits the client or a member of the team, the commander adds 4 to the target's AC against that attack, possibly turning the hit into a miss.
+
+@trauma-orderly
+name: Restraint Orderly
+faction: footfall
+group: Trauma Team (hospital)
+type: Medium construct (servitor)
+cr: 1
+ac: 13 (plating)
+hp: 30 (4d8+12)
+speed: 25 ft.
+abil: 16 8 16 4 10 3
+skills: Athletics +5
+imm: Poison
+cimm: Charmed, Exhaustion, Frightened, Poisoned
+senses: passive Perception 10
+lang: understands Low Gothic, says one of six things
+src: Campaign: St. Deductius Medicae
+desc: A ward servitor with padded arms and a recorded smile.
+lore: The orderlies used to be patients who couldn't pay. They change the sheets, hold people down and say "This is for your comfort."
+tactics: Grabs whoever is making the noise and walks them to the street. Two of them come when the admissions desk rings the bell. Stops the moment somebody pays.
+look: A pale hulking medical servitor in a stained white orderly's tunic, thick padded mechanical arms with leather restraint straps, a small brass vox-grille where the mouth should be with a painted smile, a faded patient wristband.
+act Multiattack | The orderly makes two Padded Fist attacks.
+atk Padded Fist | M +5 | 5 ft | 1d6+3 bludgeoning | The target has the Grappled condition (escape DC 13).
+bonus Strap In (Recharge 5-6) | One creature the orderly is grappling makes a DC 13 Strength save or has the Restrained condition until the grapple ends.

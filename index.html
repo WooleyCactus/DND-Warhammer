@@ -4616,9 +4616,9 @@ function hpBlock(ch,d){const st=ch.state||{};const hp=hpOf(ch,d);const ex=!!ch.e
   <div class="hpb-c"><span class="k">Max</span><b class="mono">${d.maxHp}</b></div>
   <label class="hpb-c hpb-t"><span class="k">Temp</span><input class="mono" type="number" inputmode="numeric" min="0" value="${st.temp?st.temp:''}" placeholder="--" data-st="temp" data-live aria-label="Temporary HP"${ex?' disabled':''}></label>
   <div class="hpb-lab">Wounds (hit points)</div>${haloLine(st,hp)}</div>`;}
-// Red Halo rescue policy (halo.js), sold or granted by the GM: state.halo = {t: tier}.
-function haloLine(st,hp){const H=window.RTM_HALO,t=H&&st.halo&&H.by[st.halo.t];if(!t)return'';const bill=t.bill?`You wake up owing ${t.bill.toLocaleString()} Thrones.`:'No bill.';
- return `<details class="hpb-halo${hp===0?' on':''}"><summary>🚑 ${H.TEAM} ${t.n}${hp===0?': help is on the way':''}</summary><div>If you drop to 0 HP, an armed rescue team lands in ${H.arrTxt(t)} and flies you to ${esc(H.HOSPITAL)}. ${t.stable?'You are Stable as soon as they are called.':'You keep rolling death saves until they land.'} ${t.safe?`Up to ${t.safe} friend${t.safe>1?'s are':' is'} on the do-not-shoot list.`:'Nobody else is covered: your friends should put their guns down.'} ${bill} Good for one rescue.</div></details>`;}
+// Trauma team rescue policy (halo.js), sold or granted by the GM: state.halo = {t: policy id}.
+function haloLine(st,hp){const H=window.RTM_HALO,t=H&&st.halo&&H.by[st.halo.t];if(!t)return'';const on=hp<=t.at;
+ return `<details class="hpb-halo${on?' on':''}"><summary>🚑 Trauma policy: ${on?'help is on the way':`called at ${t.n}`}</summary><div>When you fall to ${t.at?t.n+' or less':'0 HP'}, the ${H.TEAM} are called. They land in ${H.ARRIVE}, shoot anyone armed near you who isn't on your list (up to four friends), and fly you to ${esc(H.HOSPITAL)}. ${t.at?'':'You keep rolling death saves until they land. '}Good for one rescue.</div></details>`;}
 function inspBox(ch){const on=!!(ch.state||{}).insp;const ex=!!ch.example;
  return `<button class="insp${on?' on':''}" data-act="insp" aria-pressed="${on}" title="${on?'You have Heroic Inspiration: spend it to reroll any die. Tap to clear.':'No Heroic Inspiration. Tap when the GM grants it.'}"${ex?' disabled':''}><span class="insp-i" aria-hidden="true">✠</span><span class="insp-l">Heroic<br>inspiration</span><span class="insp-v">${on?'Yes':'No'}</span></button>`;}
 function restDialog(ch,d){const k=S.rest;if(!k)return '';const st=ch.state||{};const hp=hpOf(ch,d);const con=d.mods.con;

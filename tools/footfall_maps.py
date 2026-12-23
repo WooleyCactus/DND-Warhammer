@@ -178,7 +178,7 @@ TAGS = {
     'lpromenade': 'lament yacht promenade gala revellers tonic bar mirror salon prodigy balcony gallery spiral stairs vial cherub void warden vey founder session 5',
     'lsanctum': 'lament yacht castor vey founder boss sanctum navigator chamber dome balcony vats catwalk throne ilsabet legendary lair session 5',
     'lament': 'yacht derelict ironjaw salvage nix rustcrows barge navigator ilsabet ashgrave vey founder castor boss free vessel gala tonic revellers void warden vial cherub art deco drive ship boarding saint ossian tourists wreck tour pod session 4 session 5',
-    'medicae': 'hospital doctor medic healing trauma team red halo insurance policy cover morgue surgery ward pharmacy st saint deductius deductia haus florence ratchet lander',
+    'medicae': 'hospital doctor medic healing trauma team claims adjusters copay insurance policy cover morgue surgery ward pharmacy st saint deductius deductia haus florence ratchet lander',
     'medicae2': 'hospital medicae st deductius upstairs upper floors second floor lift luigi heist ward 9 nursery cradle xenos archive records shaft',
     'medicae3': 'hospital medicae st deductius upstairs upper floors third floor lift closed',
     'medicae4': 'hospital medicae st deductius upstairs upper floors top floor lift closed',
@@ -293,8 +293,8 @@ def town():
     m.pts('c', (63, 63), (64, 63), (66, 63), (67, 63), (76, 63), (77, 63))  # benches for the queue
     m.pts('d', (79, 60), (80, 61))  # a dropped stretcher, spilled crutches
     m.room("St. Deductius forecourt", 62, 51, 81, 64)
-    m.struct('medicae', "St. Deductius Medicae", 64, 53, 11, 8, 26, 's1', 'medicae', "The hospital, four storeys of it. Clean, bright, and it would like to see some proof of cover. Home of the Red Halo extraction teams.")
-    m.struct('medship', 'Red Halo lander', 77, 54, 4, 5, 8, '', None, 'An armoured rescue gunship with its engines warm. Clients only.')
+    m.struct('medicae', "St. Deductius Medicae", 64, 53, 11, 8, 26, 's1', 'medicae', "The hospital, four storeys of it. Clean, bright, and it would like to see some proof of cover. Home of the trauma teams.")
+    m.struct('medship', 'Rescue lander', 77, 54, 4, 5, 8, '', None, 'An armoured rescue gunship with its engines warm. Clients only.')
     m.struct('cart', '', 72, 63, 2, 1, 8, solid=False, v=0)
     for r in m.rooms:
         r['sky'] = True  # hub map: no ceilings over the buildings
@@ -853,9 +853,9 @@ def flophouse():
 @reg
 def medicae():
     m = M('medicae', "St. Deductius Medicae, ground floor (hospital)", 58, 36,
-          "Footfall's hospital, and the home of the Red Halo extraction teams. In from the street: the waiting hall (take a number), Client Happiness where the policies are sold, and the pharmacy. "
+          "Footfall's hospital, and the home of the trauma teams. In from the street: the waiting hall (take a number), Client Happiness where the policies are sold, and the pharmacy. "
           "Behind the long corridor: the common ward, the operating theatre with a viewing gallery 10 ft up behind armourglass (see in, can't shoot in), and the Platinum suites. "
-          "The morgue, the suites, the locked dispensary and the Red Halo ready room start hidden. The landing pad is at the back: its north edge is an open drop (hazard). The lift at the west end of the corridor goes up to three more floors, each its own map. Round the east side is the laundry and waste dock, where a service shaft climbs to the second floor.")
+          "The morgue, the suites, the locked dispensary and the Trauma team ready room start hidden. The landing pad is at the back: its north edge is an open drop (hazard). The lift at the west end of the corridor goes up to three more floors, each its own map. Round the east side is the laundry and waste dock, where a service shaft climbs to the second floor.")
     # street
     m.fill(1, 31, 56, 34); m.room('Hospital steps (street)', 1, 31, 56, 34)
     m.pts('c', (8, 33), (9, 33), (15, 32), (16, 32), (33, 32), (34, 32), (40, 33), (41, 33))  # the queue's benches and bedrolls
@@ -914,11 +914,11 @@ def medicae():
         m.vline(x, 14, 15, 'c'); m.struct('bed', '', x, 14, 1, 2, 4, solid=False, v=3)
     m.pts('c', (39, 16), (40, 16), (48, 16), (33, 13))  # armchairs, a harp servitor
     # red halo ready room and the landing pad
-    m.fill(33, 8, 48, 11); m.room('Red Halo ready room', 33, 8, 48, 11, on=False)
+    m.fill(33, 8, 48, 11); m.room('Trauma team ready room', 33, 8, 48, 11, on=False)
     m.pts('q', (33, 8), (34, 8), (47, 8), (48, 8)); m.hline(37, 44, 10, 'c')  # gun lockers, briefing table
     m.fill(33, 1, 48, 6); m.room('Landing pad', 33, 1, 48, 6, sky=True)
     m.hline(33, 48, 1, 'h')
-    m.struct('medship', 'Red Halo lander', 38, 3, 6, 3, 8, info='An armoured rescue gunship with its engines warm. Clients only.')
+    m.struct('medship', 'Rescue lander', 38, 3, 6, 3, 8, info='An armoured rescue gunship with its engines warm. Clients only.')
     m.pts('c', (34, 5), (35, 5), (47, 5))  # fuel drums, stretchers
     # doors
     m.pts('+', (23, 30), (24, 30), (25, 30), (13, 26), (35, 25), (44, 25), (7, 21), (23, 21), (24, 21), (42, 21),

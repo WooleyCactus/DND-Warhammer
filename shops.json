@@ -1917,7 +1917,7 @@
 "name": "St. Deductius Medicae",
 "owner": "Florence Progressa, Client Happiness (policies) and the pharmacy desk",
 "place": "South-east, down the steps from the Ledger House",
-"note": "Selling a policy here puts it on the buyer's sheet by itself. Anyone who has shot at a Red Halo team or owes the hospital gets nothing until they settle up. Unpaid bills are sold next door to the Ledger House. Back room = the locked dispensary (Haus will open it for anyone interesting, or for 1,000).",
+"note": "Selling a policy here puts it on the buyer's sheet by itself. Anyone who has shot at a trauma team or owes the hospital gets nothing until they settle up. Unpaid bills are sold next door to the Ledger House. Back room = the locked dispensary (Haus will open it for anyone interesting, or for 1,000).",
 "rules": {
 "weapons": 0,
 "uncommon": 9,
@@ -1942,44 +1942,34 @@
 ],
 "custom": [
 {
-"id": "x:halo-bronze",
-"name": "Red Halo policy: Bronze",
-"cat": "service",
-"service": true,
-"rarity": "common",
-"cost": 300,
-"policy": "bronze",
-"desc": "If you drop to 0 HP, two Red Halo Troopers land in 1d4+1 rounds, shoot everyone uncovered and armed within 30 ft, and fly you to the hospital. You keep rolling death saves until they arrive. You wake with 1 HP and a 1,500 Throne bill. Good for one rescue."
-},
-{
-"id": "x:halo-silver",
-"name": "Red Halo policy: Silver",
-"cat": "service",
-"service": true,
-"rarity": "uncommon",
-"cost": 900,
-"policy": "silver",
-"desc": "If you drop to 0 HP you are Stable at once, and two Troopers and a Medicae land in 1d4 rounds. One named friend is on the do-not-shoot list. You wake with half your HP and a 1,000 Throne bill. Good for one rescue."
-},
-{
-"id": "x:halo-gold",
-"name": "Red Halo policy: Gold",
+"id": "x:policy-hp0",
+"name": "Trauma policy: Thoughts & Prayers",
 "cat": "service",
 "service": true,
 "rarity": "rare",
-"cost": 2500,
-"policy": "gold",
-"desc": "If you drop to 0 HP you are Stable at once, and five Red Halo (with a Heavy) land in 1d2 rounds. Up to four friends are on the do-not-shoot list. You wake at full HP with a 500 Throne bill. Good for one rescue."
+"cost": 10000,
+"policy": "hp0",
+"desc": "When you fall to 0 HP, the Claims Adjusters are called. Two to six of them land in 1d4 rounds, shoot anyone armed within 30 ft who isn't on your list (up to four friends), and fly you to the hospital. You keep rolling death saves until they land. Good for one rescue."
 },
 {
-"id": "x:halo-platinum",
-"name": "Red Halo policy: Platinum",
+"id": "x:policy-hp5",
+"name": "Trauma policy: The Emperor Protects (Terms Apply)",
 "cat": "service",
 "service": true,
 "rarity": "veryrare",
-"cost": 6000,
-"policy": "platinum",
-"desc": "If you drop to 0 HP you are Stable at once, and a full seven-strong Red Halo team with a gunship lands at the end of the next round, anywhere in the Expanse. Up to four friends are on the do-not-shoot list. You wake at full HP in a private suite. No bill. Good for one rescue."
+"cost": 20000,
+"policy": "hp5",
+"desc": "When you fall to 5 HP or less, the Claims Adjusters are called. Two to six of them land in 1d4 rounds, shoot anyone armed within 30 ft who isn't on your list (up to four friends), and fly you to the hospital. Good for one rescue."
+},
+{
+"id": "x:policy-hp10",
+"name": "Trauma policy: Not Today",
+"cat": "service",
+"service": true,
+"rarity": "legendary",
+"cost": 30000,
+"policy": "hp10",
+"desc": "When you fall to 10 HP or less, the Claims Adjusters are called. Two to six of them land in 1d4 rounds, shoot anyone armed within 30 ft who isn't on your list (up to four friends), and fly you to the hospital. Good for one rescue."
 },
 {
 "id": "x:hospicehd",

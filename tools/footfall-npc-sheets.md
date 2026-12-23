@@ -65,15 +65,15 @@ Skills: Insight +3, Persuasion +4, Deception +4
 **Loot:** Collections contract list, a Ledger House teller keycard (front counter only), 12₮ in tips.
 
 ### Florence "Flo" Progressa
-*Client Happiness, St. Deductius Medicae · sells the Red Halo policies*
+*Client Happiness, St. Deductius Medicae · sells the trauma policies*
 
 - **Look:** Human woman in her thirties, big dark bouffant held by a white headband, bright red lips, spotless white apron over white scrubs, a name badge that just says HAPPY.
 - **Personality & voice:** Delighted by everything, including your chances of dying. Talks in slogans and exclamation marks. Voice: fast, sunny, daytime-advert. "Oh, you're going to the Hush? I LOVE that for our actuaries!"
 - **Background:** Born in the hospital during a billing dispute and raised by the claims desk until it was settled. She has sold more cover than anyone on Footfall and has never been approved for any herself.
-- **Wants:** To hit Platinum quota, and a Gold policy of her own.
-- **Secret / lever:** She keeps a private list of who on Footfall is insured and at what tier, enemies included. She'd trade a look at it for a Gold policy in her name.
-- **How to run:** The friendly face of a horrible company. Offer the tiers in the 🚑 Red Halo menu on the map bar, one line each. She always asks who the beneficiary's enemies are, "just for the flight plan".
-- **If attacked:** Slaps the red button under the desk. Three Restraint Orderlies arrive next round and Red Halo the round after. She keeps smiling.
+- **Wants:** To hit quota, and a policy of her own.
+- **Secret / lever:** She keeps a private list of who on Footfall is insured, enemies included. She'd trade a look at it for a policy in her name.
+- **How to run:** The friendly face of a horrible company. Offer the policies in the 🚑 menu on the map bar, one line each. She always asks who the beneficiary's enemies are, "just for the flight plan".
+- **If attacked:** Slaps the red button under the desk. Three Restraint Orderlies arrive next round and the trauma team the round after. She keeps smiling.
 
 **Stats:** CR 0 · AC 11 · HP 9 (2d8) · Speed 30  
 STR 9 DEX 12 CON 10 INT 13 WIS 13 CHA 18  
