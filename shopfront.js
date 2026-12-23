@@ -27,7 +27,7 @@
   return true;}
  async function check(){if(busy)return;if(!await ready())return;busy=true;
   try{const{data}=await client.rpc('shopfront_get',{p_party:code()});const was=front;front=data||null;
-   if(front&&!imgs){try{const r=await client.rpc('item_images');imgs={};(r.data||[]).forEach(n=>{const m=String(n).match(/^(.*)\.(webp|png|jpe?g)$/i);if(m&&!imgs[iN(m[1])])imgs[iN(m[1])]=n;});}catch(e){imgs={};}}
+   if(front&&!imgs){try{imgs=await rtmItemImages();}catch(e){imgs={};}}
    const seenK='rtm.shop.seen.'+code();
    if(front&&get(seenK)!==front.id+'|'+front.day){put(seenK,front.id+'|'+front.day);open=true;}   // a newly shown shop pops open once
    if(!front)open=false;

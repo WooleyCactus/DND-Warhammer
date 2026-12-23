@@ -542,6 +542,7 @@ details.qg-twists{border-color:var(--blood-dk)}details.qg-truth{border-color:#45
 <script src="encounters.js"></script>
 <script src="clarity.js" defer></script>
 <script src="portraits.js"></script>
+<script src="item-images.js"></script>
 <script src="knowledge.js"></script>
 <script src="people-view.js"></script>
 <script src="ai.js"></script>
@@ -2005,7 +2006,7 @@ function imgSlug(it){return iN(it.name);}
 function phFor(it){return ICON_PH[it.service?'service':isWpn(it)?(it.cls||'melee'):it.cat]||'📦';}
 // pictures: Supabase bucket "item-images" (file name = squashed item name + .webp/.png/.jpg), listed once via item_images()
 let IMGS=null,imgsLoading=false;
-async function loadImgs(){if(IMGS||imgsLoading||!G.client)return;imgsLoading=true;try{const {data}=await G.client.rpc('item_images');IMGS={};(data||[]).forEach(n=>{const m=String(n).match(/^(.*)\.(webp|png|jpe?g)$/i);if(m)IMGS[iN(m[1])]=n;});}catch(e){IMGS={};}imgsLoading=false;render();}
+async function loadImgs(){if(IMGS||imgsLoading||!G.client)return;imgsLoading=true;try{IMGS=await rtmItemImages();}catch(e){IMGS={};}imgsLoading=false;render();}
 function imgTag(it){const slug=imgSlug(it);if(!IMGS)loadImgs();const f=IMGS&&IMGS[slug];
  if(!f)return `<span class="ph">${phFor(it)}</span>`;
  return `<img src="${SUPA_URL}/storage/v1/object/public/item-images/${encodeURIComponent(f)}" alt="" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'ph',textContent:'${phFor(it)}'}))">`;}
