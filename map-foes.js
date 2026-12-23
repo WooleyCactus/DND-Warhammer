@@ -39,6 +39,8 @@ window.FF_FOES={
  singing:[{id:'choir-whisperer',n:2,at:'Catwalk (dry)'},{id:'choir-remade-preacher',n:1,at:'Flooded reactor hall'},
   {id:'choir-cultist',n:4,at:'Flooded reactor hall'},{id:'choir-remade',n:2,at:'Flooded reactor hall',hide:true}],
  // Session 6 side threads (Kevin 2026-12-21: "prepare all those, including their maps"), built for the four (Antonio, Garrus, Polly, Silvian).
+ // Luigi's Final Appeal (side quest, 2026-12-23): the night shift on the hospital's second floor. Built for Antonio and Garrus.
+ medicae2:[{id:'trauma-orderly',n:2,at:'Night desk',sc:[3,2,2,1,1]},{id:'ffn-matron-mildrit-ratchet',n:1,at:'Night desk'},{id:'ffn-nurse-kay',n:1,xy:[[30,20]]}],
  wazbolt:[{id:'ffn-wazbolt-the-mek',n:1,xy:[[12,9]]},{id:'gretchin',n:3,xy:[[9,10],[16,8],[18,15],[22,5]],sc:[4,3,2,2,1]}],
  // The Pit, extended 2026-12-23: out the back door is Da Rusty Fangz' yard and bunk-hull, with the banner over Gorbad's bunk.
  // Built for Antonio and Garrus in three bites (yard, hold, Gorbad), so it's only one big brawl if they wake everybody.
@@ -55,6 +57,13 @@ window.FF_CALM={pit:{at:[4,13]}}; // at = where the regulars stand (by the bar)
 // `heal` = {typeId, dice}: heals that enemy (Castor's third eye). `lair` = the lair action that launches it from the stat card.
 // `when` and `gm` are GM-only reminders.
 window.FF_WAVES={
+ medicae2:[
+  {id:'security',name:'Hospital security',when:'Hospital alert reaches 6 (Luigi\u2019s Final Appeal). Two rounds after the call.',
+   spawn:[{id:'trauma-orderly',n:3,at:'Second floor lobby',sc:[4,3,2,2,1]}],
+   gm:'Three more orderlies in the lift, saying \u201cThis is for your comfort\u201d slightly out of time with each other. They restrain and throw out. No guns, and no trauma team: nobody up here has a policy except the Matron.'},
+  {id:'matron',name:'The Matron\u2019s policy pays out',when:'ONLY if Matron Ratchet drops to 0 HP. Her wristband calls them; they arrive next round.',
+   spawn:[{id:'trauma-veteran',n:1,at:'Second floor lobby'},{id:'ffn-marius-verdigris',n:1,at:'Second floor lobby'}],
+   gm:'The smallest team: one Copay Commando and a short, loud medic, Marius Verdigris. They want the Matron on the stretcher and leave once she\u2019s aboard. Say \u201cLuigi\u201d and Marius lowers his gun for two rounds. He won\u2019t shoot toward Ward 9.'}],
  medicae:[
   {id:'scramble',name:'The trauma team scrambles',when:'Someone fires a gun inside the hospital, or tries to walk out with a client.',
    spawn:[{id:'trauma-veteran',n:1,at:'Trauma team ready room'},{id:'trauma-surgeon',n:1,at:'Trauma team ready room'}],

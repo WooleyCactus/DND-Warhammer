@@ -15,7 +15,7 @@ META = {
  'Stacy Hopkins': ('stacy|hopkins', 'Footfall Guild of Ledgerers', ['ledger']),
  'Florence "Flo" Progressa': ('progressa|florence', 'St. Deductius Medicae', ['medicae', 'town']),
  'Chirurgeon Grigor Haus': ('haus', 'St. Deductius Medicae', ['medicae']),
- 'Matron Mildrit Ratchet': ('ratchet|mildrit', 'St. Deductius Medicae', ['medicae']),
+ 'Matron Mildrit Ratchet': ('ratchet|mildrit', 'St. Deductius Medicae', ['medicae', 'medicae2']),
  'Maximus Deductius, the Founder': ('deductius', 'Unified Terran Healthcover', ['medicae']),
  'Patriarch Castor Vey': ('castor', 'House Vey', ['lament', 'lpromenade', 'lsanctum']),
  'Ilsabet Vey': ('ilsabet', 'House Vey', ['lsanctum']),
@@ -50,6 +50,9 @@ META = {
  'Calcus Calinnicus': ('calinnicus', 'Black Brotherhood', ['hush']),
  'Attar Soloket': ('soloket', 'Footfall', ['town']),
  '"Crowmother" Nix': ('crowmother', 'Rustcrows', ['claw']),
+ 'Luigi Verdigris': ('luigi', 'Footfall', ['medicae', 'claw']),
+ 'Marius Verdigris': ('marius', 'St. Deductius Medicae', ['medicae']),
+ 'Nurse Kay': ('nurse kay', 'St. Deductius Medicae', ['medicae2']),
  'Helmsman Dask': ('dask', 'Hollow Choir', []),
 }
 

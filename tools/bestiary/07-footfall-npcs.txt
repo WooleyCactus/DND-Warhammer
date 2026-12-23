@@ -577,3 +577,93 @@ look: Blind (sockets sunken), shaved scalp with psychic implant ports, ancient, 
 save Psychic scream (1/day) | DC 13 Int | 3d6 psychic | half | 30-ft radius.
 atk Staff | M +0 | 5 ft | 1d6-2 bludgeoning | 
 trait Blindsight | Attar perceives everything within 30 ft without sight.
+
+@ffn-luigi-verdigris
+name: Luigi Verdigris
+faction: footfall
+group: Named NPCs
+type: Medium humanoid (human)
+cr: 1
+ac: 12 (work leathers)
+hp: 39 (6d8+12)
+speed: 30 ft.
+abil: 15 12 15 13 14 12
+skills: Athletics +4, Insight +4, Stealth +3
+senses: passive Perception 12
+lang: Low Gothic
+src: Campaign: Footfall NPC sheets (footfall-npcs.js)
+desc: A tall, tired plumber in green-stained coveralls.
+lore: 
+tactics: Background (GM only): gives the quest "Luigi's Final Appeal". Puts his hands up if attacked ("That's fair."). Fights only for a child or for his brother Marius, with a pipe wrench.
+look: A very tall stooped man of fifty-one with a long grey face and a big drooping grey moustache, copper-green coveralls, a flat dark green cap, a pipe wrench.
+atk Pipe Wrench | M +4 | 5 ft | 1d10+2 bludgeoning |
+save Steam Line (Recharge 5-6) | DC 12 Dex | 2d8 fire | half | A 15-foot cone from a pipe he cracks open.
+trait Knows the Pipes | On Footfall he can't be tracked or cornered while there is a crawlway within 30 feet of him.
+
+@ffn-marius-verdigris
+name: Marius Verdigris
+faction: footfall
+group: Named NPCs
+type: Medium humanoid (human)
+cr: 4
+ac: 16 (trauma carapace)
+hp: 67 (9d8+27)
+speed: 30 ft.
+abil: 16 13 16 12 15 13
+skills: Athletics +5, Insight +4, Medicine +6, Perception +4
+senses: passive Perception 14
+lang: Low Gothic
+src: Campaign: Footfall NPC sheets (footfall-npcs.js)
+desc: A short, loud trauma-team medic with a dented helmet.
+lore: 
+tactics: Background (GM only): Luigi's brother. Holds fire for two rounds if anyone says "Luigi". Won't shoot toward Ward 9. Treats the wounded on both sides afterwards.
+look: A short barrel-chested man of forty-eight with a black moustache, white and red trauma-team carapace, a dented red-trimmed helmet and a medicae gauntlet.
+act Multiattack | Marius makes two attacks, using Trauma Carbine or Medicae Gauntlet in any combination.
+atk Trauma Carbine | R +5 | 80/240 ft | 2d6+3 piercing |
+atk Medicae Gauntlet | M +5 | 5 ft | 1d8+3 bludgeoning + 1d8 lightning |
+bonus Stabilise! (3/Day) | One creature within 5 feet regains {2d8+2 healing} Hit Points.
+
+@ffn-nurse-kay
+name: Nurse Kay
+faction: footfall
+group: Named NPCs
+type: Medium humanoid (kroot)
+cr: 3
+ac: 14 (natural armour)
+hp: 58 (9d8+18)
+speed: 40 ft.
+abil: 17 15 14 11 16 12
+skills: Medicine +5, Perception +5, Stealth +4, Survival +5
+senses: passive Perception 15
+lang: Low Gothic, Kroot
+src: Campaign: Footfall NPC sheets (footfall-npcs.js)
+desc: A seven-foot Kroot night nurse in a starched white cap.
+lore: 
+tactics: Background (GM only): guards Ward 9. Not hostile unless a cradle is in danger. Puts the baby down first, then blocks the door and fights to the end.
+look: A seven-foot lean grey-green Kroot with a beaked face and long quills tied back with a pink ribbon, a starched white nurse's cap and an apron over hunting leathers.
+trait Not My Ward | While within 30 feet of a cradle, she has Advantage on saving throws and can't be Frightened or moved against her will.
+act Multiattack | Nurse Kay makes one Beak attack and one Rifle-Blade attack.
+atk Beak | M +5 | 5 ft | 1d8+3 piercing |
+atk Rifle-Blade | M +5 | 5 ft | 1d10+3 slashing |
+atk Kroot Rifle | R +4 | 100/300 ft | 1d10+2 piercing |
+
+@ffn-matron-mildrit-ratchet
+name: Matron Mildrit Ratchet
+faction: footfall
+group: Named NPCs
+type: Medium humanoid (human)
+cr: 1
+ac: 13
+hp: 33 (6d8+6)
+speed: 30 ft.
+abil: 14 11 13 14 17 15
+skills: Insight +5, Intimidation +6, Medicine +5
+senses: passive Perception 13
+lang: Low Gothic, High Gothic
+src: Campaign: Footfall NPC sheets (footfall-npcs.js)
+desc: A tall, upright ward matron in a creaseless white habit.
+lore: 
+tactics: Background (GM only): runs the wards and holds the lift key. Sedates rather than kills. The only person on the night shift with a trauma policy: if she drops to 0 HP, the Claims Adjusters come for her (map wave "The Matron's policy pays out").
+look: A tall upright woman in her sixties in a starched white habit and winged cap, steel-grey hair rolled tight, a servo-ratchet for a left hand.
+atk Servo-Ratchet | M +4 | 5 ft | 1d8+2 bludgeoning | The target has the Grappled condition (escape DC 12).
+save Sedative (3/Day) | DC 13 Con | - | - | One creature within 5 feet has the Poisoned condition for 1 minute; if it fails by 5 or more it also falls Unconscious until it takes damage or is shaken awake.
