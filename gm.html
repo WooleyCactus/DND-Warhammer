@@ -236,6 +236,13 @@ button.sm.ghost.on{color:var(--gold-hi);border-color:var(--gold-dk)}
 #drawer.wide .dp{width:min(1180px,100%)}
 #drawer.mid .dp{width:min(680px,100%)}
 #drawer.tokp .dp{width:min(500px,100%)}
+/* A character's drawer: index.html?panel (name, tabs, loadout) on top, the GM's controls under its Controls tab. Opened from the map it sits on the left. */
+#pcf{display:block;border:0;width:100%;background:#14110e;flex:1;min-height:0}#pcf[hidden]{display:none}
+#drawer.pcd .dp{width:min(480px,100%);padding-top:env(safe-area-inset-top)}
+#drawer.pcd.ctl #pcf{flex:none;height:var(--pch,120px)}#drawer.pcd:not(.ctl) .db,#drawer.pcd.rdy .dh{display:none}
+#drawer.left{justify-content:flex-start}#drawer.left .dp{border-left:0;border-right:1px solid var(--gold-dk);box-shadow:10px 0 40px rgba(0,0,0,.6)}
+/* phone: while a target is being picked the drawer drops to the bottom so the map shows */
+@media (max-width:760px){#drawer.pcd.aiming{align-items:flex-end}#drawer.pcd.aiming .dp{height:44%;border-top:2px solid var(--gold-dk)}#mapf{scroll-margin-top:8px}}
 .mono{font-family:var(--f-mono)}
 .ghp{background:var(--sunk);border:1px solid var(--line);padding:8px 10px;display:flex;flex-direction:column;gap:6px}
 .ghp .hpbar{height:10px}.ghpn{font-size:24px;color:var(--ink)}.ghpn small{font-size:15px;color:var(--muted)}
@@ -496,7 +503,7 @@ details.qg-twists{border-color:var(--blood-dk)}details.qg-truth{border-color:#45
  <div class="colR"><section class="box" id="pNpcs"></section><section class="box" id="pGoals"></section><section class="box" id="pStory"></section><section class="box" id="pPolls"></section><section class="box" id="pClocks"></section></div>
 </div>
 <div class="tabview" id="tabView" hidden></div>
-<div id="drawer" hidden><div class="dp"><div class="dh"><b id="dTitle"></b><button class="ghost" data-act="dclose" aria-label="Close">✕</button></div><div class="db" id="dBody"></div></div></div>
+<div id="drawer" hidden><div class="dp"><div class="dh"><b id="dTitle"></b><button class="ghost" data-act="dclose" aria-label="Close">✕</button></div><iframe id="pcf" title="Character: controls, loadout and powers" hidden></iframe><div class="db" id="dBody"></div></div></div>
 <div id="lock" hidden><div class="box">
  <h3>GM Command Center</h3>
  <p class="muted" style="margin:0">Story notes, NPCs, overrides and polls need the GM PIN. It's the same PIN as the battle map. If this party has no PIN yet, the one you enter becomes it.</p>
@@ -658,7 +665,8 @@ let rT=0;function render(){if(rT)return;rT=requestAnimationFrame(()=>{rT=0;if(!G
  paint('#cmd',vCmd());paint('#pParty',vParty());paint('#pGoals',vGoals());paint('#pStory',vStory());paint('#pPolls',vPolls());paint('#pNpcs',vNpcs());paint('#pClocks',vClocks());
  paint('#ctabs',vCtabs());if(G.view==='quests')paint('#pQuests',vQuests());if(G.view==='tonight')paint('#pTonight',vTonight());if(G.view==='log')paint('#pLog',vLog());
  paint('#tabs',vTabs());{const tv=$('#tabView');const onCC=G.tab==='cc';$('#cc').hidden=!onCC;tv.hidden=onCC;if(!onCC)paint('#tabView',G.tab==='items'?`<section class="box"><h2>Give items</h2>${vItemsDrawer()}</section>`:G.tab==='codex'?`<section class="box"><h2>${G.cx.view==='beasts'?'Codex · Bestiary':'Codex · every weapon, armour and item'}</h2>${vCodex()}</section>`:G.tab==='vox'?vVoxTab():vShops());}
- if(G.drawer){$('#drawer').hidden=false;$('#drawer').classList.toggle('wide',G.drawer.type==='codex');$('#drawer').classList.toggle('mid',G.drawer.type==='pc'||G.drawer.type==='beast');$('#drawer').classList.toggle('peek',G.drawer.type==='tok'||G.drawer.type==='pc');$('#drawer').classList.toggle('tokp',G.drawer.type==='tok');$('#dTitle').textContent=drawerTitle();paint('#dBody',vDrawer());}else $('#drawer').hidden=true;
+ if(G.drawer){$('#drawer').hidden=false;$('#drawer').classList.toggle('wide',G.drawer.type==='codex');$('#drawer').classList.toggle('mid',G.drawer.type==='beast');$('#drawer').classList.toggle('peek',G.drawer.type==='tok'||G.drawer.type==='pc');$('#drawer').classList.toggle('tokp',G.drawer.type==='tok');$('#dTitle').textContent=drawerTitle();paint('#dBody',vDrawer());}else $('#drawer').hidden=true;
+ pcPanel();
  if(G.view==='map'){paint('#mapBar',vMapBar());}
  {const has=!!(G.map&&G.map.meta&&G.map.meta.cells);if(!has){G.tokMenu=false;G.encMenu=false;}if(G.pop&&(mapFight()&&G.pop!=='rooms'||!has&&G.pop!=='rum'))G.pop=null;}
  {const m=$('#tokMenu');m.hidden=!G.tokMenu;if(G.tokMenu)paint('#tokMenu',vTokMenu());const b=$('#tokBtn');if(b)b.classList.toggle('on',!!G.tokMenu);}
@@ -1309,8 +1317,8 @@ function vRes(r,c){const g=r.data&&r.data.gmv;
   <div class="muted" style="font-size:12px">From their sheet, ${ago(g.at)}.</div>`;}
 function vRolls(r){const L=((r.data&&r.data.state)||{}).rollLog||[];
  return L.length?`<div class="lst">${L.map(x=>`<div class="groll${x.c>0?' crit':x.c<0?' fail':''}"><b class="mono">${esc(x.t)}</b><span class="t">${esc(x.l)}<small>${esc(x.d)}</small></span><span class="muted">${ago(x.at)}</span></div>`).join('')}</div>`:'<p class="empty">No rolls in the app yet.</p>';}
-function vPc(id){const r=G.chars.find(x=>x.id===id);if(!r){G.drawer=null;return'';}const c=charInfo(r);const st=(r.data&&r.data.state)||{};const cs=pcConds(r);const pu=RTM_PORTRAITS.url({id:c.id,name:c.name});
- return`${pu?`<img src="${esc(pu)}" alt="" style="float:right;width:84px;height:84px;border-radius:8px;object-fit:cover;object-position:50% 25%;border:1px solid var(--line);margin:0 0 6px 8px">`:''}<div class="muted" style="margin-top:-4px">${esc(c.player?c.player+' · ':'')}${esc(c.cls)}</div>
+function vPc(id){const r=G.chars.find(x=>x.id===id);if(!r){G.drawer=null;return'';}const c=charInfo(r);const st=(r.data&&r.data.state)||{};const cs=pcConds(r);
+ return`<div class="muted" style="margin-top:-4px">${esc(c.player?c.player+' · ':'')}${esc(c.cls)}</div>
   <div class="row" style="align-items:center">${isAway(r)?'<span class="tag">On the ship · not in combat</span>':'<span class="tag ok">In the party</span>'}<span class="sp" style="flex:1"></span>${awayBtn('away',c.id,isAway(r))}</div>
   ${ctrlRow(r)}
   <div class="ghp">${hpBar(c.hp,c.max)}<div class="row"><span class="ghpn mono">${c.hp}<small>/${c.max}</small>${c.temp?` <span style="color:#8fc7e8">+${c.temp} temp</span>`:''}</span><span class="sp" style="flex:1"></span>
@@ -1997,9 +2005,31 @@ $('#drawer').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches
 $('#drawer').addEventListener('input',e=>{if(e.target.id==='ffQ'&&$('#ffRes'))$('#ffRes').innerHTML=ffResults(e.target.value,'ffmap');});
 $('#drawer').addEventListener('keydown',e=>{if(e.target.id==='ffQ'&&e.key==='Enter'){const f=$('#ffRes .ffres');if(f)f.click();}});
 function openDrawer(type,id,fromMap){
- G.drawer={type,id};G.tkRen=null;
+ G.drawer={type,id};G.tkRen=null;if(type==='pc')pcOpen(id,fromMap);
  if(type==='tok'){G.selTok=id;if(!fromMap)mapSel(id,true);}else if(type==='pc'){if(!fromMap)mapSel(tokenFor(id)?'pc-'+id:null,true);}
  $('#dBody')._h='';render();setTimeout(()=>{$('#dBody').scrollTop=0;if(type==='newmap'&&$('#ffQ'))$('#ffQ').focus();},0);return true;}
+/* The one drawer for a party member or companion. Its tabs live in the #pcf frame (index.html?panel=<id>&gm=), which posts 'ptab' when the
+   tab changes. "Target on map" goes frame -> here -> map frame, and the map's answers come back the same way ('topanel'). */
+const PF={id:null,ctl:true,rdy:false,aim:false,inset:0};
+const pcSay=m=>{const f=$('#pcf');try{f.contentWindow.postMessage(m,location.origin);}catch(e){}};
+function pcOpen(id,fromMap){const r=G.chars.find(x=>x.id===id);const lo=!!fromMap&&!!r&&(isCompChar(r)||!!(r.data||{}).gmTest);G.drawer.left=!!fromMap;
+ pcAimOff();PF.ctl=!lo;
+ if(PF.id===id){pcSay({rtm:'settab',tab:lo?'lo':'ctl'});return;}
+ PF.id=id;PF.rdy=false;$('#pcf').src='index.html?panel='+encodeURIComponent(id)+'&gm='+(lo?'lo':'ctl');}
+function pcAimOff(){if(!PF.aim)return;PF.aim=false;pcSay({rtm:'aimoff'});mapSay({rtm:'haimx'});}
+function pcPanel(){const D=$('#drawer'),on=!!G.drawer&&G.drawer.type==='pc';if(!on)pcAimOff();
+ $('#pcf').hidden=!on;D.classList.toggle('pcd',on);D.classList.toggle('left',on&&!!G.drawer.left);D.classList.toggle('ctl',on&&PF.ctl);D.classList.toggle('rdy',on&&PF.rdy);D.classList.toggle('aiming',on&&PF.aim);
+ // how much of the map's left edge is covered, so its zoom buttons and the picked token stay in view
+ let n=0;if(on&&G.drawer.left&&G.view==='map'&&G.tab==='cc'){const a=$('#drawer .dp').getBoundingClientRect(),b=$('#mapf').getBoundingClientRect();n=Math.max(0,Math.round(a.right-b.left));if(n>b.width-240)n=0;}
+ if(n!==PF.inset){PF.inset=n;mapSay({rtm:'inset',left:n});}}
+window.addEventListener('resize',()=>{if(G.data)pcPanel();});
+window.addEventListener('message',e=>{if(e.origin!==location.origin)return;const d=e.data||{};
+ if(e.source===$('#mapf').contentWindow){if(d.rtm==='topanel'&&d.m){if(d.m.rtm==='aimoff')PF.aim=false;pcSay(d.m);pcPanel();}return;}
+ if(e.source!==$('#pcf').contentWindow||d.from!==PF.id)return;
+ if(d.rtm==='actclose')closeDrawer();
+ else if(d.rtm==='ptab'){PF.rdy=true;PF.ctl=!!d.ctl;$('#drawer').style.setProperty('--pch',d.h+'px');pcPanel();}
+ else if(d.rtm==='aim'&&d.spec){if(G.view!=='map')setView('map');PF.aim=true;mapSay({rtm:'haim',id:PF.id,spec:d.spec});pcPanel();if(innerWidth<=760)$('#mapf').scrollIntoView({block:'start'});}
+ else if(d.rtm==='aimx'){PF.aim=false;mapSay({rtm:'haimx'});pcPanel();}});
 function closeDrawer(fromMap){const d=G.drawer;G.drawer=null;G.tkRen=null;if(!fromMap&&d&&(d.type==='tok'||d.type==='pc'))mapSel(null);render();}
 // The token panel lets clicks through to the page, so a click on empty page space (not a button, card or field) closes it.
 document.addEventListener('mousedown',e=>{const d=G.drawer;if(!d||(d.type!=='tok'&&d.type!=='pc'))return;if(e.target.closest('.dp,#tokMenu,[data-act],[data-kw],.kw-ov,input,select,textarea,label,a,iframe,#lock'))return;closeDrawer();});
