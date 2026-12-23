@@ -71,11 +71,13 @@ class M:
         s.rooms.append({'id': 'r%d' % (len(s.rooms) + 1), 'name': name, 'x0': x0, 'y0': y0, 'x1': x1, 'y1': y1, 'on': on,
                         **({} if sky is None else {'sky': sky})})
 
-    def struct(s, kind, name, x, y, w, h, ft, doors='', to=None, info='', solid=True, v=0):
+    def struct(s, kind, name, x, y, w, h, ft, doors='', to=None, info='', solid=True, v=0, at=None, take=None):
         """A little building or landmark on an overview map (kinds: structures.js). doors: sides with a door tile in front, e.g. 's' or 'se'
         (a number after the side shifts that door along the wall from the middle: 's-2'). to: key of the map inside.
         info: one line PLAYERS can read, so no secrets. solid=False keeps the terrain under it (stalls on low cover); name '' = scenery.
-        v: which look, for kinds with several (cart: 0 food, 1 recruiter, 2 membership seller, 3 Grotflix screen, 4 scrap)."""
+        v: which look, for kinds with several (cart: 0 food, 1 recruiter, 2 membership seller, 3 Grotflix screen, 4 scrap).
+        at: square of the inside map where the party arrives (default: that map's start); its room opens for the players.
+        take: item id the party can carry off (map.html shows the GM who takes it; the thing then leaves the map)."""
         if solid:
             s.fill(x, y, x + w - 1, y + h - 1, '#')
         mats = []
@@ -84,7 +86,7 @@ class M:
             cx, cy = x + (w - 1) // 2 + o, y + (h - 1) // 2 + o
             mats.append({'n': [cx, y - 1, 'n'], 's': [cx, y + h, 's'], 'w': [x - 1, cy, 'w'], 'e': [x + w, cy, 'e']}[side])
         s.structs.append({'id': 'b%d' % (len(s.structs) + 1), 'k': kind, 'n': name, 'x': x, 'y': y, 'w': w, 'h': h, 'z': ft,
-                          **({'m': mats} if mats else {}), **({'to': to} if to else {}), **({'v': v} if v else {}), **({'i': info} if info else {})})
+                          **({'m': mats} if mats else {}), **({'to': to} if to else {}), **({'v': v} if v else {}), **({'at': list(at)} if at else {}), **({'take': take} if take else {}), **({'i': info} if info else {})})
 
     def edge_walls(s):
         """Any void touching floor becomes wall, so open edges read as the edge of the map."""
@@ -163,7 +165,7 @@ MAPS = []
 TAGS = {
     'town': 'overview district street spine chase riot whole station',
     'grox': 'bar tavern inn pub drink rooms ma ketta home base vell sit-down rumours',
-    'pit': 'bar orks ork fight ring arena gitgrabba banner squig fight night snazz paulz rokky balgrot ivan drakka ladder grotflix boxing bout betting session 4',
+    'pit': 'bar orks ork fight ring arena gitgrabba banner squig fight night snazz paulz rokky balgrot ivan drakka ladder grotflix boxing bout betting session 4 rusty fangz bunk hull lander gorbad gretchin boyz steal gristle standard second skin session 6',
     'den': 'bar dive gambling dice cards thugs bookie spine',
     'brass': 'guns gunsmith ammo weapons grenades brass uncle bazaar shop',
     'hacksaw': 'melee armour armor shields forge sister gristle shop',
@@ -178,7 +180,6 @@ TAGS = {
     'lsanctum': 'lament yacht castor vey founder boss sanctum navigator chamber dome balcony vats catwalk throne ilsabet legendary lair session 5',
     'lament': 'yacht derelict ironjaw salvage nix rustcrows barge navigator ilsabet ashgrave vey founder castor boss free vessel gala tonic revellers void warden vial cherub art deco drive ship boarding saint ossian tourists wreck tour pod session 4 session 5',
     'singing': 'singing room hush choir hollis sabine flooded reactor water faithful remade whisperers star map wall cult',
-    'fangz': 'rusty fangz orks ork bunk hull lander gorbad banner gitgrabba squig gretchin boyz steal',
     'flophouse': 'flophouse row vosk rooftops snipers ambush night street',
     'lcoffin': 'flophouse row coffin stack 14c crake bunk capsule landlord cleaners choir cult walls session 6',
     'lengine': 'lament yacht engine room drive core void warden vial cherub little girl pim coolant catwalk session 6',
@@ -260,7 +261,7 @@ def town():
     m.room('The Pit (Ork quarter)', 56, 2, 81, 24)
     m.struct('ork', 'The Pit', 60, 5, 10, 8, 15, 's', 'pit', "Kaptin Gitgrabba's bar and fighting ring. Bets taken at the door.")
     m.struct('wreck', "Wazbolt's Kustom Shop", 74, 16, 7, 5, 10, 's', 'wazbolt', 'An Ork mek in a crashed fighter. Fixes anything by hitting it.')
-    m.struct('lander', "Da Rusty Fangz' lander", 75, 4, 5, 4, 11, 's', 'fangz', 'A rival Ork crew sleeps in this one.')
+    m.struct('lander', "Da Rusty Fangz' lander", 75, 4, 5, 4, 11, 's', 'pit', 'A rival Ork crew sleeps in this one. It backs onto the Pit.', at=(39, 13))
     # --- South of the Spine, centre: one open plaza with the Gilded Grox, a gambling den and the Hacksaw Saint
     m.wallbox(35, 34, 60, 47); m.fill(36, 34, 59, 46, '.')
     m.pts('c', (36, 37), (36, 41), (36, 45), (49, 45), (50, 45))
@@ -330,11 +331,10 @@ def grox():
 
 @reg
 def pit():
-    m = M('pit', 'The Pit (Ork bar and fight ring)', 34, 26,
-          "Kaptin Gitgrabba's Ork bar. Sunken ring in the middle (difficult to climb out of), crowd benches, the bar made from a gutted engine, and Gitgrabba's loft.")
+    m = M('pit', 'The Pit (Ork bar and fight ring)', 70, 26,
+          "Kaptin Gitgrabba's Ork bar. Sunken ring in the middle (difficult to climb out of), crowd benches, the bar made from a gutted engine, and Gitgrabba's loft. The back door leads out to the yard behind the Pit and Da Rusty Fangz' bunk-hull, where the banner hangs over Gorbad's bunk (yard, hold and bunk start hidden).")
     m.wallbox(0, 0, 33, 25)
     m.fill(1, 1, 32, 24); m.room('The Pit (bar floor)', 1, 1, 32, 24)
-    m.put(16, 25, '+'); m.put(17, 25, '+')
     # ring: low wall with gaps, inner floor
     m.wallbox(10, 7, 23, 17)
     m.put(16, 7, '+'); m.put(10, 12, '+'); m.put(23, 12, '+'); m.put(17, 17, '+')
@@ -356,6 +356,36 @@ def pit():
     # squig pen
     m.wallbox(1, 18, 6, 24); m.fill(2, 19, 5, 23, 'd'); m.put(6, 21, '+')
     m.room('Squig pen', 2, 19, 5, 23)
+    # --- out the back door: Da Rusty Fangz' yard and their bunk-hull (added 2026-12-23; the bar above is unchanged)
+    m.put(33, 21, '+')
+    m.fill(34, 1, 47, 24); m.room("Behind the Pit (Fangz' yard)", 34, 1, 47, 24, on=False, sky=True)
+    for (x, y) in ((36, 4), (41, 2), (37, 17), (40, 10), (36, 23)):
+        m.fill(x, y, x + 1, y, 'c')  # scrap heaps
+    m.pts('h', (38, 8), (39, 20))  # burning fuel drums
+    m.hline(41, 47, 15, 'r'); m.vline(41, 16, 20, 'r'); m.hline(41, 47, 20, 'r')  # squig pen fence
+    m.fill(42, 16, 47, 19, 'd'); m.put(41, 18, '+')
+    m.fill(45, 11, 47, 13, 'd')  # cargo ramp (steep, greasy)
+    m.wallbox(48, 2, 68, 23)
+    m.vline(48, 11, 13, '.')  # ramp mouth
+    # the hold: bunks, a dice table, loose junk
+    m.fill(49, 6, 60, 22); m.room("Bunk-hull: the hold", 48, 3, 60, 22, on=False)
+    for y in (8, 17, 21):
+        for x in (50, 54, 58):
+            m.fill(x, y, x + 1, y, 'c')
+    m.fill(54, 11, 55, 11, 'c')  # dice table
+    m.pts('d', (52, 14), (57, 10), (57, 19), (51, 19))
+    # Gorbad's bunk, behind a scrap bulkhead
+    m.vline(61, 3, 22, '#'); m.put(61, 13, '+')
+    m.fill(62, 6, 67, 22); m.room("Gorbad's bunk (the banner)", 62, 3, 67, 22, on=False)
+    m.fill(63, 7, 64, 8, 'c')  # his bunk
+    m.pts('d', (64, 19), (65, 19), (65, 20), (66, 20)); m.put(66, 21, 'c')  # loot pile
+    # pipe gantry 10 ft up along the north wall, from the roof breach right over Gorbad's bunk
+    m.fill(49, 3, 67, 4); m.lift(49, 3, 67, 4, 10); m.at('+', 10, (61, 3), (61, 4))
+    for x in range(49, 68): m.at('r', 10, (x, 5))
+    m.put(61, 5, '#'); m.e[5][61] = 0
+    m.at('l', 5, (50, 5), (67, 5))
+    m.at('s', 5, (47, 4)); m.at('.', 10, (48, 4))  # scrap pile up to the breach
+    m.struct('banner', 'The banner', 65, 6, 1, 1, 14, info="A ten-foot pole with a squig skull on top. Red paint, crossed teeth, a lot of holes. A sign reads: BANNER VIEWIN 5 TEEF. NO REFUNDZ.", solid=False, take='std:stolenwaaaghbanner')
     m.start = (16, 23); m.foe = (16, 12)
     return m
 
@@ -766,38 +796,6 @@ def singing():
     m.fill(28, 9, 31, 13, '.'); m.room('Scratched wall', 28, 9, 31, 13)
     m.vline(31, 9, 13, 'c')  # the scratched bulkhead
     m.start = (16, 2); m.foe = (16, 11)
-    return m
-
-
-@reg
-def fangz():
-    m = M('fangz', "Da Rusty Fangz' bunk-hull (Ork lander)", 36, 22,
-          "A rusted Ork lander lying on its side in a wreck field near the Pit. One way in up the cargo ramp (squigs sleep in a pen beside it), one through the hull breach on the roof. Bunk hold full of snoring Boyz and Gretchin; Gorbad's bunk at the back with the banner over it (starts hidden).")
-    m.fill(1, 1, 34, 20)
-    m.room('Wreck field (north, under the breach)', 1, 1, 34, 4)
-    m.room('Wreck field (south)', 1, 17, 34, 20)
-    m.fill(34, 5, 34, 16, ' ')
-    for (x, y) in ((3, 2), (10, 1), (27, 2), (31, 1), (4, 18), (14, 19), (24, 18), (31, 19)):
-        m.fill(x, y, x + 1, y, 'c')  # scrap heaps
-    m.pts('h', (8, 3), (22, 19))  # burning fuel drums
-    m.wallbox(6, 5, 33, 16)
-    m.fill(1, 5, 5, 16, '.'); m.room('Cargo ramp', 1, 5, 5, 16)
-    m.fill(2, 9, 5, 12, 'd')  # the ramp itself (steep, greasy)
-    m.vline(6, 9, 12, '.')  # ramp mouth
-    m.fill(7, 6, 32, 15)
-    m.hline(7, 12, 8, 'c'); m.vline(12, 6, 7, 'c')  # squig pen fence
-    m.fill(7, 6, 11, 7, 'd'); m.room('Squig pen', 7, 6, 11, 7)
-    m.room('Bunk hold', 7, 9, 24, 15); m.room('Gretchin corner', 13, 6, 24, 8)
-    for x in (9, 13, 17, 21):
-        m.fill(x, 10, x + 1, 10, 'c'); m.fill(x, 14, x + 1, 14, 'c')  # bunks (scrap and hammocks)
-    m.pts('d', (15, 12), (16, 12), (20, 7), (23, 12))  # snoring Gretchin and junk
-    m.pts('.', (18, 5), (19, 5)); m.pts('d', (17, 4), (18, 4), (19, 4), (20, 4))
-    m.room('Roof breach', 17, 4, 20, 5)
-    m.vline(25, 6, 15, '#'); m.put(25, 10, '+'); m.put(25, 11, '+')
-    m.room("Gorbad's bunk (the banner)", 26, 6, 32, 15, on=False)
-    m.fill(30, 8, 31, 10, 'c')  # Gorbad's bunk; the banner hangs over it
-    m.pts('d', (27, 13), (28, 13), (31, 14))  # loot pile
-    m.start = (2, 18); m.foe = (29, 12)
     return m
 
 

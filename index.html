@@ -2883,8 +2883,12 @@ function resources(ch,d){
  if(L('wizard'))r.push({k:'ar',label:'Psychic Recovery (Arcane Recovery)',max:1,reset:'long',note:`After a short rest, recover slots totalling up to ${Math.ceil(L('wizard')/2)} levels.`});
  d.spells.filter(x=>x.free).forEach(x=>r.push({k:'fs:'+N(x.src),fsp:x.src,label:`${x.name40k} (free cast)`,max:1,reset:'long',note:`${x.feat}: cast once without a slot, then again after a long rest. You can also cast it with your slots.`}));
  if(c.lucky)r.push({k:'luck',label:'The Emperor\'s Favour (Luck points)',max:pb,reset:'long',note:'Gain advantage on a d20 roll, or impose disadvantage on an attack against you.'});
+ if(hasSecondSkin(ch))r.push({k:'skin2',label:'Saint\'s Second Skin',max:1,reset:'long',note:'When you would drop to 0 HP, drop to 1 instead. Used for you when you enter damage with the Damage button.'});
  return r;
 }
+function hasSecondSkin(ch){return ((ch.state||{}).inv||[]).some(i=>i.worn&&N(i.name)==='saintssecondskin'&&i.q!=='broken');}
+// Dropping to 0 with the armour's daily use left: 1 HP instead, and the use is spent. Returns the HP to save.
+function skinSave(ch,from,to){const st=ch.state=ch.state||{};if(to>0||from<=0||!hasSecondSkin(ch)||((st.res||{}).skin2||0)>=1)return to;st.res=Object.assign({},st.res,{skin2:1});return 1;}
 function turnKit(ch,d){
  const s=ch.src;const c=rollCtx(ch,d);const L=c.L;const sp=s.spells||[];const has=n=>sp.includes(n);const o=c.o;
  const A=[],B=[],R=[],O=[],F=[];
@@ -4635,7 +4639,7 @@ function restClick(a,b,ch,d){const st=ch.state=ch.state||{};
  if(a==='insp'){st.insp=!st.insp;persist(ch);render();toastMsg(st.insp?'Heroic Inspiration gained.':'Heroic Inspiration spent.');return true;}
  if(a==='hpadj'){const i=$('#hpamt');const n=Math.abs(Math.round(+((i&&i.value)||0)));if(!n){if(i)i.focus();return true;}const hp=hpOf(ch,d);
   if(+b.dataset.d>0){st.hp=Math.min(d.maxHp,hp+n);toastMsg(`Healed ${st.hp-hp}. Wounds ${st.hp}/${d.maxHp}.`);}
-  else{const t=+st.temp||0;const soak=Math.min(t,n);st.temp=t-soak;st.hp=Math.max(0,hp-(n-soak));toastMsg(`Took ${n} damage${soak?` (${soak} from temp HP)`:''}. Wounds ${st.hp}/${d.maxHp}.${st.hp===0?' Down: make death saves.':''}`);}
+  else{const t=+st.temp||0;const soak=Math.min(t,n);st.temp=t-soak;const h0=Math.max(0,hp-(n-soak));st.hp=skinSave(ch,hp,h0);toastMsg(`Took ${n} damage${soak?` (${soak} from temp HP)`:''}. Wounds ${st.hp}/${d.maxHp}.${st.hp===0?' Down: make death saves.':h0===0?' The Saint\'s Second Skin holds: 1 HP. Used until a long rest.':''}`);}
   persist(ch);render();return true;}
  if(a==='hdspend'){const hd=+b.dataset.hd;const p=hdPools(ch,d).find(x=>x.hd===hd);if(!p||!p.left)return true;const r=die(hd);const t=Math.max(1,r+d.mods.con);const hp=hpOf(ch,d);
   st.hdUsed=st.hdUsed||{};st.hdUsed[hd]=(st.hdUsed[hd]||0)+1;st.hp=Math.min(d.maxHp,hp+t);(S.restLog=S.restLog||[]).push({hd,r,t});
@@ -5142,7 +5146,7 @@ document.addEventListener('click',e=>{
  if(!ch)return;
  const d=derive(ch);
  switch(a){
-  case 'hp':st.hp=Math.max(0,Math.min(d.maxHp,hpOf(ch,d)+(+b.dataset.d)));persist(ch);render();break;
+  case 'hp':{const h=hpOf(ch,d);st.hp=skinSave(ch,h,Math.max(0,Math.min(d.maxHp,h+(+b.dataset.d))));}persist(ch);render();break;
   case 'thr':{const i=$('#thrAmt');const n=Math.abs(Math.round(+((i&&i.value)||0)));if(!n){if(i)i.focus();break;}const d=n*(+b.dataset.d);st.thrones=(+st.thrones||0)+d;st.thrLog=[{d,t:Date.now()},...(st.thrLog||[])].slice(0,12);persist(ch);render();break;}
   case 'meter':{const k=b.dataset.k;st[k]=Math.max(0,Math.min(100,(st[k]||0)+(+b.dataset.d)));if(LADS[k])ladSync(ch,k);persist(ch);render();break;}
   case 'ladreveal':{const k=b.dataset.k;const L=LADS[k];if(!L)break;S[L.show]=[...(st[L.nw]||[])];st[L.nw]=[];persist(ch);render();clearTimeout(S[L.show+'T']);S[L.show+'T']=setTimeout(()=>{S[L.show]=[];},9000);break;}
