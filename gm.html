@@ -314,6 +314,10 @@ html.pconly #drawer,html.pconly #drawer.peek{background:none}html.pconly #drawer
 .cx-sec>summary .n{color:var(--muted);font-family:var(--f-mono);margin-left:6px}
 .cx-view{margin-bottom:6px}.cx-view button{font:700 13px var(--f-display);letter-spacing:.08em;text-transform:uppercase}
 .cx.bx{cursor:pointer}.cx.bx:hover{border-color:var(--gold-dk)}.cx.bx .cx-img{height:150px}.cx.bx .cx-img img{object-fit:contain}
+.nx-as{display:inline-flex;gap:4px}.nx-bar+.row .metb{opacity:1}.nx-bar{position:sticky;top:-14px;z-index:3;margin:-14px -14px 0;padding:10px 14px;background:var(--plate);border-bottom:1px solid var(--line)}
+.nx-role{font:700 15px var(--f-display);color:var(--gold-hi)}.nx-warn{margin:0;padding:6px 10px;border-left:3px solid var(--blood);background:var(--sunk)}
+.cdx-t{position:relative}.nx-met{position:absolute;right:6px;top:6px;padding:1px 7px;font:600 11px var(--f-display);color:#9BD08A;background:rgba(10,9,8,.85);border:1px solid #3c5a2c}
+.lore-s.nx-sec{border-left:3px solid var(--blood);padding-left:10px}.nx-card{border:1px solid var(--line)}
 .bx-top{display:grid;grid-template-columns:200px 1fr;gap:12px;align-items:start}
 .bx-pic{height:240px;position:relative;display:grid;place-items:center;background:radial-gradient(circle at 50% 40%,rgba(138,43,34,.25),transparent 70%),#0e0c0a;border:1px solid var(--line);overflow:hidden}
 .bx-pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}.bx-pic .ph{font-size:64px;opacity:.5}
@@ -537,6 +541,7 @@ details.qg-twists{border-color:var(--blood-dk)}details.qg-truth{border-color:#45
 <script src="portraits.js"></script>
 <script src="item-images.js"></script>
 <script src="knowledge.js"></script>
+<script src="people-view.js"></script>
 <script src="ai.js"></script>
 <script src="session-plans.js"></script>
 <script src="quest-briefs.js"></script>
@@ -593,7 +598,9 @@ function subscribe(){
 function setStatus(st){G.status=st==='SUBSCRIBED'?'live':st==='CHANNEL_ERROR'||st==='TIMED_OUT'?'off':'connecting';$('#dot').className='dot '+(G.status==='live'?'live':G.status==='off'?'off':'');}
 async function loadAll(){await Promise.all([loadData(),loadSlog(),loadChars(),loadMap(),loadPolls(),loadVox(),RTM_KNOW.load(G.client,G.code)]);syncMetNpcs();render();fixNpcTokens();}
 /* NPCs ticked "met" go to the players' Codex (codex_known.data.npcs, via knowledge.js) as public info only: never secret, lore sheet or stats. */
-function metNpcs(){const o={};((G.data&&G.data.npcs)||[]).filter(n=>n.met&&n.name).forEach(n=>{const x={n:String(n.name).trim()};
+function metNpcs(){const o={};((G.data&&G.data.npcs)||[]).filter(n=>n.met&&n.name).forEach(n=>{o[n.id]=pubNpc(n);});return o;}
+// One NPC's public record: everything the players can read about them, and nothing else.
+function pubNpc(n){const x={n:String(n.name).trim()};
   [['role','role'],['fac','faction'],['look','look'],['know','notes']].forEach(([k,f])=>{const v=String(n[f]||'').trim();if(v)x[k]=v;});
   const pl=npcPlace(n);if(pl)x.pl=pl;if(n.metAt)x.at=+n.metAt;
   // Map keys only (e.g. 'grox'): the player's map lists the people who are at the location on screen.
@@ -603,7 +610,7 @@ function metNpcs(){const o={};((G.data&&G.data.npcs)||[]).filter(n=>n.met&&n.nam
   // Quests this person gave the party (gm_data.quests, giver = them, ticked known): shown only on their Codex card.
   const q=questsOf(n.id).filter(z=>z.known&&String(z.title||'').trim()).map(z=>{const y={t:String(z.title).trim(),s:QSTAT_P[z.status]||'active'};
    if(String(z.obj||'').trim())y.o=String(z.obj).trim();if(String(z.reward||'').trim())y.r=String(z.reward).trim();return y;});if(q.length)x.q=q;
-  o[n.id]=x;});return o;}
+  return x;}
 /* Where the players know someone from: groups People met in their Codex. GM field "place", else the crew, else the first part of "Last seen". */
 function npcPlace(n){const p=String(n.place||'').trim();if(p)return p;if(n.companion)return 'Your crew';const w=String(n.where||'').split(/[,·]/)[0].trim();return w;}
 function npcPlaces(){return [...new Set(G.data.npcs.map(npcPlace).filter(Boolean))].sort();}
@@ -672,8 +679,8 @@ document.addEventListener('focusout',()=>setTimeout(()=>{const a=document.active
 let rT=0;function render(){if(rT)return;rT=requestAnimationFrame(()=>{rT=0;if(!G.data)return;
  paint('#cmd',vCmd());paint('#pParty',vParty());paint('#pGoals',vGoals());paint('#pStory',vStory());paint('#pPolls',vPolls());paint('#pNpcs',vNpcs());paint('#pClocks',vClocks());
  paint('#ctabs',vCtabs());if(G.view==='quests')paint('#pQuests',vQuests());if(G.view==='tonight')paint('#pTonight',vTonight());if(G.view==='log')paint('#pLog',vLog());
- paint('#tabs',vTabs());{const tv=$('#tabView');const onCC=G.tab==='cc';$('#cc').hidden=!onCC;tv.hidden=onCC;if(!onCC)paint('#tabView',G.tab==='items'?`<section class="box"><h2>Give items</h2>${vItemsDrawer()}</section>`:G.tab==='codex'?`<section class="box"><h2>${G.cx.view==='beasts'?'Codex · Bestiary':'Codex · every weapon, armour and item'}</h2>${vCodex()}</section>`:G.tab==='vox'?vVoxTab():vShops());}
- if(G.drawer){$('#drawer').hidden=false;$('#drawer').classList.toggle('wide',G.drawer.type==='codex');$('#drawer').classList.toggle('mid',G.drawer.type==='beast');$('#drawer').classList.toggle('peek',G.drawer.type==='tok'||G.drawer.type==='pc');$('#drawer').classList.toggle('tokp',G.drawer.type==='tok');$('#dTitle').textContent=drawerTitle();paint('#dBody',vDrawer());}else $('#drawer').hidden=true;
+ paint('#tabs',vTabs());{const tv=$('#tabView');const onCC=G.tab==='cc';$('#cc').hidden=!onCC;tv.hidden=onCC;if(!onCC)paint('#tabView',G.tab==='items'?`<section class="box"><h2>Give items</h2>${vItemsDrawer()}</section>`:G.tab==='codex'?`<section class="box"><h2>${({beasts:'Codex · Bestiary',npcs:'Codex · NPCs'})[G.cx.view]||'Codex · every weapon, armour and item'}</h2>${vCodex()}</section>`:G.tab==='vox'?vVoxTab():vShops());}
+ if(G.drawer){$('#drawer').hidden=false;$('#drawer').classList.toggle('wide',G.drawer.type==='codex');$('#drawer').classList.toggle('mid',G.drawer.type==='beast'||G.drawer.type==='npcx');$('#drawer').classList.toggle('peek',G.drawer.type==='tok'||G.drawer.type==='pc');$('#drawer').classList.toggle('tokp',G.drawer.type==='tok');$('#dTitle').textContent=drawerTitle();paint('#dBody',vDrawer());}else $('#drawer').hidden=true;
  pcPanel();
  if(G.view==='map'){paint('#mapBar',vMapBar());}{const h=vHaloBar(),el=$('#haloBar');el.hidden=!h;paint('#haloBar',h);}
  {const has=!!(G.map&&G.map.meta&&G.map.meta.cells);if(!has){G.tokMenu=false;G.encMenu=false;}if(G.pop&&(mapFight()&&G.pop!=='rooms'||!has&&G.pop!=='rum'))G.pop=null;}
@@ -986,7 +993,7 @@ function npcRow(n,here){const att=ATT.find(a=>+a[0]===+n.attitude)||ATT[2];retur
 let voxPicts=null,voxPictsBusy=false;
 function loadVoxPicts(){if(voxPicts||voxPictsBusy||!G.client)return;voxPictsBusy=true;
  G.client.rpc('vox_portraits').then(({data})=>{voxPicts={};(data||[]).forEach(f=>{const m=String(f).match(/^(.+)\.(webp|png|jpe?g)$/i);if(m)voxPicts[m[1].toLowerCase()]=SUPA_URL+'/storage/v1/object/public/vox-portraits/'+encodeURIComponent(f);});})
-  .catch(()=>{voxPicts={};}).then(()=>{voxPictsBusy=false;if(G.drawer&&G.drawer.type==='npc')render();});}
+  .catch(()=>{voxPicts={};}).then(()=>{voxPictsBusy=false;if(G.drawer&&(G.drawer.type==='npc'||G.drawer.type==='npcx'))render();});}
 function voxPict(name){if(!voxPicts)return null;const ws=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').split(/[^a-z0-9]+/).filter(Boolean);
  const have=new Set(ws(name));let best=null,score=0,bl=99;for(const k in voxPicts){const w=ws(k);const s=w.filter(x=>x.length>2&&have.has(x)).length;if(s>score||(s===score&&s&&w.length<bl)){score=s;best=voxPicts[k];bl=w.length;}}return best;}
 function vNpcPics(n){loadVoxPicts();const c={id:n.id,name:n.name};
@@ -1190,7 +1197,7 @@ function vLog(){const S=G.slog;
 /* ---------- drawer ---------- */
 function drawerTitle(){const d=G.drawer;if(!d)return'';
  if(d.type==='arc'){const a=G.data.story.arcs.find(x=>x.id===d.id);return a?a.title:'Arc';}
- if(d.type==='npc'){const n=G.data.npcs.find(x=>x.id===d.id);return n?n.name||'NPC':'NPC';}
+ if(d.type==='npc'||d.type==='npcx'){const n=G.data.npcs.find(x=>x.id===d.id);return n?n.name||'NPC':'NPC';}
  if(d.type==='pc')return charName(d.id);
  if(d.type==='tok'){const t=mapToks()[d.id];return !t?'Token':t.npcRef?'NPC on the map':t.free?'Ally on the map':'Enemy on the map';}
  if(d.type==='beast'){const b=RTM_BESTIARY.byId[d.id];return b?b.name:'Bestiary';}
@@ -1225,7 +1232,7 @@ function vDrawer(){const d=G.drawer;
    <div class="row"><input class="grow" id="newMs" placeholder="Add a milestone"><button class="sm" data-act="addms" data-i="${i}">Add</button></div>
    <div class="row" style="margin-top:10px"><button class="sm" data-act="up" data-p="story.arcs" data-i="${i}" ${i?'':'disabled'}>Move up in list</button><span style="flex:1"></span><button class="sm bad" data-act="rmconfirm" data-p="story.arcs" data-i="${i}" data-name="${esc(a.title)}">Delete arc</button></div>`;}
  if(d.type==='npc'){const i=G.data.npcs.findIndex(x=>x.id===d.id);if(i<0){G.drawer=null;return'';}const n=G.data.npcs[i];
-  return`${vNpcPics(n)}<div class="grid"><label>Name<input data-k="npcs.${i}.name" value="${esc(n.name)}"></label><label>Faction<input data-k="npcs.${i}.faction" value="${esc(n.faction||'')}" list="facList"></label>
+  return`<div class="row"><span class="grow"></span><button class="sm ghost" data-act="dnpcx" data-id="${esc(n.id)}" title="Read this NPC's Codex page">Codex page ›</button></div>${vNpcPics(n)}<div class="grid"><label>Name<input data-k="npcs.${i}.name" value="${esc(n.name)}"></label><label>Faction<input data-k="npcs.${i}.faction" value="${esc(n.faction||'')}" list="facList"></label>
    <label>Role<input data-k="npcs.${i}.role" value="${esc(n.role||'')}" placeholder="Ledgerer agent, Navigator…"></label>
    <label>Attitude to party<select data-ch="npcs.${i}.attitude">${ATT.map(([v,l])=>`<option value="${v}" ${String(n.attitude??0)===v?'selected':''}>${l}</option>`).join('')}</select></label>
    <label>Status<select data-ch="npcs.${i}.status">${Object.entries(NPCSTAT).map(([k,v])=>`<option value="${k}" ${(n.status||'alive')===k?'selected':''}>${v}</option>`).join('')}</select></label>
@@ -1252,6 +1259,7 @@ function vDrawer(){const d=G.drawer;
  if(d.type==='items')return vItemsDrawer();
  if(d.type==='codex')return vCodex();
  if(d.type==='beast')return vBeast(d.id);
+ if(d.type==='npcx')return vNpcPage(d.id);
  if(d.type==='factions')return`${G.data.factions.map((f,i)=>`<div class="pc" style="cursor:default"><div class="row"><input class="grow" data-k="factions.${i}.name" value="${esc(f.name)}" placeholder="Faction"><label class="ck">Standing<select data-ch="factions.${i}.standing">${[-3,-2,-1,0,1,2,3].map(v=>`<option value="${v}" ${+f.standing===v?'selected':''}>${sgn(v)}</option>`).join('')}</select></label><button class="sm ghost" data-act="rmconfirm" data-p="factions" data-i="${i}" data-name="${esc(f.name)}" aria-label="Remove">✕</button></div>
    <input data-k="factions.${i}.motive" value="${esc(f.motive||'')}" placeholder="What they want"><textarea data-k="factions.${i}.notes" placeholder="Notes">${esc(f.notes||'')}</textarea></div>`).join('')||'<p class="empty">No factions yet.</p>'}
    <div class="row"><input class="grow" id="newFac" placeholder="New faction"><button class="sm" data-act="addfac">Add</button></div>`;
@@ -1682,8 +1690,8 @@ function cxForm(){const f=G.cx.form;if(!f)return '';const bases=(G.catalog&&G.ca
    :`<div class="grid"><label>Category<select id="cxCat">${cats.map(([k,l])=>`<option value="${esc(k)}" ${f.cat===k?'selected':''}>${esc(l)}</option>`).join('')}</select></label>${f.cat==='armour'?`<label>Armour AC (base)<input id="cxAc" type="number" value="${esc(f.ac??'')}"></label><label>Max Dex (blank = no limit)<input id="cxCap" type="number" value="${esc(f.cap??'')}"></label>`:''}</div>`}
   <label>Description<textarea id="cxDesc" placeholder="What it does, how often, any catch">${esc(f.desc||'')}</textarea></label>
   <div class="row"><span style="flex:1" class="muted">Saved to this party's homebrew list: shows here, in Give items, and in the sheets app's armoury search in GM mode. Players get it when you give it.</span><button data-act="cxcancel">Cancel</button><button class="pri" data-act="cxsave">Save to codex</button></div></div>`;}
-const cxViewRow=()=>`<div class="row cx-view">${[['gear','Armoury'],['beasts','Bestiary ('+RTM_BESTIARY.list.length+')']].map(([k,l])=>`<button class="${G.cx.view===k?'on':''}" data-act="cxview" data-v="${k}">${l}</button>`).join('')}</div>`;
-function vCodex(){if(G.cx.view==='beasts')return cxViewRow()+vBestiary();if(!G.catalog)loadCatalog();const C=G.cx;const list=codexItems();const ro=c=>RORD.indexOf(c.rarity||'common');
+const cxViewRow=()=>`<div class="row cx-view">${[['gear','Armoury'],['beasts','Bestiary ('+RTM_BESTIARY.list.length+')'],['npcs','NPCs ('+nxAll().length+')']].map(([k,l])=>`<button class="${G.cx.view===k?'on':''}" data-act="cxview" data-v="${k}">${l}</button>`).join('')}</div>`;
+function vCodex(){if(G.cx.view==='beasts')return cxViewRow()+vBestiary();if(G.cx.view==='npcs')return cxViewRow()+vNpcCodex();if(!G.catalog)loadCatalog();const C=G.cx;const list=codexItems();const ro=c=>RORD.indexOf(c.rarity||'common');
  const secs=CX_SECTIONS.map(([k,label,fn])=>{const xs=list.filter(fn).sort((a,b)=>ro(a)-ro(b)||(a.d20||a.d13||a.d100||0)-(b.d20||b.d13||b.d100||0)||String(a.name).localeCompare(String(b.name)));if(!xs.length)return '';
   const byR=RORD.map(r=>[r,xs.filter(c=>(c.rarity||'common')===r)]).filter(([,a])=>a.length);
   return `<details class="cx-sec" open><summary>${esc(label)}<span class="n">${xs.length}</span></summary>${byR.map(([r,a])=>`<div class="muted" style="margin:6px 0 4px;font-size:12px;color:${RARC[r]}">${RLAB[r]}</div><div class="cx-grid">${a.map(cxCard).join('')}</div>`).join('')}</details>`;}).join('');
@@ -1745,6 +1753,49 @@ function vBeast(id){const b=RTM_BESTIARY.byId[id];if(!b)return '<p class="empty"
   <div class="bx-sb">${RTM_BESTIARY.statBlock(b,{esc,roll:true})}</div><div id="bxRoll">${bxRollHtml()}</div>`;}
 document.addEventListener('input',e=>{const el=e.target;if(el.id!=='bxQ')return;G.bx.q=el.value;const bd=$('#bxBody');if(bd){const tmp=document.createElement('div');tmp.innerHTML=vBestiary();const nb=tmp.querySelector('#bxBody');if(nb)bd.innerHTML=nb.innerHTML;}});
 /* BESTIARY-END */
+/* NPC-CODEX-START: every NPC as picture tiles, to page through. Two ways to see them:
+   "Full version" (everything the GM has, grouped by faction) and "As players see it" (only people marked met, grouped and drawn
+   exactly like the People met view on the sheets: people-view.js fed with pubNpc). Reading only; Edit opens the usual NPC drawer. */
+G.nx={q:'',met:'',as:lsGet('rtm.gm.nxas')==='pl'?'pl':'gm'};
+const nxAll=()=>((G.data&&G.data.npcs)||[]).filter(n=>String(n.name||'').trim()&&n.loreKey!==GENERIC_NPC);
+const nxPic=n=>RTM_PORTRAITS.url({id:n.id,name:n.name});
+function nxList(){const pl=G.nx.as==='pl';const q=G.nx.q.toLowerCase().split(/\s+/).filter(Boolean);
+ return nxAll().filter(n=>{if(pl?!n.met:G.nx.met&&!!n.met!==(G.nx.met==='y'))return false;if(!q.length)return true;
+  const p=pubNpc(n);const t=(pl?[p.n,p.role,p.fac,p.look,p.know,p.pl]:[n.name,n.role,n.faction,n.where,npcPlace(n),n.notes,n.secret,...LORE_L.map(([k])=>n[k])]).join(' ').toLowerCase();return q.every(w=>t.includes(w));})
+  .sort((a,b)=>String(a.name).localeCompare(String(b.name)));}
+const nxFac=n=>String(n.faction||'').trim().replace(/^the\s+/i,'');const NX_REST='Everyone else';
+// [[heading, NPCs]] in the order on screen; Previous / Next in the drawer follow it.
+function nxGroups(){const L=nxList();
+ if(G.nx.as==='pl'){const by=new Map(L.map(n=>[n.id,n]));return RTM_PEOPLE.groups(L.map(n=>Object.assign({id:n.id},pubNpc(n)))).map(([k,P])=>[k,P.map(p=>by.get(p.id))]);}
+ const o={};L.forEach(n=>{const f=nxFac(n);(o[f]=o[f]||[]).push(n);});
+ // Factions with only one person share a last group, so the page isn't mostly headings.
+ const many=nxAll().reduce((c,n)=>{const f=nxFac(n);c[f]=(c[f]||0)+1;return c;},{});const out=Object.entries(o).filter(([f])=>f&&many[f]>1).sort((a,b)=>a[0].localeCompare(b[0]));
+ const rest=L.filter(n=>!nxFac(n)||many[nxFac(n)]<2);if(rest.length)out.push([NX_REST,rest]);return out;}
+const nxAsRow=()=>`<span class="nx-as">${[['gm','Full version'],['pl','As players see it']].map(([v,l])=>`<button class="sm ${G.nx.as===v?'on':''}" data-act="nxas" data-v="${v}" aria-pressed="${G.nx.as===v}">${l}</button>`).join('')}</span>`;
+function vNpcCodex(){RTM_KNOW.css();RTM_PEOPLE.css();const pl=G.nx.as==='pl';const A=nxAll(),met=A.filter(n=>n.met).length;const S=nxGroups();const open=G.drawer&&G.drawer.type==='npcx'?G.drawer.id:'';
+ return`<div class="row">${nxAsRow()}<input id="nxQ" class="grow" value="${esc(G.nx.q)}" placeholder="${pl?'Search what the players know…':'Search names, factions, secrets, stat blocks…'}" autocomplete="off"></div>
+  ${pl?`<p class="muted" style="margin:0">The ${met} ${met===1?'person':'people'} the party has met, exactly as they appear under People met in the players' Codex.</p>`
+   :`<div class="row"><span class="muted">Show</span>${[['','All ('+A.length+')'],['y','Met ('+met+')'],['n','Not met yet ('+(A.length-met)+')']].map(([v,l])=>`<button class="sm ${G.nx.met===v?'on':''}" data-act="nxmet" data-v="${v}">${l}</button>`).join('')}</div>`}
+  <div id="nxBody">${S.map(([k,L])=>`<h3 class="cdx-pl">${esc(k)}<small>${L.length}</small></h3><div class="cdx-tt">${L.map(n=>{const bad=!pl&&n.status&&n.status!=='alive'?NPCSTAT[n.status]||n.status:'';
+    return RTM_PEOPLE.tile('dnpcx',n.id,n.name,pl?[n.role,n.faction].filter(Boolean).join(' · '):[n.role,k===NX_REST&&n.faction,bad].filter(Boolean).join(' · '),nxPic(n),RTM_PEOPLE.initials(n.name),open===n.id).replace('</button>',!pl&&n.met?'<span class="nx-met">✓ Met</span></button>':'</button>');}).join('')}</div>`).join('')||`<p class="empty">${G.nx.q?'Nobody matches.':pl?'The party hasn’t met anyone yet. Mark an NPC met and they show here.':'No NPCs here.'}</p>`}</div>`;}
+function vNpcPage(id){const n=G.data.npcs.find(x=>x.id===id);if(!n){G.drawer=null;return'';}RTM_KNOW.css();RTM_PEOPLE.css();
+ const O=[].concat(...nxGroups().map(([,L])=>L));const at=O.findIndex(x=>x.id===id);const go=(d,l)=>{const x=at<0?null:O[at+d];return`<button class="sm" ${x?`data-act="dnpcx" data-id="${esc(x.id)}" title="${esc(x.name)}"`:'disabled'}>${l}</button>`;};
+ const bar=`<div class="row nx-bar">${nxAsRow()}<span class="grow"></span>${at<0?'':`<span class="muted">${at+1} of ${O.length}</span>`}${go(-1,'‹ Previous')}${go(1,'Next ›')}</div>
+  <div class="row"><button class="metb${n.met?' on':''}" data-act="npcmet" data-id="${esc(id)}">${n.met?'✓ Met':'Mark met'}</button><button class="sm" data-act="dnpc" data-id="${esc(id)}">Edit</button></div>`;
+ if(G.nx.as==='pl')return`${bar}${n.met?'':'<p class="nx-warn">The party hasn’t met them, so players can’t see this card yet. This is what they would get.</p>'}
+  <div class="kw-side nx-card">${RTM_PEOPLE.card(pubNpc(n),{pic:nxPic(n)})}</div>`;
+ const att=ATT.find(a=>+a[0]===+n.attitude)||ATT[2];const b=npcBeast(n);const Q=questsOf(id);const st=n.story||[];
+ const sec=(l,t,c)=>String(t||'').trim()?`<div class="lore-s ${c||''}"><span class="lore-l">${l}</span>${loreFmt(String(t))}</div>`:'';
+ const hp=n.maxHp??n.hp;const facts=[npcPlace(n),n.where&&'Last seen: '+n.where,n.ac!=null&&n.ac!==''&&'AC '+n.ac,hp!=null&&hp!==''&&`HP ${n.hp??hp}/${hp}`,n.speed!=null&&n.speed!==''&&n.speed+' ft'].filter(Boolean);
+ return`${bar}${vNpcPics(n)}
+  <div><b class="nx-role">${esc([n.role,n.faction].filter(Boolean).join(' · ')||'No role written')}</b><div class="muted">${facts.map(esc).join(' · ')}</div></div>
+  <div class="row"><span class="tag ${+n.attitude<0?'bad':+n.attitude>0?'ok':''}">${att[1]}</span><span class="tag ${n.status&&n.status!=='alive'?'bad':''}">${esc(NPCSTAT[n.status||'alive']||n.status)}</span>${n.companion?'<span class="tag ok">Travels with the party</span>':''}${b?`<button class="sm ghost" data-act="dbeast" data-id="${esc(b.id)}">Bestiary entry ›</button>`:''}</div>
+  <div class="lore">${sec('What the players know',n.notes)||'<div class="lore-s"><span class="lore-l">What the players know</span><span class="muted">Nothing written yet.</span></div>'}${sec('Secret (GM only)',n.secret,'nx-sec')}
+   ${LORE_L.map(([k,l])=>sec(l,n[k],k==='stats'?'stat':'')).join('')}</div>
+  ${st.length?`<div class="lore"><h3 class="lore-h">Backstory reveals</h3>${st.map(s=>`<div class="lore-s"><span class="lore-l">${esc(s.t||'Stage')} · ${s.on?'revealed':'not revealed'}</span>${s.gm?loreFmt(s.gm):''}${s.pl?`<div class="muted">Players read: ${loreFmt(s.pl)}</div>`:''}</div>`).join('')}</div>`:''}
+  ${Q.length?`<div class="lore"><h3 class="lore-h">Quests they gave</h3>${Q.map(q=>`<div class="lore-s"><div class="row"><b class="grow">${esc(q.title||'Untitled quest')}</b><span class="tag">${esc(QSTAT[q.status||'active'])}</span><span class="tag${q.known?' ok':''}">${q.known?'Known':'Secret'}</span><button class="sm ghost" data-act="qgoto" data-id="${esc(q.id)}">Quest log ›</button></div>${q.obj?`<div class="muted">${esc(q.obj)}</div>`:''}</div>`).join('')}</div>`:''}`;}
+document.addEventListener('input',e=>{const el=e.target;if(el.id!=='nxQ')return;G.nx.q=el.value;const bd=$('#nxBody');if(bd){const tmp=document.createElement('div');tmp.innerHTML=vNpcCodex();bd.innerHTML=tmp.querySelector('#nxBody').innerHTML;}});
+/* NPC-CODEX-END */
 /* SHOPS-START: tabs + the Shops tab (act as shopkeeper). Shop stock lives in gm_data.data.shops, seeded from shops.json. */
 G.tab=(()=>{const t=lsGet('rtm.gm.tab');return ['cc','items','codex','shops','vox'].includes(t)?t:'cc';})();
 function vTabs(){return [['cc','Command center'],['items','Give items'],['codex','Codex'],['shops','Shops'],['vox','Vox']].map(([k,l])=>`<button class="${G.tab===k?'on':''}" data-act="tab" data-v="${k}">${l}</button>`).join('');}
@@ -2183,14 +2234,14 @@ root.addEventListener('click',async e=>{
   case'away':{const r=G.allChars.find(x=>x.id===b.dataset.id);if(!r)return;await setCharAway(r.id,!isAway(r));const n=D.npcs.find(x=>x.companion&&sameName(x.name,charInfo(r).name));if(n){if(isAway(r))n.away=true;else delete n.away;dirty();}render();break;}
   case'picbig':picBig(b.dataset.u,b.dataset.l);break;
   case'qadd':{const n=D.npcs.find(x=>x.id===b.dataset.id);if(!n)return;const id=uid();D.quests.push({id,title:'',kind:'side',place:npcPlace(n)||'',giver:n.id,status:'active',known:true,obj:'',steps:[],reward:'',notes:''});
-   QF.kind='';QF.place='';QF.status='';QF.known='';QF.q='';qfSave();G.qOpen=id;G.qEdit=id;closeDrawer();setView('quests');dirty();
+   QF.kind='';QF.place='';QF.status='';QF.known='';QF.q='';qfSave();G.qOpen=id;G.qEdit=id;closeDrawer();if(G.tab!=='cc')setTab('cc');setView('quests');dirty();
    setTimeout(()=>{const el=document.querySelector(`[data-k="quests.${D.quests.length-1}.title"]`);if(el){el.scrollIntoView({block:'center'});el.focus();}},60);break;}
   case'qnew':{const id=uid();D.quests.push({id,title:'',kind:'side',place:'',giver:'',status:'open',known:false,obj:'',steps:[],reward:'',notes:'',from:''});
    QF.kind='';QF.place='';QF.status='';QF.known='';QF.q='';qfSave();G.qOpen=id;G.qEdit=id;dirty();render();
    setTimeout(()=>{const el=document.querySelector(`[data-k="quests.${D.quests.length-1}.title"]`);if(el){el.scrollIntoView({block:'center'});el.focus();}},60);break;}
   case'qopen':G.qOpen=G.qOpen===b.dataset.id?null:b.dataset.id;G.qEdit=null;render();break;
   case'qedit':G.qOpen=b.dataset.id;G.qEdit=G.qEdit===b.dataset.id?null:b.dataset.id;render();break;
-  case'qgoto':{const q=D.quests.find(x=>x.id===b.dataset.id);if(!q)return;if(!qMatch(q)){QF.kind='';QF.place='';QF.status='';QF.known='';QF.q='';qfSave();}G.qOpen=q.id;closeDrawer();setView('quests');
+  case'qgoto':{const q=D.quests.find(x=>x.id===b.dataset.id);if(!q)return;if(!qMatch(q)){QF.kind='';QF.place='';QF.status='';QF.known='';QF.q='';qfSave();}G.qOpen=q.id;closeDrawer();if(G.tab!=='cc')setTab('cc');setView('quests');
    setTimeout(()=>{const el=document.querySelector('.qcard.open');if(el)el.scrollIntoView({block:'center'});},60);break;}
   case'qf':QF[b.dataset.k]=b.dataset.v;qfSave();render();break;
   case'qstep':{const inp=$('#qStepIn');const t=inp&&inp.value.trim();if(!t)return;const q=D.quests[+b.dataset.i];if(!q)return;(q.steps=q.steps||[]).push({t,done:false});inp.value='';dirty();render();setTimeout(()=>{const n=$('#qStepIn');if(n)n.focus();},30);break;}
@@ -2312,6 +2363,9 @@ root.addEventListener('click',async e=>{
   case'bxfac':G.bx.fac=b.dataset.v;render();break;
   case'bxcr':G.bx.cr=b.dataset.v;render();break;
   case'dbeast':openDrawer('beast',b.dataset.id);break;
+  case'dnpcx':openDrawer('npcx',b.dataset.id);break;
+  case'nxas':G.nx.as=b.dataset.v;lsSet('rtm.gm.nxas',b.dataset.v==='gm'?null:b.dataset.v);render();break;
+  case'nxmet':G.nx.met=b.dataset.v;render();break;
   case'broll':{const bb=RTM_BESTIARY.byId[b.dataset.b];const r=RTM_BESTIARY.ruleAt(bb,b.dataset.s,b.dataset.i);if(!r)break;G.bx.roll={id:bb.id,txt:RTM_BESTIARY.rollRule(r)};const o=$('#bxRoll');if(o)o.innerHTML=bxRollHtml();break;}
   case'binit':{const bb=RTM_BESTIARY.byId[b.dataset.b];if(!bb)break;const x=RTM_BESTIARY.rollInit(bb);G.bx.roll={id:bb.id,txt:`Initiative: ${x.tot} (d20 ${x.d}${bb.init>=0?'+':''}${bb.init})`};const o=$('#bxRoll');if(o)o.innerHTML=bxRollHtml();break;}
   case'cxsrc':G.cx.src=b.dataset.v;render();break;
