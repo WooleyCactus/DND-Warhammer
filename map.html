@@ -208,7 +208,10 @@ body.gmact aside #act{position:static;flex:1;width:auto;min-height:0;border:0;bo
 body.gmact aside #tabs,body.gmact:not(.gmctl) aside #panel{display:none}
 body.gmact.gmctl aside #act{flex:none;height:var(--acth,120px)}
 @media (min-width:761px){body.gmact main{grid-template-columns:1fr min(420px,50vw)}}
-@media (max-width:760px){body.gmact aside{height:48dvh}}
+/* its GM controls are the Command Center's own (gm.html?pc=<id>), with this token's map settings below */
+#gmf{display:none;border:0;width:100%;flex:1;min-height:0;background:var(--plate)}
+body.gmact.gmctl #gmf{display:block}body.gmact.gmctl aside #panel{flex:none;max-height:32%;border-top:1px solid var(--gold-dk)}
+@media (max-width:760px){body.gmact aside{height:48dvh}body.gmact.gmctl aside{height:70dvh;max-height:70dvh}body.gmact.gmctl aside #panel{display:none}}
 /* Players: no Token/GM sidebar; the party sits on the left instead. The Vox log button moves to the bottom right so it never covers the zoom buttons. */
 #party{display:none}
 @media (min-width:761px){body.player main{grid-template-columns:270px 1fr}body.player.foeon main{grid-template-columns:270px 1fr 440px}}
@@ -310,6 +313,7 @@ html{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:10
   <section id="foe" aria-label="Enemy" hidden></section>
   <div id="act" hidden><iframe id="actf" title="Your loadout and powers"></iframe></div>
   <aside id="side">
+   <iframe id="gmf" title="GM controls" hidden></iframe>
    <div class="tabs" id="tabs"></div>
    <div class="body" id="panel"></div>
   </aside>
@@ -333,6 +337,7 @@ html{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:10
 <script src="bestiary-data.js"></script>
 <script src="bestiary.js"></script>
 <script src="patrol.js"></script>
+<script src="event-marks.js"></script>
 <script src="encounters.js"></script>
 <script src="portraits.js"></script>
 <script src="knowledge.js"></script>
@@ -527,7 +532,7 @@ function drawRoomLabels(ox,oy,cs,signs){const m=S.meta,R=m&&m.rooms;S.badges=[];
   ctx.fillStyle=hot?'rgba(120,20,30,.95)':on?'rgba(13,12,10,.85)':'rgba(60,45,15,.95)';ctx.fillRect(x,y,w,ph);
   ctx.strokeStyle=hot?'#ff6060':on?'rgba(235,203,122,.5)':'#EBCB7A';ctx.lineWidth=(S.gm&&!on?2:1)*dpr;ctx.strokeRect(x+.5,y+.5,w-1,ph-1);
   ctx.fillStyle=hot?'#fff':'#EBCB7A';ctx.fillText(txt,x+7*dpr,y+ph/2+1);if(act)S.badges.push({x:x/dpr,y:y/dpr,w:w/dpr,h:ph/dpr,act,id});};
- const taken=[];if(signs&&signs.length&&G().iso){for(const q of signs){taken.push(q.box);const o=RTM_STRUCT.outline(G(),m,q.s).map(p=>[S.view.x*dpr+p[0]*kS()*dpr,S.view.y*dpr+p[1]*kS()*dpr]);taken.push([Math.min(...o.map(p=>p[0])),Math.min(...o.map(p=>p[1])),Math.max(...o.map(p=>p[0])),Math.max(...o.map(p=>p[1]))]);}}
+ const taken=[];if(signs&&signs.length&&G().iso){taken.push(...RTM_MARKS.boxes());for(const q of signs){taken.push(q.box);const o=RTM_STRUCT.outline(G(),m,q.s).map(p=>[S.view.x*dpr+p[0]*kS()*dpr,S.view.y*dpr+p[1]*kS()*dpr]);taken.push([Math.min(...o.map(p=>p[0])),Math.min(...o.map(p=>p[1])),Math.max(...o.map(p=>p[0])),Math.max(...o.map(p=>p[1]))]);}}
  for(const r of R){if(!S.gm&&!r.on)continue;const nm=r.name.toUpperCase();
   const iso=G().iso,mx=(r.x0+r.x1+1)/2,my=r.y0+.6,txt=S.gm?(r.on?'👁 '+nm:'🔒 '+nm+' · TAP TO REVEAL'):nm;ctx.font=`700 ${fs}px 'Alegreya Sans',sans-serif`;
   const q=taken.length?clearSpot(r,ctx.measureText(txt).width+14*dpr,ph,taken):iso?PT(mx,my,flZ(mx,my)):PT(r.x0,r.y0,0);pill(txt,iso?q[0]:q[0]+3*dpr,iso?q[1]:q[1]+3*dpr,r.on,S.gm?'room':null,r.id,false,iso);}
@@ -841,13 +846,17 @@ function isTestTok(t){return !!t&&(t.test||(S.testIds&&S.testIds.has(t.charId)))
 function pruneTest(){if(S.gm)return;for(const id in S.tokens){const t=S.tokens[id];if(isTestTok(t)&&t.charId!==S.role)delete S.tokens[id];}if(S.sel&&!S.tokens[S.sel])S.sel=null;}
 function changed(soft){pruneTest();S.ver++;if(!soft)renderPanel();draw();}
 function draw(){if(raf)return;raf=requestAnimationFrame(()=>{raf=0;paint();});}
+// faint "this happened here" marks (event-marks.js), out of sight in closed rooms and behind buildings that aren't see-through
+RTM_MARKS.init({ctx,stage:$('#stage'),esc,draw,dpr:()=>dpr,cell:()=>CELL*S.view.s*dpr,key:()=>RTM_ENC.keyOf(S.meta),at:(x,y)=>PT(x,y,flZ(x,y)),
+ hidden:(x,y)=>!cellVisible(x,y)||RTM_STRUCT.list(S.meta).some(s=>!FADE.has(s.id)&&RTM_STRUCT.hides(G(),S.meta,s,x+.5,y+.5))});
 function paint(){
  const W=cv.width,H=cv.height;ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#08070a';ctx.fillRect(0,0,W,H);
- if(!S.meta){RTM_MINI.paint();ctx.fillStyle='#A0957D';ctx.font=`${16*dpr}px 'Alegreya Sans',sans-serif`;ctx.textAlign='center';
+ if(!S.meta){RTM_MINI.paint();RTM_MARKS.paint();ctx.fillStyle='#A0957D';ctx.font=`${16*dpr}px 'Alegreya Sans',sans-serif`;ctx.textAlign='center';
   ctx.fillText(S.code?(S.gm?'No map yet — make one on the GM tab.':S.veiled?'The GM hasn\u2019t revealed the map yet.':'Waiting for the GM to set up a map…'):'',W/2,H/2);return;}
  fadeCheck();if(terrStale||terrGM!==S.gm)buildTerrain(); // the GM sees closed rooms, a player doesn't: redraw when this device switches role
  const cs=CELL*S.view.s*dpr,ox=S.view.x*dpr,oy=S.view.y*dpr,m=S.meta;
  {const g=G(),k=kS()*dpr;ctx.imageSmoothingEnabled=true;ctx.drawImage(terr,ox,oy,g.baseW*k,g.baseH*k);}
+ RTM_MARKS.paint(G().iso);
  const selT=S.sel&&S.tokens[S.sel];
  // movement range
  if(selT&&canMove(selT)){const o=S.drag&&S.drag.id===selT.id?S.drag:{ox:selT.x,oy:selT.y};const d=rangeFor(selT,o.ox,o.oy);const sp=Math.floor(stats(selT).speed/5);
@@ -942,10 +951,13 @@ function actChar(t){if(!t||t.kind!=='pc'||!t.charId)return null;const c=S.chars[
 const gmSide=()=>S.gm&&!EMBED;
 function openAct(id){const box=$('#act');if(!box||hostPanel())return;const f=actFrame();const side=gmSide(),home=side?$('#side'):$('main');
  if(box.parentNode!==home){home.prepend(box);ACT.id=null;}
- if(ACT.id!==id){aimOff(true);ACT.id=id;const c=S.chars[id]||{},ctl=side&&!(c.npc||c.test);if(side)document.body.classList.toggle('gmctl',ctl);
+ if(ACT.id!==id){aimOff(true);ACT.id=id;const c=S.chars[id]||{},ctl=side&&!(c.npc||c.test);if(side){document.body.classList.toggle('gmctl',ctl);gmCtl();}
   f.src='index.html?panel='+encodeURIComponent(id)+(side?'&gm='+(ctl?'ctl':'lo'):'');}
  if(side){S.tab='token';S.min=false;}
  box.hidden=false;document.body.classList.add('acton');document.body.classList.toggle('gmact',side);actLayout();if(side)setTimeout(resize,0);}
+// Load the GM controls only once they're looked at.
+function gmCtl(){const f=$('#gmf');if(!document.body.classList.contains('gmctl')||!ACT.id||f.dataset.id===ACT.id)return;const was=f.dataset.id;f.dataset.id=ACT.id;f.hidden=false;
+ if(was)try{f.contentWindow.postMessage({rtm:'pc',id:ACT.id},location.origin);}catch(e){}else f.src='gm.html?pc='+encodeURIComponent(ACT.id);}
 function closeAct(){aimOff(true);const box=$('#act');if(box)box.hidden=true;const side=document.body.classList.contains('gmact');document.body.classList.remove('acton','gmact');actLayout();if(side)setTimeout(resize,0);}
 function actLayout(){const h=$('.hud');if(!h)return;if(hostPanel()){h.style.left=S.inset?S.inset+10+'px':'';return;}
  const box=$('#act');if(!box||box.hidden||box.parentNode===$('#side')){h.style.left='';return;}
@@ -955,7 +967,7 @@ function toPanel(m){if(hostPanel()){try{window.parent.postMessage({rtm:'topanel'
 window.addEventListener('message',e=>{const f=actFrame();if(!f||e.source!==f.contentWindow||e.origin!==location.origin)return;const m=e.data||{};
  if(m.rtm==='actclose')closeAct();
  if(m.rtm==='aimx')aimOff(false);
- if(m.rtm==='ptab'){$('#act').style.setProperty('--acth',m.h+'px');document.body.classList.toggle('gmctl',!!m.ctl);}
+ if(m.rtm==='ptab'){$('#act').style.setProperty('--acth',m.h+'px');document.body.classList.toggle('gmctl',!!m.ctl);gmCtl();}
  if(m.rtm==='aim'&&m.spec&&ACT.id)aimStart(m.spec);});
 function aimStart(spec){const t=S.tokens['pc-'+ACT.id];if(!t){toast('Put your token on the map first.');toPanel({rtm:'aimoff'});return;}
  ACT.aim={by:ACT.id,tok:t.id,spec,pt:null,sel:[],locked:false};aimSend(true);draw();}
@@ -1123,16 +1135,16 @@ function endPtr(e){
   if((ok||S.gm&&walkable(S.meta,d.x,d.y,t.size||1)&&!occupied(d.x,d.y,t.size||1,t.id))&&(d.x!==d.ox||d.y!==d.oy)){S.drag=null;moveToken(t,d.x,d.y);}
   else{if(d.x!==d.ox||d.y!==d.oy)toast('Can\'t end there.');revertDrag();}
   return;}
- if(pr&&!pr.moved&&!pr.pinged){const t=tokAt(pr.x,pr.y,pr.cell);{const k=kS(),s=!t&&S.meta&&RTM_STRUCT.at(G(),S.meta,(pr.x-S.view.x)/k,(pr.y-S.view.y)/k);openBld(s&&structShown(s)?s:null);}if(!S.gm)openFoe(t&&isFoe(t)?t:null);S.sel=t?t.id:null;{const ai=actChar(t);if(ai)openAct(ai);}if(t&&window.innerWidth<=760&&S.tab!=='token'&&!hostPanel()){S.tab='token';}changed();tellHost(S.sel);}
+ if(pr&&!pr.moved&&!pr.pinged){const t=tokAt(pr.x,pr.y,pr.cell);{const k=kS(),s=!t&&S.meta&&RTM_STRUCT.at(G(),S.meta,(pr.x-S.view.x)/k,(pr.y-S.view.y)/k);const b=s&&structShown(s)?s:null;openBld(b);RTM_MARKS.tap(t||b?null:RTM_MARKS.at(pr.x,pr.y));}if(!S.gm)openFoe(t&&isFoe(t)?t:null);S.sel=t?t.id:null;{const ai=actChar(t);if(ai)openAct(ai);}if(t&&window.innerWidth<=760&&S.tab!=='token'&&!hostPanel()){S.tab='token';}changed();tellHost(S.sel);}
 }
 cv.addEventListener('pointerup',endPtr);cv.addEventListener('pointercancel',endPtr);
 cv.addEventListener('dblclick',e=>PAT.draw||doPing(cellAt(e.offsetX,e.offsetY)));
 cv.addEventListener('wheel',e=>{e.preventDefault();zoomAt(Math.exp(-e.deltaY*.0015),e.offsetX,e.offsetY);},{passive:false});
 cv.addEventListener('contextmenu',e=>{e.preventDefault();if(ACT.aim)aimOff(true);});
-cv.addEventListener('mousemove',e=>{if(ACT.aim&&!S.pan&&!S.pinch)aimMove(e);
+cv.addEventListener('mousemove',e=>{{const k=RTM_MARKS.at(e.offsetX,e.offsetY);RTM_MARKS.hover(!k||ACT.aim||S.drag||S.pan||S.pinch||PAT.draw||tokAt(e.offsetX,e.offsetY)?null:k);}if(ACT.aim&&!S.pan&&!S.pinch)aimMove(e);
  else if(S.sel&&!S.drag&&!S.pan&&!S.pinch){const t=tokAt(e.offsetX,e.offsetY);const h=t&&t.id!==S.sel&&aimVisible(t)?t.id:null;if(h!==S.hov){S.hov=h;draw();}}
  else if(S.hov){S.hov=null;draw();}});
-cv.addEventListener('mouseleave',()=>{if(S.hov){S.hov=null;draw();}});
+cv.addEventListener('mouseleave',()=>{RTM_MARKS.hover(null);if(S.hov){S.hov=null;draw();}});
 $('#zIn').onclick=()=>{const r=$('#stage').getBoundingClientRect();zoomAt(1.25,r.width/2,r.height/2);};
 $('#zOut').onclick=()=>{const r=$('#stage').getBoundingClientRect();zoomAt(.8,r.width/2,r.height/2);};
 $('#zFit').onclick=()=>fit();

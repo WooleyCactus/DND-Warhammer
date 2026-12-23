@@ -243,6 +243,8 @@ button.sm.ghost.on{color:var(--gold-hi);border-color:var(--gold-dk)}
 #drawer.left{justify-content:flex-start}#drawer.left .dp{border-left:0;border-right:1px solid var(--gold-dk);box-shadow:10px 0 40px rgba(0,0,0,.6)}
 /* phone: while a target is being picked the drawer drops to the bottom so the map shows */
 @media (max-width:760px){#drawer.pcd.aiming{align-items:flex-end}#drawer.pcd.aiming .dp{height:44%;border-top:2px solid var(--gold-dk)}#mapf{scroll-margin-top:8px}}
+html.pconly body>header,html.pconly #cmd,html.pconly #cc,html.pconly #tabView,html.pconly #rtm-clar-gm{display:none!important}
+html.pconly #drawer,html.pconly #drawer.peek{background:none}html.pconly #drawer .dp{width:100%;border:0;box-shadow:none}html.pconly #drawer.pcd .dh{display:none}html.pconly #drawer.pcd .db{display:flex}
 .mono{font-family:var(--f-mono)}
 .ghp{background:var(--sunk);border:1px solid var(--line);padding:8px 10px;display:flex;flex-direction:column;gap:6px}
 .ghp .hpbar{height:10px}.ghpn{font-size:24px;color:var(--ink)}.ghpn small{font-size:15px;color:var(--muted)}
@@ -570,8 +572,8 @@ async function unlock(code,pin){
  catch(e){$('#lErr').textContent=e.message||'Couldn’t check the PIN.';return;}
  G.code=code;G.pin=pin;lsSet('rtm.party.code',code);lsSet('rtm.map.pin.'+code,pin);lsSet('rtm.map.role.'+code,'gm');
  $('#lock').hidden=true;$('#codeLbl').textContent=code;
- if(!$('#mapf').src)$('#mapf').src='map.html?embed=1';
- subscribe();await loadAll();
+ if(!PCMODE&&!$('#mapf').src)$('#mapf').src='map.html?embed=1';
+ subscribe();await loadAll();if(PCMODE)openDrawer('pc',pcOnly);
 }
 function subscribe(){
  const room=G.code.replace('-','');
@@ -601,7 +603,7 @@ function npcPlace(n){const p=String(n.place||'').trim();if(p)return p;if(n.compa
 function npcPlaces(){return [...new Set(G.data.npcs.map(npcPlace).filter(Boolean))].sort();}
 function syncMetNpcs(){try{if(G.data)RTM_KNOW.setNpcs(metNpcs());}catch(e){}}
 async function loadData(){try{const r=await rpc('gm_get',{p_party:G.code,p_pin:G.pin});G.data=norm(r.data);G.stamp=r.updated_at||null;G.base=clone(G.data);if(seedLore(G.data))dirty();if(migrateQuests(G.data))dirty();if(seedQuestGM(G.data))dirty();}catch(e){toast(e.message);if(/PIN/.test(e.message||''))relock();}}
-function filterChars(){G.chars=G.allChars.filter(r=>G.showTest||!(r.data&&r.data.gmTest));const b=$('#testBtn');if(b){b.textContent='Test character: '+(G.showTest?'shown':'hidden');b.classList.toggle('on',G.showTest);}}
+function filterChars(){G.chars=G.allChars.filter(r=>G.showTest||PCMODE||!(r.data&&r.data.gmTest));const b=$('#testBtn');if(b){b.textContent='Test character: '+(G.showTest?'shown':'hidden');b.classList.toggle('on',G.showTest);}}
 async function loadChars(){try{G.allChars=(await rpc('party_list',{p_party:G.code}))||[];applyPending();filterChars();try{G.claims=(await rpc('char_claims',{p_party:G.code}))||[];}catch(e){}render();}catch(e){}}
 async function loadMap(){try{G.map=await rpc('map_get',{p_party:G.code,p_pin:G.pin});render();if(G.data)fixNpcTokens();}catch(e){}}
 let mapT=0;function loadMapSoon(){clearTimeout(mapT);mapT=setTimeout(loadMap,700);}
@@ -1333,6 +1335,9 @@ function vRes(r,c){const g=r.data&&r.data.gmv;
   <div class="muted" style="font-size:12px">From their sheet, ${ago(g.at)}.</div>`;}
 function vRolls(r){const L=((r.data&&r.data.state)||{}).rollLog||[];
  return L.length?`<div class="lst">${L.map(x=>`<div class="groll${x.c>0?' crit':x.c<0?' fail':''}"><b class="mono">${esc(x.t)}</b><span class="t">${esc(x.l)}<small>${esc(x.d)}</small></span><span class="muted">${ago(x.at)}</span></div>`).join('')}</div>`:'<p class="empty">No rolls in the app yet.</p>';}
+// A companion's backstory reveals (they live on the NPC of the same name), so they can be told from the same drawer as Corruption.
+function pcStory(c){const i=G.data.npcs.findIndex(n=>sameName(n.name,c.name));if(i<0)return'';const n=G.data.npcs[i];
+ return`${vNpcStory(n,i)}<div class="row"><button class="sm" data-act="dnpc" data-id="${esc(n.id)}" title="Secret, roleplay sheet, attitude, quests, what the players know">Open ${esc(n.name)}’s NPC page</button></div>`;}
 function vPc(id){const r=G.chars.find(x=>x.id===id);if(!r){G.drawer=null;return'';}const c=charInfo(r);const st=(r.data&&r.data.state)||{};const cs=pcConds(r);
  return`<div class="muted" style="margin-top:-4px">${esc(c.player?c.player+' · ':'')}${esc(c.cls)}</div>
   <div class="row" style="align-items:center">${isAway(r)?'<span class="tag">On the ship · not in combat</span>':'<span class="tag ok">In the party</span>'}<span class="sp" style="flex:1"></span>${awayBtn('away',c.id,isAway(r))}</div>
@@ -1343,6 +1348,7 @@ function vPc(id){const r=G.chars.find(x=>x.id===id);if(!r){G.drawer=null;return'
   <h2>Resources<span class="sp"></span></h2>${vRes(r,c)}
   <h2>Corruption &amp; Insanity<span class="sp"></span><label class="ck" style="font:13px var(--f-body);letter-spacing:0;text-transform:none" title="New effects land on their sheet without the pulsing alert, so they find out when they notice"><input type="checkbox" id="pcSneaky" ${G.sneaky?'checked':''}> Sneaky (no alert)</label></h2>
   ${vMeter(r,'corruption')}${vMeter(r,'insanity')}
+  ${pcStory(c)}
   <h2>Titles<span class="sp"></span><span class="n">earned deeds · decorate their turn-bar frame</span></h2>
   ${(()=>{const T=Array.isArray(st.titles)?st.titles.filter(x=>typeof x==='string'&&x):[];return `${T.length?`<div class="row" style="flex-wrap:wrap">${T.map(x=>`<button class="sm" data-act="pctitlex" data-id="${esc(id)}" data-c="${esc(x)}" title="Remove this title">“${esc(x)}” ✕</button>`).join('')}</div>`:'<p class="muted" style="margin:0">No titles yet. 1 title adds laurels, 3 add a wax seal, 5 add a ribbon with the newest title.</p>'}`;})()}
   <div class="row"><input id="pcTitleIn" placeholder="e.g. Hero of Footfall, Grox Wrangler" maxlength="40" style="flex:1"><button class="sm" data-act="pctitle" data-id="${esc(id)}">Grant title</button></div>
@@ -2050,14 +2056,19 @@ function openDrawer(type,id,fromMap){
  $('#dBody')._h='';render();setTimeout(()=>{$('#dBody').scrollTop=0;if(type==='newmap'&&$('#ffQ'))$('#ffQ').focus();},0);return true;}
 /* The one drawer for a party member or companion. Its tabs live in the #pcf frame (index.html?panel=<id>&gm=), which posts 'ptab' when the
    tab changes. "Target on map" goes frame -> here -> map frame, and the map's answers come back the same way ('topanel'). */
+/* gm.html?pc=<id>: only a character's Controls, for the full-screen map's sidebar (map.html #gmf), so both maps show the same controls. */
+const PCMODE=(()=>{try{return window.parent!==window&&new URLSearchParams(location.search).get('pc')||'';}catch(e){return'';}})();
+let pcOnly=PCMODE;
+if(PCMODE){document.documentElement.classList.add('pconly');
+ window.addEventListener('message',e=>{if(e.source!==window.parent||e.origin!==location.origin)return;const d=e.data||{};if(d.rtm==='pc'&&d.id){pcOnly=d.id;if(G.data)openDrawer('pc',pcOnly);}});}
 const PF={id:null,ctl:true,rdy:false,aim:false,inset:0};
 const pcSay=m=>{const f=$('#pcf');try{f.contentWindow.postMessage(m,location.origin);}catch(e){}};
-function pcOpen(id,fromMap){const r=G.chars.find(x=>x.id===id);const lo=!!fromMap&&!!r&&(isCompChar(r)||!!(r.data||{}).gmTest);G.drawer.left=!!fromMap;
+function pcOpen(id,fromMap){if(PCMODE)return;const r=G.chars.find(x=>x.id===id);const lo=!!fromMap&&!!r&&(isCompChar(r)||!!(r.data||{}).gmTest);G.drawer.left=!!fromMap;
  pcAimOff();PF.ctl=!lo;
  if(PF.id===id){pcSay({rtm:'settab',tab:lo?'lo':'ctl'});return;}
  PF.id=id;PF.rdy=false;$('#pcf').src='index.html?panel='+encodeURIComponent(id)+'&gm='+(lo?'lo':'ctl');}
 function pcAimOff(){if(!PF.aim)return;PF.aim=false;pcSay({rtm:'aimoff'});mapSay({rtm:'haimx'});}
-function pcPanel(){const D=$('#drawer'),on=!!G.drawer&&G.drawer.type==='pc';if(!on)pcAimOff();
+function pcPanel(){if(PCMODE){$('#drawer').classList.toggle('pcd',!!G.drawer&&G.drawer.type==='pc');return;}const D=$('#drawer'),on=!!G.drawer&&G.drawer.type==='pc';if(!on)pcAimOff();
  $('#pcf').hidden=!on;D.classList.toggle('pcd',on);D.classList.toggle('left',on&&!!G.drawer.left);D.classList.toggle('ctl',on&&PF.ctl);D.classList.toggle('rdy',on&&PF.rdy);D.classList.toggle('aiming',on&&PF.aim);
  // how much of the map's left edge is covered, so its zoom buttons and the picked token stay in view
  let n=0;if(on&&G.drawer.left&&G.view==='map'&&G.tab==='cc'){const a=$('#drawer .dp').getBoundingClientRect(),b=$('#mapf').getBoundingClientRect();n=Math.max(0,Math.round(a.right-b.left));if(n>b.width-240)n=0;}
@@ -2070,7 +2081,7 @@ window.addEventListener('message',e=>{if(e.origin!==location.origin)return;const
  else if(d.rtm==='ptab'){PF.rdy=true;PF.ctl=!!d.ctl;$('#drawer').style.setProperty('--pch',d.h+'px');pcPanel();}
  else if(d.rtm==='aim'&&d.spec){if(G.view!=='map')setView('map');PF.aim=true;mapSay({rtm:'haim',id:PF.id,spec:d.spec});pcPanel();if(innerWidth<=760)$('#mapf').scrollIntoView({block:'start'});}
  else if(d.rtm==='aimx'){PF.aim=false;mapSay({rtm:'haimx'});pcPanel();}});
-function closeDrawer(fromMap){const d=G.drawer;G.drawer=null;G.tkRen=null;if(!fromMap&&d&&(d.type==='tok'||d.type==='pc'))mapSel(null);render();}
+function closeDrawer(fromMap){if(PCMODE){if(!G.drawer||G.drawer.type!=='pc')openDrawer('pc',pcOnly);return;}const d=G.drawer;G.drawer=null;G.tkRen=null;if(!fromMap&&d&&(d.type==='tok'||d.type==='pc'))mapSel(null);render();}
 // The token panel lets clicks through to the page, so a click on empty page space (not a button, card or field) closes it.
 document.addEventListener('mousedown',e=>{const d=G.drawer;if(!d||(d.type!=='tok'&&d.type!=='pc'))return;if(e.target.closest('.dp,#tokMenu,[data-act],[data-kw],.kw-ov,input,select,textarea,label,a,iframe,#lock'))return;closeDrawer();});
 document.addEventListener('mousedown',e=>{if(G.tokMenu&&!e.target.closest('#tokMenu,#tokBtn,[data-act="tokmenu"]')){G.tokMenu=false;render();}});
