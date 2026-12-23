@@ -41,7 +41,8 @@ const tests = {
     await page.click('.spb-tabs [data-v="1"]'); assert.deepStrictEqual(await marked(page), []);
     await page.click('[data-act=spopen][data-sp="Healing Word"]');
     assert.deepStrictEqual(await page.evaluate(() => [...document.querySelectorAll('.spd [data-act=spcast]')].map(b => /Perils/.test(b.textContent))), [false, false, true]);
-    page = await panel('spells', {state: {corruption: 10}}); assert.deepStrictEqual(await marked(page), ['Bless', 'Fireball', 'Healing Word', 'Hold Person', 'Thunderwave']);
+    page = await panel('spells', {state: {corruption: 29}}); assert.deepStrictEqual(await marked(page), ['Fireball']);
+    page = await panel('spells', {state: {corruption: 30}}); assert.deepStrictEqual(await marked(page), ['Bless', 'Fireball', 'Healing Word', 'Hold Person', 'Thunderwave']);
     assert.deepStrictEqual(page.errs, []);
   },
 };
