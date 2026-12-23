@@ -44,6 +44,13 @@ window.FF_FOES={
 // `heal` = {typeId, dice}: heals that enemy (Castor's third eye). `lair` = the lair action that launches it from the stat card.
 // `when` and `gm` are GM-only reminders.
 window.FF_WAVES={
+ medicae:[
+  {id:'scramble',name:'Red Halo scrambles',when:'Someone fires a gun inside the hospital, or tries to walk out with a client.',
+   spawn:[{id:'halo-trooper',n:2,at:'Red Halo ready room'},{id:'halo-medicae',n:1,at:'Red Halo ready room'}],
+   gm:'The duty team comes out of the ready room with their coffee still warm. They want the shooting to stop, not a massacre: guns down and hands up ends it, with a fine.'},
+  {id:'orderlies',name:'Admissions calls the orderlies',when:'A patient, relative or player raises their voice at the front desk.',
+   spawn:[{id:'halo-orderly',n:3,at:'Waiting hall'}],
+   gm:'Three very large orderlies with one very small smile between them. They restrain and escort out. They only fight back.'}],
  flophouse:[
   {id:'recruiter',name:'The recruiter\u2019s crew (the fake codes)',when:'Night, after the party fed the job-interview \u201crecruiter\u201d fake ship codes and he found out.',
    spawn:[{id:'bounty-hunter',n:1,at:'Flophouse Row (street)'},{id:'underhive-ganger',n:3,at:'Flophouse Row (street)'}],

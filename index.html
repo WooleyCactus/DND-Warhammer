@@ -650,6 +650,7 @@ details.mc summary{cursor:pointer;font-family:var(--f-caps);font-weight:700;lett
 .hpb-c input:hover,.hpb-c input:focus{border-color:var(--line);background:var(--sunk)}
 .hpb-t input{color:#8fc7e0;border:1px dashed var(--line);background:var(--sunk);width:2.2em}
 .hpb.low .hpb-c:nth-of-type(1) input{color:var(--warn)}.hpb.down .hpb-c:nth-of-type(1) input{color:#ff8487}
+.hpb-halo{grid-column:1/-1;font-size:13px;border-top:1px solid var(--line);margin-top:4px;padding-top:4px}.hpb-halo summary{cursor:pointer;color:#ff8a80;font-weight:700}.hpb-halo.on summary{color:#fff;background:#8a1a1a;padding:2px 8px}.hpb-halo div{padding:4px 0;color:var(--muted)}
 .hpb-lab{grid-area:lab;text-align:center;font-family:var(--f-caps);font-weight:700;font-size:11.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold)}
 .hpb input::-webkit-outer-spin-button,.hpb input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}.hpb input{-moz-appearance:textfield;appearance:textfield}
 .insp{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:100%;height:100%;min-height:84px;background:none;border:1px solid transparent;border-radius:var(--r);cursor:pointer;color:var(--muted);padding:4px}
@@ -949,6 +950,7 @@ html{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:10
 <script src="corruption.js"></script>
 <script src="insanity.js"></script>
 <script src="portraits.js"></script>
+<script src="halo.js"></script>
 
 <script>
 /* ===== Rogue Trader Manifest — conversion engine (pure, no DOM) ===== */
@@ -4612,7 +4614,10 @@ function hpBlock(ch,d){const st=ch.state||{};const hp=hpOf(ch,d);const ex=!!ch.e
   <span class="hpb-sl">/</span>
   <div class="hpb-c"><span class="k">Max</span><b class="mono">${d.maxHp}</b></div>
   <label class="hpb-c hpb-t"><span class="k">Temp</span><input class="mono" type="number" inputmode="numeric" min="0" value="${st.temp?st.temp:''}" placeholder="--" data-st="temp" data-live aria-label="Temporary HP"${ex?' disabled':''}></label>
-  <div class="hpb-lab">Wounds (hit points)</div></div>`;}
+  <div class="hpb-lab">Wounds (hit points)</div>${haloLine(st,hp)}</div>`;}
+// Red Halo rescue policy (halo.js), sold or granted by the GM: state.halo = {t: tier}.
+function haloLine(st,hp){const H=window.RTM_HALO,t=H&&st.halo&&H.by[st.halo.t];if(!t)return'';const bill=t.bill?`You wake up owing ${t.bill.toLocaleString()} Thrones.`:'No bill.';
+ return `<details class="hpb-halo${hp===0?' on':''}"><summary>🚑 ${H.TEAM} ${t.n}${hp===0?': help is on the way':''}</summary><div>If you drop to 0 HP, an armed rescue team lands in ${H.arrTxt(t)} and flies you to ${esc(H.HOSPITAL)}. ${t.stable?'You are Stable as soon as they are called.':'You keep rolling death saves until they land.'} ${t.safe?`Up to ${t.safe} friend${t.safe>1?'s are':' is'} on the do-not-shoot list.`:'Nobody else is covered: your friends should put their guns down.'} ${bill} Good for one rescue.</div></details>`;}
 function inspBox(ch){const on=!!(ch.state||{}).insp;const ex=!!ch.example;
  return `<button class="insp${on?' on':''}" data-act="insp" aria-pressed="${on}" title="${on?'You have Heroic Inspiration: spend it to reroll any die. Tap to clear.':'No Heroic Inspiration. Tap when the GM grants it.'}"${ex?' disabled':''}><span class="insp-i" aria-hidden="true">✠</span><span class="insp-l">Heroic<br>inspiration</span><span class="insp-v">${on?'Yes':'No'}</span></button>`;}
 function restDialog(ch,d){const k=S.rest;if(!k)return '';const st=ch.state||{};const hp=hpOf(ch,d);const con=d.mods.con;

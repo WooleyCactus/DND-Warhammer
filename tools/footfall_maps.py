@@ -71,11 +71,12 @@ class M:
         s.rooms.append({'id': 'r%d' % (len(s.rooms) + 1), 'name': name, 'x0': x0, 'y0': y0, 'x1': x1, 'y1': y1, 'on': on,
                         **({} if sky is None else {'sky': sky})})
 
-    def struct(s, kind, name, x, y, w, h, ft, doors='', to=None, info='', solid=True, v=0):
+    def struct(s, kind, name, x, y, w, h, ft, doors='', to=None, info='', solid=True, v=0, at=None):
         """A little building or landmark on an overview map (kinds: structures.js). doors: sides with a door tile in front, e.g. 's' or 'se'
         (a number after the side shifts that door along the wall from the middle: 's-2'). to: key of the map inside.
         info: one line PLAYERS can read, so no secrets. solid=False keeps the terrain under it (stalls on low cover); name '' = scenery.
-        v: which look, for kinds with several (cart: 0 food, 1 recruiter, 2 membership seller, 3 Grotflix screen, 4 scrap)."""
+        v: which look, for kinds with several (cart: 0 food, 1 recruiter, 2 membership seller, 3 Grotflix screen, 4 scrap; bed: 0-2 common ward, 3 Platinum; optable: 1 morgue slab; crib: 0 heat-lamp crib, 1 tank).
+        at: square on the inside map where the party arrives, when that isn't the map's normal start (a back way in)."""
         if solid:
             s.fill(x, y, x + w - 1, y + h - 1, '#')
         mats = []
@@ -84,7 +85,7 @@ class M:
             cx, cy = x + (w - 1) // 2 + o, y + (h - 1) // 2 + o
             mats.append({'n': [cx, y - 1, 'n'], 's': [cx, y + h, 's'], 'w': [x - 1, cy, 'w'], 'e': [x + w, cy, 'e']}[side])
         s.structs.append({'id': 'b%d' % (len(s.structs) + 1), 'k': kind, 'n': name, 'x': x, 'y': y, 'w': w, 'h': h, 'z': ft,
-                          **({'m': mats} if mats else {}), **({'to': to} if to else {}), **({'v': v} if v else {}), **({'i': info} if info else {})})
+                          **({'m': mats} if mats else {}), **({'to': to} if to else {}), **({'v': v} if v else {}), **({'at': list(at)} if at else {}), **({'i': info} if info else {})})
 
     def edge_walls(s):
         """Any void touching floor becomes wall, so open edges read as the edge of the map."""
@@ -177,6 +178,10 @@ TAGS = {
     'lpromenade': 'lament yacht promenade gala revellers tonic bar mirror salon prodigy balcony gallery spiral stairs vial cherub void warden vey founder session 5',
     'lsanctum': 'lament yacht castor vey founder boss sanctum navigator chamber dome balcony vats catwalk throne ilsabet legendary lair session 5',
     'lament': 'yacht derelict ironjaw salvage nix rustcrows barge navigator ilsabet ashgrave vey founder castor boss free vessel gala tonic revellers void warden vial cherub art deco drive ship boarding saint ossian tourists wreck tour pod session 4 session 5',
+    'medicae': 'hospital doctor medic healing trauma team red halo insurance policy cover morgue surgery ward pharmacy st saint deductius deductia haus florence ratchet lander',
+    'medicae2': 'hospital medicae st deductius upstairs upper floors second floor lift luigi heist ward 9 nursery cradle xenos archive records shaft',
+    'medicae3': 'hospital medicae st deductius upstairs upper floors third floor lift closed',
+    'medicae4': 'hospital medicae st deductius upstairs upper floors top floor lift closed',
     'singing': 'singing room hush choir hollis sabine flooded reactor water faithful remade whisperers star map wall cult',
     'fangz': 'rusty fangz orks ork bunk hull lander gorbad banner gitgrabba squig gretchin boyz steal',
     'flophouse': 'flophouse row vosk rooftops snipers ambush night street',
@@ -195,7 +200,7 @@ def reg(f):
 # ---------------------------------------------------------------- TOWN
 @reg
 def town():
-    m = M('town', 'Footfall: the Spine and districts', 84, 60,
+    m = M('town', 'Footfall: the Spine and districts', 84, 66,
           "The whole town as a walk-around map: the Spine runs east to west, every district opens off it, and each shop, bar and landmark is a small building with a glowing door tile. "
           "Click a building (or walk a token onto its door tile) to take the party inside: it loads that building's own map. Also good for chases, ambushes in the street, or a riot.")
     # The Spine: main street, y 26..33
@@ -282,6 +287,15 @@ def town():
             m.put(x, y, 'c')  # white stone planters
     m.room('Ledger steps', 62, 34, 81, 49)
     m.struct('bank', 'The Ledger House', 66, 37, 12, 8, 15, 'sn', 'ledger', "The Ledgerers' bank: silent, white, and it knows what you owe.")
+    # --- St. Deductius Medicae (hospital): south-east, straight down the steps from the bank
+    m.wallbox(61, 50, 82, 65); m.fill(62, 51, 81, 64, '.')
+    m.pts('+', (71, 50), (72, 50), (60, 55), (61, 55))
+    m.pts('c', (63, 63), (64, 63), (66, 63), (67, 63), (76, 63), (77, 63))  # benches for the queue
+    m.pts('d', (79, 60), (80, 61))  # a dropped stretcher, spilled crutches
+    m.room("St. Deductius forecourt", 62, 51, 81, 64)
+    m.struct('medicae', "St. Deductius Medicae", 64, 53, 11, 8, 26, 's1', 'medicae', "The hospital, four storeys of it. Clean, bright, and it would like to see some proof of cover. Home of the Red Halo extraction teams.")
+    m.struct('medship', 'Red Halo lander', 77, 54, 4, 5, 8, '', None, 'An armoured rescue gunship with its engines warm. Clients only.')
+    m.struct('cart', '', 72, 63, 2, 1, 8, solid=False, v=0)
     for r in m.rooms:
         r['sky'] = True  # hub map: no ceilings over the buildings
     m.start = (3, 29)
@@ -833,6 +847,173 @@ def flophouse():
     m.start = (17, 4); m.foe = (16, 21)
     return m
 
+
+
+# ---------------------------------------------------------------- THE HOSPITAL
+@reg
+def medicae():
+    m = M('medicae', "St. Deductius Medicae, ground floor (hospital)", 58, 36,
+          "Footfall's hospital, and the home of the Red Halo extraction teams. In from the street: the waiting hall (take a number), Client Happiness where the policies are sold, and the pharmacy. "
+          "Behind the long corridor: the common ward, the operating theatre with a viewing gallery 10 ft up behind armourglass (see in, can't shoot in), and the Platinum suites. "
+          "The morgue, the suites, the locked dispensary and the Red Halo ready room start hidden. The landing pad is at the back: its north edge is an open drop (hazard). The lift at the west end of the corridor goes up to three more floors, each its own map. Round the east side is the laundry and waste dock, where a service shaft climbs to the second floor.")
+    # street
+    m.fill(1, 31, 56, 34); m.room('Hospital steps (street)', 1, 31, 56, 34)
+    m.pts('c', (8, 33), (9, 33), (15, 32), (16, 32), (33, 32), (34, 32), (40, 33), (41, 33))  # the queue's benches and bedrolls
+    # walls first, then floors
+    for b in ((1, 21, 13, 30), (13, 21, 35, 30), (35, 21, 49, 30), (1, 18, 49, 21), (1, 1, 18, 7), (1, 7, 18, 18), (18, 1, 32, 7), (18, 7, 32, 18), (32, 7, 49, 12), (32, 12, 49, 18), (49, 18, 57, 30)):
+        m.wallbox(*b)
+    # waiting hall
+    m.fill(14, 22, 34, 29); m.room('Waiting hall', 14, 22, 34, 29)
+    m.hline(19, 29, 24, 'c'); m.struct('desk', '', 19, 24, 11, 1, 4, solid=False)  # admissions
+    for y in (26, 28):
+        m.hline(15, 20, y, 'c'); m.hline(28, 33, y, 'c')  # rows of seats
+    m.put(22, 27, 'c'); m.struct('ticket', 'Ticket machine', 22, 27, 1, 1, 7, info='NOW SERVING: 4. Your number is 88,412.', solid=False)
+    m.fill(31, 22, 32, 23, 'q'); m.struct('saint', 'Saint Deductius, the Founder', 31, 22, 2, 2, 12, info='"Blessed are the covered."', solid=False)
+    # client happiness (policy sales)
+    m.fill(2, 22, 12, 29); m.room('Client Happiness (policy sales)', 2, 22, 12, 29)
+    for x in (3, 9):
+        m.hline(x, x + 1, 24, 'c'); m.struct('desk', '', x, 24, 2, 1, 4, solid=False)
+    m.pts('c', (2, 28), (3, 28), (11, 28), (12, 28))  # sofas, a plant that isn't real
+    # pharmacy, with the good stuff behind a cage
+    m.fill(36, 22, 43, 29); m.room('Pharmacy', 36, 22, 43, 29)
+    m.vline(44, 22, 29, '#'); m.fill(45, 22, 48, 29); m.room('Locked dispensary', 45, 22, 48, 29, on=False)
+    m.vline(40, 23, 27, 'c'); m.struct('desk', '', 40, 23, 1, 5, 4, solid=False)
+    m.pts('q', (37, 23), (37, 24), (37, 27), (37, 28), (48, 23), (48, 24), (48, 26), (48, 27), (46, 29))  # shelves
+    # the long corridor
+    m.fill(2, 19, 48, 20); m.room('Long corridor', 2, 19, 48, 20)
+    m.struct('lift', 'Lift to the upper floors', 2, 19, 3, 2, 10, 'e1', 'medicae2', 'AUTHORISED CLINICIANS ONLY. Your number does not go up.')
+    m.pts('c', (14, 19), (31, 20), (40, 19))  # parked trolleys (patients included)
+    # round the side: where the sheets and everything else goes out, and a shaft that climbs to the second floor
+    m.fill(50, 19, 56, 29); m.room('Laundry and waste dock', 50, 19, 56, 29)
+    m.struct('hatch', 'Service shaft', 54, 19, 3, 3, 6, 'w', 'medicae2', 'Pipes, warm air and a ladder. It smells of bleach, and then of something the bleach was for.', v=1, at=(10, 2))
+    m.pts('c', (50, 22), (50, 23), (51, 26), (52, 26), (55, 25), (56, 25), (56, 28)); m.pts('d', (54, 27), (51, 28))  # laundry carts, waste drums
+    # common ward: two rows of beds
+    m.fill(2, 8, 17, 17); m.room('Common ward', 2, 8, 17, 17)
+    for x in (3, 6, 9, 12, 15):
+        for y in (8, 14):
+            m.vline(x, y, y + 1, 'c'); m.struct('bed', '', x, y, 1, 2, 3, solid=False, v=(x + y) % 3)
+    # morgue
+    m.fill(2, 2, 17, 6); m.room('Morgue (sign: REFUNDS)', 2, 2, 17, 6, on=False)
+    m.hline(2, 17, 2, '#'); m.struct('lockers', '', 2, 2, 16, 1, 10)
+    for x in (6, 12):
+        m.hline(x, x + 1, 5, 'c'); m.struct('optable', '', x, 5, 2, 1, 4, solid=False, v=1)
+    # operating theatre, a stairwell on its west side, the viewing gallery above
+    m.fill(22, 8, 31, 17); m.room('Operating theatre', 22, 8, 31, 17)
+    m.vline(21, 8, 17, '#'); m.fill(19, 8, 20, 17); m.room('Gallery stair', 19, 8, 20, 17)
+    m.fill(26, 12, 27, 13, 'c'); m.struct('optable', 'Operating table', 26, 12, 2, 2, 5, info='Still wet.', solid=False)
+    m.pts('q', (23, 9), (30, 9), (23, 16), (30, 16)); m.pts('c', (24, 13), (29, 12))  # servitor racks, instrument trolleys
+    m.pts('h', (28, 14), (25, 11))  # sparking surgical rig
+    m.fill(19, 2, 31, 6); m.lift(19, 2, 31, 6, 10); m.room('Viewing gallery (10 ft)', 19, 2, 31, 6)
+    for x in range(22, 32): m.at('g', 10, (x, 7))
+    m.at('s', 5, (19, 9), (20, 9)); m.at('s', 10, (19, 8), (20, 8)); m.at('.', 10, (19, 7), (20, 7))
+    m.at('c', 10, *[(x, 5) for x in (23, 24, 25, 28, 29, 30)])  # seats
+    # platinum suites
+    m.fill(33, 13, 48, 17); m.vline(41, 13, 17, '#')
+    m.room('Platinum suite I', 33, 13, 40, 17, on=False); m.room('Platinum suite II', 42, 13, 48, 17, on=False)
+    for x in (36, 45):
+        m.vline(x, 14, 15, 'c'); m.struct('bed', '', x, 14, 1, 2, 4, solid=False, v=3)
+    m.pts('c', (39, 16), (40, 16), (48, 16), (33, 13))  # armchairs, a harp servitor
+    # red halo ready room and the landing pad
+    m.fill(33, 8, 48, 11); m.room('Red Halo ready room', 33, 8, 48, 11, on=False)
+    m.pts('q', (33, 8), (34, 8), (47, 8), (48, 8)); m.hline(37, 44, 10, 'c')  # gun lockers, briefing table
+    m.fill(33, 1, 48, 6); m.room('Landing pad', 33, 1, 48, 6, sky=True)
+    m.hline(33, 48, 1, 'h')
+    m.struct('medship', 'Red Halo lander', 38, 3, 6, 3, 8, info='An armoured rescue gunship with its engines warm. Clients only.')
+    m.pts('c', (34, 5), (35, 5), (47, 5))  # fuel drums, stretchers
+    # doors
+    m.pts('+', (23, 30), (24, 30), (25, 30), (13, 26), (35, 25), (44, 25), (7, 21), (23, 21), (24, 21), (42, 21),
+          (53, 30), (49, 20), (8, 18), (9, 18), (19, 18), (26, 18), (27, 18), (37, 18), (45, 18), (4, 7), (36, 12), (45, 12), (39, 7), (40, 7), (41, 7))
+    m.start = (24, 33); m.foe = (40, 9)
+    return m
+
+
+# The hospital's upper floors. The second holds the rooms Luigi's side quest needs (Ward 9, the archive, the pipe chase in); the third and top
+# floors are shells with plain furniture, kept closed on purpose until Kevin decides what is up there. Players can read room and building
+# names, so nothing here says what is in Ward 9. "Back out" on the map takes the party down the way they came.
+@reg
+def medicae2():
+    m = M('medicae2', 'St. Deductius Medicae, second floor (closed)', 42, 28,
+          'Two ways up: the lift (lobby) or the service shaft from the laundry dock, which comes out in a crawlspace behind the linen store. The night desk sits in the middle of the corridor, between the linen store and Ward 9. '
+          'Ward 9 (GM: the xenos cradle ward) has an armourglass window on the corridor and the coolant main running through it. The Claims Archive is across the west corridor. Everything but the lobby starts hidden.')
+    for b in ((1, 1, 11, 11), (11, 1, 17, 11), (17, 1, 25, 11), (25, 1, 31, 11), (31, 1, 40, 11), (1, 11, 40, 14), (1, 14, 15, 26), (15, 14, 26, 26), (26, 14, 40, 26)):
+        m.wallbox(*b)
+    m.fill(16, 15, 25, 25); m.room('Second floor lobby', 16, 15, 25, 25)
+    m.struct('lift', 'Lift to the third floor', 19, 23, 4, 3, 10, 'n', 'medicae3', 'CLOSED FOR YOUR COMFORT.')
+    m.pts('c', (17, 18), (17, 19), (24, 18), (24, 19))  # sofas in dust sheets
+    # the back way in: a crawlspace one square wide, then out through a grate into the linen store
+    m.hline(2, 10, 2, '.'); m.room('Pipe chase (crawl)', 2, 2, 10, 2, on=False)
+    m.fill(2, 4, 10, 10); m.room('Linen store', 2, 4, 10, 10, on=False)
+    m.hline(5, 10, 4, 'q'); m.pts('c', (3, 8), (4, 8), (8, 7), (9, 7), (9, 9))
+    m.fill(2, 12, 17, 13); m.room('West corridor', 2, 12, 17, 13, on=False)
+    m.fill(18, 7, 24, 13); m.room('Night desk', 18, 7, 24, 13, on=False)
+    m.hline(19, 23, 10, 'c'); m.struct('desk', '', 19, 10, 5, 1, 4, solid=False)
+    m.fill(18, 2, 24, 5); m.room('Staff room', 18, 2, 24, 5, on=False); m.pts('c', (20, 3), (21, 3))
+    m.fill(25, 12, 39, 13); m.room('East corridor', 25, 12, 39, 13, on=False); m.pts('c', (27, 12), (36, 12))
+    for n, x0, x1 in ((201, 12, 16), (202, 26, 30), (203, 32, 39)):
+        m.fill(x0, 2, x1, 10); m.room('Room %d' % n, x0, 2, x1, 10, on=False)
+        for x in (x0 + 1, x1 - 1):
+            m.vline(x, 3, 4, 'c'); m.struct('bed', '', x, 3, 1, 2, 3, solid=False, v=(x + n) % 3)
+    m.fill(2, 15, 14, 25); m.room('Claims Archive', 2, 15, 14, 25, on=False)
+    for y in (17, 20, 23):
+        m.hline(3, 11, y, '#'); m.struct('lockers', '', 3, y, 9, 1, 10)
+    m.pts('c', (13, 16), (13, 17))
+    # Ward 9: cribs, tanks and heat lamps round the walls, the coolant main down the middle, a window on the corridor
+    m.fill(27, 15, 39, 25); m.room('Ward 9', 27, 15, 39, 25, on=False)
+    m.vline(33, 18, 25, '#'); m.struct('pipe', 'Coolant main', 33, 18, 1, 8, 8, info='As wide as a man, and cold enough to burn.')
+    for i, y in enumerate((17, 19, 21, 23)):
+        for x in (27, 39):
+            m.put(x, y, 'c'); m.struct('crib', '', x, y, 1, 1, 6, solid=False, v=(i + x) % 2)
+    for i, x in enumerate((29, 31, 35, 37)):
+        m.put(x, 25, 'c'); m.struct('crib', '', x, 25, 1, 1, 6, solid=False, v=(i + 1) % 2)
+    m.hline(28, 37, 14, 'g')
+    m.pts('+', (2, 3), (6, 11), (14, 11), (28, 11), (36, 11), (21, 6), (20, 14), (21, 14), (8, 14), (39, 14))
+    m.start = (22, 19); m.foe = (21, 8)
+    return m
+
+
+@reg
+def medicae3():
+    m = M('medicae3', 'St. Deductius Medicae, third floor (closed)', 46, 32,
+          'Up the lift from the second floor. A corridor runs all the way round one large central hall, with small locked rooms down both sides. Only the lobby starts revealed. Nothing is written for it yet.')
+    for b in ((1, 1, 10, 7), (1, 7, 10, 13), (1, 13, 10, 19), (1, 19, 10, 25), (35, 1, 44, 7), (35, 7, 44, 13), (35, 13, 44, 19), (35, 19, 44, 25), (10, 1, 35, 25), (15, 6, 30, 20), (16, 25, 29, 31)):
+        m.wallbox(*b)
+    m.fill(17, 26, 28, 30); m.room('Third floor lobby', 17, 26, 28, 30)
+    m.struct('lift', 'Lift to the top floor', 25, 27, 3, 3, 10, 'w', 'medicae4', 'The button for this floor has been removed.')
+    m.fill(11, 2, 34, 24); m.wallbox(15, 6, 30, 20); m.fill(16, 7, 29, 19)
+    m.room('Round corridor, north', 11, 2, 34, 5, on=False); m.room('Round corridor, south', 11, 21, 34, 24, on=False)
+    m.room('Round corridor, west', 11, 6, 14, 20, on=False); m.room('Round corridor, east', 31, 6, 34, 20, on=False)
+    m.room('Central hall', 16, 7, 29, 19, on=False)
+    m.pts('q', (19, 10), (26, 10), (19, 16), (26, 16)); m.fill(22, 12, 23, 13, 'c'); m.struct('optable', '', 22, 12, 2, 2, 5, solid=False)
+    n = 0
+    for x0, x1, dx in ((2, 9, 10), (36, 43, 35)):
+        for y0 in (2, 8, 14, 20):
+            n += 1
+            m.fill(x0, y0, x1, y0 + 4); m.room('Room 30%d' % n, x0, y0, x1, y0 + 4, on=False)
+            bx = x0 + 1 if x0 < 20 else x1 - 1
+            m.vline(bx, y0 + 1, y0 + 2, 'c'); m.struct('bed', '', bx, y0 + 1, 1, 2, 3, solid=False, v=n % 3)
+            m.pts('+', (dx, y0 + 2))
+    m.pts('+', (22, 20), (23, 20), (22, 6), (23, 6), (22, 25), (23, 25))
+    m.start = (20, 28); m.foe = (22, 9)
+    return m
+
+
+@reg
+def medicae4():
+    m = M('medicae4', 'St. Deductius Medicae, top floor (closed)', 44, 34,
+          'Up the lift from the third floor. A small landing, a long approach, double doors, and one very large room with a raised platform 5 ft up at the far end. Two side rooms. Only the landing starts revealed. Nothing is written for it yet.')
+    for b in ((8, 1, 35, 19), (17, 19, 26, 27), (13, 27, 30, 33), (1, 5, 8, 17), (35, 5, 42, 17)):
+        m.wallbox(*b)
+    m.fill(14, 28, 29, 32); m.room('Top floor landing', 14, 28, 29, 32)
+    m.struct('lift', 'Lift (down)', 26, 29, 3, 3, 10)
+    m.fill(18, 20, 25, 26); m.room('The approach', 18, 20, 25, 26, on=False)
+    m.fill(9, 2, 34, 18); m.lift(15, 2, 28, 6, 5); m.room('The great room', 9, 2, 34, 18, on=False)
+    m.at('s', 2, (21, 7), (22, 7))
+    m.pts('q', (12, 6), (31, 6), (12, 10), (31, 10), (12, 14), (31, 14))
+    m.fill(2, 6, 7, 16); m.room('West side room', 2, 6, 7, 16, on=False)
+    m.fill(36, 6, 41, 16); m.room('East side room', 36, 6, 41, 16, on=False)
+    m.pts('+', (21, 27), (22, 27), (21, 19), (22, 19), (8, 11), (35, 11))
+    m.start = (21, 30); m.foe = (21, 4)
+    return m
 
 
 # ---------------------------------------------------------------- SESSION 6 (room 14C on Flophouse Row; the Lament's engine room)

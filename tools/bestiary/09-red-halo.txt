@@ -1,0 +1,127 @@
+# Red Halo: the armed rescue teams of St. Deductius Medicae, Footfall's hospital (Kevin's trauma-team idea, 2026-12-23).
+# Working names. Team sizes per policy are in halo.js. desc and lore are player-visible: GM notes go in "tactics".
+
+@halo-trooper
+name: Red Halo Trooper
+faction: footfall
+group: Red Halo (hospital)
+type: Medium humanoid (human)
+cr: 3
+ac: 16 (white carapace)
+hp: 52 (8d8+16)
+speed: 30 ft.
+abil: 14 16 14 11 13 10
+skills: Athletics +4, Medicine +3, Perception +3
+senses: darkvision 60 ft. (visor), passive Perception 13
+lang: Low Gothic
+src: Campaign: St. Deductius Medicae
+desc: A hospital soldier in spotless white armour with a glowing red ring over the helmet.
+lore: Red Halo hires ex-Guard, pays them well and gives them one instruction: the client comes home. They're polite about it. "Sir, I'm going to need you to stop standing there."
+tactics: Lands, warns once, then shoots the nearest armed person within 30 ft of the client. Ignores anyone who drops their weapon, gets clear or is on the client's list. Won't chase. On a Bronze call there's no Medicae: one Trooper spends a full turn picking the client up, then they leave.
+look: A faceless human soldier in clean white carapace armour with red trim, a glowing red halo-shaped ring of light mounted above the smooth white helmet, a compact hellgun, a folded stretcher on the back, small wax seals and barcodes on the chest plate.
+trait Client First | While the client is within 5 feet of the trooper, attack rolls against the client have Disadvantage.
+act Multiattack | The trooper makes two Hellgun attacks or two Shock Baton attacks.
+atk Hellgun | R +5 | 120/360 ft | 1d10+3 radiant |
+atk Shock Baton | M +4 | 5 ft | 1d6+2 bludgeoning + 1d6 lightning | The target can't take Reactions until the start of its next turn.
+save Clear the Area (1/Fight) | DC 13 Con | - | Each creature of the trooper's choice in a 10-foot-radius sphere within 60 feet has the Blinded condition until the end of its next turn, on a failed save.
+
+@halo-medicae
+name: Red Halo Medicae
+faction: footfall
+group: Red Halo (hospital)
+type: Medium humanoid (human)
+cr: 4
+ac: 15 (surcoat over carapace)
+hp: 66 (12d8+12)
+speed: 30 ft.
+abil: 10 14 13 16 17 12
+saves: Con +3, Wis +5
+skills: Insight +5, Medicine +7
+senses: passive Perception 13
+lang: Low Gothic, High Gothic
+src: Campaign: St. Deductius Medicae
+desc: A field surgeon in a white surcoat, with a bone-saw on one arm and your blood type on the other.
+lore: The Medicae is the only one on the team who touches the client. Everyone else is there to make sure nobody interrupts.
+tactics: Straight to the client. Stays beside them for one full turn, then calls the lift. If the Medicae goes down, a Trooper takes over and it costs them another turn.
+look: A stern human field surgeon in a blood-spattered white surcoat over light white armour, a red halo of light above a surgical hood and magnifier goggles, a mechanical bone-saw gauntlet on one forearm, racks of glowing red vials, a small winged-chalice emblem.
+trait Lift Out | If the Medicae starts and ends its turn within 5 feet of the client, the client is ready to fly. The whole team leaves at the end of that turn and takes the client along.
+act Multiattack | The Medicae makes one Bone-saw attack and uses Stim.
+atk Bone-saw | M +5 | 5 ft | 2d8+3 slashing | The target can't regain Hit Points until the start of the Medicae's next turn.
+atk Needle Pistol | R +4 | 60/180 ft | 1d6+2 piercing + 2d6 poison |
+act Stim (3/Fight) | A creature within 5 feet regains {2d8+3} Hit Points.
+save Sedate (Recharge 5-6) | DC 14 Con | - | One creature within 30 feet has the Unconscious condition until it takes damage, a creature uses an action to wake it, or the end of its next turn, on a failed save.
+
+@halo-gunner
+name: Red Halo Heavy
+faction: footfall
+group: Red Halo (hospital)
+type: Medium humanoid (human)
+cr: 5
+ac: 18 (heavy white carapace)
+hp: 85 (10d8+40)
+speed: 25 ft.
+abil: 18 13 18 10 12 11
+saves: Str +7, Con +7
+skills: Athletics +7, Perception +4
+senses: darkvision 60 ft. (visor), passive Perception 14
+lang: Low Gothic
+src: Campaign: St. Deductius Medicae
+desc: The big one, with the rotary gun and the soft voice.
+lore: The Heavy's job is to make the thirty feet around a client feel like a bad place to be. Most people work that out from the noise.
+tactics: Plants between the client and the biggest threat. Suppresses groups, then works down the list. Last one back on the ship.
+look: A huge human soldier in thick white heavy carapace with red trim, a glowing red halo ring above a blank white helmet, a six-barrelled rotary stubber with an ammo drum on the back, a tiny sticker of a smiling lozenge on one shoulder plate.
+trait Braced | The Heavy can't be moved or knocked Prone against its will while it has more than half its Hit Points.
+act Multiattack | The Heavy makes three Rotary Stubber attacks.
+atk Rotary Stubber | R +5 | 100/300 ft | 1d10+4 piercing |
+atk Armoured Fist | M +7 | 5 ft | 1d8+4 bludgeoning | The target is pushed 5 feet.
+save Suppressing Fire (Recharge 5-6) | DC 15 Dex | 6d6 piercing | half | Each creature of the Heavy's choice in a 30-foot cone.
+
+@halo-lead
+name: Red Halo Team Lead
+faction: footfall
+group: Red Halo (hospital)
+type: Medium humanoid (human)
+cr: 7
+ac: 18 (master-crafted white carapace)
+hp: 112 (15d8+45)
+speed: 30 ft.
+abil: 14 18 16 13 15 16
+saves: Dex +7, Con +6, Wis +5
+skills: Insight +5, Intimidation +6, Perception +5
+senses: darkvision 60 ft. (visor), passive Perception 15
+lang: Low Gothic, High Gothic
+src: Campaign: St. Deductius Medicae
+desc: The officer who reads you your options. There are two.
+lore: Team Leads only fly for Platinum clients. They carry a slate with the client's face on it and a much longer list of people who aren't covered.
+tactics: Talks first, exactly once: "Weapons down, thirty feet back. You have until I finish this sentence." Marks the most dangerous person who stays. Leaves the moment the client is aboard, even mid-fight.
+look: A poised human officer in ornate white and gold carapace with a crimson half-cape, an unusually bright red halo ring above a white helmet with the visor raised, a power sabre in one hand and a glowing data-slate in the other, gold policy seals hanging from the belt.
+act Multiattack | The Team Lead makes three attacks, using Power Sabre or Hellpistol in any combination.
+atk Power Sabre | M +7 | 5 ft | 1d8+4 slashing + 1d8 lightning |
+atk Hellpistol | R +7 | 60/180 ft | 1d8+4 radiant |
+bonus Risk Factor | The Team Lead marks one creature it can see within 60 feet. Until the start of the Team Lead's next turn, the next attack by any Red Halo member against that creature has Advantage.
+act Orbit, Danger Close (1/Fight) | The gunship rakes a line 60 feet long and 10 feet wide that the Team Lead can see. Each creature of its choice there makes a DC 15 Dexterity save, taking {8d6 piercing} on a failure or half on a success. Outdoors or in big halls only.
+react Not on My Shift | When a creature within 30 feet hits the client, the Team Lead adds 4 to the client's AC against that attack, possibly turning the hit into a miss.
+
+@halo-orderly
+name: Restraint Orderly
+faction: footfall
+group: Red Halo (hospital)
+type: Medium construct (servitor)
+cr: 1
+ac: 13 (plating)
+hp: 30 (4d8+12)
+speed: 25 ft.
+abil: 16 8 16 4 10 3
+skills: Athletics +5
+imm: Poison
+cimm: Charmed, Exhaustion, Frightened, Poisoned
+senses: passive Perception 10
+lang: understands Low Gothic, says one of six things
+src: Campaign: St. Deductius Medicae
+desc: A ward servitor with padded arms and a recorded smile.
+lore: The orderlies used to be patients who couldn't pay. They change the sheets, hold people down and say "This is for your comfort."
+tactics: Grabs whoever is making the noise and walks them to the street. Two of them come when the admissions desk rings the bell. Stops the moment somebody pays.
+look: A pale hulking medical servitor in a stained white orderly's tunic, thick padded mechanical arms with leather restraint straps, a small brass vox-grille where the mouth should be with a painted smile, a faded patient wristband.
+act Multiattack | The orderly makes two Padded Fist attacks.
+atk Padded Fist | M +5 | 5 ft | 1d6+3 bludgeoning | The target has the Grappled condition (escape DC 13).
+bonus Strap In (Recharge 5-6) | One creature the orderly is grappling makes a DC 13 Strength save or has the Restrained condition until the grapple ends.
