@@ -762,6 +762,71 @@ Skills: Deception +2, Vehicles (space) +3
 
 **Loot:** None.
 
+## St. Deductius: Luigi's Final Appeal
+
+### Luigi Verdigris
+*Plumber, second class · wants the Adjudicator broken · gives "Luigi's Final Appeal"*
+
+- **Look:** Human man of fifty-one, very tall and stooped from a life in crawlways, long grey face, big drooping grey moustache. Coveralls so stained with copper rust they've gone green, a flat green work cap with a paler patch where the hospital badge was, a burn-scarred left hand, a dented child's lunch tin on his belt.
+- **Personality & voice:** Gentle, dry, dog-tired. Apologises before and after everything. Never raises his voice; when he's angry he gets quieter and more exact. Talks about pipes the way other people talk about family. Voice: soft, slow, a bit of Old Spine. "I'm not a violent man. I'm a plumber. Sometimes the only thing wrong with a pipe is where it goes."
+- **Background:** Fitted every pipe in St. Deductius fourteen years ago with his brother Marius. Widowed young; raised his daughter Pia in the crawlways, where she held the torch and scratched her name on his joints. She got rust-lung at seven. The cure costs 1,100 Thrones and one afternoon. He'd paid the family policy for eleven years. Unified Terran Healthcover refused twice, then approved the appeal nineteen days after the funeral. He signed a 10,000 Throne settlement to keep quiet, and has never spent one note of it.
+- **Wants:** The Adjudicator (the claims machine) broken for good, so the next kid gets a yes. He wants nobody hurt, and he believes nobody will be.
+- **Secret / lever:** He doesn't know Ward 9 is a nursery now. He has stood outside that door eleven times and couldn't open it, because the last hospital door he opened was Pia's. His brother Marius is a Red Halo medic; they haven't spoken in two years.
+- **How to run:** Play him completely straight. The jokes belong to the hospital, never to him. He pays up front and asks for nothing back. When they tell him what's in the ward, stop, wait, and let him say almost nothing. He will not order it and he will not forbid it. Full run: quest log, "Luigi's Final Appeal".
+- **If attacked:** Puts his hands up. {{"That's fair."}} He only fights if someone threatens a child or Marius, and then he fights with a pipe wrench like a man who doesn't mind how it ends.
+
+**Stats:** CR 1 · AC 12 (work leathers) · HP 39 (6d8+12) · Speed 30  
+STR 15 DEX 12 CON 15 INT 13 WIS 14 CHA 12  
+Skills: Athletics +4, Insight +4, Stealth +3, Tinker's tools +5  
+- Pipe wrench. +4, 1d10+2 bludgeoning.
+- Steam Line (Recharge 5-6): cracks a nearby pipe; 15 ft cone, DC 12 Dex save, 2d8 fire, half on a success.
+- *Knows the Pipes: on Footfall he can't be tracked or cornered while there's a crawlway within 30 ft.*
+
+**Loot:** Hospital pipe plans (fourteen years old), a second brass trigger tap, Pia's lunch tin, 3₮.
+
+### Marius Verdigris
+*Red Halo trauma-team medic · Luigi's brother*
+
+- **Look:** Human man of forty-eight, short, barrel-chested and loud where his brother is tall and quiet. Same nose, black moustache, a dented red-trimmed trauma helmet, white and red Red Halo carapace with old blood in the seams, a medicae gauntlet on one arm.
+- **Personality & voice:** Big voice, big laugh, always moving. It stops dead when anyone says his brother's name. "Clear the room! Not you, sir, you're premium."
+- **Background:** Plumbed St. Deductius with Luigi, then joined Red Halo as a medic because staff families get a better policy. It came through a month after Pia died. He was at work the day it happened, four decks away, saving a shipping heir with a nosebleed. Luigi has never blamed him out loud, which is worse.
+- **Wants:** To hear his brother say his name again. To save one person who can't pay.
+- **Secret / lever:** He knows exactly what Ward 9 is and assumed Luigi did too. He has a niece's drawing taped inside his helmet.
+- **How to run:** He arrives with the Red Halo team if the hospital alert hits 6, or kneels next to Luigi if they use the diversion. If the party says "Luigi", he lowers his gun and gives them two rounds to explain. He'll let them out if the ward is safe. If it isn't, he comes after them, and he brings his brother's name with him.
+- **If attacked:** Fights like a professional and treats the wounded on both sides afterwards. Won't fire toward Ward 9 for any reason.
+
+**Stats:** CR 4 · AC 16 (Red Halo carapace) · HP 67 (9d8+27) · Speed 30  
+STR 16 DEX 13 CON 16 INT 12 WIS 15 CHA 13  
+Skills: Athletics +5, Insight +4, Medicine +6, Perception +4  
+- Multiattack: two attacks.
+- Trauma carbine. +5, 2d6+3 piercing, 80/240.
+- Medicae gauntlet. +5, 1d8+3 bludgeoning plus 1d8 lightning.
+- *Stabilise! (3/day): bonus action, one creature within 5 ft regains 2d8+2 HP.*
+
+**Loot:** 2 medi-stims, a Red Halo lift pass, a child's drawing of three people and a very large pipe.
+
+### Nurse Kay
+*Kroot night nurse of Ward 9 · real name Khra'akai · under Matron Ratchet*
+
+- **Look:** Kroot, seven feet tall, lean, grey-green skin, beaked face and a crest of long quills tied back with a pink ribbon. A starched white nurse's cap, a white apron over old hunting leathers, a fob watch, a baby asleep on one shoulder.
+- **Personality & voice:** Whispers everything, including threats. Endlessly patient with infants and with nobody else. Calls adults "sweetmeat". "I have never once eaten a patient. I would like that written down."
+- **Background:** Was a warband's best tracker until her own hatchlings died on a ship with no doctor. Walked into St. Deductius three years ago and told them they needed somebody for the ward nobody wanted. Knows all thirty-one names and sings to them in nine languages, badly.
+- **Wants:** Every cradle paid for and empty, with its baby gone home. She has been quietly losing invoices.
+- **Secret / lever:** Eleven babies have gone home "paid in full" with nothing paid. If the claims office checks, she's finished. She keeps a hunting rifle under the changing table.
+- **How to run:** The heart of the ward. She's never an obstacle until someone is a danger to the children. She can smell melta paste. Told the truth, she doesn't plead; she tells them the names, one cradle at a time, until they stop her.
+- **If attacked:** Puts the baby down first, gently. Then blocks the door and doesn't stop.
+
+**Stats:** CR 3 · AC 14 (natural armour) · HP 58 (9d8+18) · Speed 40  
+STR 17 DEX 15 CON 14 INT 11 WIS 16 CHA 12  
+Skills: Medicine +5, Perception +5, Stealth +4, Survival +5  
+- Multiattack: one beak and one rifle-blade attack.
+- Beak. +5, 1d8+3 piercing.
+- Rifle-blade. +5, 1d10+3 slashing.
+- Kroot rifle. +4, 1d10+2 piercing, 100/300.
+- *Not My Ward (while within 30 ft of a cradle): advantage on saves; she can't be frightened or moved against her will.*
+
+**Loot:** Fob watch, a ring of cradle keys, a stack of invoices stamped PAID in the wrong ink.
+
 ## Nobodies (civilians & generic muscle)
 
 **Civilian / dockhand / hab-worker** (CR 0) · AC 10 · HP 9 (2d8) · Speed 30 · STR 11 DEX 10 CON 11 INT 9 WIS 10 CHA 9

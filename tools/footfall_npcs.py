@@ -46,6 +46,9 @@ META = {
  'Calcus Calinnicus': ('calinnicus', 'Black Brotherhood', ['hush']),
  'Attar Soloket': ('soloket', 'Footfall', ['town']),
  '"Crowmother" Nix': ('crowmother', 'Rustcrows', ['claw']),
+ 'Luigi Verdigris': ('luigi', 'Footfall', ['medicae', 'medicae2', 'claw']),
+ 'Marius Verdigris': ('marius', 'Red Halo', ['medicae', 'medicae2']),
+ 'Nurse Kay': ('nurse kay', 'St. Deductius Medicae', ['medicae2']),
  'Helmsman Dask': ('dask', 'Hollow Choir', []),
 }
 

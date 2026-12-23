@@ -593,7 +593,7 @@ function metNpcs(){const o={};((G.data&&G.data.npcs)||[]).filter(n=>n.met&&n.nam
 function npcPlace(n){const p=String(n.place||'').trim();if(p)return p;if(n.companion)return 'Your crew';const w=String(n.where||'').split(/[,·]/)[0].trim();return w;}
 function npcPlaces(){return [...new Set(G.data.npcs.map(npcPlace).filter(Boolean))].sort();}
 function syncMetNpcs(){try{if(G.data)RTM_KNOW.setNpcs(metNpcs());}catch(e){}}
-async function loadData(){try{const r=await rpc('gm_get',{p_party:G.code,p_pin:G.pin});G.data=norm(r.data);G.stamp=r.updated_at||null;G.base=clone(G.data);if(seedLore(G.data))dirty();if(migrateQuests(G.data))dirty();if(seedQuestGM(G.data))dirty();}catch(e){toast(e.message);if(/PIN/.test(e.message||''))relock();}}
+async function loadData(){try{const r=await rpc('gm_get',{p_party:G.code,p_pin:G.pin});G.data=norm(r.data);G.stamp=r.updated_at||null;G.base=clone(G.data);if(seedLore(G.data))dirty();if(migrateQuests(G.data))dirty();if(seedQuestRows(G.data))dirty();if(seedQuestGM(G.data))dirty();}catch(e){toast(e.message);if(/PIN/.test(e.message||''))relock();}}
 function filterChars(){G.chars=G.allChars.filter(r=>G.showTest||!(r.data&&r.data.gmTest));const b=$('#testBtn');if(b){b.textContent='Test character: '+(G.showTest?'shown':'hidden');b.classList.toggle('on',G.showTest);}}
 async function loadChars(){try{G.allChars=(await rpc('party_list',{p_party:G.code}))||[];applyPending();filterChars();try{G.claims=(await rpc('char_claims',{p_party:G.code}))||[];}catch(e){}render();}catch(e){}}
 async function loadMap(){try{G.map=await rpc('map_get',{p_party:G.code,p_pin:G.pin});render();if(G.data)fixNpcTokens();}catch(e){}}
@@ -942,6 +942,12 @@ function migrateQuests(d){let ch=false;d.quests=Array.isArray(d.quests)?d.quests
 function seedQuestGM(d){const B=window.RTM_QUEST_GM;if(!B)return false;let ch=false;d.gmSeeded=d.gmSeeded||[];
  d.quests.forEach(q=>{const b=B[q.id];if(!b||d.gmSeeded.includes(q.id))return;const has=q.gm&&Object.values(q.gm).some(v=>String(v||'').trim());
   if(!has)q.gm=Object.assign({},b);d.gmSeeded.push(q.id);ch=true;});return ch;}
+// Quests shipped whole in quest-briefs.js (RTM_QUEST_ADD): added once with their ready Voxes; deleting one in the app sticks.
+function seedQuestRows(d){const A=window.RTM_QUEST_ADD;if(!A)return false;let ch=false;d.questAdded=d.questAdded||[];
+ A.forEach(a=>{const id=a.quest.id;if(d.questAdded.includes(id))return;
+  if(!d.quests.some(q=>q.id===id)){const q=clone(a.quest);const g=(d.npcs||[]).find(n=>n.name===q.giverMatch||n.loreKey===q.giverMatch);delete q.giverMatch;q.giver=g?g.id:'';d.quests.push(q);}
+  d.voxReady=d.voxReady||[];(a.vox||[]).forEach(v=>{if(!d.voxReady.some(x=>x.id===v.id))d.voxReady.push(clone(v));});
+  d.questAdded.push(id);ch=true;});return ch;}
 const npcById=id=>(G.data.npcs||[]).find(n=>n.id===id)||null;
 const questsOf=npcId=>G.data.quests.filter(q=>q.giver===npcId);
 const qPlace=q=>String(q.place||'').trim()||(q.giver&&npcById(q.giver)?npcPlace(npcById(q.giver)):'')||'';
