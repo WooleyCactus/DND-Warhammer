@@ -804,21 +804,21 @@ def fangz():
 @reg
 def flophouse():
     m = M('flophouse', "Flophouse Row (Vosk's flophouse & rooftops)", 36, 26,
-          "A night ambush on a cheap flophouse. Vosk's flophouse (bunk room, Vosk's room, back stair), Flophouse Row outside, an empty gutted hab next door, and the rooftops across the street where snipers can shoot from (starts hidden). Windows are half cover; gaps between roofs are a drop (hazard); ladders up from the street are difficult.")
+          "A night ambush on a cheap flophouse. Vosk's flophouse (bunk room, Vosk's room, back stair), Flophouse Row outside, an empty gutted hab next door, and the rooftops across the street where snipers can shoot from. Only the street starts revealed. Windows are half cover; gaps between roofs are a drop (hazard); ladders up from the street are difficult.")
     m.wallbox(1, 1, 22, 12)
-    m.fill(2, 2, 13, 11); m.room('Bunk room', 2, 2, 13, 11)
+    m.fill(2, 2, 13, 11); m.room('Bunk room', 2, 2, 13, 11, on=False)
     for (x, y) in ((3, 3), (7, 3), (11, 3), (3, 7), (7, 7), (11, 7)):
         m.fill(x, y, x + 1, y, 'c')  # bunks
     m.vline(14, 2, 11, '#')
-    m.fill(15, 2, 21, 6); m.room("Vosk's room", 15, 2, 21, 6)
+    m.fill(15, 2, 21, 6); m.room("Vosk's room", 15, 2, 21, 6, on=False)
     m.pts('c', (20, 3), (16, 5))  # cot, footlocker
     m.hline(15, 21, 7, '#')
-    m.fill(15, 8, 21, 11); m.room('Back stair', 15, 8, 21, 11)
+    m.fill(15, 8, 21, 11); m.room('Back stair', 15, 8, 21, 11, on=False)
     m.fill(19, 9, 20, 10, 'd')
     m.pts('+', (14, 4), (14, 9), (18, 7), (10, 12), (11, 12))
     m.pts('c', (5, 12), (18, 12))  # windows
     m.wallbox(22, 1, 34, 12); m.fill(23, 2, 33, 11)
-    m.room('Gutted hab (empty)', 23, 2, 33, 11)
+    m.room('Gutted hab (empty)', 23, 2, 33, 11, on=False)
     m.pts('d', (25, 4), (26, 4), (30, 8), (31, 8), (27, 10))
     m.pts('c', (24, 7), (31, 3))
     m.pts('+', (28, 12)); m.pts('c', (26, 12), (32, 12))
@@ -841,7 +841,7 @@ def lcoffin():
     m = M('lcoffin', "Flophouse Row: the Coffin Stack (room 14C)", 34, 24,
           "Session 6. A capsule flophouse on Flophouse Row: coffin bunks stacked three high in a terraced hall. Ground aisle (free-standing bunk stacks are high cover), "
           "Tier B gantry 10 ft up and Tier C gantry 20 ft up, each behind a railing, linked by ladders (west) and stairs (east). Room 14C, Lord Crake's bunk, is on Tier C, its walls covered in his writing. "
-          "The landlord's caged booth is in the lobby; a back fire door opens onto the street. A fake 'bereavement cleaning' crew (Choir cultists) is painting over the walls when the party arrives.")
+          "Only the street is revealed at the start: reveal each tier as they go in. The landlord's caged booth is in the lobby; a back fire door opens onto the street. A fake 'bereavement cleaning' crew (Choir cultists) is painting over the walls when the party arrives.")
     # street
     m.fill(1, 19, 32, 22); m.room('Flophouse Row (street)', 1, 19, 32, 22)
     m.pts('c', (14, 20), (15, 20), (16, 20), (14, 21), (15, 21), (16, 21))  # the cleaners' van
@@ -849,32 +849,32 @@ def lcoffin():
     # building shell
     m.wallbox(0, 0, 33, 18)
     # lobby
-    m.fill(1, 10, 8, 17); m.room("Lobby (landlord's booth)", 1, 10, 8, 17)
+    m.fill(1, 10, 8, 17); m.room("Lobby (landlord's booth)", 1, 10, 8, 17, on=False)
     m.vline(9, 10, 17, '#'); m.hline(1, 8, 9, '#')
     m.fill(2, 11, 3, 12, 'q')  # the caged booth
     m.pts('c', (6, 16), (7, 16))  # bench, a 'complimentary' vending servitor
     m.pts('+', (4, 18), (5, 18), (9, 13), (9, 14))
     # the stack hall: ground aisle
-    m.fill(10, 10, 32, 17); m.room('The Stack: ground aisle', 10, 10, 32, 17)
+    m.fill(10, 10, 32, 17); m.room('The Stack: ground aisle', 10, 10, 32, 17, on=False)
     for x0 in (13, 19, 25):  # free-standing bunk stacks (high cover)
         m.fill(x0, 12, x0 + 1, 15, 'q')
     m.pts('d', (17, 11), (23, 16), (29, 12))  # paint buckets, drop cloths
     m.pts('+', (24, 18))  # back fire door
     # Tier B gantry (10 ft)
-    m.fill(10, 6, 32, 8); m.lift(10, 6, 32, 8, 10); m.room('Tier B gantry (10 ft)', 10, 6, 32, 8)
+    m.fill(10, 6, 32, 8); m.lift(10, 6, 32, 8, 10); m.room('Tier B gantry (10 ft)', 10, 6, 32, 8, on=False)
     for x in range(13, 30): m.at('r', 10, (x, 9))
     m.at('l', 5, (12, 9)); m.at('s', 5, (30, 9), (31, 9))
     m.at('r', 10, (10, 9), (11, 9), (32, 9))
     # Tier C gantry (20 ft), room 14C off it
-    m.fill(10, 3, 32, 4); m.lift(10, 3, 32, 4, 20); m.room('Tier C gantry (20 ft)', 10, 3, 32, 4)
+    m.fill(10, 3, 32, 4); m.lift(10, 3, 32, 4, 20); m.room('Tier C gantry (20 ft)', 10, 3, 32, 4, on=False)
     for x in range(14, 30): m.at('r', 20, (x, 5))
     m.at('l', 15, (13, 5)); m.at('s', 15, (30, 5), (31, 5))
     m.at('r', 20, (10, 5), (11, 5), (12, 5), (32, 5))
     m.hline(10, 32, 2, '#')
-    m.fill(25, 1, 29, 2); m.lift(25, 1, 29, 2, 20); m.room("Room 14C (Crake's bunk)", 25, 1, 29, 2)
+    m.fill(25, 1, 29, 2); m.lift(25, 1, 29, 2, 20); m.room("Room 14C (Crake's bunk)", 25, 1, 29, 2, on=False)
     m.at('c', 20, (28, 1))  # the coffin bunk itself
     m.hline(1, 8, 5, '#')
-    m.fill(1, 1, 8, 8); m.room('Washroom and lockers', 1, 1, 8, 8)
+    m.fill(1, 1, 8, 8); m.room('Washroom and lockers', 1, 1, 8, 8, on=False)
     m.vline(9, 1, 8, '#')
     m.pts('c', (2, 2), (4, 2), (6, 2), (2, 7))
     m.hline(1, 8, 9, '#')

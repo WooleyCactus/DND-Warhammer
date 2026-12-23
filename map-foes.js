@@ -25,9 +25,13 @@ window.FF_FOES={
   {id:'lament-reveller',n:3,xy:[[16,26],[28,26],[25,2]],hide:true,wave:'balcony'}],
  // Session 6: the Void-Warden and its Vial-Cherub are met in the engine room (lengine), not on the Promenade.
  lengine:[{id:'lament-warden',n:1,xy:[[27,10]],patrol:'room'},{id:'lament-cherub',n:1,xy:[[29,12]]}],
- lcoffin:[{id:'choir-whisperer',n:1,xy:[[26,1]]},{id:'choir-whisperer',n:1,xy:[[21,7]],sc:[2,1,1,1,0]},
-  {id:'choir-cultist',n:5,xy:[[22,3],[30,3],[16,11],[28,16],[11,7]],sc:[6,5,4,3,2]},
-  {id:'choir-cultist',n:2,xy:[[23,19],[25,19]],hide:true,wave:'van',sc:[3,2,2,1,0]}],
+ // Kevin 2026-12-23: Footfall is still just Antonio and Garrus (the cousins join for the Lament). Two fights back to back here, built for two as a pair:
+ // on the way in, the Choir "cleaners" (Mr. Spotless + a Whisperer, a Choir Fanatic, four cultists; they can be scared off or talked past),
+ // on the way out, the recruiter's crew (wave below) over the fake access codes.
+ lcoffin:[{id:'choir-whisperer',n:1,xy:[[26,1]]},{id:'choir-whisperer',n:1,xy:[[21,7]],sc:[1,1,1,1,0]},
+  {id:'choir-fanatic',n:1,xy:[[16,11],[28,16]],sc:[2,1,1,1,0]},
+  {id:'choir-cultist',n:4,xy:[[22,3],[30,3],[11,7],[24,12],[17,7],[31,7]],sc:[6,4,3,2,2]},
+  {id:'choir-cultist',n:2,xy:[[25,19],[22,19],[26,19]],hide:true,wave:'van',sc:[3,2,2,1,0]}],
  lsanctum:[{id:'lament-castor',n:1,xy:[[17,4]],hide:true,wave:'audience'},{id:'lament-reveller',n:2,xy:[[13,18],[22,18]],hide:true,wave:'audience',sc:[3,2,2,1,0]},
   {id:'lament-prodigy',n:1,xy:[[30,15]],hide:true,wave:'audience',sc:[1,1,1,0,0]}],
  hush:[{id:'ff-hush-mutant',n:4,at:'Corridors',hide:true}],
@@ -60,7 +64,10 @@ window.FF_WAVES={
    gm:'A sleek shuttle clamps on at the lounge airlock and House Troopers in cream and gold walk out. Strand on the Vox: \u201cGentlemen. I have a permit that says this is mine.\u201d They wait for orders if talked to (Persuasion or Intimidation DC 14) and retreat to the shuttle at half strength.'}],
  lcoffin:[
   {id:'van',name:'Backup from the van',when:'Round 3, or when someone runs for the back fire door.',
-   gm:'Two more \u201ccleaners\u201d in white hazmat hoods come in through the back fire door from the van, humming. If the Whisperer in 14C is down, they turn and run instead.'}],
+   gm:'Two more \u201ccleaners\u201d in white hazmat hoods come in through the back fire door from the van, humming. If Mr. Spotless (the Whisperer in 14C) is down, they turn and run instead.'},
+  {id:'recruiter',name:'On the way out: the recruiter\u2019s crew (the fake codes)',when:'As they step back out onto Flophouse Row after 14C, whether the cleaners fought, fled or were talked past.',
+   spawn:[{id:'bounty-hunter',n:1,xy:[[31,20]]},{id:'underhive-ganger',n:4,xy:[[1,20],[2,22],[32,21],[30,22],[1,21]],sc:[5,4,3,2,1]}],
+   gm:'The smiling recruiter from Amazeon Void Fulfilment isn\u2019t smiling: \u201cServus Ben Doveris! Rock star! Your access codes bounced. Let\u2019s circle back.\u201d A Bounty Hunter and four Underhive Gangers close in from both ends of the street. They want the real codes, not a massacre: two down and the rest run. The cleaners\u2019 van makes good cover.'}],
  lengine:[
   {id:'alarm',name:'Castor sends the help (alarm clock full)',when:'Only if Castor\u2019s alarm clock is full (they were loud) while they\u2019re in the engine room.',maxSc:[1,1,1,0,0],
    spawn:[{id:'lament-reveller',n:3,xy:[[2,10],[3,12],[2,13]],sc:[4,3,2,2,0]}],
@@ -89,7 +96,7 @@ window.FF_WAVES={
 // maps and room 14C for Session 6's four (Antonio 6, Garrus 6, two cousins at 5); the rest for the two players. foes = bosses' numbers per step [Tougher, As written, Reduced, Light, Minimal] (null = as written);
 // any other legendary foe just scales its HP. Groups use sc:[...] counts per step, waves maxSc:[...] launches per step.
 window.FF_SCALE={
- design:{default:[6,6],lament:[6,6,5,5],lpromenade:[6,6,5,5],lcoffin:[6,6,5,5],lengine:[6,6,5,5],lsanctum:[6,6,7,5,5,5],wazbolt:[6,6,5,5],claw:[6,6,5,5]},
+ design:{default:[6,6],lament:[6,6,5,5],lpromenade:[6,6,5,5],lengine:[6,6,5,5],lsanctum:[6,6,7,5,5,5],wazbolt:[6,6,5,5],claw:[6,6,5,5]},
  foes:{
   'lament-castor':[{hp:200,lres:3},null,{hp:140},{hp:115,leg:2,abil:{"Navigator's Gaze":{dc:16,dmg:'5d8'},"Founder's Address":{dc:15}}},
    {hp:85,leg:1,lres:1,abil:{"Navigator's Gaze":{dc:15,dmg:'4d8'},"Founder's Address":{drop:true}}}]
