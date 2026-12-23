@@ -1,7 +1,8 @@
 /* Buildings and landmarks on the hub and dungeon overview maps: small structures standing on the corridor map, with a glowing
  * door tile in front; walk up to the door and the GM can take the party inside (the building's own map). Used by isomap.js and map.html.
  * They come from the map data: meta.structs = [{id, k: kind, n: name ('' = scenery, no sign), x, y, w, h: footprint in squares,
- *   v: which look, for kinds with several, z: height in ft, m: [[x, y, side]] door tiles (side 'n'|'e'|'s'|'w' = the wall the door is in), to: key of the map inside, i: one line players may read}]
+ *   v: which look, for kinds with several, z: height in ft, m: [[x, y, side]] door tiles (side 'n'|'e'|'s'|'w' = the wall the door is in), to: key of the map inside, at: [x, y] where that map is entered,
+ *   take: item id the party can carry off, i: one line players may read}]
  * Built in tools/footfall_maps.py (m.struct). A solid building's squares are walls ('#'), so moves, range and line of sight need nothing new;
  * a footprint over other terrain (a market stall on low cover) only changes how those squares look.
  *
@@ -35,6 +36,7 @@ const K={
  bar:{ic:'🍸',wall:'#3a2a1c',roof:'#c9a24a',glow:'#c08bff'},fallen:{ic:'',wall:'#8a6a2a',roof:'#b8933f',glow:'#ffe09a'},
  clarity:{ic:'🧪',wall:'#26242c',roof:'#c9a24a',glow:'#c08bff'},motto:{ic:'',wall:'#26242c',roof:'#302d37',glow:'#ffe6a0'},
  statue:{ic:'',wall:'#8a6a2a',roof:'#c9a24a',glow:'#ffe09a'},fountain:{ic:'',wall:'#2a2830',roof:'#c9962e',glow:'#ffe09a'},pod:{ic:'🎟',wall:'#8a6424',roof:'#c9962e',glow:'#9fe0ff'},
+ banner:{ic:'🚩',wall:'#4a3524',roof:'#a3231c',glow:'#9be04a'},
  cradle:{ic:'📡',wall:'#3c4a4c',roof:'#4d6064',glow:'#7ff0d0'},throne:{ic:'👑',wall:'#8a6a2a',roof:'#c9a24a',glow:'#c08bff'},
  medicae:{ic:'🚑',wall:'#d9dcd8',roof:'#aeb6b8',glow:'#ff5a5a'},medship:{ic:'',wall:'#e4e4de',roof:'#c9cdcb',glow:'#ff5a5a'},desk:{ic:'',wall:'#d9dcd8',roof:'#eceee9',glow:'#ff5a5a'},
  ticket:{ic:'',wall:'#3a3f42',roof:'#5a6164',glow:'#ff5a5a'},saint:{ic:'',wall:'#cfcabd',roof:'#e6e1d4',glow:'#ff5a5a'},bed:{ic:'',wall:'#8d9698',roof:'#d5dad8',glow:'#9fe0ff'},
@@ -305,6 +307,12 @@ const ART={
  fallen(D,r,H,k,ds,s){const S=Math.min(r.u1-r.u0,r.v1-r.v0),I=D.g.IH,[u,v]=mid(r);marble(D,at2(0,u-S*.12,v-S*.12,S*.62),0,2.2,s.x);const q=D.P(u+S*.1,v+S*.2,0);D.c.fillStyle='rgba(0,0,0,.4)';D.c.beginPath();D.c.ellipse(q[0]+I*.3,q[1]+I*.02,I*.75,I*.2,0,0,7);D.c.fill();castor(D,[q[0]+I*.62,q[1]],I*1.9,-.72);for(const[x,y]of[[-.5,.12],[-.2,.3],[.9,.16]])dot(D,[q[0]+x*I,q[1]+y*I],I*.07,'#c9962e');},
  // still on his plinth
  statue(D,r,H,k,ds,s){const[u,v]=mid(r),I=D.g.IH;marble(D,inset(r,.14),0,2.6,s.x);D.box(inset(r,.24),2.6,3.2,'#3a3340',{trim:GOLD});for(const f of FACES)words(D,inset(r,.14),f,.5,1.3,'CASTOR',1.2,GOLDL,{font:DECO});castor(D,D.P(u,v,3.2),(H-3.2)*D.g.ZPX*.95);},
+ // an Ork war-banner on its pole: squig skull, red cloth, crossed teeth
+ banner(D,r,H){const[u,v]=mid(r),c=D.c,I=D.g.IH,p=D.P(u,v,0),t=D.P(u,v,H);D.cyl(u,v,.3,0,.8,'#4a3524','#33241a');D.line(p,t,'#2a1c10',5);D.line(p,t,'#7a5a34',2.6);
+  const w=I*1.15,y0=t[1]+I*.2,h=(p[1]-t[1])*.62;D.line([t[0]-w*.6,y0],[t[0]+w*.6,y0],'#7a5a34',3);
+  c.beginPath();c.moveTo(t[0]-w*.52,y0);c.lineTo(t[0]+w*.52,y0);c.lineTo(t[0]+w*.48,y0+h*.86);c.lineTo(t[0]+w*.24,y0+h);c.lineTo(t[0]+w*.04,y0+h*.84);c.lineTo(t[0]-w*.2,y0+h*.98);c.lineTo(t[0]-w*.5,y0+h*.8);c.closePath();c.fillStyle='#a3231c';c.fill();c.strokeStyle='#3a0c08';c.lineWidth=1.4;c.stroke();
+  c.fillStyle='#f0e4c0';for(const k of[-1,1]){c.save();c.translate(t[0],y0+h*.42);c.rotate(k*.7);c.beginPath();c.moveTo(-w*.07,-h*.27);c.lineTo(w*.07,-h*.27);c.lineTo(0,h*.29);c.closePath();c.fill();c.restore();}
+  dot(D,[t[0],t[1]-I*.05],I*.2,'#d8cfae');dot(D,[t[0]-I*.08,t[1]-I*.07],I*.05,'#2a0c08');dot(D,[t[0]+I*.08,t[1]-I*.07],I*.05,'#2a0c08');},
  // champagne tower, long dry
  fountain(D,r,H){const[u,v]=mid(r),R=Math.min(r.u1-r.u0,r.v1-r.v0)*.5,I=D.g.IH;D.cyl(u,v,R,0,1.6,'#2a2830','#17151c',GOLD);D.ell(u,v,1.6,R*.82,'#3a3020','rgba(255,230,160,.5)',1);let z=1.6;for(const k of[.62,.42,.24]){D.cyl(u,v,.12,z,z+(H-2)/3.4,GOLD);z+=(H-2)/3.4;const q=D.P(u,v,z);D.cyl(u,v,R*k,z-.5,z,'#c9962e','#5a4418',GOLDL);for(let i=0;i<8;i++){const t=i*.785;dot(D,[q[0]+Math.cos(t)*R*k*D.g.IW*.66,q[1]+Math.sin(t)*R*k*D.g.IH*.66],1.6,'#fff2c8');}}castor(D,D.P(u,v,z),I*1.15);},
  // the choir seat: a brass sunburst round an empty chair
@@ -418,9 +426,10 @@ function trip(code,meta,tokens,key,s){
  if(!old||!old.meta||Date.now()-old.t>STASH||old.meta.w!==f.w||old.meta.h!==f.h)old=null;
  const m=old?old.meta:ffMeta(f,meta);if(meta&&meta.init)m.init=meta.init;if(s)m.from={key:cur,id:s.id};
  // the players keep watching, unless planned enemies are about to be placed in plain sight: then the GM reveals the map
- m.live=!!meta&&meta.live!==false&&(!!old||!(window.FF_FOES&&FF_FOES[key]));
- const d=out&&out.f.key===key?(out.s.m||[])[0]:s&&s.at;
- if(!out&&d)for(const q of m.rooms||[])if(d[0]>=q.x0&&d[0]<=q.x1&&d[1]>=q.y0&&d[1]<=q.y1)q.on=true; // a back way in opens the room it comes out in
- return{meta:m,npcs:old?old.npcs||[]:[],at:d?{x:d[0],y:d[1]}:null,fresh:!old};}
+ m.live=!!meta&&meta.live!==false&&(!!old||!(window.FF_FOES&&FF_FOES[key])||!!(window.FF_CALM&&FF_CALM[key]));
+ // a second way in (the lander on the town map): arrive there, with that part of the map open
+ const via=s&&Array.isArray(s.at)?s.at:null;if(via)(m.rooms||[]).forEach(r=>{if(via[0]>=r.x0&&via[0]<=r.x1&&via[1]>=r.y0&&via[1]<=r.y1)r.on=true;});
+ const d=out&&out.f.key===key&&(out.s.m||[])[0];
+ return{meta:m,npcs:old?old.npcs||[]:[],at:d?{x:d[0],y:d[1]}:via?{x:via[0],y:via[1]}:null,fresh:!old};}
 window.RTM_STRUCT={back,trip,keyOf,list,icon:s=>kind(s).ic,glow:s=>kind(s).glow,draw,mat,flat,outline,top,hides,at,door,hubOf,maxZ,baseZ,sign,rect};
 })();

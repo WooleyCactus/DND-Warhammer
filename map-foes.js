@@ -2,7 +2,8 @@
 // When the GM loads one of these maps with "Place the planned enemies" ticked (map.html or the Command Center), these
 // Bestiary tokens are added. Each group: id = Bestiary id, n = how many, at = a room name on that map
 // ('@foe' = the map's enemy start point, '@start' = the party's), or xy = [[x,y],...] exact squares, hide = start hidden
-// from players (ambushes, things that rise later), wave = the scripted wave (FF_WAVES below) that reveals them,
+// from players (ambushes, things that rise later), wave = the scripted wave (FF_WAVES below) that reveals them (a wave's spawn of a named NPC who is already
+// on the map uses that token instead of a second one; move = put them on xy),
 // patrol = walks by itself until the players are shown its room (patrol.js): 'room', 'map' or {route:[[x,y],...]}; escort = this group
 // walks with the patrol listed just before it.
 window.FF_FOES={
@@ -25,9 +26,13 @@ window.FF_FOES={
   {id:'lament-reveller',n:3,xy:[[16,26],[28,26],[25,2]],hide:true,wave:'balcony'}],
  // Session 6: the Void-Warden and its Vial-Cherub are met in the engine room (lengine), not on the Promenade.
  lengine:[{id:'lament-warden',n:1,xy:[[27,10]],patrol:'room'},{id:'lament-cherub',n:1,xy:[[29,12]]}],
- lcoffin:[{id:'choir-whisperer',n:1,xy:[[26,1]]},{id:'choir-whisperer',n:1,xy:[[21,7]],sc:[2,1,1,1,0]},
-  {id:'choir-cultist',n:5,xy:[[22,3],[30,3],[16,11],[28,16],[11,7]],sc:[6,5,4,3,2]},
-  {id:'choir-cultist',n:2,xy:[[23,19],[25,19]],hide:true,wave:'van',sc:[3,2,2,1,0]}],
+ // Kevin 2026-12-23: Footfall is still just Antonio and Garrus (the cousins join for the Lament). Two fights back to back here, built for two as a pair:
+ // on the way in, the Choir "cleaners" (Mr. Spotless + a Whisperer, a Choir Fanatic, four cultists; they can be scared off or talked past),
+ // on the way out, the recruiter's crew (wave below) over the fake access codes.
+ lcoffin:[{id:'choir-whisperer',n:1,xy:[[26,1]]},{id:'choir-whisperer',n:1,xy:[[21,7]],sc:[1,1,1,1,0]},
+  {id:'choir-fanatic',n:1,xy:[[16,11],[28,16]],sc:[2,1,1,1,0]},
+  {id:'choir-cultist',n:4,xy:[[22,3],[30,3],[11,7],[24,12],[17,7],[31,7]],sc:[6,4,3,2,2]},
+  {id:'choir-cultist',n:2,xy:[[25,19],[22,19],[26,19]],hide:true,wave:'van',sc:[3,2,2,1,0]}],
  lsanctum:[{id:'lament-castor',n:1,xy:[[17,4]],hide:true,wave:'audience'},{id:'lament-reveller',n:2,xy:[[13,18],[22,18]],hide:true,wave:'audience',sc:[3,2,2,1,0]},
   {id:'lament-prodigy',n:1,xy:[[30,15]],hide:true,wave:'audience',sc:[1,1,1,0,0]}],
  hush:[{id:'ff-hush-mutant',n:4,at:'Corridors',hide:true}],
@@ -35,8 +40,14 @@ window.FF_FOES={
   {id:'choir-cultist',n:4,at:'Flooded reactor hall'},{id:'choir-remade',n:2,at:'Flooded reactor hall',hide:true}],
  // Session 6 side threads (Kevin 2026-12-21: "prepare all those, including their maps"), built for the four (Antonio, Garrus, Polly, Silvian).
  wazbolt:[{id:'ffn-wazbolt-the-mek',n:1,xy:[[12,9]]},{id:'gretchin',n:3,xy:[[9,10],[16,8],[18,15],[22,5]],sc:[4,3,2,2,1]}],
- fangz:[{id:'ffn-gorbad-bigmouf',n:1,at:"Gorbad's bunk (the banner)"},{id:'ork-boy',n:5,at:'Bunk hold'},{id:'gretchin',n:6,at:'Gretchin corner'},{id:'squig-attack',n:2,at:'Squig pen'}]
+ // The Pit, extended 2026-12-23: out the back door is Da Rusty Fangz' yard and bunk-hull, with the banner over Gorbad's bunk.
+ // Built for Antonio and Garrus in three bites (yard, hold, Gorbad), so it's only one big brawl if they wake everybody.
+ pit:[{id:'ork-boy',n:1,xy:[[44,9]],patrol:'room'},{id:'squig-attack',n:2,xy:[[44,17],[45,18]]},{id:'gretchin',n:1,xy:[[38,12]]},
+  {id:'gretchin',n:1,xy:[[54,3]]},{id:'ork-boy',n:3,xy:[[52,9],[56,16],[59,20],[51,20],[56,9]],sc:[5,3,2,2,1],wave:'alarm'},{id:'gretchin',n:3,xy:[[53,12],[56,12],[53,18]],sc:[4,3,2,1,1],wave:'alarm'},
+  {id:'ffn-gorbad-bigmouf',n:1,xy:[[64,10]],wave:'gorbad'},{id:'ork-boy',n:1,xy:[[63,15]],sc:[2,1,1,0,0],wave:'gorbad'}]
 };
+// Maps where people live AND planned enemies wait out of sight: the regulars are placed too, and the players keep watching as they walk in.
+window.FF_CALM={pit:{at:[4,13]}}; // at = where the regulars stand (by the bar)
 
 // Scripted waves: one click in the GM screen launches each one. Launching a wave reveals the hidden tokens tagged with its id
 // (placed with the map above), adds any `spawn` groups, reveals `reveal` rooms, rolls initiative for everything it brought in
@@ -51,6 +62,17 @@ window.FF_WAVES={
   {id:'orderlies',name:'Admissions calls the orderlies',when:'A patient, relative or player raises their voice at the front desk.',
    spawn:[{id:'trauma-orderly',n:3,at:'Waiting hall'}],
    gm:'Three very large orderlies with one very small smile between them. They restrain and escort out. They only fight back.'}],
+ pit:[
+  {id:'alarm',name:'The hull wakes up',when:'Someone fails a sneak roll in the hull, a gun goes off, or the yard fight lasts past round 2.',
+   gm:'Three Ork Boyz and three Gretchin fall out of their bunks. They were asleep: they roll initiative with disadvantage and spend their first turn standing up and finding a choppa. The lookout grot on the gantry is already awake.'},
+  {id:'gorbad',name:'Gorbad gets out of bed',when:'Anyone opens his door, touches the banner loudly, or round 3 after the hull wakes up.',
+   gm:'\u201cOI! DAT\u2019S A PAID EXHIBIT!\u201d Gorbad Bigmouf and one Ork Boy stand between them and the banner. When Gorbad is below half HP he offers the ring instead: one on one, winner keeps the banner. When he drops, the rest of the Fangz stop fighting. He was the boss; now whoever dropped him is.'},
+  {id:'ring',name:'Gorbad in the ring (one on one)',when:'They challenge him for the banner, or he offers it. One fighter only.',
+   spawn:[{id:'ffn-gorbad-bigmouf',n:1,xy:[[19,12]],move:true}],
+   gm:'Moves Gorbad to the ring. To zero or \u201cENUFF!\u201d, no killing. Bad knee: Medicine DC 12 spots it, and a critical hit then knocks him prone. If anyone helps from the crowd, the crowd helps too: launch \u201cThey swing at Gitgrabba\u201d.'},
+  {id:'bar',name:'They swing at Gitgrabba (bar brawl)',when:'They decide the Kaptin is the thief and throw the first punch, or draw a gun on him.',maxSc:[1,1,1,1,0],
+   spawn:[{id:'ffn-kaptin-gitgrabba',n:1,xy:[[16,20]]},{id:'ork-boy',n:2,xy:[[12,21],[21,21],[24,20]],sc:[3,2,1,1,0]},{id:'gretchin',n:3,xy:[[11,22],[22,22],[15,22]],sc:[4,3,2,1,0]}],
+   gm:'Hard for two characters, and winnable. Everybody else in the bar cheers and takes bets. At half HP Gitgrabba laughs, spits a gold tooth and calls it: \u201cGOOD SCRAP!\u201d Then he tells the truth: he hasn\u2019t got the banner, Da Rusty Fangz have, out the back door. If both characters go down they wake up in the squig pen with 1 HP and their purse lighter by 200\u20ae. He doesn\u2019t kill customers.'}],
  flophouse:[
   {id:'recruiter',name:'The recruiter\u2019s crew (the fake codes)',when:'Night, after the party fed the job-interview \u201crecruiter\u201d fake ship codes and he found out.',
    spawn:[{id:'bounty-hunter',n:1,at:'Flophouse Row (street)'},{id:'underhive-ganger',n:3,at:'Flophouse Row (street)'}],
@@ -67,7 +89,10 @@ window.FF_WAVES={
    gm:'A sleek shuttle clamps on at the lounge airlock and House Troopers in cream and gold walk out. Strand on the Vox: \u201cGentlemen. I have a permit that says this is mine.\u201d They wait for orders if talked to (Persuasion or Intimidation DC 14) and retreat to the shuttle at half strength.'}],
  lcoffin:[
   {id:'van',name:'Backup from the van',when:'Round 3, or when someone runs for the back fire door.',
-   gm:'Two more \u201ccleaners\u201d in white hazmat hoods come in through the back fire door from the van, humming. If the Whisperer in 14C is down, they turn and run instead.'}],
+   gm:'Two more \u201ccleaners\u201d in white hazmat hoods come in through the back fire door from the van, humming. If Mr. Spotless (the Whisperer in 14C) is down, they turn and run instead.'},
+  {id:'recruiter',name:'On the way out: the recruiter\u2019s crew (the fake codes)',when:'As they step back out onto Flophouse Row after 14C, whether the cleaners fought, fled or were talked past.',
+   spawn:[{id:'bounty-hunter',n:1,xy:[[31,20]]},{id:'underhive-ganger',n:4,xy:[[1,20],[2,22],[32,21],[30,22],[1,21]],sc:[5,4,3,2,1]}],
+   gm:'The smiling recruiter from Amazeon Void Fulfilment isn\u2019t smiling: \u201cServus Ben Doveris! Rock star! Your access codes bounced. Let\u2019s circle back.\u201d A Bounty Hunter and four Underhive Gangers close in from both ends of the street. They want the real codes, not a massacre: two down and the rest run. The cleaners\u2019 van makes good cover.'}],
  lengine:[
   {id:'alarm',name:'Castor sends the help (alarm clock full)',when:'Only if Castor\u2019s alarm clock is full (they were loud) while they\u2019re in the engine room.',maxSc:[1,1,1,0,0],
    spawn:[{id:'lament-reveller',n:3,xy:[[2,10],[3,12],[2,13]],sc:[4,3,2,2,0]}],
@@ -96,7 +121,7 @@ window.FF_WAVES={
 // maps and room 14C for Session 6's four (Antonio 6, Garrus 6, two cousins at 5); the rest for the two players. foes = bosses' numbers per step [Tougher, As written, Reduced, Light, Minimal] (null = as written);
 // any other legendary foe just scales its HP. Groups use sc:[...] counts per step, waves maxSc:[...] launches per step.
 window.FF_SCALE={
- design:{default:[6,6],lament:[6,6,5,5],lpromenade:[6,6,5,5],lcoffin:[6,6,5,5],lengine:[6,6,5,5],lsanctum:[6,6,7,5,5,5],wazbolt:[6,6,5,5],claw:[6,6,5,5]},
+ design:{default:[6,6],lament:[6,6,5,5],lpromenade:[6,6,5,5],lengine:[6,6,5,5],lsanctum:[6,6,7,5,5,5],wazbolt:[6,6,5,5],claw:[6,6,5,5]},
  foes:{
   'lament-castor':[{hp:200,lres:3},null,{hp:140},{hp:115,leg:2,abil:{"Navigator's Gaze":{dc:16,dmg:'5d8'},"Founder's Address":{dc:15}}},
    {hp:85,leg:1,lres:1,abil:{"Navigator's Gaze":{dc:15,dmg:'4d8'},"Founder's Address":{drop:true}}}]

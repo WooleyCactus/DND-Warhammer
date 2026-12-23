@@ -30,7 +30,10 @@ Kevin records every session with Wispr Flow and never types notes. A scheduled t
    `attitude` -2..2, `met`) update only what the transcript shows changed. New named NPCs: add them to both.
 6. **Player recap** (Claude Doc "Beyond the Maw: The Story So Far", doc id `ee12f87f-280f-4e4e-b25b-df4942e364a8`):
    add the session, spoiler-free. Keep the secrets listed in project memory `player-recap` out.
-7. **Report** to Kevin in the project thread: 4–6 lines (what happened, what changed in the app), then only real
+7. **Event marks**: for each random event Kevin *rolled* (he asks a player for a d12 or similar and an event follows), add an
+   entry to `event-marks.js` under the map it happened on: square, roll, session, a short player-safe line. This is code, so
+   it goes in a PR; mention the PR in the report. No rolled events, no PR.
+8. **Report** to Kevin in the project thread: 4–6 lines (what happened, what changed in the app), then only real
    ambiguities as questions (a name you can't make out, whether something was a joke or canon). No transcript? Say
    nothing unless it's been two weeks.
 
