@@ -65,15 +65,15 @@ Skills: Insight +3, Persuasion +4, Deception +4
 **Loot:** Collections contract list, a Ledger House teller keycard (front counter only), 12₮ in tips.
 
 ### Florence "Flo" Progressa
-*Client Happiness, St. Deductius Medicae · sells the Red Halo policies*
+*Client Happiness, St. Deductius Medicae · sells the trauma policies*
 
 - **Look:** Human woman in her thirties, big dark bouffant held by a white headband, bright red lips, spotless white apron over white scrubs, a name badge that just says HAPPY.
 - **Personality & voice:** Delighted by everything, including your chances of dying. Talks in slogans and exclamation marks. Voice: fast, sunny, daytime-advert. "Oh, you're going to the Hush? I LOVE that for our actuaries!"
 - **Background:** Born in the hospital during a billing dispute and raised by the claims desk until it was settled. She has sold more cover than anyone on Footfall and has never been approved for any herself.
-- **Wants:** To hit Platinum quota, and a Gold policy of her own.
-- **Secret / lever:** She keeps a private list of who on Footfall is insured and at what tier, enemies included. She'd trade a look at it for a Gold policy in her name.
-- **How to run:** The friendly face of a horrible company. Offer the tiers in the 🚑 Red Halo menu on the map bar, one line each. She always asks who the beneficiary's enemies are, "just for the flight plan".
-- **If attacked:** Slaps the red button under the desk. Three Restraint Orderlies arrive next round and Red Halo the round after. She keeps smiling.
+- **Wants:** To hit quota, and a policy of her own.
+- **Secret / lever:** She keeps a private list of who on Footfall is insured, enemies included. She'd trade a look at it for a policy in her name.
+- **How to run:** The friendly face of a horrible company. Offer the policies in the 🚑 menu on the map bar, one line each. She always asks who the beneficiary's enemies are, "just for the flight plan".
+- **If attacked:** Slaps the red button under the desk. Three Restraint Orderlies arrive next round and the trauma team the round after. She keeps smiling.
 
 **Stats:** CR 0 · AC 11 · HP 9 (2d8) · Speed 30  
 STR 9 DEX 12 CON 10 INT 13 WIS 13 CHA 18  
@@ -842,11 +842,11 @@ Skills: Deception +2, Vehicles (space) +3
 ### Luigi Verdigris
 *Plumber, second class · wants the Adjudicator broken · gives "Luigi's Final Appeal"*
 
-- **Look:** Human man of fifty-one, very tall and stooped from a life in crawlways, long grey face, big drooping grey moustache. Coveralls so stained with copper rust they've gone green, a flat green work cap with a paler patch where the hospital badge was, a burn-scarred left hand, a dented child's lunch tin on his belt.
+- **Look:** Human man of fifty-one, very tall and stooped from a life in crawlways, long grey face, big drooping grey moustache. Coveralls so stained with copper rust they've gone green, a flat dark green cap with a paler patch where the hospital badge was, a burn-scarred left hand, a dented child's lunch tin on his belt.
 - **Personality & voice:** Gentle, dry, dog-tired. Apologises before and after everything. Never raises his voice; when he's angry he gets quieter and more exact. Talks about pipes the way other people talk about family. Voice: soft, slow, a bit of Old Spine. "I'm not a violent man. I'm a plumber. Sometimes the only thing wrong with a pipe is where it goes."
 - **Background:** Fitted every pipe in St. Deductius fourteen years ago with his brother Marius. Widowed young; raised his daughter Pia in the crawlways, where she held the torch and scratched her name on his joints. She got rust-lung at seven. The cure costs 1,100 Thrones and one afternoon. He'd paid the family policy for eleven years. Unified Terran Healthcover refused twice, then approved the appeal nineteen days after the funeral. He signed a 10,000 Throne settlement to keep quiet, and has never spent one note of it.
 - **Wants:** The Adjudicator (the claims machine) broken for good, so the next kid gets a yes. He wants nobody hurt, and he believes nobody will be.
-- **Secret / lever:** He doesn't know Ward 9 is a nursery now. He has stood outside that door eleven times and couldn't open it, because the last hospital door he opened was Pia's. His brother Marius is a Red Halo medic; they haven't spoken in two years.
+- **Secret / lever:** He doesn't know Ward 9 is a nursery now. He has stood outside that door eleven times and couldn't open it, because the last hospital door he opened was Pia's. His brother Marius is a medic with the Claims Adjusters, the hospital's trauma team; they haven't spoken in two years.
 - **How to run:** Play him completely straight. The jokes belong to the hospital, never to him. He pays up front and asks for nothing back. When they tell him what's in the ward, stop, wait, and let him say almost nothing. He will not order it and he will not forbid it. Full run: quest log, "Luigi's Final Appeal".
 - **If attacked:** Puts his hands up. {{"That's fair."}} He only fights if someone threatens a child or Marius, and then he fights with a pipe wrench like a man who doesn't mind how it ends.
 
@@ -860,17 +860,17 @@ Skills: Athletics +4, Insight +4, Stealth +3, Tinker's tools +5
 **Loot:** Hospital pipe plans (fourteen years old), a second brass trigger tap, Pia's lunch tin, 3₮.
 
 ### Marius Verdigris
-*Red Halo trauma-team medic · Luigi's brother*
+*Medic with the Claims Adjusters, the hospital's trauma team · Luigi's brother*
 
-- **Look:** Human man of forty-eight, short, barrel-chested and loud where his brother is tall and quiet. Same nose, black moustache, a dented red-trimmed trauma helmet, white and red Red Halo carapace with old blood in the seams, a medicae gauntlet on one arm.
+- **Look:** Human man of forty-eight, short, barrel-chested and loud where his brother is tall and quiet. Same nose, black moustache, a dented red-trimmed trauma helmet, white and red trauma-team carapace with old blood in the seams, a medicae gauntlet on one arm.
 - **Personality & voice:** Big voice, big laugh, always moving. It stops dead when anyone says his brother's name. "Clear the room! Not you, sir, you're premium."
-- **Background:** Plumbed St. Deductius with Luigi, then joined Red Halo as a medic because staff families get a better policy. It came through a month after Pia died. He was at work the day it happened, four decks away, saving a shipping heir with a nosebleed. Luigi has never blamed him out loud, which is worse.
+- **Background:** Plumbed St. Deductius with Luigi, then joined the Claims Adjusters as a medic because staff families get a better policy. It came through a month after Pia died. He was at work the day it happened, four decks away, saving a shipping heir with a nosebleed. Luigi has never blamed him out loud, which is worse.
 - **Wants:** To hear his brother say his name again. To save one person who can't pay.
 - **Secret / lever:** He knows exactly what Ward 9 is and assumed Luigi did too. He has a niece's drawing taped inside his helmet.
-- **How to run:** He arrives with the Red Halo team if the hospital alert hits 6, or kneels next to Luigi if they use the diversion. If the party says "Luigi", he lowers his gun and gives them two rounds to explain. He'll let them out if the ward is safe. If it isn't, he comes after them, and he brings his brother's name with him.
+- **How to run:** He's in the building but stays in the ready room, unless Matron Ratchet is killed: she has a policy, so he comes for her. He can also turn up afterwards, off duty, looking for his brother. If the party says "Luigi", he lowers his gun and gives them two rounds to explain. He'll let them out if the ward is safe. If it isn't, he comes after them, and he brings his brother's name with him.
 - **If attacked:** Fights like a professional and treats the wounded on both sides afterwards. Won't fire toward Ward 9 for any reason.
 
-**Stats:** CR 4 · AC 16 (Red Halo carapace) · HP 67 (9d8+27) · Speed 30  
+**Stats:** CR 4 · AC 16 (trauma carapace) · HP 67 (9d8+27) · Speed 30  
 STR 16 DEX 13 CON 16 INT 12 WIS 15 CHA 13  
 Skills: Athletics +5, Insight +4, Medicine +6, Perception +4  
 - Multiattack: two attacks.
@@ -878,7 +878,7 @@ Skills: Athletics +5, Insight +4, Medicine +6, Perception +4
 - Medicae gauntlet. +5, 1d8+3 bludgeoning plus 1d8 lightning.
 - *Stabilise! (3/day): bonus action, one creature within 5 ft regains 2d8+2 HP.*
 
-**Loot:** 2 medi-stims, a Red Halo lift pass, a child's drawing of three people and a very large pipe.
+**Loot:** 2 medi-stims, a trauma-team lift pass, a child's drawing of three people and a very large pipe.
 
 ### Nurse Kay
 *Kroot night nurse of Ward 9 · real name Khra'akai · under Matron Ratchet*

@@ -71,12 +71,14 @@ class M:
         s.rooms.append({'id': 'r%d' % (len(s.rooms) + 1), 'name': name, 'x0': x0, 'y0': y0, 'x1': x1, 'y1': y1, 'on': on,
                         **({} if sky is None else {'sky': sky})})
 
-    def struct(s, kind, name, x, y, w, h, ft, doors='', to=None, info='', solid=True, v=0, at=None):
+    def struct(s, kind, name, x, y, w, h, ft, doors='', to=None, info='', solid=True, v=0, at=None, take=None):
         """A little building or landmark on an overview map (kinds: structures.js). doors: sides with a door tile in front, e.g. 's' or 'se'
         (a number after the side shifts that door along the wall from the middle: 's-2'). to: key of the map inside.
         info: one line PLAYERS can read, so no secrets. solid=False keeps the terrain under it (stalls on low cover); name '' = scenery.
-        v: which look, for kinds with several (cart: 0 food, 1 recruiter, 2 membership seller, 3 Grotflix screen, 4 scrap; bed: 0-2 common ward, 3 Platinum; optable: 1 morgue slab; crib: 0 heat-lamp crib, 1 tank).
-        at: square on the inside map where the party arrives, when that isn't the map's normal start (a back way in)."""
+        v: which look, for kinds with several (cart: 0 food, 1 recruiter, 2 membership seller, 3 Grotflix screen, 4 scrap; bed: 0-2 common ward, 3 Platinum;
+        optable: 1 morgue slab; crib: 0 heat-lamp crib, 1 tank; hatch: 1 laundry shaft).
+        at: square of the inside map where the party arrives (default: that map's start); its room opens for the players.
+        take: item id the party can carry off (map.html shows the GM who takes it; the thing then leaves the map)."""
         if solid:
             s.fill(x, y, x + w - 1, y + h - 1, '#')
         mats = []
@@ -85,7 +87,7 @@ class M:
             cx, cy = x + (w - 1) // 2 + o, y + (h - 1) // 2 + o
             mats.append({'n': [cx, y - 1, 'n'], 's': [cx, y + h, 's'], 'w': [x - 1, cy, 'w'], 'e': [x + w, cy, 'e']}[side])
         s.structs.append({'id': 'b%d' % (len(s.structs) + 1), 'k': kind, 'n': name, 'x': x, 'y': y, 'w': w, 'h': h, 'z': ft,
-                          **({'m': mats} if mats else {}), **({'to': to} if to else {}), **({'v': v} if v else {}), **({'at': list(at)} if at else {}), **({'i': info} if info else {})})
+                          **({'m': mats} if mats else {}), **({'to': to} if to else {}), **({'v': v} if v else {}), **({'at': list(at)} if at else {}), **({'take': take} if take else {}), **({'i': info} if info else {})})
 
     def edge_walls(s):
         """Any void touching floor becomes wall, so open edges read as the edge of the map."""
@@ -164,7 +166,7 @@ MAPS = []
 TAGS = {
     'town': 'overview district street spine chase riot whole station',
     'grox': 'bar tavern inn pub drink rooms ma ketta home base vell sit-down rumours',
-    'pit': 'bar orks ork fight ring arena gitgrabba banner squig fight night snazz paulz rokky balgrot ivan drakka ladder grotflix boxing bout betting session 4',
+    'pit': 'bar orks ork fight ring arena gitgrabba banner squig fight night snazz paulz rokky balgrot ivan drakka ladder grotflix boxing bout betting session 4 rusty fangz bunk hull lander gorbad gretchin boyz steal gristle standard second skin session 6',
     'den': 'bar dive gambling dice cards thugs bookie spine',
     'brass': 'guns gunsmith ammo weapons grenades brass uncle bazaar shop',
     'hacksaw': 'melee armour armor shields forge sister gristle shop',
@@ -178,12 +180,11 @@ TAGS = {
     'lpromenade': 'lament yacht promenade gala revellers tonic bar mirror salon prodigy balcony gallery spiral stairs vial cherub void warden vey founder session 5',
     'lsanctum': 'lament yacht castor vey founder boss sanctum navigator chamber dome balcony vats catwalk throne ilsabet legendary lair session 5',
     'lament': 'yacht derelict ironjaw salvage nix rustcrows barge navigator ilsabet ashgrave vey founder castor boss free vessel gala tonic revellers void warden vial cherub art deco drive ship boarding saint ossian tourists wreck tour pod session 4 session 5',
-    'medicae': 'hospital doctor medic healing trauma team red halo insurance policy cover morgue surgery ward pharmacy st saint deductius deductia haus florence ratchet lander',
+    'medicae': 'hospital doctor medic healing trauma team claims adjusters copay insurance policy cover morgue surgery ward pharmacy st saint deductius deductia haus florence ratchet lander',
     'medicae2': 'hospital medicae st deductius upstairs upper floors second floor lift luigi heist ward 9 nursery cradle xenos archive records shaft',
     'medicae3': 'hospital medicae st deductius upstairs upper floors third floor lift closed',
     'medicae4': 'hospital medicae st deductius upstairs upper floors top floor lift closed',
     'singing': 'singing room hush choir hollis sabine flooded reactor water faithful remade whisperers star map wall cult',
-    'fangz': 'rusty fangz orks ork bunk hull lander gorbad banner gitgrabba squig gretchin boyz steal',
     'flophouse': 'flophouse row vosk rooftops snipers ambush night street',
     'lcoffin': 'flophouse row coffin stack 14c crake bunk capsule landlord cleaners choir cult walls session 6',
     'lengine': 'lament yacht engine room drive core void warden vial cherub little girl pim coolant catwalk session 6',
@@ -265,7 +266,7 @@ def town():
     m.room('The Pit (Ork quarter)', 56, 2, 81, 24)
     m.struct('ork', 'The Pit', 60, 5, 10, 8, 15, 's', 'pit', "Kaptin Gitgrabba's bar and fighting ring. Bets taken at the door.")
     m.struct('wreck', "Wazbolt's Kustom Shop", 74, 16, 7, 5, 10, 's', 'wazbolt', 'An Ork mek in a crashed fighter. Fixes anything by hitting it.')
-    m.struct('lander', "Da Rusty Fangz' lander", 75, 4, 5, 4, 11, 's', 'fangz', 'A rival Ork crew sleeps in this one.')
+    m.struct('lander', "Da Rusty Fangz' lander", 75, 4, 5, 4, 11, 's', 'pit', 'A rival Ork crew sleeps in this one. It backs onto the Pit.', at=(39, 13))
     # --- South of the Spine, centre: one open plaza with the Gilded Grox, a gambling den and the Hacksaw Saint
     m.wallbox(35, 34, 60, 47); m.fill(36, 34, 59, 46, '.')
     m.pts('c', (36, 37), (36, 41), (36, 45), (49, 45), (50, 45))
@@ -293,8 +294,8 @@ def town():
     m.pts('c', (63, 63), (64, 63), (66, 63), (67, 63), (76, 63), (77, 63))  # benches for the queue
     m.pts('d', (79, 60), (80, 61))  # a dropped stretcher, spilled crutches
     m.room("St. Deductius forecourt", 62, 51, 81, 64)
-    m.struct('medicae', "St. Deductius Medicae", 64, 53, 11, 8, 26, 's1', 'medicae', "The hospital, four storeys of it. Clean, bright, and it would like to see some proof of cover. Home of the Red Halo extraction teams.")
-    m.struct('medship', 'Red Halo lander', 77, 54, 4, 5, 8, '', None, 'An armoured rescue gunship with its engines warm. Clients only.')
+    m.struct('medicae', "St. Deductius Medicae", 64, 53, 11, 8, 26, 's1', 'medicae', "The hospital, four storeys of it. Clean, bright, and it would like to see some proof of cover. Home of the trauma teams.")
+    m.struct('medship', 'Rescue lander', 77, 54, 4, 5, 8, '', None, 'An armoured rescue gunship with its engines warm. Clients only.')
     m.struct('cart', '', 72, 63, 2, 1, 8, solid=False, v=0)
     for r in m.rooms:
         r['sky'] = True  # hub map: no ceilings over the buildings
@@ -344,11 +345,10 @@ def grox():
 
 @reg
 def pit():
-    m = M('pit', 'The Pit (Ork bar and fight ring)', 34, 26,
-          "Kaptin Gitgrabba's Ork bar. Sunken ring in the middle (difficult to climb out of), crowd benches, the bar made from a gutted engine, and Gitgrabba's loft.")
+    m = M('pit', 'The Pit (Ork bar and fight ring)', 70, 26,
+          "Kaptin Gitgrabba's Ork bar. Sunken ring in the middle (difficult to climb out of), crowd benches, the bar made from a gutted engine, and Gitgrabba's loft. The back door leads out to the yard behind the Pit and Da Rusty Fangz' bunk-hull, where the banner hangs over Gorbad's bunk (yard, hold and bunk start hidden).")
     m.wallbox(0, 0, 33, 25)
     m.fill(1, 1, 32, 24); m.room('The Pit (bar floor)', 1, 1, 32, 24)
-    m.put(16, 25, '+'); m.put(17, 25, '+')
     # ring: low wall with gaps, inner floor
     m.wallbox(10, 7, 23, 17)
     m.put(16, 7, '+'); m.put(10, 12, '+'); m.put(23, 12, '+'); m.put(17, 17, '+')
@@ -370,6 +370,36 @@ def pit():
     # squig pen
     m.wallbox(1, 18, 6, 24); m.fill(2, 19, 5, 23, 'd'); m.put(6, 21, '+')
     m.room('Squig pen', 2, 19, 5, 23)
+    # --- out the back door: Da Rusty Fangz' yard and their bunk-hull (added 2026-12-23; the bar above is unchanged)
+    m.put(33, 21, '+')
+    m.fill(34, 1, 47, 24); m.room("Behind the Pit (Fangz' yard)", 34, 1, 47, 24, on=False, sky=True)
+    for (x, y) in ((36, 4), (41, 2), (37, 17), (40, 10), (36, 23)):
+        m.fill(x, y, x + 1, y, 'c')  # scrap heaps
+    m.pts('h', (38, 8), (39, 20))  # burning fuel drums
+    m.hline(41, 47, 15, 'r'); m.vline(41, 16, 20, 'r'); m.hline(41, 47, 20, 'r')  # squig pen fence
+    m.fill(42, 16, 47, 19, 'd'); m.put(41, 18, '+')
+    m.fill(45, 11, 47, 13, 'd')  # cargo ramp (steep, greasy)
+    m.wallbox(48, 2, 68, 23)
+    m.vline(48, 11, 13, '.')  # ramp mouth
+    # the hold: bunks, a dice table, loose junk
+    m.fill(49, 6, 60, 22); m.room("Bunk-hull: the hold", 48, 3, 60, 22, on=False)
+    for y in (8, 17, 21):
+        for x in (50, 54, 58):
+            m.fill(x, y, x + 1, y, 'c')
+    m.fill(54, 11, 55, 11, 'c')  # dice table
+    m.pts('d', (52, 14), (57, 10), (57, 19), (51, 19))
+    # Gorbad's bunk, behind a scrap bulkhead
+    m.vline(61, 3, 22, '#'); m.put(61, 13, '+')
+    m.fill(62, 6, 67, 22); m.room("Gorbad's bunk (the banner)", 62, 3, 67, 22, on=False)
+    m.fill(63, 7, 64, 8, 'c')  # his bunk
+    m.pts('d', (64, 19), (65, 19), (65, 20), (66, 20)); m.put(66, 21, 'c')  # loot pile
+    # pipe gantry 10 ft up along the north wall, from the roof breach right over Gorbad's bunk
+    m.fill(49, 3, 67, 4); m.lift(49, 3, 67, 4, 10); m.at('+', 10, (61, 3), (61, 4))
+    for x in range(49, 68): m.at('r', 10, (x, 5))
+    m.put(61, 5, '#'); m.e[5][61] = 0
+    m.at('l', 5, (50, 5), (67, 5))
+    m.at('s', 5, (47, 4)); m.at('.', 10, (48, 4))  # scrap pile up to the breach
+    m.struct('banner', 'The banner', 65, 6, 1, 1, 14, info="A ten-foot pole with a squig skull on top. Red paint, crossed teeth, a lot of holes. A sign reads: BANNER VIEWIN 5 TEEF. NO REFUNDZ.", solid=False, take='std:stolenwaaaghbanner')
     m.start = (16, 23); m.foe = (16, 12)
     return m
 
@@ -784,55 +814,23 @@ def singing():
 
 
 @reg
-def fangz():
-    m = M('fangz', "Da Rusty Fangz' bunk-hull (Ork lander)", 36, 22,
-          "A rusted Ork lander lying on its side in a wreck field near the Pit. One way in up the cargo ramp (squigs sleep in a pen beside it), one through the hull breach on the roof. Bunk hold full of snoring Boyz and Gretchin; Gorbad's bunk at the back with the banner over it (starts hidden).")
-    m.fill(1, 1, 34, 20)
-    m.room('Wreck field (north, under the breach)', 1, 1, 34, 4)
-    m.room('Wreck field (south)', 1, 17, 34, 20)
-    m.fill(34, 5, 34, 16, ' ')
-    for (x, y) in ((3, 2), (10, 1), (27, 2), (31, 1), (4, 18), (14, 19), (24, 18), (31, 19)):
-        m.fill(x, y, x + 1, y, 'c')  # scrap heaps
-    m.pts('h', (8, 3), (22, 19))  # burning fuel drums
-    m.wallbox(6, 5, 33, 16)
-    m.fill(1, 5, 5, 16, '.'); m.room('Cargo ramp', 1, 5, 5, 16)
-    m.fill(2, 9, 5, 12, 'd')  # the ramp itself (steep, greasy)
-    m.vline(6, 9, 12, '.')  # ramp mouth
-    m.fill(7, 6, 32, 15)
-    m.hline(7, 12, 8, 'c'); m.vline(12, 6, 7, 'c')  # squig pen fence
-    m.fill(7, 6, 11, 7, 'd'); m.room('Squig pen', 7, 6, 11, 7)
-    m.room('Bunk hold', 7, 9, 24, 15); m.room('Gretchin corner', 13, 6, 24, 8)
-    for x in (9, 13, 17, 21):
-        m.fill(x, 10, x + 1, 10, 'c'); m.fill(x, 14, x + 1, 14, 'c')  # bunks (scrap and hammocks)
-    m.pts('d', (15, 12), (16, 12), (20, 7), (23, 12))  # snoring Gretchin and junk
-    m.pts('.', (18, 5), (19, 5)); m.pts('d', (17, 4), (18, 4), (19, 4), (20, 4))
-    m.room('Roof breach', 17, 4, 20, 5)
-    m.vline(25, 6, 15, '#'); m.put(25, 10, '+'); m.put(25, 11, '+')
-    m.room("Gorbad's bunk (the banner)", 26, 6, 32, 15, on=False)
-    m.fill(30, 8, 31, 10, 'c')  # Gorbad's bunk; the banner hangs over it
-    m.pts('d', (27, 13), (28, 13), (31, 14))  # loot pile
-    m.start = (2, 18); m.foe = (29, 12)
-    return m
-
-
-@reg
 def flophouse():
     m = M('flophouse', "Flophouse Row (Vosk's flophouse & rooftops)", 36, 26,
-          "A night ambush on a cheap flophouse. Vosk's flophouse (bunk room, Vosk's room, back stair), Flophouse Row outside, an empty gutted hab next door, and the rooftops across the street where snipers can shoot from (starts hidden). Windows are half cover; gaps between roofs are a drop (hazard); ladders up from the street are difficult.")
+          "A night ambush on a cheap flophouse. Vosk's flophouse (bunk room, Vosk's room, back stair), Flophouse Row outside, an empty gutted hab next door, and the rooftops across the street where snipers can shoot from. Only the street starts revealed. Windows are half cover; gaps between roofs are a drop (hazard); ladders up from the street are difficult.")
     m.wallbox(1, 1, 22, 12)
-    m.fill(2, 2, 13, 11); m.room('Bunk room', 2, 2, 13, 11)
+    m.fill(2, 2, 13, 11); m.room('Bunk room', 2, 2, 13, 11, on=False)
     for (x, y) in ((3, 3), (7, 3), (11, 3), (3, 7), (7, 7), (11, 7)):
         m.fill(x, y, x + 1, y, 'c')  # bunks
     m.vline(14, 2, 11, '#')
-    m.fill(15, 2, 21, 6); m.room("Vosk's room", 15, 2, 21, 6)
+    m.fill(15, 2, 21, 6); m.room("Vosk's room", 15, 2, 21, 6, on=False)
     m.pts('c', (20, 3), (16, 5))  # cot, footlocker
     m.hline(15, 21, 7, '#')
-    m.fill(15, 8, 21, 11); m.room('Back stair', 15, 8, 21, 11)
+    m.fill(15, 8, 21, 11); m.room('Back stair', 15, 8, 21, 11, on=False)
     m.fill(19, 9, 20, 10, 'd')
     m.pts('+', (14, 4), (14, 9), (18, 7), (10, 12), (11, 12))
     m.pts('c', (5, 12), (18, 12))  # windows
     m.wallbox(22, 1, 34, 12); m.fill(23, 2, 33, 11)
-    m.room('Gutted hab (empty)', 23, 2, 33, 11)
+    m.room('Gutted hab (empty)', 23, 2, 33, 11, on=False)
     m.pts('d', (25, 4), (26, 4), (30, 8), (31, 8), (27, 10))
     m.pts('c', (24, 7), (31, 3))
     m.pts('+', (28, 12)); m.pts('c', (26, 12), (32, 12))
@@ -853,9 +851,9 @@ def flophouse():
 @reg
 def medicae():
     m = M('medicae', "St. Deductius Medicae, ground floor (hospital)", 58, 36,
-          "Footfall's hospital, and the home of the Red Halo extraction teams. In from the street: the waiting hall (take a number), Client Happiness where the policies are sold, and the pharmacy. "
+          "Footfall's hospital, and the home of the trauma teams. In from the street: the waiting hall (take a number), Client Happiness where the policies are sold, and the pharmacy. "
           "Behind the long corridor: the common ward, the operating theatre with a viewing gallery 10 ft up behind armourglass (see in, can't shoot in), and the Platinum suites. "
-          "The morgue, the suites, the locked dispensary and the Red Halo ready room start hidden. The landing pad is at the back: its north edge is an open drop (hazard). The lift at the west end of the corridor goes up to three more floors, each its own map. Round the east side is the laundry and waste dock, where a service shaft climbs to the second floor.")
+          "The morgue, the suites, the locked dispensary and the Trauma team ready room start hidden. The landing pad is at the back: its north edge is an open drop (hazard). The lift at the west end of the corridor goes up to three more floors, each its own map. Round the east side is the laundry and waste dock, where a service shaft climbs to the second floor.")
     # street
     m.fill(1, 31, 56, 34); m.room('Hospital steps (street)', 1, 31, 56, 34)
     m.pts('c', (8, 33), (9, 33), (15, 32), (16, 32), (33, 32), (34, 32), (40, 33), (41, 33))  # the queue's benches and bedrolls
@@ -914,11 +912,11 @@ def medicae():
         m.vline(x, 14, 15, 'c'); m.struct('bed', '', x, 14, 1, 2, 4, solid=False, v=3)
     m.pts('c', (39, 16), (40, 16), (48, 16), (33, 13))  # armchairs, a harp servitor
     # red halo ready room and the landing pad
-    m.fill(33, 8, 48, 11); m.room('Red Halo ready room', 33, 8, 48, 11, on=False)
+    m.fill(33, 8, 48, 11); m.room('Trauma team ready room', 33, 8, 48, 11, on=False)
     m.pts('q', (33, 8), (34, 8), (47, 8), (48, 8)); m.hline(37, 44, 10, 'c')  # gun lockers, briefing table
     m.fill(33, 1, 48, 6); m.room('Landing pad', 33, 1, 48, 6, sky=True)
     m.hline(33, 48, 1, 'h')
-    m.struct('medship', 'Red Halo lander', 38, 3, 6, 3, 8, info='An armoured rescue gunship with its engines warm. Clients only.')
+    m.struct('medship', 'Rescue lander', 38, 3, 6, 3, 8, info='An armoured rescue gunship with its engines warm. Clients only.')
     m.pts('c', (34, 5), (35, 5), (47, 5))  # fuel drums, stretchers
     # doors
     m.pts('+', (23, 30), (24, 30), (25, 30), (13, 26), (35, 25), (44, 25), (7, 21), (23, 21), (24, 21), (42, 21),
@@ -1022,7 +1020,7 @@ def lcoffin():
     m = M('lcoffin', "Flophouse Row: the Coffin Stack (room 14C)", 34, 24,
           "Session 6. A capsule flophouse on Flophouse Row: coffin bunks stacked three high in a terraced hall. Ground aisle (free-standing bunk stacks are high cover), "
           "Tier B gantry 10 ft up and Tier C gantry 20 ft up, each behind a railing, linked by ladders (west) and stairs (east). Room 14C, Lord Crake's bunk, is on Tier C, its walls covered in his writing. "
-          "The landlord's caged booth is in the lobby; a back fire door opens onto the street. A fake 'bereavement cleaning' crew (Choir cultists) is painting over the walls when the party arrives.")
+          "Only the street is revealed at the start: reveal each tier as they go in. The landlord's caged booth is in the lobby; a back fire door opens onto the street. A fake 'bereavement cleaning' crew (Choir cultists) is painting over the walls when the party arrives.")
     # street
     m.fill(1, 19, 32, 22); m.room('Flophouse Row (street)', 1, 19, 32, 22)
     m.pts('c', (14, 20), (15, 20), (16, 20), (14, 21), (15, 21), (16, 21))  # the cleaners' van
@@ -1030,32 +1028,32 @@ def lcoffin():
     # building shell
     m.wallbox(0, 0, 33, 18)
     # lobby
-    m.fill(1, 10, 8, 17); m.room("Lobby (landlord's booth)", 1, 10, 8, 17)
+    m.fill(1, 10, 8, 17); m.room("Lobby (landlord's booth)", 1, 10, 8, 17, on=False)
     m.vline(9, 10, 17, '#'); m.hline(1, 8, 9, '#')
     m.fill(2, 11, 3, 12, 'q')  # the caged booth
     m.pts('c', (6, 16), (7, 16))  # bench, a 'complimentary' vending servitor
     m.pts('+', (4, 18), (5, 18), (9, 13), (9, 14))
     # the stack hall: ground aisle
-    m.fill(10, 10, 32, 17); m.room('The Stack: ground aisle', 10, 10, 32, 17)
+    m.fill(10, 10, 32, 17); m.room('The Stack: ground aisle', 10, 10, 32, 17, on=False)
     for x0 in (13, 19, 25):  # free-standing bunk stacks (high cover)
         m.fill(x0, 12, x0 + 1, 15, 'q')
     m.pts('d', (17, 11), (23, 16), (29, 12))  # paint buckets, drop cloths
     m.pts('+', (24, 18))  # back fire door
     # Tier B gantry (10 ft)
-    m.fill(10, 6, 32, 8); m.lift(10, 6, 32, 8, 10); m.room('Tier B gantry (10 ft)', 10, 6, 32, 8)
+    m.fill(10, 6, 32, 8); m.lift(10, 6, 32, 8, 10); m.room('Tier B gantry (10 ft)', 10, 6, 32, 8, on=False)
     for x in range(13, 30): m.at('r', 10, (x, 9))
     m.at('l', 5, (12, 9)); m.at('s', 5, (30, 9), (31, 9))
     m.at('r', 10, (10, 9), (11, 9), (32, 9))
     # Tier C gantry (20 ft), room 14C off it
-    m.fill(10, 3, 32, 4); m.lift(10, 3, 32, 4, 20); m.room('Tier C gantry (20 ft)', 10, 3, 32, 4)
+    m.fill(10, 3, 32, 4); m.lift(10, 3, 32, 4, 20); m.room('Tier C gantry (20 ft)', 10, 3, 32, 4, on=False)
     for x in range(14, 30): m.at('r', 20, (x, 5))
     m.at('l', 15, (13, 5)); m.at('s', 15, (30, 5), (31, 5))
     m.at('r', 20, (10, 5), (11, 5), (12, 5), (32, 5))
     m.hline(10, 32, 2, '#')
-    m.fill(25, 1, 29, 2); m.lift(25, 1, 29, 2, 20); m.room("Room 14C (Crake's bunk)", 25, 1, 29, 2)
+    m.fill(25, 1, 29, 2); m.lift(25, 1, 29, 2, 20); m.room("Room 14C (Crake's bunk)", 25, 1, 29, 2, on=False)
     m.at('c', 20, (28, 1))  # the coffin bunk itself
     m.hline(1, 8, 5, '#')
-    m.fill(1, 1, 8, 8); m.room('Washroom and lockers', 1, 1, 8, 8)
+    m.fill(1, 1, 8, 8); m.room('Washroom and lockers', 1, 1, 8, 8, on=False)
     m.vline(9, 1, 8, '#')
     m.pts('c', (2, 2), (4, 2), (6, 2), (2, 7))
     m.hline(1, 8, 9, '#')

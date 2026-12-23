@@ -829,6 +829,7 @@ html.panel .sh-body{padding:10px 10px 4px}
 html.panel .lo-grid{grid-template-columns:minmax(0,1fr)}
 html.panel .spd{position:fixed;inset:0;top:0;width:auto;max-height:none;z-index:20;border:0;border-radius:0}
 html.panel .spd-scrim{display:none}
+.pn-rest{display:flex;gap:6px;margin-bottom:8px}.pn-rest .btn{flex:1;justify-content:center}html.panel .mbar{grid-template-columns:minmax(0,1fr)}
 html.panel.ctl .dice,html.panel.ctl #how{display:none}
 html.panel #how .how-card.hw{left:8px;right:8px;top:auto;bottom:8px;width:auto;max-height:78vh}
 html.panel .dice{left:8px;right:8px;max-width:none}
@@ -2886,8 +2887,12 @@ function resources(ch,d){
  if(L('wizard'))r.push({k:'ar',label:'Psychic Recovery (Arcane Recovery)',max:1,reset:'long',note:`After a short rest, recover slots totalling up to ${Math.ceil(L('wizard')/2)} levels.`});
  d.spells.filter(x=>x.free).forEach(x=>r.push({k:'fs:'+N(x.src),fsp:x.src,label:`${x.name40k} (free cast)`,max:1,reset:'long',note:`${x.feat}: cast once without a slot, then again after a long rest. You can also cast it with your slots.`}));
  if(c.lucky)r.push({k:'luck',label:'The Emperor\'s Favour (Luck points)',max:pb,reset:'long',note:'Gain advantage on a d20 roll, or impose disadvantage on an attack against you.'});
+ if(hasSecondSkin(ch))r.push({k:'skin2',label:'Saint\'s Second Skin',max:1,reset:'long',note:'When you would drop to 0 HP, drop to 1 instead. Used for you when you enter damage with the Damage button.'});
  return r;
 }
+function hasSecondSkin(ch){return ((ch.state||{}).inv||[]).some(i=>i.worn&&N(i.name)==='saintssecondskin'&&i.q!=='broken');}
+// Dropping to 0 with the armour's daily use left: 1 HP instead, and the use is spent. Returns the HP to save.
+function skinSave(ch,from,to){const st=ch.state=ch.state||{};if(to>0||from<=0||!hasSecondSkin(ch)||((st.res||{}).skin2||0)>=1)return to;st.res=Object.assign({},st.res,{skin2:1});return 1;}
 function turnKit(ch,d){
  const s=ch.src;const c=rollCtx(ch,d);const L=c.L;const sp=s.spells||[];const has=n=>sp.includes(n);const o=c.o;
  const A=[],B=[],R=[],O=[],F=[];
@@ -4616,9 +4621,9 @@ function hpBlock(ch,d){const st=ch.state||{};const hp=hpOf(ch,d);const ex=!!ch.e
   <div class="hpb-c"><span class="k">Max</span><b class="mono">${d.maxHp}</b></div>
   <label class="hpb-c hpb-t"><span class="k">Temp</span><input class="mono" type="number" inputmode="numeric" min="0" value="${st.temp?st.temp:''}" placeholder="--" data-st="temp" data-live aria-label="Temporary HP"${ex?' disabled':''}></label>
   <div class="hpb-lab">Wounds (hit points)</div>${haloLine(st,hp)}</div>`;}
-// Red Halo rescue policy (halo.js), sold or granted by the GM: state.halo = {t: tier}.
-function haloLine(st,hp){const H=window.RTM_HALO,t=H&&st.halo&&H.by[st.halo.t];if(!t)return'';const bill=t.bill?`You wake up owing ${t.bill.toLocaleString()} Thrones.`:'No bill.';
- return `<details class="hpb-halo${hp===0?' on':''}"><summary>🚑 ${H.TEAM} ${t.n}${hp===0?': help is on the way':''}</summary><div>If you drop to 0 HP, an armed rescue team lands in ${H.arrTxt(t)} and flies you to ${esc(H.HOSPITAL)}. ${t.stable?'You are Stable as soon as they are called.':'You keep rolling death saves until they land.'} ${t.safe?`Up to ${t.safe} friend${t.safe>1?'s are':' is'} on the do-not-shoot list.`:'Nobody else is covered: your friends should put their guns down.'} ${bill} Good for one rescue.</div></details>`;}
+// Trauma team rescue policy (halo.js), sold or granted by the GM: state.halo = {t: policy id}.
+function haloLine(st,hp){const H=window.RTM_HALO,t=H&&st.halo&&H.by[st.halo.t];if(!t)return'';const on=hp<=t.at;
+ return `<details class="hpb-halo${on?' on':''}"><summary>🚑 Trauma policy: ${on?'help is on the way':`called at ${t.n}`}</summary><div>When you fall to ${t.at?t.n+' or less':'0 HP'}, the ${H.TEAM} are called. They land in ${H.ARRIVE}, shoot anyone armed near you who isn't on your list (up to four friends), and fly you to ${esc(H.HOSPITAL)}. ${t.at?'':'You keep rolling death saves until they land. '}Good for one rescue.</div></details>`;}
 function inspBox(ch){const on=!!(ch.state||{}).insp;const ex=!!ch.example;
  return `<button class="insp${on?' on':''}" data-act="insp" aria-pressed="${on}" title="${on?'You have Heroic Inspiration: spend it to reroll any die. Tap to clear.':'No Heroic Inspiration. Tap when the GM grants it.'}"${ex?' disabled':''}><span class="insp-i" aria-hidden="true">✠</span><span class="insp-l">Heroic<br>inspiration</span><span class="insp-v">${on?'Yes':'No'}</span></button>`;}
 function restDialog(ch,d){const k=S.rest;if(!k)return '';const st=ch.state||{};const hp=hpOf(ch,d);const con=d.mods.con;
@@ -4641,7 +4646,7 @@ function restClick(a,b,ch,d){const st=ch.state=ch.state||{};
  if(a==='insp'){st.insp=!st.insp;persist(ch);render();toastMsg(st.insp?'Heroic Inspiration gained.':'Heroic Inspiration spent.');return true;}
  if(a==='hpadj'){const i=$('#hpamt');const n=Math.abs(Math.round(+((i&&i.value)||0)));if(!n){if(i)i.focus();return true;}const hp=hpOf(ch,d);
   if(+b.dataset.d>0){st.hp=Math.min(d.maxHp,hp+n);toastMsg(`Healed ${st.hp-hp}. Wounds ${st.hp}/${d.maxHp}.`);}
-  else{const t=+st.temp||0;const soak=Math.min(t,n);st.temp=t-soak;st.hp=Math.max(0,hp-(n-soak));toastMsg(`Took ${n} damage${soak?` (${soak} from temp HP)`:''}. Wounds ${st.hp}/${d.maxHp}.${st.hp===0?' Down: make death saves.':''}`);}
+  else{const t=+st.temp||0;const soak=Math.min(t,n);st.temp=t-soak;const h0=Math.max(0,hp-(n-soak));st.hp=skinSave(ch,hp,h0);toastMsg(`Took ${n} damage${soak?` (${soak} from temp HP)`:''}. Wounds ${st.hp}/${d.maxHp}.${st.hp===0?' Down: make death saves.':h0===0?' The Saint\'s Second Skin holds: 1 HP. Used until a long rest.':''}`);}
   persist(ch);render();return true;}
  if(a==='hdspend'){const hd=+b.dataset.hd;const p=hdPools(ch,d).find(x=>x.hd===hd);if(!p||!p.left)return true;const r=die(hd);const t=Math.max(1,r+d.mods.con);const hp=hpOf(ch,d);
   st.hdUsed=st.hdUsed||{};st.hdUsed[hd]=(st.hdUsed[hd]||0)+1;st.hp=Math.min(d.maxHp,hp+t);(S.restLog=S.restLog||[]).push({hd,r,t});
@@ -5073,15 +5078,19 @@ function aimRoll(ch,which){const a=S.aim;const r=a&&a[which];if(!r)return;openHo
  if(n)h.sub=(h.sub?h.sub+' · ':'')+'→ '+n;
  if(r[0]==='atk'&&(a.targets||[]).some(x=>x.far)){const d=h.addons.find(x=>x.k==='dis');if(d){d.on=true;d.why=(d.why?d.why+', ':'')+'Long range';}}
  drawHow();}
-// Tabs: Loadout and Spells to fight with, plus Powers & features, Stims and Skills so a companion the GM hands a player can be run in full from the map.
-function vPanel(ch){const d=derive(ch);const T=[['loadout','Loadout']];if(canSpell(d))T.push(['spells','Spells']);T.push(['powers','Features'],['stims','Stims'],['skills','Skills']);if(PANEL_GM)T.unshift(['ctl','Controls']);
+// Everything a character can do, so the token on the map is enough to run them in full (your own, or a companion the GM hands you).
+// "HP & stats" = the sheet's top rows: rests, ability checks, HP, saves, initiative, conditions, Thrones, then skills. Only the personal tabs
+// (Vox, Codex, Notes) stay on the full sheet. tests/drawer.test.js fails if the sheet gains an action that this panel lacks.
+function panelStats(ch,d){return `<div class="pn-st"><div class="pn-rest"><button class="btn sm rest-b" data-act="restask" data-v="short">☾ Short rest</button><button class="btn sm rest-b" data-act="restask" data-v="long">☾ Long rest</button></div>
+ ${sheetRow1(ch,d)}${sheetRow2(ch,d)}${PANEL_GM?'':meterBar(ch)}${skillsList(ch,d)}${passivesBox(ch,d)}</div>`;}
+function vPanel(ch){const d=derive(ch);const T=[['loadout','Loadout']];if(canSpell(d))T.push(['spells','Spells']);T.push(['powers','Features'],['stims','Stims'],['gear','Gear'],['skills','HP &amp; stats']);if(PANEL_GM)T.unshift(['ctl','Controls']);
  let tab=S.shTab;if(!T.some(x=>x[0]===tab))tab=!d.weapons.length&&canSpell(d)?'spells':'loadout';S.shTab=tab;
  const u=RTM_PORTRAITS.url({id:ch.id,name:ch.src.name});
  return `<div class="pn-h">${u?`<img src="${esc(u)}" alt="">`:''}<div class="pn-id"><b>${esc(ch.src.name)}</b><small>HP ${hpOf(ch,d)}/${d.maxHp} · AC ${d.ac} · Speed ${speedOf(ch,d).v} ft · <a href="./#sheet-${encodeURIComponent(ch.id)}" target="_blank" rel="noopener" title="Open the whole sheet in a new tab">Full sheet</a></small></div><button class="step" data-act="pnclose" aria-label="Close" title="Close">×</button></div>
  <div id="aimbar">${aimBar()}</div>
  <div class="sh-tabs" role="tablist">${T.map(([k,l])=>`<button class="sh-tab${k===tab?' on':''}" role="tab" aria-selected="${k===tab}" data-act="shtab" data-v="${k}">${l}</button>`).join('')}</div>
- ${tab==='ctl'?'':`<div class="sh-body">${tab==='spells'||tab==='powers'||tab==='stims'?tabBody(ch,d,tab):tab==='skills'?skillsList(ch,d)+passivesBox(ch,d):(vLoadout(ch,d)+vKit(ch,'grenade'))||'<p class="muted">No weapons bonded. Bond them on your sheet.</p>'}</div>`}
- ${tab==='spells'?spDrawer(ch,d):''}`;}
+ ${tab==='ctl'?'':`<div class="sh-body">${tab==='spells'||tab==='powers'||tab==='stims'?tabBody(ch,d,tab):tab==='gear'?vEquip(ch,d)+vGear(ch,d):tab==='skills'?panelStats(ch,d):(vLoadout(ch,d)+vKit(ch,'grenade'))||'<p class="muted">No weapons bonded. Bond them on your sheet.</p>'}</div>`}
+ ${tab==='spells'?spDrawer(ch,d):''}${tab==='ctl'?'':restDialog(ch,d)}`;}
 function panelClick(a,b){if(!PANEL)return false;const ch=cur();
  if(a==='pnclose'){if(S.aim){S.aim=null;toMap({rtm:'aimx'});}toMap({rtm:'actclose'});return true;}
  if(a==='aim'){if(ch)aimStart(ch,b.dataset.t,b.dataset.v);return true;}
@@ -5158,7 +5167,7 @@ document.addEventListener('click',e=>{
  if(!ch)return;
  const d=derive(ch);
  switch(a){
-  case 'hp':st.hp=Math.max(0,Math.min(d.maxHp,hpOf(ch,d)+(+b.dataset.d)));persist(ch);render();break;
+  case 'hp':{const h=hpOf(ch,d);st.hp=skinSave(ch,h,Math.max(0,Math.min(d.maxHp,h+(+b.dataset.d))));}persist(ch);render();break;
   case 'thr':{const i=$('#thrAmt');const n=Math.abs(Math.round(+((i&&i.value)||0)));if(!n){if(i)i.focus();break;}const d=n*(+b.dataset.d);st.thrones=(+st.thrones||0)+d;st.thrLog=[{d,t:Date.now()},...(st.thrLog||[])].slice(0,12);persist(ch);render();break;}
   case 'meter':{const k=b.dataset.k;st[k]=Math.max(0,Math.min(100,(st[k]||0)+(+b.dataset.d)));if(LADS[k])ladSync(ch,k);persist(ch);render();break;}
   case 'ladreveal':{const k=b.dataset.k;const L=LADS[k];if(!L)break;S[L.show]=[...(st[L.nw]||[])];st[L.nw]=[];persist(ch);render();clearTimeout(S[L.show+'T']);S[L.show+'T']=setTimeout(()=>{S[L.show]=[];},9000);break;}

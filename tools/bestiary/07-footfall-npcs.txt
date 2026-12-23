@@ -595,7 +595,7 @@ src: Campaign: Footfall NPC sheets (footfall-npcs.js)
 desc: A tall, tired plumber in green-stained coveralls.
 lore: 
 tactics: Background (GM only): gives the quest "Luigi's Final Appeal". Puts his hands up if attacked ("That's fair."). Fights only for a child or for his brother Marius, with a pipe wrench.
-look: A very tall stooped man of fifty-one with a long grey face and a big drooping grey moustache, copper-green coveralls, a flat green work cap, a pipe wrench.
+look: A very tall stooped man of fifty-one with a long grey face and a big drooping grey moustache, copper-green coveralls, a flat dark green cap, a pipe wrench.
 atk Pipe Wrench | M +4 | 5 ft | 1d10+2 bludgeoning |
 save Steam Line (Recharge 5-6) | DC 12 Dex | 2d8 fire | half | A 15-foot cone from a pipe he cracks open.
 trait Knows the Pipes | On Footfall he can't be tracked or cornered while there is a crawlway within 30 feet of him.
@@ -606,7 +606,7 @@ faction: footfall
 group: Named NPCs
 type: Medium humanoid (human)
 cr: 4
-ac: 16 (Red Halo carapace)
+ac: 16 (trauma carapace)
 hp: 67 (9d8+27)
 speed: 30 ft.
 abil: 16 13 16 12 15 13
@@ -614,7 +614,7 @@ skills: Athletics +5, Insight +4, Medicine +6, Perception +4
 senses: passive Perception 14
 lang: Low Gothic
 src: Campaign: Footfall NPC sheets (footfall-npcs.js)
-desc: A short, loud Red Halo medic with a dented helmet.
+desc: A short, loud trauma-team medic with a dented helmet.
 lore: 
 tactics: Background (GM only): Luigi's brother. Holds fire for two rounds if anyone says "Luigi". Won't shoot toward Ward 9. Treats the wounded on both sides afterwards.
 look: A short barrel-chested man of forty-eight with a black moustache, white and red trauma-team carapace, a dented red-trimmed helmet and a medicae gauntlet.
@@ -646,3 +646,24 @@ act Multiattack | Nurse Kay makes one Beak attack and one Rifle-Blade attack.
 atk Beak | M +5 | 5 ft | 1d8+3 piercing |
 atk Rifle-Blade | M +5 | 5 ft | 1d10+3 slashing |
 atk Kroot Rifle | R +4 | 100/300 ft | 1d10+2 piercing |
+
+@ffn-matron-mildrit-ratchet
+name: Matron Mildrit Ratchet
+faction: footfall
+group: Named NPCs
+type: Medium humanoid (human)
+cr: 1
+ac: 13
+hp: 33 (6d8+6)
+speed: 30 ft.
+abil: 14 11 13 14 17 15
+skills: Insight +5, Intimidation +6, Medicine +5
+senses: passive Perception 13
+lang: Low Gothic, High Gothic
+src: Campaign: Footfall NPC sheets (footfall-npcs.js)
+desc: A tall, upright ward matron in a creaseless white habit.
+lore: 
+tactics: Background (GM only): runs the wards and holds the lift key. Sedates rather than kills. The only person on the night shift with a trauma policy: if she drops to 0 HP, the Claims Adjusters come for her (map wave "The Matron's policy pays out").
+look: A tall upright woman in her sixties in a starched white habit and winged cap, steel-grey hair rolled tight, a servo-ratchet for a left hand.
+atk Servo-Ratchet | M +4 | 5 ft | 1d8+2 bludgeoning | The target has the Grappled condition (escape DC 12).
+save Sedative (3/Day) | DC 13 Con | - | - | One creature within 5 feet has the Poisoned condition for 1 minute; if it fails by 5 or more it also falls Unconscious until it takes damage or is shaken awake.
