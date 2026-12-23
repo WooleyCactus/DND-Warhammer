@@ -59,6 +59,10 @@ h2 .n{font:12px var(--f-mono);color:var(--muted);letter-spacing:0;text-transform
 .mapbox>h2 .mb-vis{text-transform:none;letter-spacing:.02em}.mapbox>h2 .mb-vis.hid{border-color:var(--blood);color:#f0b0b0;background:#2a1012}
 .mapbox>h2 .mb-fight{font:12px var(--f-body);letter-spacing:0;text-transform:none;color:#f0b0b0;border:1px solid var(--blood-dk);background:#220e0f;padding:2px 8px}
 .mapbox>h2 .mb-a{text-transform:none;letter-spacing:0;font-family:var(--f-body);color:var(--gold-hi)}
+#haloBar{display:flex;flex-direction:column;border:1px solid #d42a2a;background:#2a0f10;margin:0 0 6px}
+#haloBar[hidden]{display:none}
+#haloBar .hb{display:flex;align-items:center;gap:8px;padding:6px 10px;flex-wrap:wrap}#haloBar .hb+.hb{border-top:1px solid #5a2020}#haloBar .hb.on{background:#3d1214}
+#haloBar .hb-t{flex:1 1 260px;font-size:13.5px;color:#f0d9d2}#haloBar .hb-t b{color:#fff}
 #mapPop{position:absolute;top:48px;z-index:8;width:400px;max-width:calc(100% - 24px);max-height:calc(100% - 60px);overflow:auto;background:rgba(27,24,21,.98);border:1px solid var(--gold-dk);box-shadow:0 10px 30px rgba(0,0,0,.65);padding:10px 12px;display:flex;flex-direction:column;gap:8px}
 #mapPop .tm-h{display:flex;align-items:center;gap:8px}#mapPop .tm-h b{font:700 13px var(--f-display);letter-spacing:.1em;text-transform:uppercase;color:var(--gold);flex:1}
 #mapPop .tm-l{font:700 10.5px var(--f-mono);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-top:4px}
@@ -498,7 +502,7 @@ details.qg-twists{border-color:var(--blood-dk)}details.qg-truth{border-color:#45
  <div class="colL"><section class="box" id="pParty"></section></div>
  <div class="colC">
   <nav class="ctabs" id="ctabs"></nav>
-  <section class="box mapbox" id="vMap"><h2 id="mapBar"></h2>
+  <section class="box mapbox" id="vMap"><h2 id="mapBar"></h2><div id="haloBar" hidden></div>
    <iframe id="mapf" title="Battle map" loading="eager"></iframe><div id="tokMenu" hidden></div><div id="encMenu" hidden></div><div id="mapPop" hidden></div></section>
   <section class="box" id="pTonight" hidden></section><section class="box" id="pQuests" hidden></section><section class="box" id="pLog" hidden></section>
  </div>
@@ -526,6 +530,7 @@ details.qg-twists{border-color:var(--blood-dk)}details.qg-truth{border-color:#45
 <script src="map-foes.js"></script>
 <script src="ff-events.js"></script>
 <script src="brochures.js"></script>
+<script src="halo.js"></script>
 <script src="patrol.js"></script>
 <script src="encounters.js"></script>
 <script src="clarity.js" defer></script>
@@ -669,7 +674,7 @@ let rT=0;function render(){if(rT)return;rT=requestAnimationFrame(()=>{rT=0;if(!G
  paint('#tabs',vTabs());{const tv=$('#tabView');const onCC=G.tab==='cc';$('#cc').hidden=!onCC;tv.hidden=onCC;if(!onCC)paint('#tabView',G.tab==='items'?`<section class="box"><h2>Give items</h2>${vItemsDrawer()}</section>`:G.tab==='codex'?`<section class="box"><h2>${G.cx.view==='beasts'?'Codex · Bestiary':'Codex · every weapon, armour and item'}</h2>${vCodex()}</section>`:G.tab==='vox'?vVoxTab():vShops());}
  if(G.drawer){$('#drawer').hidden=false;$('#drawer').classList.toggle('wide',G.drawer.type==='codex');$('#drawer').classList.toggle('mid',G.drawer.type==='beast');$('#drawer').classList.toggle('peek',G.drawer.type==='tok'||G.drawer.type==='pc');$('#drawer').classList.toggle('tokp',G.drawer.type==='tok');$('#dTitle').textContent=drawerTitle();paint('#dBody',vDrawer());}else $('#drawer').hidden=true;
  pcPanel();
- if(G.view==='map'){paint('#mapBar',vMapBar());}
+ if(G.view==='map'){paint('#mapBar',vMapBar());}{const h=vHaloBar(),el=$('#haloBar');el.hidden=!h;paint('#haloBar',h);}
  {const has=!!(G.map&&G.map.meta&&G.map.meta.cells);if(!has){G.tokMenu=false;G.encMenu=false;}if(G.pop&&(mapFight()&&G.pop!=='rooms'||!has&&G.pop!=='rum'))G.pop=null;}
  {const m=$('#tokMenu');m.hidden=!G.tokMenu;if(G.tokMenu)paint('#tokMenu',vTokMenu());const b=$('#tokBtn');if(b)b.classList.toggle('on',!!G.tokMenu);}
  {const m=$('#encMenu');m.hidden=!G.encMenu;if(G.encMenu)paint('#encMenu',vEncMenu());const b=$('#encBtn');if(b)b.classList.toggle('on',!!G.encMenu);}
@@ -697,6 +702,7 @@ function vMapBar(){const m=(G.map&&G.map.meta)||{};const has=!!m.cells;const fig
   ${has?`<button class="sm" data-act="tokmenu" id="tokBtn" title="Recolour, resize, hide or duplicate a token">🎨 Token ▾</button><button class="sm" data-act="encmenu" id="encBtn" title="Launch this map's scripted waves, place its planned enemies, or add enemies from the Bestiary">⚔ Encounter ▾</button>`:''}
   ${fight?'':B('mpop','🍺 Rumours ▾','Roll what they overhear in a tavern or bar',pop==='rum','data-p="rum"')}
   ${!fight&&brochHere()?B('mpop','📄 Brochures ▾','The brochures on the Ledger House walls. Send one to the players’ wrist-boxes as a Vox',pop==='broch','data-p="broch"'):''}
+  ${!fight&&haloHere()?B('mpop','🚑 Trauma policies ▾','St. Deductius rescue policies: who is covered, and the leaflets to send as a Vox',pop==='halo','data-p="halo"'):''}
   ${has&&!fight?B('mpop','🛠 Map tools ▾','Terrain editor, add enemies, place the party, clear tokens',pop==='tools'||!!G.mapTool,'data-p="tools"'):''}
   ${fight?`<span class="mb-fight" title="Map building is hidden while combat runs. End combat on the turn order bar to get it back.">⚔ In combat · round ${+(m.init.round)||1}</span>`:''}
   <span class="sp"></span><button class="sm" data-act="bigmap" id="bigBtn" title="${big?'Make the map smaller':'Make the map bigger'}">${big?'⤡':'⤢'}</button><a class="mb-a" href="map.html" target="_blank" rel="noopener" title="Open the map full screen in a new tab" style="white-space:nowrap">↗ Full</a>`;}
@@ -713,6 +719,73 @@ function vBroch(){const R=LEDGER_BROCHURES.rows;const sent=brochSent();const n=G
  return`<div class="row"><span class="muted" style="flex:1;font-size:12.5px">They see the brochure. Only you see Stacy’s line and what happens if they sign up.</span><button class="sm" data-act="brroll" title="Picks one you haven’t sent yet">🎲 Roll d${R.length}</button></div>
   ${R.map((b,i)=>`<details class="br${n===i+1?' hit':''}" data-evk="br${i}"${G.evOpen&&G.evOpen['br'+i]?' open':''}><summary><span class="br-t">${i+1}. ${esc(b.t)}</span>${sent[b.t]?'<span class="muted">✓ sent</span>':''}<button class="sm pri" data-act="brsend" data-i="${i}">Send</button></summary>
    <div class="br-x">${esc(b.text)}</div><p><b>Stacy:</b> “${esc(b.stacy)}”</p><p><b>If they sign up:</b> ${esc(b.gm)}</p></details>`).join('')}`;}
+/* 🚑 The trauma team (halo.js): the hospital's rescue policies. A policyholder at 0 HP raises a strip over the map: call the team, count the
+   rounds down by hand, land them, lift the client out. Calls in progress live in the map's meta.halo so the map can draw the 30 ft ring. */
+const H=RTM_HALO;
+function haloHere(){const l=mapLoc();return!!(l&&H.KEYS.includes(l.key));}
+const haloCalls=()=>(G.map&&G.map.meta&&Array.isArray(G.map.meta.halo)?G.map.meta.halo:[]);
+const haloOf=r=>{const h=((r&&r.data||{}).state||{}).halo;return h&&H.by[h.t]||null;};
+const haloTag=(t,x)=>`<span class="tag" style="border-color:${t.col};color:${t.col}" title="Trauma policy: the team is called at ${t.n}">🚑 ${t.n}${x||''}</span>`;
+G.haloSkip={};
+// Policyholders who are down and haven't had their team called yet.
+function haloDown(){const out=[],calls=haloCalls(),T=mapToks();const add=o=>{if(!calls.some(c=>c.id===o.id)&&!G.haloSkip[o.id])out.push(o);};
+ G.chars.forEach(r=>{const t=haloOf(r);if(!t||isAway(r))return;const c=charInfo(r);const id='pc-'+c.id;if(!H.due(t,c.hp,c.max)){delete G.haloSkip[id];return;}add({id,pc:c.id,n:c.name.split(',')[0],t,hp:c.hp});});
+ Object.values(T).forEach(k=>{const t=k.pol&&H.by[k.pol];if(!t||k.kind==='pc')return;if(!(+k.maxHp>0&&k.hp!=null&&H.due(t,+k.hp,+k.maxHp))){delete G.haloSkip[k.id];return;}add({id:k.id,pc:'',n:k.name||'the client',t,hp:+k.hp});});return out;}
+function vHaloBar(){const has=!!(G.map&&G.map.meta&&G.map.meta.cells);
+ const B=(act,id,txt,cls,title)=>`<button class="sm ${cls||''}" data-act="${act}" data-id="${esc(id)}" title="${esc(title||'')}">${txt}</button>`;
+ const down=haloDown().map(o=>`<div class="hb"><span class="hb-i">🚑</span><span class="hb-t"><b>${esc(o.n)} ${o.hp>0?`is at ${o.hp} HP`:'is down'}, and covered.</b> The ${H.TEAM} land in ${H.ARRIVE}.${o.hp>0?'':' Still rolling death saves.'}</span>
+  ${has?B('halocall',o.id,'🚨 Call the team','pri','Rolls how long they take and sends the party a Vox'):''}${B('haloout',o.id,'Skip to the hospital','','No landing on the map: the client is simply picked up')}${B('haloskip',o.id,'Ignore','ghost','No call this time')}</div>`);
+ const run=haloCalls().map(c=>{const t=H.by[c.t]||H.TIERS[0];const who=`${H.TEAM} for ${esc(c.n)}`;
+  return c.on?`<div class="hb on"><span class="hb-i">🚁</span><span class="hb-t"><b>${who}: on site.</b> Shoots anyone armed and uncovered within 30 ft. ${c.pc?'<b>On your side while '+esc(c.n)+' is the client.</b> ':''}Leaves with the client after the medic spends a full turn beside them.</span>
+    ${B('haloout',c.id,'🚁 Lift out',"pri",c.pc?'Takes them to the hospital, at full HP':'The team and the client leave the map. The survivor goes to your NPC list')}${B('halocancel',c.id,'Team beaten','ghost','The rescue failed. Tokens stay on the map')}</div>`
+   :`<div class="hb"><span class="hb-i">🚨</span><span class="hb-t"><b>${who}: ${c.k||2} of them, ${c.r} round${c.r===1?'':'s'} out.</b></span>${B('halotick',c.id,'− 1 round','','Click when a round goes by. At 0 they land')}${B('haloland',c.id,'Land now','pri')}${B('halocancel',c.id,'Cancel','ghost')}</div>`;});
+ return down.concat(run).join('');}
+const haloPick=(act,id,cur)=>`<div class="row" style="flex-wrap:wrap;gap:4px"><button class="sm${cur?'':' on'}" data-act="${act}" data-id="${esc(id)}" data-v="">None</button>${H.TIERS.map(t=>`<button class="sm${cur===t.id?' on':''}" data-act="${act}" data-id="${esc(id)}" data-v="${t.id}" title="${esc(t.gm)}">${t.n}</button>`).join('')}`;
+// The section in an enemy's drawer.
+function vHaloTok(t){const b=RTM_BESTIARY.byId[t.typeId],cur=t.pol&&H.by[t.pol],call=haloCalls().some(c=>c.id===t.id);if(t.halo)return'';
+ return`<h2>${H.POLICY}</h2>${haloPick('tokpol',t.id,cur&&cur.id)}<button class="sm ghost" data-act="tokpolr" data-id="${esc(t.id)}" title="Rolls whether they happen to be covered: ${H.odds(b)}% for this kind of enemy">🎲 ${H.odds(b)}%</button>${cur&&!call?`<button class="sm" data-act="halocall" data-id="${esc(t.id)}" title="Send the team now, before they drop">🚨 Call now</button>`:''}</div>
+ <p class="muted" style="margin:0;font-size:12.5px">${cur?esc(cur.gm):'Only you see this. A covered enemy gets the team called in when they fall to 0, 5 or 10 HP.'}</p>`;}
+function vHaloPc(r){const t=haloOf(r),id=charInfo(r).id;return`<h2>${H.POLICY}<span class="sp"></span><span class="n">shows on their sheet</span></h2>${haloPick('pcpol',id,t&&t.id)}${t&&!haloCalls().some(c=>c.id==='pc-'+id)&&G.map&&G.map.meta&&G.map.meta.cells?`<button class="sm" data-act="halocall" data-id="pc-${esc(id)}" title="Send the team now, before they drop">🚨 Call now</button>`:''}</div><p class="muted" style="margin:0;font-size:12.5px">Setting it here is free. To charge Thrones, sell it at ${esc(H.HOSPITAL)} in the Shops tab.</p>`;}
+function vHaloPop(){const cov=G.chars.map(r=>{const t=haloOf(r),n=charInfo(r).name.split(/[\s,]+/)[0];return`<button class="sm" data-act="dpc" data-id="${esc(charInfo(r).id)}">${esc(n)}: ${t?t.n:'none'}</button>`;}).join('');
+ const foes=Object.values(mapToks()).filter(t=>t.pol&&H.by[t.pol]).map(t=>`<button class="sm" data-act="dtok" data-id="${esc(t.id)}">${esc(t.name)}: ${H.by[t.pol].n}</button>`).join('');
+ return`<div class="tm-l">Who is covered</div><div class="chips">${cov||'<span class="muted">No characters.</span>'}${foes}</div><div class="tm-l">Leaflets</div>
+  ${H.TIERS.map((t,i)=>`<details class="br" data-evk="halo${i}"${G.evOpen&&G.evOpen['halo'+i]?' open':''}><summary><span class="br-t">₮${t.price.toLocaleString()} · called at ${t.n} · ${esc(t.name)}</span><button class="sm pri" data-act="halosend" data-v="${t.id}">Send</button></summary><div class="br-x">${esc(t.pitch)}</div><p><b>Flo:</b> “${esc(t.flo)}”</p><p><b>How it runs:</b> ${esc(t.gm)}</p></details>`).join('')}
+  <details class="br" data-evk="halol"${G.evOpen&&G.evOpen.halol?' open':''}><summary><span class="br-t">Who owns the hospital: ${esc(H.LORE.co)}</span><button class="sm pri" data-act="halosend" data-v="story">Send</button></summary><div class="br-x">${esc(H.LORE.pub)}</div><p><b>The truth (GM only):</b></p>${H.LORE.gm.map(x=>`<p>${esc(x)}</p>`).join('')}</details>
+  <details class="br" data-evk="halor"${G.evOpen&&G.evOpen.halor?' open':''}><summary><span class="br-t">How a rescue works</span></summary>${H.RULES.map(x=>`<p>${esc(x)}</p>`).join('')}</details>
+  <p class="muted" style="margin:0;font-size:12.5px">Sell a policy in the Shops tab (${esc(H.HOSPITAL)}) and it goes on their sheet. Give an enemy one from their panel: click the token.</p>`;}
+async function haloPoke(ids){for(const id of ids){try{await rpc('map_token_del',{p_party:G.code,p_pin:G.pin,p_id:id});try{G.mchan.send({type:'broadcast',event:'del',payload:{id}});}catch(e){}}catch(e){}}}
+// Where the sniper sets up: an open square 40 to 70 ft from the client in a room the players can see, else beside the client.
+function haloPerch(m,tk){const W=m.w,C=m.cells,L=[];for(const q of m.rooms||[])if(q.on)for(let y=q.y0;y<=q.y1;y++)for(let x=q.x0;x<=q.x1;x++){const d=Math.max(Math.abs(x-tk.x),Math.abs(y-tk.y));if(d>=8&&d<=14&&C[y*W+x]==='.')L.push([x,y]);}
+ return L.length?L[Math.floor(Math.random()*L.length)]:[tk.x,tk.y];}
+const haloVox=(text,to)=>voxSend({from:H.FROM,text,style:'clear',to:to||[]});
+let haloBusy=false;
+async function haloDo(act,id){if(haloBusy)return;haloBusy=true;try{await haloRun(act,id);}catch(e){toast(e.message||'The call didn’t go through.');}finally{haloBusy=false;render();}}
+async function haloRun(act,id){const r=await rpc('map_get',{p_party:G.code,p_pin:G.pin});G.map=r;const m=r.meta||{},T=r.tokens||{};const L=Array.isArray(m.halo)?m.halo:[];const c=L.find(x=>x.id===id);
+ const chr=id.startsWith('pc-')&&G.allChars.find(x=>'pc-'+x.id===id);const tk=T[id];
+ const save=async()=>{m.halo=L.length?L:undefined;if(!L.length)delete m.halo;await rpc('map_save_meta',{p_party:G.code,p_pin:G.pin,p_meta:m});};
+ const tier=c?H.by[c.t]:chr?haloOf(chr):tk&&H.by[tk.pol];if(!tier){toast('They don’t have a policy.');return;}
+ const nm=c?c.n:chr?charInfo(chr).name.split(',')[0]:(tk&&tk.name)||'the client';
+ if(act==='call'){if(c)return;if(!m.cells){toast('No battle map loaded.');return;}if(!tk){toast('Put their token on the map first.');return;}
+  const n=H.roll(),q=H.muster();L.push({id,n:nm,t:tier.id,pc:chr?chr.id:'',r:n,k:q.k});await save();await afterMapEdit(`Rolled a ${q.d}: ${q.k} of them, ${n} round${n===1?'':'s'} out.`);await haloVox(H.vox.call(nm,tier));return;}
+ if(act==='cancel'){if(!c)return;L.splice(L.indexOf(c),1);G.haloSkip[id]=1;await save();await afterMapEdit(c.on?'The rescue failed.':'Call cancelled.');return;}
+ if(act==='tick'&&c&&!c.on){c.r=Math.max(0,c.r-1);if(c.r>0){await save();await afterMapEdit(`${c.r} round${c.r===1?'':'s'} out.`);return;}act='land';}
+ if(act==='land'){if(!c||c.on)return;if(!tk){toast('Their token isn’t on the map any more.');return;}
+  m.init=m.init||{on:false,order:[],turn:0,round:1};
+  const res=RTM_ENC.launch(m,T,{id:'halo-'+id,name:'The trauma team',spawn:H.squad(c.k||2).map(g=>Object.assign(g,{xy:g.id==='trauma-longshot'?[haloPerch(m,tk)]:[[tk.x,tk.y]]}))},0);
+  delete m.waves['halo-'+id];if(!Object.keys(m.waves).length)delete m.waves;
+  if(!res.toks.length){toast('No room to land.');return;}
+  res.toks.forEach(t=>{t.halo=id;t.color=chr?'#2F8F6B':'#D42A2A';if(chr)t.free=true;});c.on=true;c.r=0;await putMany(res.toks);await save();await afterMapEdit(`The ${H.TEAM} are on the map: ${res.toks.length} in, initiative rolled.`);await haloVox(H.vox.land(nm,tier,res.toks.length));return;}
+ if(act==='out'){if(chr&&!confirm(`Take ${nm} to the hospital? This uses up their policy.`))return;
+  const gone=Object.values(T).filter(t=>t.halo===id).map(t=>t.id).concat(tk?[id]:[]);
+  if(m.init&&Array.isArray(m.init.order)){const I=m.init,cur=I.order[I.turn];const nxt=I.order.slice(I.turn).concat(I.order.slice(0,I.turn)).find(x=>!gone.includes(x));I.order=I.order.filter(x=>!gone.includes(x));I.turn=Math.max(0,I.order.indexOf(gone.includes(cur)?nxt:cur));}
+  if(c)L.splice(L.indexOf(c),1);if(m.cells)await save();
+  if(chr){pcWrite(chr.id,d=>{const mx=+((d.src||{}).maxHp)||1;d.state.hp=mx;delete d.state.halo;d.away=true;d.awayAt='hospital';
+    if(Array.isArray(d.state.cond))d.state.cond=d.state.cond.filter(x=>x!=='Unconscious');},`${nm} is at ${H.HOSPITAL}. Bring them back from their card when they’re discharged.`);await G.pq[chr.id];}
+  else if(tk){const ref=tk.npcRef&&G.data.npcs.find(n=>n.id===tk.npcRef);const note=`Pulled out by the ${H.TEAM} from ${m.title||'a fight'}. Alive, and knows who did it.`;
+   if(ref){ref.where=H.HOSPITAL;ref.hp=ref.maxHp;ref.secret=[ref.secret,note].filter(Boolean).join('\n');}
+   else G.data.npcs.unshift({id:uid(),name:nm,faction:'',role:tk.type||'',attitude:-2,status:'alive',where:H.HOSPITAL,notes:'',secret:note,hp:tk.maxHp,maxHp:tk.maxHp,ac:tk.ac,speed:tk.speed,...(tk.typeId?{typeId:tk.typeId}:{})});dirty();}
+  await haloPoke(gone);if(G.drawer&&G.drawer.type==='tok'&&gone.includes(G.drawer.id))G.drawer=null;await afterMapEdit(chr?'':`${nm} got away. They’re in your NPC list.`);
+  if(chr)await haloVox(H.vox.wake(nm,tier),[chr.id]);return;}}
 function mapSay(msg){const f=$('#mapf');try{f.contentWindow.postMessage(msg,location.origin);}catch(e){}}
 function vMapPop(){const m=(G.map&&G.map.meta)||{};const T=mapToks();const close='<button class="sm ghost" data-act="mpopx" aria-label="Close">✕</button>';
  if(G.pop==='rooms'){return`<div class="tm-h"><b>🚪 Rooms</b>${close}</div>
@@ -721,6 +794,7 @@ function vMapPop(){const m=(G.map&&G.map.meta)||{};const T=mapToks();const close
   <p class="muted" style="margin:0;font-size:13px">Players only see open rooms. Enemies inside a locked room stay hidden from them. You can also tap a room’s label on the map.</p>`;}
  if(G.pop==='rum')return`<div class="tm-h"><b>🍺 Rumours</b>${close}</div>${vEvTables('rumour','Roll one per drink, bribe or favour. Only you see the result.')}`;
  if(G.pop==='broch'&&brochHere())return`<div class="tm-h"><b>📄 Ledger House brochures</b>${close}</div>${vBroch()}`;
+ if(G.pop==='halo'&&haloHere())return`<div class="tm-h"><b>🚑 Trauma policies: the ${esc(H.TEAM)}</b>${close}</div>${vHaloPop()}`;
  if(G.pop==='tools'){const foes=Object.values(T).filter(t=>t.kind!=='pc').length,all=Object.keys(T).length;const loc=mapLoc();const plan=loc&&window.FF_FOES&&FF_FOES[loc.key]&&!foes;
   const I=(act,ico,t,sub,cls)=>`<button data-act="${act}" class="${cls||''}"><span>${ico}</span><span>${t}${sub?`<small>${sub}</small>`:''}</span></button>`;
   return`<div class="tm-h"><b>🛠 Map tools</b>${close}</div><div class="mt">
@@ -740,7 +814,7 @@ const isAway=r=>!!(r&&r.data&&r.data.away);
 const awayBtn=(act,id,away)=>`<button class="sm${away?' on':''}" data-act="${act}" data-id="${esc(id)}" title="${away?'On the ship: no map token, not in combat or initiative. Click to bring them back into the party.':'Take out of the party for combat: removes the map token and keeps them out of initiative. The sheet stays.'}" style="font-size:12px;padding:1px 8px;white-space:nowrap">${away?'↩ Bring back':'🚀 Leave on ship'}</button>`;
 async function dropTok(t){if(!t)return;try{await rpc('map_token_del',{p_party:G.code,p_pin:G.pin,p_id:t.id});try{G.mchan.send({type:'broadcast',event:'del',payload:{id:t.id}});}catch(err){}if(G.map&&G.map.tokens)delete G.map.tokens[t.id];}catch(err){toast(err.message||'Couldn\u2019t remove the token.');}}
 async function setCharAway(id,away){const r=G.allChars.find(x=>x.id===id);if(!r||isAway(r)===away)return;const nm=charInfo(r).name;
- pcWrite(id,d=>{if(away)d.away=true;else delete d.away;},away?`${nm} stays on the ship. No token or initiative until you bring them back.`:`${nm} is back with the party.`);
+ pcWrite(id,d=>{delete d.awayAt;if(away)d.away=true;else delete d.away;},away?`${nm} stays on the ship. No token or initiative until you bring them back.`:`${nm} is back with the party.`);
  if(away)await dropTok(tokenFor(id));}
 const sameName=(a,b)=>!!a&&(a||'').trim().toLowerCase()===(b||'').trim().toLowerCase();
 const npcChar=n=>G.allChars.find(x=>sameName(n.name,charInfo(x).name))||null;
@@ -856,7 +930,7 @@ function foldGroup(k,title,list,empty){const here=list.filter(x=>!x.away),ship=l
   +(ship.length?`<div class="subh fold${fs?' shut':''}" data-act="fold" data-k="${k}Ship" title="${fs?'Show':'Fold up'} who is on the ship"><span class="chev"></span>On ship<span class="sp"></span><span class="n">${ship.length}</span></div>${fs?'':`<div class="pcs lst">${ship.map(x=>x.html).join('')}</div>`}`:'');}
 function vParty(){
  const pcList=[...G.chars].map(r=>{const c=charInfo(r);const t=tokenFor(c.id);const cur=t&&curTurn()===t.id;const away=isAway(r);
-  return{away,chip:foldChip('dpc',c.id,c.name,RTM_PORTRAITS.url({id:c.id,name:c.name}),c.hp,c.max,cur),html:`<div class="pc" data-act="dpc" data-id="${esc(c.id)}" style="${cur?'border-color:var(--gold);background:#2a2216;':''}${away?'opacity:.55;':''}"><div class="top">${avatar(RTM_PORTRAITS.url({id:c.id,name:c.name}))}<b>${esc(c.name)}${c.title?`<span class="ntitle">${esc(c.title)}</span>`:''}</b>${away?'<span class="tag" title="Out of the party for combat">On ship</span>':''}${((r.data||{}).state||{}).insp?'<span title="Has Heroic Inspiration" style="color:var(--gold-hi)">★</span>':''}${(r.data||{}).gmTest?'<span class="tag">test</span>':''}${cur?'<span class="tag main">Turn</span>':''}${G.claims.includes(c.id)?'<span title="Player PIN set">🔒</span>':'<span class="tag" title="No player PIN yet">unclaimed</span>'}</div>
+  return{away,chip:foldChip('dpc',c.id,c.name,RTM_PORTRAITS.url({id:c.id,name:c.name}),c.hp,c.max,cur),html:`<div class="pc" data-act="dpc" data-id="${esc(c.id)}" style="${cur?'border-color:var(--gold);background:#2a2216;':''}${away?'opacity:.55;':''}"><div class="top">${avatar(RTM_PORTRAITS.url({id:c.id,name:c.name}))}<b>${esc(c.name)}${c.title?`<span class="ntitle">${esc(c.title)}</span>`:''}</b>${away?`<span class="tag" title="Out of the party for combat">${(r.data||{}).awayAt==='hospital'?'In hospital':'On ship'}</span>`:''}${haloOf(r)?haloTag(haloOf(r)):''}${((r.data||{}).state||{}).insp?'<span title="Has Heroic Inspiration" style="color:var(--gold-hi)">★</span>':''}${(r.data||{}).gmTest?'<span class="tag">test</span>':''}${cur?'<span class="tag main">Turn</span>':''}${G.claims.includes(c.id)?'<span title="Player PIN set">🔒</span>':'<span class="tag" title="No player PIN yet">unclaimed</span>'}</div>
    <div class="muted sub2"><span>${ctrlOf(r)?`<b style="color:var(--gold)">Run by ${esc(charName(ctrlOf(r)).split(/\s+/)[0])}</b> · `:esc(c.player?c.player+' · ':'')}${esc(c.cls)}</span>${awayBtn('away',c.id,away)}</div>
    ${hpBar(c.hp,c.max)}
    <div class="stats"><span>HP <b>${c.hp}/${c.max}${c.temp?' +'+c.temp:''}</b></span><span>AC <b>${esc(c.ac==null?'–':c.ac)}</b></span><span>PP <b>${c.pp}</b></span>${t&&t.init!=null&&t.init!==''?`<span>Init <b>${esc(t.init)}</b></span>`:''}${c.corruption?`<span>Corr <b style="${c.corruption>=25?'color:#ff8487':''}">${c.corruption}</b></span>`:''}${c.insanity?`<span>Ins <b>${c.insanity}</b></span>`:''}${c.thrones!=null?`<span>₮ <b style="${c.thrones<0?'color:#ff8487':''}">${c.thrones.toLocaleString()}</b></span>`:''}</div>
@@ -869,7 +943,7 @@ function vParty(){
  const byst=Object.values(mapToks()).filter(t=>t.kind!=='pc'&&!fightTok(t)).sort((a,b)=>String(a.name).localeCompare(String(b.name)));
  const foes=Object.values(mapToks()).filter(t=>t.kind!=='pc'&&fightTok(t)&&!(t.npcRef&&(G.data.npcs.find(n=>n.id===t.npcRef)||{}).companion))
   .sort((a,b)=>order.length?((order.indexOf(a.id)+1||999)-(order.indexOf(b.id)+1||999)):String(a.name).localeCompare(String(b.name),undefined,{numeric:true}));
- const foeHtml=foes.map(t=>combatCard(t,{act:'dtok',id:t.id,name:t.name||'?',sub:tokType(t),pic:tokFace(t),kind:'t'})).join('');
+ const foeHtml=foes.map(t=>combatCard(t,{act:'dtok',id:t.id,name:t.name||'?',sub:[tokType(t),t.pol&&H.by[t.pol]?'🚑 '+H.by[t.pol].n:''].filter(Boolean).join(' · '),pic:tokFace(t),kind:'t'})).join('');
  return`${foldGroup('party','Party',pcList,`<p class="empty">No characters in ${esc(G.code)} yet. Send the invite link from the Party page.</p>`)}
   ${foldGroup('comp','Companions',compList,'<p class="empty">NPCs travelling with the party show here. Mark one as a companion in the NPC list.</p>')}
   ${byst.length?`<h2 style="margin-top:6px">People on the map<span class="sp"></span><span class="n">${byst.length}</span></h2><p class="muted" style="margin:0;font-size:12.5px">Not in initiative. Give one an initiative number to pull them into a fight.</p><div class="row" style="flex-wrap:wrap;gap:4px">${byst.map(t=>`<button class="sm" data-act="dtok" data-id="${esc(t.id)}">${t.hidden?'🔒 ':''}${esc(t.name||'?')}</button>`).join('')}</div>`:''}
@@ -1225,6 +1299,7 @@ function vTok(id){const t=mapToks()[id];if(!t){G.drawer=null;return'';}const ref
  ${b&&b.abil?`<div class="tk-ab">${['STR','DEX','CON','INT','WIS','CHA'].map((k,i)=>`<div><b>${k}</b><span>${sgnAb(b.abil[i])}</span><small>${esc(b.abil[i])}</small></div>`).join('')}</div>`:''}
  ${vTokSheet(t)}
  <h2>Conditions</h2><div class="row">${CONDS.map(c=>`<button class="sm ${(t.cond||[]).includes(c)?'on':''}" data-act="tcond" data-id="${esc(id)}" data-c="${c}">${c}</button>`).join('')}</div>
+ ${vHaloTok(t)}
  <h2>Loot</h2>${vLoot('tok:'+id,'Roll loot'+(max&&hp<=0?' (it’s down)':''))}
  ${t.typeId&&RTM_BESTIARY.byId[t.typeId]?RTM_KNOW.gmHTML(t.typeId):''}
  <div class="row" style="gap:14px"><label class="ck"><input type="checkbox" data-tf="hidden" ${t.hidden?'checked':''}> Hidden from players</label><label class="ck"><input type="checkbox" data-tf="free" ${t.free?'checked':''}> Players can move it</label></div>
@@ -1340,11 +1415,12 @@ function pcStory(c){const i=G.data.npcs.findIndex(n=>sameName(n.name,c.name));if
  return`${vNpcStory(n,i)}<div class="row"><button class="sm" data-act="dnpc" data-id="${esc(n.id)}" title="Secret, roleplay sheet, attitude, quests, what the players know">Open ${esc(n.name)}’s NPC page</button></div>`;}
 function vPc(id){const r=G.chars.find(x=>x.id===id);if(!r){G.drawer=null;return'';}const c=charInfo(r);const st=(r.data&&r.data.state)||{};const cs=pcConds(r);
  return`<div class="muted" style="margin-top:-4px">${esc(c.player?c.player+' · ':'')}${esc(c.cls)}</div>
-  <div class="row" style="align-items:center">${isAway(r)?'<span class="tag">On the ship · not in combat</span>':'<span class="tag ok">In the party</span>'}<span class="sp" style="flex:1"></span>${awayBtn('away',c.id,isAway(r))}</div>
+  <div class="row" style="align-items:center">${isAway(r)?`<span class="tag">${(r.data||{}).awayAt==='hospital'?'In hospital':'On the ship'} · not in combat</span>`:'<span class="tag ok">In the party</span>'}<span class="sp" style="flex:1"></span>${awayBtn('away',c.id,isAway(r))}</div>
   ${ctrlRow(r)}
   <div class="ghp">${hpBar(c.hp,c.max)}<div class="row"><span class="ghpn mono">${c.hp}<small>/${c.max}</small>${c.temp?` <span style="color:#8fc7e8">+${c.temp} temp</span>`:''}</span><span class="sp" style="flex:1"></span>
    <span class="stats"><span>AC <b>${esc(c.ac==null?'–':c.ac)}</b></span><span>Speed <b>${c.speed}</b></span><span>PP <b>${c.pp}</b></span></span>
    <button class="ginsp${st.insp?' on':''}" data-act="pcinsp" data-id="${esc(id)}" title="${st.insp?'Take away':'Give'} Heroic Inspiration">${st.insp?'★ Inspired':'☆ Inspiration'}</button></div></div>
+  ${vHaloPc(r)}
   <h2>Resources<span class="sp"></span></h2>${vRes(r,c)}
   <h2>Corruption &amp; Insanity<span class="sp"></span><label class="ck" style="font:13px var(--f-body);letter-spacing:0;text-transform:none" title="New effects land on their sheet without the pulsing alert, so they find out when they notice"><input type="checkbox" id="pcSneaky" ${G.sneaky?'checked':''}> Sneaky (no alert)</label></h2>
   ${vMeter(r,'corruption')}${vMeter(r,'insanity')}
@@ -1668,13 +1744,14 @@ function vTabs(){return [['cc','Command center'],['items','Give items'],['codex'
 function setTab(t){G.tab=t;lsSet('rtm.gm.tab',t==='cc'?null:t);if(G.drawer&&['items','codex'].includes(G.drawer.type))G.drawer=null;if(t!=='cc')loadCatalog();if(t==='shops')ensureShops();window.scrollTo(0,0);render();}
 G.shop={sel:null,buyer:null,back:false,trusted:false,pct:0,cart:[],edit:false,q:'',deliver:'buyer',offers:{},cf:{name:'',cost:'',desc:'',service:false,back:false}};
 let shopsLoading=false;
-async function ensureShops(){if(!G.data||shopsLoading)return;if(Array.isArray(G.data.shops)&&G.data.shopsV>=10)return;shopsLoading=true;
+async function ensureShops(){if(!G.data||shopsLoading)return;if(Array.isArray(G.data.shops)&&G.data.shopsV>=11)return;shopsLoading=true;
  try{const r=await fetch('shops.json',{cache:'no-cache'});const j=await r.json();
   if(!Array.isArray(G.data.shops)){G.data.shops=j.shops||[];}
   else if(!(G.data.shopsV>=2))(j.shops||[]).forEach(d=>{const s=G.data.shops.find(x=>x.id===d.id);if(!s)return;s.rules=s.rules||d.rules;['shelf','back'].forEach(k=>{s[k]=s[k]||[];(d[k]||[]).forEach(id=>{if(!s[k].includes(id))s[k].push(id);});});});
   else Object.entries(j.added||{}).filter(([v])=>+v>(G.data.shopsV||2)).forEach(([v,add])=>Object.entries(add).forEach(([sid,d])=>{const s=G.data.shops.find(x=>x.id===sid);if(!s)return;['shelf','back'].forEach(k=>{s[k]=s[k]||[];(d[k]||[]).forEach(id=>{if(!s[k].includes(id)){s[k].push(id);if(+v===6&&s.stock&&Array.isArray(s.stock[k])&&!s.stock[k].includes(id))s.stock[k].push(id);}});});if(d.rules)s.rules=Object.assign({},s.rules||{},d.rules);if(d.noteReplace&&s.note)d.noteReplace.forEach(([x,y])=>{s.note=s.note.split(x).join(y);});if(d.customDesc)(s.custom||[]).forEach(c=>{if(d.customDesc[c.id])c.desc=d.customDesc[c.id];});if(d.customSet)(s.custom||[]).forEach(c=>{if(d.customSet[c.id])Object.assign(c,JSON.parse(JSON.stringify(d.customSet[c.id])));});if(+v===7||+v===8)delete s.stock;})); /* v3: gear expansion stock, v4: Charisma weapons, v6: helm/pauldron/glove/belt/greave/boot/ring pieces (also dropped straight into today's stock), v7: per-kind restock rules (Clarity bar shows all 9 tonics), v8: back-room bribes 1,000+ (Kevin 2026-12-17), v9: rules text for statless custom items (Margery, hymn charm, Oriel jar), v10: Saint's Second Skin can be traded for the banner; each merged once */
   if(!(G.data.shopsV>=5))(j.shops||[]).forEach(d=>{if(d.since&&!G.data.shops.some(x=>x.id===d.id))G.data.shops.push(JSON.parse(JSON.stringify(d)));}); /* v5: new shops (Morris the Magician) added once; deleting one later sticks */
-  G.data.shopsV=10;dirty();}catch(e){if(!Array.isArray(G.data.shops))G.data.shops=[];}
+  if(!(G.data.shopsV>=11))(j.shops||[]).forEach(d=>{if(+d.since>=11&&!G.data.shops.some(x=>x.id===d.id))G.data.shops.push(JSON.parse(JSON.stringify(d)));}); /* v11: St. Deductius (the hospital) added once */
+  G.data.shopsV=11;dirty();}catch(e){if(!Array.isArray(G.data.shops))G.data.shops=[];}
  shopsLoading=false;render();}
 function curShop(){const L=(G.data&&G.data.shops)||[];return L.find(x=>x.id===G.shop.sel)||L[0]||null;}
 /* custom and homebrew weapons often carry only a base (e.g. "handcrossbow") and a +N bonus: fill dice, damage type, range, clip,
@@ -1770,6 +1847,7 @@ async function completeSale(){const S=G.shop;const s=curShop();if(!s||!S.cart.le
   if(total>have&&!confirm(`${nm} only has ₮${have.toLocaleString()}. Complete the sale anyway? Their Thrones will go negative.`))return;
   const goods=S.cart.filter(l=>!l.it.service);
   if(S.deliver==='buyer'){for(const l of goods){if(!giveTo(d,l.it,l.qty)){toast(`${nm}: open their sheet once first, then try again.`);return;}}}
+  {const pl=S.cart.filter(l=>l.it.policy&&RTM_HALO.by[l.it.policy]).pop();if(pl)d.state.halo={t:pl.it.policy,at:Date.now()};} // a trauma policy goes straight onto the sheet
   d.state.thrones=have-total;d.state.thrLog=[{d:-total,t:Date.now()},...(d.state.thrLog||[])].slice(0,12);d.updatedAt=Date.now();
   await rpc('party_save',{p_party:G.code,p_id:S.buyer,p_data:Object.assign({},d,{_auth:G.pin})});
   if(S.deliver==='stash'){for(const l of goods){const c=l.it;await rpc('stash_store',{p_party:G.code,p_char:null,p_pin:G.pin,p_who:nm,p_item:{key:c.id,id:c.id,name:c.name,cat:c.cat,rarity:c.rarity,desc:c.desc,base:c.base,bonus:c.bonus,hb:!!c.hb,armour:c.armour,icon:c.icon},p_qty:packQty(c,l.qty)});}}
@@ -2271,6 +2349,16 @@ root.addEventListener('click',async e=>{
    G.brHit=i+1;G.evOpen={...(G.evOpen||{})};R.forEach((x,j)=>{G.evOpen['br'+j]=j===i;});render();setTimeout(()=>{const el=document.querySelector('#mapPop .br.hit');if(el)el.scrollIntoView({block:'nearest'});},60);break;}
   case'brsend':{e.preventDefault();const x=LEDGER_BROCHURES.rows[+b.dataset.i];if(!x||!confirm(`Send “${x.t}” to the whole party now?`))break;
    if(await voxSend({from:LEDGER_BROCHURES.from,text:x.text,style:'clear',to:[]})){lsSet('rtm.gm.broch.'+G.code,JSON.stringify(Object.assign(brochSent(),{[x.t]:1})));render();}break;}
+  case'halocall':haloDo('call',b.dataset.id);break;
+  case'halotick':haloDo('tick',b.dataset.id);break;
+  case'haloland':haloDo('land',b.dataset.id);break;
+  case'haloout':haloDo('out',b.dataset.id);break;
+  case'halocancel':haloDo('cancel',b.dataset.id);break;
+  case'haloskip':G.haloSkip[b.dataset.id]=1;render();break;
+  case'halosend':{e.preventDefault();const t=b.dataset.v==='story'?{n:'Our story',pitch:H.LORE.pub}:H.by[b.dataset.v];if(!t||!confirm(`Send the “${t.name||t.n}” leaflet to the whole party now?`))break;await haloVox(t.pitch);break;}
+  case'pcpol':{const v=b.dataset.v;pcWrite(b.dataset.id,d=>{if(v)d.state.halo={t:v,at:Date.now()};else delete d.state.halo;},v?`Trauma policy (called at ${H.by[v].n}) is on their sheet.`:'Policy removed.');break;}
+  case'tokpol':case'tokpolr':{const t=mapToks()[b.dataset.id];if(!t)return;let v=b.dataset.v||'';if(a==='tokpolr'){const x=H.pick(RTM_BESTIARY.byId[t.typeId]);v=x.t||'';toast(`Rolled ${x.d} (needs ${x.p} or less): ${v?'covered, called at '+H.by[v].n:'not covered'}.`,true);}
+   const n=Object.assign({},t);if(v)n.pol=v;else delete n.pol;delete G.haloSkip[t.id];await tokPut(n);break;}
   case'evroll':{const t=(window.FF_EVENTS||[]).find(x=>x.key===b.dataset.key);if(!t)return;G.evHit=G.evHit||{};G.evHit[t.key]=1+Math.floor(Math.random()*t.rows.length);render();break;}
   case'mroom':mapSay({rtm:'act',act:'room',id:b.dataset.id});setTimeout(loadMap,600);break;
   case'movl':mapSay({rtm:'act',act:'ovl',id:b.dataset.id});setTimeout(loadMap,600);break;

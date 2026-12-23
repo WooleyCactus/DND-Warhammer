@@ -1923,6 +1923,114 @@
 "custom": [],
 "log": [],
 "since": 6
+},
+{
+"id": "deductius",
+"name": "St. Deductius Medicae",
+"owner": "Florence Progressa, Client Happiness (policies) and the pharmacy desk",
+"place": "South-east, down the steps from the Ledger House",
+"note": "Selling a policy here puts it on the buyer's sheet by itself. Anyone who has shot at a trauma team or owes the hospital gets nothing until they settle up. Unpaid bills are sold next door to the Ledger House. Back room = the locked dispensary (Haus will open it for anyone interesting, or for 1,000).",
+"rules": {
+"weapons": 0,
+"uncommon": 9,
+"back": 4,
+"per": 9,
+"backPer": 4
+},
+"shelf": [
+"std:synthskinpatch",
+"std:medikit",
+"std:antiplagueserum",
+"std:detoxinjector",
+"std:medistimm",
+"std:greatermedistimm",
+"std:combatstimm"
+],
+"back": [
+"std:bloodreplacementunit",
+"std:obscura",
+"std:frenzon",
+"std:slaught"
+],
+"custom": [
+{
+"id": "x:policy-hp0",
+"name": "Trauma policy: Thoughts & Prayers",
+"cat": "service",
+"service": true,
+"rarity": "rare",
+"cost": 10000,
+"policy": "hp0",
+"desc": "When you fall to 0 HP, the Claims Adjusters are called. Two to six of them land in 1d4 rounds, shoot anyone armed within 30 ft who isn't on your list (up to four friends), and fly you to the hospital. You keep rolling death saves until they land. Good for one rescue."
+},
+{
+"id": "x:policy-hp5",
+"name": "Trauma policy: The Emperor Protects (Terms Apply)",
+"cat": "service",
+"service": true,
+"rarity": "veryrare",
+"cost": 20000,
+"policy": "hp5",
+"desc": "When you fall to 5 HP or less, the Claims Adjusters are called. Two to six of them land in 1d4 rounds, shoot anyone armed within 30 ft who isn't on your list (up to four friends), and fly you to the hospital. Good for one rescue."
+},
+{
+"id": "x:policy-hp10",
+"name": "Trauma policy: Not Today",
+"cat": "service",
+"service": true,
+"rarity": "legendary",
+"cost": 30000,
+"policy": "hp10",
+"desc": "When you fall to 10 HP or less, the Claims Adjusters are called. Two to six of them land in 1d4 rounds, shoot anyone armed within 30 ft who isn't on your list (up to four friends), and fly you to the hospital. Good for one rescue."
+},
+{
+"id": "x:hospicehd",
+"name": "Treatment (per Hit Die healed)",
+"cat": "service",
+"service": true,
+"rarity": "common",
+"cost": 100,
+"desc": "Set quantity = Hit Dice healed. Twice the price of the shrine, but nobody sings at you."
+},
+{
+"id": "x:hospicelesser",
+"name": "Course of treatment",
+"cat": "service",
+"service": true,
+"rarity": "common",
+"cost": 600,
+"desc": "Lesser Restoration: ends one disease or condition (blinded, deafened, paralyzed, poisoned)."
+},
+{
+"id": "x:hospicegreater",
+"name": "Major procedure",
+"cat": "service",
+"service": true,
+"rarity": "rare",
+"cost": 4000,
+"desc": "Greater Restoration: ends one charm, petrification, curse, ability score reduction or reduction to max HP, or lowers Exhaustion by one."
+},
+{
+"id": "x:hospicelimb",
+"name": "New limb (yours, regrown)",
+"cat": "service",
+"service": true,
+"rarity": "veryrare",
+"cost": 8000,
+"desc": "Regenerate: a lost limb, eye or organ grows back over a long rest. For an extra 500 they let you keep the old one."
+},
+{
+"id": "x:hospiceitemised",
+"name": "An itemised bill",
+"cat": "service",
+"service": true,
+"rarity": "common",
+"cost": 50,
+"desc": "Every line of what you paid for. Reading it takes one hour. On a DC 13 Investigation check you find 2d6 x 10 Thrones they have to give back."
+}
+],
+"log": [],
+"since": 11
 }
 ],
 "added": {

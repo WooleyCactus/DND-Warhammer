@@ -55,6 +55,13 @@ window.FF_CALM={pit:{at:[4,13]}}; // at = where the regulars stand (by the bar)
 // `heal` = {typeId, dice}: heals that enemy (Castor's third eye). `lair` = the lair action that launches it from the stat card.
 // `when` and `gm` are GM-only reminders.
 window.FF_WAVES={
+ medicae:[
+  {id:'scramble',name:'The trauma team scrambles',when:'Someone fires a gun inside the hospital, or tries to walk out with a client.',
+   spawn:[{id:'trauma-veteran',n:1,at:'Trauma team ready room'},{id:'trauma-surgeon',n:1,at:'Trauma team ready room'}],
+   gm:'The duty team comes out of the ready room with their coffee still warm. They want the shooting to stop, not a massacre: guns down and hands up ends it, with a fine.'},
+  {id:'orderlies',name:'Admissions calls the orderlies',when:'A patient, relative or player raises their voice at the front desk.',
+   spawn:[{id:'trauma-orderly',n:3,at:'Waiting hall'}],
+   gm:'Three very large orderlies with one very small smile between them. They restrain and escort out. They only fight back.'}],
  pit:[
   {id:'alarm',name:'The hull wakes up',when:'Someone fails a sneak roll in the hull, a gun goes off, or the yard fight lasts past round 2.',
    gm:'Three Ork Boyz and three Gretchin fall out of their bunks. They were asleep: they roll initiative with disadvantage and spend their first turn standing up and finding a choppa. The lookout grot on the gantry is already awake.'},
