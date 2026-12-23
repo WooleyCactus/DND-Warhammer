@@ -828,6 +828,8 @@ html.panel .sh-body{padding:10px 10px 4px}
 html.panel .lo-grid{grid-template-columns:minmax(0,1fr)}
 html.panel .spd{position:fixed;inset:0;top:0;width:auto;max-height:none;z-index:20;border:0;border-radius:0}
 html.panel .spd-scrim{display:none}
+.pn-rest{display:flex;gap:6px;margin-bottom:8px}.pn-rest .btn{flex:1;justify-content:center}html.panel .mbar{grid-template-columns:minmax(0,1fr)}
+html.panel.ctl .dice,html.panel.ctl #how{display:none}
 html.panel #how .how-card.hw{left:8px;right:8px;top:auto;bottom:8px;width:auto;max-height:78vh}
 html.panel .dice{left:8px;right:8px;max-width:none}
 .pn-h{display:flex;gap:10px;align-items:center;padding:10px 10px 8px;border-bottom:1px solid var(--gold-dk);background:linear-gradient(180deg,#221d18,#16130f);position:sticky;top:0;z-index:4}
@@ -5010,7 +5012,10 @@ function printSheet(ch){
    only Loadout and Spells, and a "Target on map" button on every weapon, grenade and power. The map draws its range, reach, cone, line or
    blast, the player places it, and the map sends back who is in it. Rolls go through the normal roll card and roll log (the GM sees them). */
 const PANEL=(()=>{try{const p=new URLSearchParams(location.search).get('panel');return p&&window.parent!==window?p:'';}catch(e){return '';}})();
-if(PANEL){document.documentElement.classList.add('panel');S.view='sheet';S.cur=PANEL;S.shTab=null;}
+// &gm=lo|ctl: the GM's one drawer for a character. A "Controls" tab comes first; while it's open this frame shrinks to the name and the tabs,
+// and the page around it (gm.html's drawer, map.html's sidebar) shows the GM's controls underneath.
+const PANEL_GM=(()=>{if(!PANEL)return '';try{return new URLSearchParams(location.search).get('gm')||'';}catch(e){return '';}})();
+if(PANEL){document.documentElement.classList.add('panel');S.view='sheet';S.cur=PANEL;S.shTab=PANEL_GM==='ctl'?'ctl':null;}
 function toMap(msg){try{window.parent.postMessage(Object.assign({rtm:'',from:PANEL},msg),location.origin);}catch(e){}}
 function ftOf(s){s=String(s||'');if(/mile/i.test(s))return 5280*(+(s.match(/\d+/)||[1])[0]);const m=s.match(/(\d[\d,]*)/);return m?+m[1].replace(/,/g,''):0;}
 // Area of a power from its rules text: "15-foot Cone", "20-foot-radius Sphere", "100-foot-long, 5-foot-wide Line", "30-foot Emanation"...
@@ -5064,15 +5069,19 @@ function aimRoll(ch,which){const a=S.aim;const r=a&&a[which];if(!r)return;openHo
  if(n)h.sub=(h.sub?h.sub+' · ':'')+'→ '+n;
  if(r[0]==='atk'&&(a.targets||[]).some(x=>x.far)){const d=h.addons.find(x=>x.k==='dis');if(d){d.on=true;d.why=(d.why?d.why+', ':'')+'Long range';}}
  drawHow();}
-// Tabs: Loadout and Spells to fight with, plus Powers & features, Stims and Skills so a companion the GM hands a player can be run in full from the map.
-function vPanel(ch){const d=derive(ch);const T=[['loadout','Loadout']];if(canSpell(d))T.push(['spells','Spells']);T.push(['powers','Features'],['stims','Stims'],['skills','Skills']);
+// Everything a character can do, so the token on the map is enough to run them in full (your own, or a companion the GM hands you).
+// "HP & stats" = the sheet's top rows: rests, ability checks, HP, saves, initiative, conditions, Thrones, then skills. Only the personal tabs
+// (Vox, Codex, Notes) stay on the full sheet. tests/drawer.test.js fails if the sheet gains an action that this panel lacks.
+function panelStats(ch,d){return `<div class="pn-st"><div class="pn-rest"><button class="btn sm rest-b" data-act="restask" data-v="short">☾ Short rest</button><button class="btn sm rest-b" data-act="restask" data-v="long">☾ Long rest</button></div>
+ ${sheetRow1(ch,d)}${sheetRow2(ch,d)}${PANEL_GM?'':meterBar(ch)}${skillsList(ch,d)}${passivesBox(ch,d)}</div>`;}
+function vPanel(ch){const d=derive(ch);const T=[['loadout','Loadout']];if(canSpell(d))T.push(['spells','Spells']);T.push(['powers','Features'],['stims','Stims'],['gear','Gear'],['skills','HP &amp; stats']);if(PANEL_GM)T.unshift(['ctl','Controls']);
  let tab=S.shTab;if(!T.some(x=>x[0]===tab))tab=!d.weapons.length&&canSpell(d)?'spells':'loadout';S.shTab=tab;
  const u=RTM_PORTRAITS.url({id:ch.id,name:ch.src.name});
  return `<div class="pn-h">${u?`<img src="${esc(u)}" alt="">`:''}<div class="pn-id"><b>${esc(ch.src.name)}</b><small>HP ${hpOf(ch,d)}/${d.maxHp} · AC ${d.ac} · Speed ${speedOf(ch,d).v} ft · <a href="./#sheet-${encodeURIComponent(ch.id)}" target="_blank" rel="noopener" title="Open the whole sheet in a new tab">Full sheet</a></small></div><button class="step" data-act="pnclose" aria-label="Close" title="Close">×</button></div>
  <div id="aimbar">${aimBar()}</div>
  <div class="sh-tabs" role="tablist">${T.map(([k,l])=>`<button class="sh-tab${k===tab?' on':''}" role="tab" aria-selected="${k===tab}" data-act="shtab" data-v="${k}">${l}</button>`).join('')}</div>
- <div class="sh-body">${tab==='spells'||tab==='powers'||tab==='stims'?tabBody(ch,d,tab):tab==='skills'?skillsList(ch,d)+passivesBox(ch,d):(vLoadout(ch,d)+vKit(ch,'grenade'))||'<p class="muted">No weapons bonded. Bond them on your sheet.</p>'}</div>
- ${tab==='spells'?spDrawer(ch,d):''}`;}
+ ${tab==='ctl'?'':`<div class="sh-body">${tab==='spells'||tab==='powers'||tab==='stims'?tabBody(ch,d,tab):tab==='gear'?vEquip(ch,d)+vGear(ch,d):tab==='skills'?panelStats(ch,d):(vLoadout(ch,d)+vKit(ch,'grenade'))||'<p class="muted">No weapons bonded. Bond them on your sheet.</p>'}</div>`}
+ ${tab==='spells'?spDrawer(ch,d):''}${tab==='ctl'?'':restDialog(ch,d)}`;}
 function panelClick(a,b){if(!PANEL)return false;const ch=cur();
  if(a==='pnclose'){if(S.aim){S.aim=null;toMap({rtm:'aimx'});}toMap({rtm:'actclose'});return true;}
  if(a==='aim'){if(ch)aimStart(ch,b.dataset.t,b.dataset.v);return true;}
@@ -5082,11 +5091,18 @@ function panelClick(a,b){if(!PANEL)return false;const ch=cur();
 if(PANEL){
  window.addEventListener('message',e=>{if(e.source!==window.parent||e.origin!==location.origin)return;const m=e.data||{};
   if(m.rtm==='aimed'&&S.aim){S.aim.targets=Array.isArray(m.targets)?m.targets:[];drawAim();}
-  if(m.rtm==='aimoff'&&S.aim){S.aim=null;drawAim();}});
+  if(m.rtm==='aimoff'&&S.aim){S.aim=null;drawAim();}
+  if(m.rtm==='settab'&&PANEL_GM){S.shTab=m.tab==='ctl'?'ctl':null;S.spOpen=null;render();}});
  // Rolls made while a target is set name it in the roll log ("Lasgun attack → Ork Boy 2").
  const _push=pushRoll;pushRoll=function(r){const n=aimNames();if(n&&r&&r.total!==''&&r.total!=null&&!/→/.test(r.label||''))r.label=`${r.label} → ${n}`;return _push(r);};
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&S.aim&&!S.how&&!S.spOpen){S.aim=null;toMap({rtm:'aimx'});drawAim();}});
 }
+// Tell the page around the frame which tab is open and how tall the name and tabs are.
+if(PANEL_GM){let was='';
+ const tell=()=>{const t=document.querySelector('.sh-tabs');if(!t)return;const ctl=S.shTab==='ctl';document.documentElement.classList.toggle('ctl',ctl);
+  const h=Math.ceil(t.getBoundingClientRect().bottom+window.scrollY);const k=ctl+'|'+h;if(k===was)return;was=k;toMap({rtm:'ptab',ctl,h});};
+ const _render=render;render=function(){_render();tell();};
+ new ResizeObserver(tell).observe(document.getElementById('app'));}
 /*PANEL-END*/
 /* ---------- events ---------- */
 document.addEventListener('click',e=>{

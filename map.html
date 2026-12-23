@@ -202,6 +202,16 @@ body.embed .hud .chip{display:none}
 /* Actions panel (your Loadout + Spells, index.html?panel=<id>) slides over the left of the map; the zoom buttons move beside it. */
 #act{position:absolute;left:0;top:0;bottom:0;width:min(420px,62vw);z-index:5;background:var(--plate);border-right:1px solid var(--gold-dk);box-shadow:10px 0 28px rgba(0,0,0,.65)}
 #act iframe{display:block;width:100%;height:100%;border:0;background:#14110e}
+/* GM on the full-screen map: a character's panel takes the sidebar's place instead of opening a second one on the left.
+   Its Controls tab shows the usual Token panel underneath. */
+body.gmact aside #act{position:static;flex:1;width:auto;min-height:0;border:0;box-shadow:none}
+body.gmact aside #tabs,body.gmact:not(.gmctl) aside #panel{display:none}
+body.gmact.gmctl aside #act{flex:none;height:var(--acth,120px)}
+@media (min-width:761px){body.gmact main{grid-template-columns:1fr min(420px,50vw)}}
+/* its GM controls are the Command Center's own (gm.html?pc=<id>), with this token's map settings below */
+#gmf{display:none;border:0;width:100%;flex:1;min-height:0;background:var(--plate)}
+body.gmact.gmctl #gmf{display:block}body.gmact.gmctl aside #panel{flex:none;max-height:32%;border-top:1px solid var(--gold-dk)}
+@media (max-width:760px){body.gmact aside{height:48dvh}body.gmact.gmctl aside{height:70dvh;max-height:70dvh}body.gmact.gmctl aside #panel{display:none}}
 /* Players: no Token/GM sidebar; the party sits on the left instead. The Vox log button moves to the bottom right so it never covers the zoom buttons. */
 #party{display:none}
 @media (min-width:761px){body.player main{grid-template-columns:270px 1fr}body.player.foeon main{grid-template-columns:270px 1fr 440px}}
@@ -303,6 +313,7 @@ html{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:10
   <section id="foe" aria-label="Enemy" hidden></section>
   <div id="act" hidden><iframe id="actf" title="Your loadout and powers"></iframe></div>
   <aside id="side">
+   <iframe id="gmf" title="GM controls" hidden></iframe>
    <div class="tabs" id="tabs"></div>
    <div class="body" id="panel"></div>
   </aside>
@@ -452,6 +463,11 @@ function hostToolPanel(){if(!S.hostTool||!S.meta)return'';
 window.addEventListener('message',e=>{if(e.source!==window.parent||e.origin!==location.origin)return;const d=e.data||{};
  if(d.rtm==='tool'){setHostTool(d.tool);return;}
  if(d.rtm==='act'&&S.gm&&d.act){const ds=Object.assign({act:d.act},d.id?{id:d.id}:{},d.m!=null?{m:d.m}:{},d.to?{to:d.to}:{});onPanelClick({target:{matches:()=>false,closest:()=>({dataset:ds})},currentTarget:{id:'host'}});return;}
+ // the Command Center's character drawer: its "Target on map" button, and how much of the map's left edge it covers
+ if(d.rtm==='haim'&&S.gm&&d.id&&d.spec){aimOff(false);ACT.id=d.id;aimStart(d.spec);return;}
+ if(d.rtm==='haimx'){aimOff(false);return;}
+ if(d.rtm==='inset'){S.inset=+d.left||0;actLayout();const t=S.inset&&S.sel&&S.tokens[S.sel];if(t){const x=S.view.x+G().B(t.x+(t.size||1)/2,t.y+(t.size||1)/2,tokZ(t))[0]*kS();
+   if(x<S.inset+50){S.view.x+=S.inset+Math.min(160,(lastSize.w-S.inset)/2)-x;draw();}}return;}
  if(d.rtm==='sel'){const id=d.id&&S.tokens[d.id]?d.id:null;if(S.sel===id)return;S.sel=id;S.cardOn=false;if(id&&d.center)centerOn(S.tokens[id]);changed();}});
 // A companion the GM handed to a player (character data.ctrl = the player's character id, set in the Command Center's party drawer).
 const runBy=t=>{const c=t&&t.kind==='pc'&&t.charId&&S.chars[t.charId];return c&&c.npc&&c.ctrl&&S.chars[c.ctrl]?c.ctrl:'';};
@@ -923,20 +939,31 @@ function addPing(x,y,c){S.pings.push({x,y,c,t:performance.now()});draw();}
 const ACT={id:null,aim:null,seen:{},hover:null,sent:0};
 const actFrame=()=>$('#actf');
 function actChar(t){if(!t||t.kind!=='pc'||!t.charId)return null;const c=S.chars[t.charId];
- if(!S.gm)return mine(t)?t.charId:null;return c&&(c.npc||c.test)?t.charId:null;}
-function openAct(id){const box=$('#act');if(!box)return;const f=actFrame();
- if(ACT.id!==id){aimOff(true);ACT.id=id;f.src='index.html?panel='+encodeURIComponent(id);}
- box.hidden=false;document.body.classList.add('acton');actLayout();}
-function closeAct(){aimOff(true);const box=$('#act');if(box)box.hidden=true;document.body.classList.remove('acton');actLayout();}
-function actLayout(){const h=$('.hud');if(!h)return;const box=$('#act');if(!box||box.hidden){h.style.left='';return;}
+ if(!S.gm)return mine(t)?t.charId:null;return c?t.charId:null;}
+// Inside the Command Center the page around the map owns the one drawer (gm.html #drawer, told by tellHost), so nothing opens here.
+const gmSide=()=>S.gm&&!EMBED;
+function openAct(id){const box=$('#act');if(!box||hostPanel())return;const f=actFrame();const side=gmSide(),home=side?$('#side'):$('main');
+ if(box.parentNode!==home){home.prepend(box);ACT.id=null;}
+ if(ACT.id!==id){aimOff(true);ACT.id=id;const c=S.chars[id]||{},ctl=side&&!(c.npc||c.test);if(side){document.body.classList.toggle('gmctl',ctl);gmCtl();}
+  f.src='index.html?panel='+encodeURIComponent(id)+(side?'&gm='+(ctl?'ctl':'lo'):'');}
+ if(side){S.tab='token';S.min=false;}
+ box.hidden=false;document.body.classList.add('acton');document.body.classList.toggle('gmact',side);actLayout();if(side)setTimeout(resize,0);}
+// Load the GM controls only once they're looked at.
+function gmCtl(){const f=$('#gmf');if(!document.body.classList.contains('gmctl')||!ACT.id||f.dataset.id===ACT.id)return;const was=f.dataset.id;f.dataset.id=ACT.id;f.hidden=false;
+ if(was)try{f.contentWindow.postMessage({rtm:'pc',id:ACT.id},location.origin);}catch(e){}else f.src='gm.html?pc='+encodeURIComponent(ACT.id);}
+function closeAct(){aimOff(true);const box=$('#act');if(box)box.hidden=true;const side=document.body.classList.contains('gmact');document.body.classList.remove('acton','gmact');actLayout();if(side)setTimeout(resize,0);}
+function actLayout(){const h=$('.hud');if(!h)return;if(hostPanel()){h.style.left=S.inset?S.inset+10+'px':'';return;}
+ const box=$('#act');if(!box||box.hidden||box.parentNode===$('#side')){h.style.left='';return;}
  const a=box.getBoundingClientRect(),s=$('#stage').getBoundingClientRect();h.style.left=Math.max(10,Math.round(a.right-s.left+10))+'px';}
 window.addEventListener('resize',actLayout);
-function toPanel(m){const f=actFrame();try{f&&f.contentWindow&&f.contentWindow.postMessage(m,location.origin);}catch(e){}}
+function toPanel(m){if(hostPanel()){try{window.parent.postMessage({rtm:'topanel',m},location.origin);}catch(e){}return;}const f=actFrame();try{f&&f.contentWindow&&f.contentWindow.postMessage(m,location.origin);}catch(e){}}
 window.addEventListener('message',e=>{const f=actFrame();if(!f||e.source!==f.contentWindow||e.origin!==location.origin)return;const m=e.data||{};
  if(m.rtm==='actclose')closeAct();
  if(m.rtm==='aimx')aimOff(false);
- if(m.rtm==='aim'&&m.spec&&ACT.id){const t=S.tokens['pc-'+ACT.id];if(!t){toast('Put your token on the map first.');toPanel({rtm:'aimoff'});return;}
-  ACT.aim={by:ACT.id,tok:t.id,spec:m.spec,pt:null,sel:[],locked:false};aimSend(true);draw();}});
+ if(m.rtm==='ptab'){$('#act').style.setProperty('--acth',m.h+'px');document.body.classList.toggle('gmctl',!!m.ctl);gmCtl();}
+ if(m.rtm==='aim'&&m.spec&&ACT.id)aimStart(m.spec);});
+function aimStart(spec){const t=S.tokens['pc-'+ACT.id];if(!t){toast('Put your token on the map first.');toPanel({rtm:'aimoff'});return;}
+ ACT.aim={by:ACT.id,tok:t.id,spec,pt:null,sel:[],locked:false};aimSend(true);draw();}
 function aimOff(tellPanel){if(!ACT.aim)return;ACT.aim=null;ACT.hover=null;send('aimx',{by:ACT.id});if(tellPanel)toPanel({rtm:'aimoff'});draw();}
 function aimSend(now){const a=ACT.aim;if(!a)return;const n=Date.now();if(!now&&n-ACT.sent<120){clearTimeout(ACT.st);ACT.st=setTimeout(()=>aimSend(true),130);return;}ACT.sent=n;
  send('aim',{by:a.by,a:{tok:a.tok,spec:a.spec,pt:a.pt,sel:a.sel,locked:a.locked}});}
@@ -1096,12 +1123,12 @@ function endPtr(e){
  if(PAT.draw){if(pr&&!pr.moved&&!pr.pinged)patDrawAdd(pr.cell);return;}
  if(ACT.aim&&pr&&!pr.moved&&!pr.pinged){S.drag=null;aimClick(pr);return;}
  if(S.drag){const d=S.drag;const t=S.tokens[d.id];
-  if(!d.moved||!t){S.drag=null;if(pr&&!pr.pinged){S.sel=d.id;changed();tellHost(d.id);const ai=actChar(t);if(ai)openAct(ai);}return;}
+  if(!d.moved||!t){S.drag=null;if(pr&&!pr.pinged){S.sel=d.id;const ai=actChar(t);if(ai)openAct(ai);changed();tellHost(d.id);}return;}
   const ok=rangeFor(t,d.ox,d.oy)[d.y*S.meta.w+d.x]>=0&&!occupied(d.x,d.y,t.size||1,t.id);
   if((ok||S.gm&&walkable(S.meta,d.x,d.y,t.size||1)&&!occupied(d.x,d.y,t.size||1,t.id))&&(d.x!==d.ox||d.y!==d.oy)){S.drag=null;moveToken(t,d.x,d.y);}
   else{if(d.x!==d.ox||d.y!==d.oy)toast('Can\'t end there.');revertDrag();}
   return;}
- if(pr&&!pr.moved&&!pr.pinged){const t=tokAt(pr.x,pr.y,pr.cell);{const k=kS(),s=!t&&S.meta&&RTM_STRUCT.at(G(),S.meta,(pr.x-S.view.x)/k,(pr.y-S.view.y)/k);openBld(s&&structShown(s)?s:null);}if(!S.gm)openFoe(t&&isFoe(t)?t:null);{const ai=actChar(t);if(ai)openAct(ai);}S.sel=t?t.id:null;if(t&&window.innerWidth<=760&&S.tab!=='token'&&!hostPanel()){S.tab='token';}changed();tellHost(S.sel);}
+ if(pr&&!pr.moved&&!pr.pinged){const t=tokAt(pr.x,pr.y,pr.cell);{const k=kS(),s=!t&&S.meta&&RTM_STRUCT.at(G(),S.meta,(pr.x-S.view.x)/k,(pr.y-S.view.y)/k);openBld(s&&structShown(s)?s:null);}if(!S.gm)openFoe(t&&isFoe(t)?t:null);S.sel=t?t.id:null;{const ai=actChar(t);if(ai)openAct(ai);}if(t&&window.innerWidth<=760&&S.tab!=='token'&&!hostPanel()){S.tab='token';}changed();tellHost(S.sel);}
 }
 cv.addEventListener('pointerup',endPtr);cv.addEventListener('pointercancel',endPtr);
 cv.addEventListener('dblclick',e=>PAT.draw||doPing(cellAt(e.offsetX,e.offsetY)));
@@ -1157,7 +1184,8 @@ function renderPanel(force){
  const side=$('#side');const pn=$('#panel');const keep=pn.scrollTop,was=S.tab;
  document.body.classList.toggle('player',isPlayerView());
  if(!force&&typing()){panelPending=true;renderBanner();return;}
- panelPending=false;renderParty();renderFoe();
+ panelPending=false;if(document.body.classList.contains('gmact')&&(!gmSide()||S.sel!=='pc-'+ACT.id))closeAct();
+ renderParty();renderFoe();
  if(S.tab==='turn')S.tab='token';
  if(hostPanel())S.tab='gm';
  const host=hostPanel();document.body.classList.toggle('host',host);if(host&&!S.meta)S.hostTool=null;side.classList.toggle('open',host&&!!S.hostTool);
@@ -1463,7 +1491,7 @@ function onPanelClick(e){
  if(b.dataset.tab){S.tab=b.dataset.tab;S.min=false;renderPanel(true);return;}
  if(b.dataset.pick){const id=b.dataset.pick,fromStrip=e.currentTarget.id==='order';
   if(fromStrip&&hostPanel())S.cardOn=false;else if(fromStrip&&S.gm)S.cardOn=!(S.sel===id&&S.cardOn);else if(!S.gm&&isFoe(S.tokens[id])){openFoe(S.tokens[id]);S.sel=id;changed();return;}
-  if(S.sel!==id)S.dmgDraft='';S.sel=id;const t=S.tokens[id];if(t)centerOn(t);changed();tellHost(id);return;}
+  if(S.sel!==id)S.dmgDraft='';S.sel=id;const t=S.tokens[id];if(gmSide()&&actChar(t))openAct(actChar(t));if(t)centerOn(t);changed();tellHost(id);return;}
  const t=S.sel&&S.tokens[S.sel];
  if(b.dataset.cond&&t){const c=new Set(t.cond||[]);c.has(b.dataset.cond)?c.delete(b.dataset.cond):c.add(b.dataset.cond);saveToken(Object.assign({},t,{cond:[...c]}));return;}
  if(b.dataset.color&&t){saveToken(Object.assign({},t,{color:b.dataset.color}));return;}
