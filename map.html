@@ -791,9 +791,11 @@ function renderBld(){const el=$('#bld'),m=S.meta,s=BLD&&m&&m.title===BLD.t&&RTM_
  if(!s){BLD=null;el.hidden=true;}
  else{const inn=S.gm&&s.to,f=inn&&FOOTFALL_MAPS.find(q=>q.key===s.to),n=inn?hereNow():0;el.hidden=false;
   el.innerHTML=`<button class="bx" data-bld="x" aria-label="Close">✕</button><b>${RTM_STRUCT.icon(s)} ${esc(s.n)}</b>${BLD.who?`<p class="muted">${esc(BLD.who)} is at the door.</p>`:''}${s.i?`<p>${esc(s.i)}</p>`:''}
-   ${inn?`<div class="row"><button class="pri" data-bld="in">Go inside</button></div><p class="muted" style="font-size:13px">Loads “${esc(f?f.name:s.to)}” for everyone.${n?` ${n>1?`The ${n} enemies`:'The enemy'} here will be waiting when you come back out.`:''}</p>`:''}`;}
+   ${inn?`<div class="row"><button class="pri" data-bld="in">Go inside</button></div><p class="muted" style="font-size:13px">Loads “${esc(f?f.name:s.to)}” for everyone.${n?` ${n>1?`The ${n} enemies`:'The enemy'} here will be waiting when you come back out.`:''}</p>`:''}
+   ${S.gm&&s.take?`<p class="muted" style="font-size:13px">Who takes it?${EMBED?' It goes into their gear.':' It comes off the map; give it to them from the GM screen (Give items).'}</p><div class="row">${Object.values(S.chars).filter(c=>!c.away&&!c.test).map(c=>`<button class="pri" data-bld="take" data-id="${esc(c.id)}">${esc(firstName(c.name))}</button>`).join('')}</div>`:''}`;}
  const b=S.gm&&m?RTM_STRUCT.back(m):null,o=$('#goOut');o.hidden=!b||!el.hidden;if(b)o.textContent='🚪 Back out to '+b.f.name.replace(/:.*$/,'');}
-$('#bld').addEventListener('click',e=>{const a=e.target.closest('[data-bld]');if(!a)return;const s=BLD&&RTM_STRUCT.list(S.meta).find(q=>q.id===BLD.id);openBld(null);if(a.dataset.bld==='in'&&s)goMap(s.to,s);});
+$('#bld').addEventListener('click',e=>{const a=e.target.closest('[data-bld]');if(!a)return;const s=BLD&&RTM_STRUCT.list(S.meta).find(q=>q.id===BLD.id);openBld(null);if(a.dataset.bld==='in'&&s)goMap(s.to,s);
+ if(a.dataset.bld==='take'&&s&&S.gm){hostSay({rtm:'take',item:s.take,char:a.dataset.id,key:RTM_STRUCT.keyOf(S.meta)});S.meta.structs=S.meta.structs.filter(q=>q!==s);terrainDirty();saveMeta(true);changed();toast(s.n+' is off the map.');}});
 $('#goOut').addEventListener('click',()=>{const b=RTM_STRUCT.back(S.meta);if(b)goMap(b.f.key,null);});
 // A character stopped on a door tile: the GM gets the building's card.
 function atDoor(t){if(!S.gm||!t||t.kind!=='pc'||!S.meta)return;const s=RTM_STRUCT.door(S.meta,t.x,t.y,t.size||1);if(s)openBld(s,firstName(stats(t).name));else if(BLD&&BLD.who)openBld(null);}

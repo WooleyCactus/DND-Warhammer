@@ -136,7 +136,13 @@
   if(done>=max)return{toks,msg:`${w.name} has already been used${max>1?` ${max} times`:''}.`};
   const roll=t=>{const b=RTM_BESTIARY.byId[t.typeId];const m=b?+b.init||0:+((t.sheet||{}).init)||0;return 1+Math.floor(Math.random()*20)+m;};
   T.filter(t=>t.wave===w.id&&t.kind!=='pc'&&(t.hidden||done===0)).forEach(t=>toks.push(Object.assign({},t,{hidden:false,init:t.init==null||t.init===''?roll(t):t.init})));
-  build(meta,tokens,w.spawn||[],null,tier).forEach(t=>{t.init=roll(t);t.hidden=false;toks.push(t);});
+  // a named NPC who is already on the map (as a regular, or in another group) joins in with that token; move: put them on their xy first
+  const fresh=(w.spawn||[]).filter(g=>{const b=RTM_BESTIARY.byId[g.id];if(!isUnique(b)||countFor(g,tier)<1)return true;
+   const h=T.find(t=>t.kind!=='pc'&&(t.typeId===b.id||t.name===b.name)&&!(+t.maxHp>0&&+t.hp<=0));if(!h)return true;
+   const x=Object.assign({},h,{hidden:false,bystander:false,init:h.init==null||h.init===''?roll(h):h.init});delete x.patrol;
+   if(g.move&&g.xy){const p=nearestWalk(meta,g.xy[0][0],g.xy[0][1],x.size||1,(cx,cy,s)=>occ(T.filter(t=>t.id!==h.id),cx,cy,s));if(p){x.x=p.x;x.y=p.y;}}
+   toks.push(x);return false;});
+  build(meta,tokens,fresh,null,tier).forEach(t=>{t.init=roll(t);t.hidden=false;toks.push(t);});
   (w.reveal||[]).forEach(nm=>{const r=(meta.rooms||[]).find(r=>r.name===nm);if(r)r.on=true;});
   // rooms the wave's enemies stand in open up too, so players can see them
   toks.forEach(t=>(meta.rooms||[]).forEach(r=>{if(!r.on&&t.x>=r.x0-1&&t.x<=r.x1+1&&t.y>=r.y0-1&&t.y<=r.y1+1)r.on=true;}));

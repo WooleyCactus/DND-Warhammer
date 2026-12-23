@@ -4610,16 +4610,22 @@ window.RTM_PLANS=/*PLANS*/[
         "Easy. The hard part is taking him alive."
        ],
        [
-        "Gristle's banner (stealing it)",
-        "\"Da Rusty Fangz' bunk-hull\"",
-        "**Gorbad Bigmouf**, **5 Ork Boy**, **6 Gretchin**, **2 Attack Squig**",
-        "Medium to hard if they wake the whole hold. Sneaking in skips most of it."
+        "Gristle's banner (Da Rusty Fangz' bunk-hull)",
+        "\"The Pit (Ork bar and fight ring)\": out the back door",
+        "Yard: 1 **Ork Boy**, 1 **Gretchin**, 2 **Attack Squig**. Hold (asleep): 3 **Ork Boy**, 4 **Gretchin**. Bunk: **Gorbad Bigmouf**, 1 **Ork Boy**",
+        "Easy, medium, medium. Hard if they wake everyone at once."
        ],
        [
         "Gristle's banner (the ring)",
-        "\"The Pit (Ork bar and fight ring)\"",
+        "\"The Pit (Ork bar and fight ring)\", wave \"Gorbad in the ring\"",
         "**Gorbad Bigmouf** alone, one fighter",
         "Medium for one character."
+       ],
+       [
+        "They swing at Gitgrabba",
+        "\"The Pit (Ork bar and fight ring)\", wave \"They swing at Gitgrabba\"",
+        "**Kaptin Gitgrabba**, 2 **Ork Boy**, 3 **Gretchin**",
+        "Hard. He calls it off at half HP."
        ],
        [
         "Pit fight 2: Squig Stampede",
@@ -4672,28 +4678,46 @@ window.RTM_PLANS=/*PLANS*/[
       "h": "Gristle's banner"
      },
      {
-      "p": "Three people want one banner. All three have a point."
+      "p": "**Where it is:** over **Gorbad Bigmouf's bunk**, in **Da Rusty Fangz' bunk-hull**, a wrecked Ork lander out the **back door of the Pit**. It's all one map: the Pit, extended east. The yard, the hold and the bunk start hidden."
+     },
+     {
+      "p": "**What the party knows:** only Sister Gristle's side. {{\"Gitgrabba's got a banner that was mine. They stole it from me.\"}} So they'll walk in thinking the Kaptin has it."
      },
      {
       "ul": [
-       "**Kaptin Gitgrabba** (hired them): {{\"Da Rusty Fangz won me banner at dice. CHEATED. I fink.\"}} Pays **2,000₮**, something shiny from his loot pile, and an Ork favour.",
-       "**Da Rusty Fangz** won it fair at dice and hung it over Gorbad's bunk.",
-       "**Sister Gristle** (the Hacksaw Saint) says it's **hers**, and offers the **Saint's Second Skin** armour for it."
+       "**Sister Gristle** is right: under the Orky paint it's the battle standard of her old squad of Battle Sisters. Gitgrabba's boyz took it years ago and her Order threw her out for losing it. She pays with the **Saint's Second Skin**.",
+       "**Kaptin Gitgrabba** hasn't got it any more: {{\"Da Rusty Fangz won me banner at dice. CHEATED. I fink.\"}} He pays **2,000₮**, something shiny and an Ork favour.",
+       "**Da Rusty Fangz** won it at dice (Grubnatz slipped them loaded ones). Gorbad charges admission: **BANNER VIEWIN 5 TEEF. NO REFUNDZ.**"
       ]
      },
      {
-      "p": "**The truth (GM only):** under the Orky paint it's the battle standard of Gristle's old squad of Battle Sisters. Gitgrabba's boyz took it off her squad years ago. That's the \"disagreement\" she won't talk about: she lost it, and her Order threw her out for it. Anyone who looks closely at the banner (Investigation or Religion DC 13) sees a stitched saint under the red paint and a list of names, the last one **Sr. Gristle**."
+      "p": "**Proof (GM only):** Investigation or Religion DC 13 on the banner shows a stitched saint under the red paint and a list of names, the last one **Sr. Gristle**."
      },
      {
-      "p": "**Getting it** (from the quest log): win it at dice (a 300₮ stake), beat Gorbad in the ring (one fighter; \"The Pit\" map), or steal it from the bunk-hull (the \"Da Rusty Fangz' bunk-hull\" map; the banner hangs over Gorbad's bunk, which starts hidden)."
+      "p": "**If they fight (they will),** run it in three bites:"
+     },
+     {
+      "ol": [
+       "**The yard.** One Ork Boy on his rounds, a Gretchin lookout, two squigs asleep in a pen by the ramp. Gunfire here wakes the hold.",
+       "**The hold.** Launch \"The hull wakes up\". They were asleep: disadvantage on initiative, first turn spent standing up. The doorway is the party's friend: only one or two Orks reach them at a time.",
+       "**Gorbad's bunk.** Launch \"Gorbad gets out of bed\". Below half HP he offers the ring: one on one, winner keeps the banner. When he drops, the rest stop fighting."
+      ]
+     },
+     {
+      "ul": [
+       "**If they swing at Gitgrabba first:** launch \"They swing at Gitgrabba\" (Kaptin, 2 Ork Boyz, 3 Gretchin). At half HP he laughs, calls it a good scrap and points at the back door. If both characters go down, they wake in the squig pen with 1 HP and 200₮ lighter.",
+       "**Sneaking:** through the hold is Stealth DC 13 for the group. Or climb the scrap pile (Athletics or Acrobatics DC 12) to the pipe gantry 10 ft up, then Stealth DC 11; it ends right above the banner.",
+       "**Not fighting:** best of three at dice for a 300₮ stake, or Gorbad in the ring.",
+       "**Taking it:** one action. On the map, click **The banner** and pick who takes it. It goes into their gear."
+      ]
      },
      {
       "p": "**Who gets it:**"
      },
      {
       "ul": [
-       "**Gitgrabba:** 2,000₮, the shiny, the favour. Gristle won't serve them again.",
-       "**Gristle:** the Saint's Second Skin, and she sings (badly). Gitgrabba hears; the next Pit ladder fight gets **2 extra Ork Boyz** (\"for da banner fiefs\").",
+       "**Gristle:** the **Saint's Second Skin**. AC 15 + Dex (max 2); once a day, when the wearer would drop to 0 HP, they drop to 1 instead. In the app: Shops, the Hacksaw Saint, back room, **Trade it**. It saves on the sheet and in the shop, and her back room stays open to them for good. Gitgrabba hears: the next Pit ladder fight gets **2 extra Ork Boyz** (\"for da banner fiefs\").",
+       "**Gitgrabba:** 2,000₮, the shiny, the favour. Gristle won't serve them until they make it right.",
        "**Both (the clever one):** Orks only care about the paint. Someone paints a copy (Sleight of Hand or a painter's kit, DC 15). Gitgrabba gets the copy, Gristle gets the real one. If the roll fails, the copy says \"WAAGH\" backwards."
       ]
      },

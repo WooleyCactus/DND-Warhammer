@@ -2,7 +2,8 @@
 // When the GM loads one of these maps with "Place the planned enemies" ticked (map.html or the Command Center), these
 // Bestiary tokens are added. Each group: id = Bestiary id, n = how many, at = a room name on that map
 // ('@foe' = the map's enemy start point, '@start' = the party's), or xy = [[x,y],...] exact squares, hide = start hidden
-// from players (ambushes, things that rise later), wave = the scripted wave (FF_WAVES below) that reveals them,
+// from players (ambushes, things that rise later), wave = the scripted wave (FF_WAVES below) that reveals them (a wave's spawn of a named NPC who is already
+// on the map uses that token instead of a second one; move = put them on xy),
 // patrol = walks by itself until the players are shown its room (patrol.js): 'room', 'map' or {route:[[x,y],...]}; escort = this group
 // walks with the patrol listed just before it.
 window.FF_FOES={
@@ -39,8 +40,14 @@ window.FF_FOES={
   {id:'choir-cultist',n:4,at:'Flooded reactor hall'},{id:'choir-remade',n:2,at:'Flooded reactor hall',hide:true}],
  // Session 6 side threads (Kevin 2026-12-21: "prepare all those, including their maps"), built for the four (Antonio, Garrus, Polly, Silvian).
  wazbolt:[{id:'ffn-wazbolt-the-mek',n:1,xy:[[12,9]]},{id:'gretchin',n:3,xy:[[9,10],[16,8],[18,15],[22,5]],sc:[4,3,2,2,1]}],
- fangz:[{id:'ffn-gorbad-bigmouf',n:1,at:"Gorbad's bunk (the banner)"},{id:'ork-boy',n:5,at:'Bunk hold'},{id:'gretchin',n:6,at:'Gretchin corner'},{id:'squig-attack',n:2,at:'Squig pen'}]
+ // The Pit, extended 2026-12-23: out the back door is Da Rusty Fangz' yard and bunk-hull, with the banner over Gorbad's bunk.
+ // Built for Antonio and Garrus in three bites (yard, hold, Gorbad), so it's only one big brawl if they wake everybody.
+ pit:[{id:'ork-boy',n:1,xy:[[44,9]],patrol:'room'},{id:'squig-attack',n:2,xy:[[44,17],[45,18]]},{id:'gretchin',n:1,xy:[[38,12]]},
+  {id:'gretchin',n:1,xy:[[54,3]]},{id:'ork-boy',n:3,xy:[[52,9],[56,16],[59,20],[51,20],[56,9]],sc:[5,3,2,2,1],wave:'alarm'},{id:'gretchin',n:3,xy:[[53,12],[56,12],[53,18]],sc:[4,3,2,1,1],wave:'alarm'},
+  {id:'ffn-gorbad-bigmouf',n:1,xy:[[64,10]],wave:'gorbad'},{id:'ork-boy',n:1,xy:[[63,15]],sc:[2,1,1,0,0],wave:'gorbad'}]
 };
+// Maps where people live AND planned enemies wait out of sight: the regulars are placed too, and the players keep watching as they walk in.
+window.FF_CALM={pit:{at:[4,13]}}; // at = where the regulars stand (by the bar)
 
 // Scripted waves: one click in the GM screen launches each one. Launching a wave reveals the hidden tokens tagged with its id
 // (placed with the map above), adds any `spawn` groups, reveals `reveal` rooms, rolls initiative for everything it brought in
@@ -48,6 +55,17 @@ window.FF_FOES={
 // `heal` = {typeId, dice}: heals that enemy (Castor's third eye). `lair` = the lair action that launches it from the stat card.
 // `when` and `gm` are GM-only reminders.
 window.FF_WAVES={
+ pit:[
+  {id:'alarm',name:'The hull wakes up',when:'Someone fails a sneak roll in the hull, a gun goes off, or the yard fight lasts past round 2.',
+   gm:'Three Ork Boyz and three Gretchin fall out of their bunks. They were asleep: they roll initiative with disadvantage and spend their first turn standing up and finding a choppa. The lookout grot on the gantry is already awake.'},
+  {id:'gorbad',name:'Gorbad gets out of bed',when:'Anyone opens his door, touches the banner loudly, or round 3 after the hull wakes up.',
+   gm:'\u201cOI! DAT\u2019S A PAID EXHIBIT!\u201d Gorbad Bigmouf and one Ork Boy stand between them and the banner. When Gorbad is below half HP he offers the ring instead: one on one, winner keeps the banner. When he drops, the rest of the Fangz stop fighting. He was the boss; now whoever dropped him is.'},
+  {id:'ring',name:'Gorbad in the ring (one on one)',when:'They challenge him for the banner, or he offers it. One fighter only.',
+   spawn:[{id:'ffn-gorbad-bigmouf',n:1,xy:[[19,12]],move:true}],
+   gm:'Moves Gorbad to the ring. To zero or \u201cENUFF!\u201d, no killing. Bad knee: Medicine DC 12 spots it, and a critical hit then knocks him prone. If anyone helps from the crowd, the crowd helps too: launch \u201cThey swing at Gitgrabba\u201d.'},
+  {id:'bar',name:'They swing at Gitgrabba (bar brawl)',when:'They decide the Kaptin is the thief and throw the first punch, or draw a gun on him.',maxSc:[1,1,1,1,0],
+   spawn:[{id:'ffn-kaptin-gitgrabba',n:1,xy:[[16,20]]},{id:'ork-boy',n:2,xy:[[12,21],[21,21],[24,20]],sc:[3,2,1,1,0]},{id:'gretchin',n:3,xy:[[11,22],[22,22],[15,22]],sc:[4,3,2,1,0]}],
+   gm:'Hard for two characters, and winnable. Everybody else in the bar cheers and takes bets. At half HP Gitgrabba laughs, spits a gold tooth and calls it: \u201cGOOD SCRAP!\u201d Then he tells the truth: he hasn\u2019t got the banner, Da Rusty Fangz have, out the back door. If both characters go down they wake up in the squig pen with 1 HP and their purse lighter by 200\u20ae. He doesn\u2019t kill customers.'}],
  flophouse:[
   {id:'recruiter',name:'The recruiter\u2019s crew (the fake codes)',when:'Night, after the party fed the job-interview \u201crecruiter\u201d fake ship codes and he found out.',
    spawn:[{id:'bounty-hunter',n:1,at:'Flophouse Row (street)'},{id:'underhive-ganger',n:3,at:'Flophouse Row (street)'}],

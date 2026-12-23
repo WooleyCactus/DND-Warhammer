@@ -386,7 +386,19 @@
 "rarity": "rare",
 "cost": 12000,
 "back": true,
-"desc": "A +1 carapace chestplate engraved with prayers (AC 15 + Dex, max 2). Once per day, when you would drop to 0 HP, drop to 1 instead. Or trade Gitgrabba's banner for it."
+"desc": "A +1 carapace chestplate engraved with prayers (AC 15 + Dex, max 2). Once per day (back on a long rest), when you would drop to 0 HP, drop to 1 instead. The sheet does it for you while you wear it.",
+"trade": {
+"want": "std:stolenwaaaghbanner",
+"name": "Stolen Waaagh! Banner",
+"ask": "bring back Sister Gristle's banner",
+"quest": "q-banner",
+"friend": true,
+"done": "Gristle is a friend for good: the back room is always open, with no discretion fee.",
+"other": {
+"l": "They gave Gitgrabba the banner",
+"t": "The banner went to Gitgrabba. Gristle won't trade or sell the Second Skin, and won't serve them until they make it right."
+}
+}
 },
 {
 "id": "x:armourrepair",
@@ -2369,6 +2381,27 @@
 "brass": {
 "customDesc": {
 "x:margery": "Brass Uncle's own +1 laspistol (mastercrafted): 1d6+1 radiant, 60/180 ft, +1 to hit, Light, Reliable. Never jams. Only for trusted customers."
+}
+}
+},
+"10": {
+"hacksaw": {
+"customSet": {
+"x:saintssecondskin": {
+"desc": "A +1 carapace chestplate engraved with prayers (AC 15 + Dex, max 2). Once per day (back on a long rest), when you would drop to 0 HP, drop to 1 instead. The sheet does it for you while you wear it.",
+"trade": {
+"want": "std:stolenwaaaghbanner",
+"name": "Stolen Waaagh! Banner",
+"ask": "bring back Sister Gristle's banner",
+"quest": "q-banner",
+"friend": true,
+"done": "Gristle is a friend for good: the back room is always open, with no discretion fee.",
+"other": {
+"l": "They gave Gitgrabba the banner",
+"t": "The banner went to Gitgrabba. Gristle won't trade or sell the Second Skin, and won't serve them until they make it right."
+}
+}
+}
 }
 }
 }
