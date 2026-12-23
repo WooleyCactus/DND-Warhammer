@@ -1,19 +1,23 @@
 /* Buildings and landmarks on the hub and dungeon overview maps: small structures standing on the corridor map, with a glowing
  * door tile in front; walk up to the door and the GM can take the party inside (the building's own map). Used by isomap.js and map.html.
- * They come from the map data: meta.structs = [{id, k: kind, n: name ('' = scenery, no sign), x, y, w, h: footprint in squares,
+ * Ways on into the next map of a dungeon (a door, stair or tug) work the same but have no building: just the glowing tiles and a sign.
+ * They are f.exits in the map data (kind 'exit', built with m.exit; gm: true = only the GM sees it), and are read from there, not from the
+ * saved map, so a map that was already loaded has them too.
+ * Buildings come from the map data: meta.structs = [{id, k: kind, n: name ('' = scenery, no sign), x, y, w, h: footprint in squares,
  *   v: which look, for kinds with several, z: height in ft, m: [[x, y, side]] door tiles (side 'n'|'e'|'s'|'w' = the wall the door is in), to: key of the map inside, at: [x, y] where that map is entered,
  *   take: item id the party can carry off, i: one line players may read}]
  * Built in tools/footfall_maps.py (m.struct). A solid building's squares are walls ('#'), so moves, range and line of sight need nothing new;
  * a footprint over other terrain (a market stall on low cover) only changes how those squares look.
  *
- *   RTM_STRUCT.list(m)                 the map's structures
+ *   RTM_STRUCT.list(m)                 the map's structures and exits
+ *   RTM_STRUCT.links(m)                the maps the party can go on to from here, one {s, f} per map (through an exit where there is one)
  *   RTM_STRUCT.icon(s)                 its sign symbol
  *   RTM_STRUCT.draw(c, g, m, s, z0, a) draw it in the isometric view (c in base px, g = RTM_ISO.geo, z0 = floor height, a = opacity)
  *   RTM_STRUCT.mat(c, g, s, d, z)      a door tile, isometric      RTM_STRUCT.flat(c, P, s)   the building and its door tiles seen from above
  *   RTM_STRUCT.outline(g, m, s)        its silhouette in base px   RTM_STRUCT.top(g, m, s)    where its sign goes (base px)
  *   RTM_STRUCT.hides(g, m, s, x, y, by) is something on square x,y (drawn from base-px y `by` down to its foot) behind it?
  *   RTM_STRUCT.at(g, m, bx, by)        the structure under a base-px point (nearest first)
- *   RTM_STRUCT.door(m, x, y, size)     the structure whose door tile the token at x,y stands on
+ *   RTM_STRUCT.door(m, x, y, size)     the structure or exit whose door tile the token at x,y stands on
  *   RTM_STRUCT.hubOf(key)              {f, s}: the overview map and building that lead into map `key`
  *   RTM_STRUCT.back(meta)              the same for the loaded map, with the door the party used, or null when it isn't inside anything
  *   RTM_STRUCT.trip(code, meta, tokens, key, s)   GM: leave the loaded map for map `key` through building s (or out again: s = null).
@@ -41,10 +45,15 @@ const K={
  medicae:{ic:'🚑',wall:'#d9dcd8',roof:'#aeb6b8',glow:'#ff5a5a'},medship:{ic:'',wall:'#e4e4de',roof:'#c9cdcb',glow:'#ff5a5a'},desk:{ic:'',wall:'#d9dcd8',roof:'#eceee9',glow:'#ff5a5a'},
  ticket:{ic:'',wall:'#3a3f42',roof:'#5a6164',glow:'#ff5a5a'},saint:{ic:'',wall:'#cfcabd',roof:'#e6e1d4',glow:'#ff5a5a'},bed:{ic:'',wall:'#8d9698',roof:'#d5dad8',glow:'#9fe0ff'},
  optable:{ic:'',wall:'#7b8588',roof:'#aab4b6',glow:'#c8f4ff'},lockers:{ic:'',wall:'#6b777b',roof:'#7f8b8f',glow:'#9fe0ff'},crib:{ic:'',wall:'#aab4b6',roof:'#d5dad8',glow:'#ffb070'},pipe:{ic:'',wall:'#5f8a98',roof:'#8fc4d4',glow:'#9fe0ff'},lift:{ic:'🛗',wall:'#aab4b6',roof:'#7f8b8f',glow:'#ff5a5a'},
+ exit:{ic:'🚪',wall:'#3b4448',roof:'#8fe3ff',glow:'#8fe3ff'},
  core:{ic:'☢',wall:'#3b4448',roof:'#556066',glow:'#58d8ff'},spiral:{ic:'🌀',wall:'#8a6a2a',roof:'#c9a24a',glow:'#ffe09a'}};
 const kind=s=>K[s.k]||K.scrap;
 const DIR={n:[0,-1],e:[1,0],s:[0,1],w:[-1,0]};
-const list=m=>m&&Array.isArray(m.structs)?m.structs:[];
+const LIST=new WeakMap();
+function list(m){if(!m)return[];const b=Array.isArray(m.structs)?m.structs:[],was=LIST.get(m);if(was&&was.b===b&&was.t===m.title)return was.all;
+ const f=m.exits?m:typeof FOOTFALL_MAPS!=='undefined'&&FOOTFALL_MAPS.find(q=>q.name===m.title&&q.w===m.w&&q.h===m.h),x=f&&f.exits||[],all=x.length?b.concat(x):b;
+ if(m.structs)LIST.set(m,{b,t:m.title,all});return all;}
+const isExit=s=>s.k==='exit';
 const rgb=c=>{if(c[0]!=='#')return c.match(/[\d.]+/g).map(Number);const n=parseInt(c.slice(1),16);return[n>>16,n>>8&255,n&255];};
 const sh=(c,k)=>{const a=rgb(c),f=v=>Math.max(0,Math.min(255,Math.round(v*k)));return`rgb(${f(a[0])},${f(a[1])},${f(a[2])})`;};
 const al=(c,a)=>{const v=rgb(c);return`rgba(${v[0]},${v[1]},${v[2]},${a})`;};
@@ -393,7 +402,7 @@ function sign(c,q,s,R,glow){const ic=kind(s).ic;if(!ic)return;c.save();c.shadowC
 const TALL={chapel:2.05,tavern:1.5,turret:2.2,guns:1.4,tent:1.45,forge:2,ork:1.8,crane:1.5,wreck:1.5,lander:1.85,den:1.5,scrap:1.4,bank:1.75,ship:1.3,flop:1.3,stack:1.4,hatch:2.3,bar:1.5,clarity:1.35,motto:1.3,cradle:1.4,throne:1.45,spiral:1.55,pod:1.6,medicae:2.2,medship:1.6,saint:1.35,ticket:1.2,desk:1.3};
 const reach=s=>(s.z||10)*(TALL[s.k]||1.15)+2;
 const maxZ=m=>list(m).reduce((a,s)=>Math.max(a,baseZ(m,s)+reach(s)),0);
-function draw(c,g,m,s,z0,a){const r=rect(g,s),k=kind(s),D=pen(c,g,z0||0);c.save();if(a!=null&&a<1)c.globalAlpha=a;c.lineJoin='round';
+function draw(c,g,m,s,z0,a){if(isExit(s))return;const r=rect(g,s),k=kind(s),D=pen(c,g,z0||0);c.save();if(a!=null&&a<1)c.globalAlpha=a;c.lineJoin='round';
  // shadow on the ground, falling to the front right like the walls'
  const H=s.z||10;c.fillStyle='rgba(0,0,0,.34)';const f=Math.min(1.1,H/18);D.poly([D.P(r.u0,r.v1,0),D.P(r.u1,r.v1,0),D.P(r.u1,r.v0,0),D.P(r.u1+f,r.v0+f*.4,0),D.P(r.u1+f,r.v1+f,0),D.P(r.u0+f*.4,r.v1+f,0)],'rgba(0,0,0,.34)');
  (ART[s.k]||ART.scrap)(D,r,H,k,doors(g,s,r),s);c.restore();}
@@ -402,6 +411,7 @@ function mat(c,g,s,d,z){const col=kind(s).glow,p=[[d[0]+.08,d[1]+.08],[d[0]+.92,
 function chev(c,B,d,col){const o=DIR[d[2]],cx=d[0]+.5,cy=d[1]+.5,ux=-o[0],uy=-o[1],px=uy,py=ux;const pt=(a,b)=>B(cx+ux*a+px*b,cy+uy*a+py*b);const q=[pt(.28,0),pt(-.14,.26),pt(-.02,0),pt(-.14,-.26)];c.fillStyle=col;c.beginPath();q.forEach((x,i)=>i?c.lineTo(x[0],x[1]):c.moveTo(x[0],x[1]));c.closePath();c.fill();}
 function flat(c,P,s){const k=kind(s),X=s.x*P,Y=s.y*P,W=s.w*P,H=s.h*P,i=Math.min(W,H)*.06;c.save();
  for(const d of s.m||[]){c.fillStyle=al(k.glow,.32);c.fillRect(d[0]*P+4,d[1]*P+4,P-8,P-8);c.strokeStyle=k.glow;c.lineWidth=2;c.strokeRect(d[0]*P+4,d[1]*P+4,P-8,P-8);chev(c,(x,y)=>[x*P,y*P],d,k.glow);}
+ if(isExit(s)){c.restore();return;}
  c.fillStyle='rgba(0,0,0,.45)';c.fillRect(X+i+5,Y+i+7,W-2*i,H-2*i);
  if(s.k==='stall'){const n=Math.max(2,Math.round(Math.max(s.w,s.h)*2));for(let j=0;j<n;j++){c.fillStyle=j%2?'#e8dcc0':k.roof;if(W>=H)c.fillRect(X+W*j/n,Y+P*.12,W/n+.5,H-P*.24);else c.fillRect(X+P*.12,Y+H*j/n,W-P*.24,H/n+.5);}c.restore();return;}
  const x0=X+i,y0=Y+i,x1=X+W-i,y1=Y+H-i,q=Math.min(x1-x0,y1-y0)*.3,tri=(p,col)=>{c.fillStyle=col;c.beginPath();p.forEach((z,j)=>j?c.lineTo(z[0],z[1]):c.moveTo(z[0],z[1]));c.closePath();c.fill();};
@@ -411,11 +421,14 @@ function flat(c,P,s){const k=kind(s),X=s.x*P,Y=s.y*P,W=s.w*P,H=s.h*P,i=Math.min(
 function outline(g,m,s){const r=rect(g,s),z=baseZ(m,s),t=z+(s.z||10),P=g.P;return[P(r.u0,r.v1,z),P(r.u1,r.v1,z),P(r.u1,r.v0,z),P(r.u1,r.v0,t),P(r.u0,r.v0,t),P(r.u0,r.v1,t)];}
 const inPoly=(p,x,y)=>{let k=false;for(let i=0,j=p.length-1;i<p.length;j=i++)if((p[i][1]>y)!==(p[j][1]>y)&&x<(p[j][0]-p[i][0])*(y-p[i][1])/(p[j][1]-p[i][1])+p[i][0])k=!k;return k;};
 function top(g,m,s){if(!g.iso)return g.B(s.x+s.w/2,s.y,0);const r=rect(g,s),q=mid(r);return g.P(q[0],q[1],baseZ(m,s)+reach(s));}
-function hides(g,m,s,x,y,by){if(!g.iso)return false;const r=rect(g,s),q=g.fw(x,y);if(q[0]>=r.u1||q[1]>=r.v1||(q[0]>=r.u0&&q[1]>=r.v0))return false;const o=outline(g,m,s),f=g.B(x,y,0);return inPoly(o,f[0],f[1])||(by!=null&&inPoly(o,f[0],by));}
-function at(g,m,bx,by){const L=list(m);if(!g.iso){const q=g.inv(bx,by);return L.find(s=>s.n&&q[0]>=s.x&&q[1]>=s.y&&q[0]<s.x+s.w&&q[1]<s.y+s.h)||null;}
+function hides(g,m,s,x,y,by){if(!g.iso||isExit(s))return false;const r=rect(g,s),q=g.fw(x,y);if(q[0]>=r.u1||q[1]>=r.v1||(q[0]>=r.u0&&q[1]>=r.v0))return false;const o=outline(g,m,s),f=g.B(x,y,0);return inPoly(o,f[0],f[1])||(by!=null&&inPoly(o,f[0],by));}
+const floorZ=(m,x,y)=>m.elev?(parseInt(m.elev[y*m.w+x]||'0',36)||0)*5:0;
+const onMat=(g,m,s,bx,by)=>(s.m||[]).some(([x,y])=>{const z=floorZ(m,x,y);return inPoly([g.B(x,y,z),g.B(x+1,y,z),g.B(x+1,y+1,z),g.B(x,y+1,z)],bx,by);});
+function at(g,m,bx,by){const L=list(m),mat=L.find(s=>s.n&&onMat(g,m,s,bx,by));if(mat)return mat;if(!g.iso){const q=g.inv(bx,by);return L.find(s=>s.n&&q[0]>=s.x&&q[1]>=s.y&&q[0]<s.x+s.w&&q[1]<s.y+s.h)||null;}
  const dep=s=>g.depth(s.x+s.w/2,s.y+s.h/2);return L.filter(s=>s.n&&inPoly(outline(g,m,s),bx,by)).sort((a,b)=>dep(b)-dep(a))[0]||null;}
 function door(m,x,y,n){n=n||1;return list(m).find(s=>(s.m||[]).some(d=>d[0]>=x&&d[0]<x+n&&d[1]>=y&&d[1]<y+n))||null;}
-function hubOf(key){if(typeof FOOTFALL_MAPS==='undefined'||!key)return null;for(const f of FOOTFALL_MAPS){const s=list(f).find(q=>q.to===key);if(s)return{f,s};}return null;}
+function hubOf(key){if(typeof FOOTFALL_MAPS==='undefined'||!key)return null;for(const f of FOOTFALL_MAPS){const s=list(f).find(q=>q.to===key&&!isExit(q));if(s)return{f,s};}return null;}
+function links(m){const out=[],L=list(m);if(typeof FOOTFALL_MAPS!=='undefined')for(const q of L){const f=q.to&&!out.some(o=>o.f.key===q.to)&&FOOTFALL_MAPS.find(x=>x.key===q.to);if(f)out.push({s:L.find(x=>isExit(x)&&x.to===q.to)||q,f});}return out;}
 const keyOf=m=>{const f=typeof FOOTFALL_MAPS!=='undefined'&&m&&FOOTFALL_MAPS.find(x=>x.name===m.title);return f?f.key:null;};
 function back(m){const key=keyOf(m);if(!key)return null;const fr=m.from;if(fr){const f=FOOTFALL_MAPS.find(x=>x.key===fr.key),s=f&&list(f).find(q=>q.id===fr.id&&q.to===key);if(s)return{f,s};}return hubOf(key);}
 const STASH=12*3600e3,stashKey=(code,key)=>'rtm.map.stash.'+code+'.'+key;
@@ -424,12 +437,13 @@ function trip(code,meta,tokens,key,s){
  if(cur)try{localStorage.setItem(stashKey(code,cur),JSON.stringify({t:Date.now(),meta,npcs:Object.values(tokens||{}).filter(t=>t.kind!=='pc')}));}catch(e){}
  let old=null;try{old=JSON.parse(localStorage.getItem(stashKey(code,key))||'null');}catch(e){}
  if(!old||!old.meta||Date.now()-old.t>STASH||old.meta.w!==f.w||old.meta.h!==f.h)old=null;
- const m=old?old.meta:ffMeta(f,meta);if(meta&&meta.init)m.init=meta.init;if(s)m.from={key:cur,id:s.id};
+ const m=old?old.meta:ffMeta(f,meta);if(meta&&meta.init)m.init=meta.init; // "Back out" always leads to the overview map. Walking on through an exit only changes that when the map being left is one.
+ if(s&&(!isExit(s)||list(meta).some(q=>q.to===key&&!isExit(q))))m.from={key:cur,id:s.id};
  // the players keep watching, unless planned enemies are about to be placed in plain sight: then the GM reveals the map
  m.live=!!meta&&meta.live!==false&&(!!old||!(window.FF_FOES&&FF_FOES[key])||!!(window.FF_CALM&&FF_CALM[key]));
  // a second way in (the lander on the town map): arrive there, with that part of the map open
  const via=s&&Array.isArray(s.at)?s.at:null;if(via)(m.rooms||[]).forEach(r=>{if(via[0]>=r.x0&&via[0]<=r.x1&&via[1]>=r.y0&&via[1]<=r.y1)r.on=true;});
  const d=out&&out.f.key===key&&(out.s.m||[])[0];
  return{meta:m,npcs:old?old.npcs||[]:[],at:d?{x:d[0],y:d[1]}:via?{x:via[0],y:via[1]}:null,fresh:!old};}
-window.RTM_STRUCT={back,trip,keyOf,list,icon:s=>kind(s).ic,glow:s=>kind(s).glow,draw,mat,flat,outline,top,hides,at,door,hubOf,maxZ,baseZ,sign,rect};
+window.RTM_STRUCT={links,isExit,back,trip,keyOf,list,icon:s=>kind(s).ic,glow:s=>kind(s).glow,draw,mat,flat,outline,top,hides,at,door,hubOf,maxZ,baseZ,sign,rect};
 })();
