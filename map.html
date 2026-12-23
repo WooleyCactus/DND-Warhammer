@@ -132,10 +132,11 @@ header #order:not([hidden])+.sp{display:none}
 #tcard{position:absolute;right:10px;top:12px;width:310px;max-width:calc(100% - 20px);max-height:calc(100% - 120px);overflow:auto;z-index:3;background:rgba(27,24,21,.94);border:1px solid var(--gold-dk);box-shadow:0 8px 28px rgba(0,0,0,.6);padding:10px;display:flex;flex-direction:column;gap:8px}
 #tcard .qn{font:700 15px var(--f-display);color:var(--gold-hi);flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #tcard .row button{padding:4px 8px}
-/* a building's card (click it, or a token stops on its door tile) and the GM's way back out */
+/* a building's or exit's card (click it, or a token stops on its door tile) and the GM's buttons back out and on to the next map */
 #bld{position:absolute;left:50%;bottom:62px;transform:translateX(-50%);z-index:4;width:min(400px,calc(100% - 24px));background:linear-gradient(180deg,#2a241c,#17130f);border:1px solid var(--gold-dk);border-top:3px solid var(--gold);box-shadow:0 10px 30px rgba(0,0,0,.7);padding:12px 14px}
 #bld b{font:700 17px var(--f-display);color:var(--gold-hi)}#bld p{margin:4px 0 0}#bld .row{margin-top:10px}#bld .row button{flex:1}#bld .bx{position:absolute;top:6px;right:6px;padding:0 8px;border:0;background:none;color:var(--muted)}
-#goOut{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);z-index:3;border-color:var(--gold-dk);background:rgba(27,24,21,.94);color:var(--gold-hi);max-width:80%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#goBar{position:absolute;left:10px;bottom:56px;z-index:3;max-width:min(320px,60%);display:flex;flex-direction:column;align-items:flex-start;gap:5px}#goBar[hidden]{display:none}@media (max-width:760px){#goBar{flex-direction:row;max-width:calc(100% - 20px);overflow-x:auto}#goBar button{flex:none}}
+#goBar button{padding:5px 10px;font-size:14px;border-color:var(--gold-dk);background:rgba(27,24,21,.94);color:var(--gold-hi);max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#goBar button[data-id]{border-color:#4f8ea3;color:#bfeeff}
 #toast{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);background:#2b1214;border:1px solid var(--blood);padding:8px 14px;max-width:90%;font-size:14px;pointer-events:none}
 aside{border-left:1px solid var(--gold-dk);background:var(--plate);display:flex;flex-direction:column;min-height:0}
 .tabs{display:flex;border-bottom:1px solid var(--line)}
@@ -306,7 +307,7 @@ html{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:10
    </div>
    <div id="tcard" hidden></div>
    <div id="bld" hidden></div>
-   <button id="goOut" hidden></button>
+   <div id="goBar" hidden></div>
    <div id="banner" hidden></div>
    <div id="toast" hidden></div>
   </div>
@@ -767,7 +768,7 @@ function buildTerrain(){
 }
 /* Buildings and landmarks (meta.structs, structures.js). One with somebody behind it goes faint in the 3D view. */
 let FADE=new Set(),fadeKey='';
-const structShown=s=>{for(let y=s.y;y<s.y+s.h;y++)for(let x=s.x;x<s.x+s.w;x++)if(cellVisible(x,y))return true;return false;};
+const structShown=s=>{if(RTM_STRUCT.isExit(s))return(S.gm||!s.gm)&&s.m.some(d=>cellVisible(d[0],d[1]));for(let y=s.y;y<s.y+s.h;y++)for(let x=s.x;x<s.x+s.w;x++)if(cellVisible(x,y))return true;return false;};
 function fadeCheck(){const m=S.meta,g=G(),L=RTM_STRUCT.list(m);if(!L.length){fadeKey='';FADE=new Set();return;}const on=new Set();
  if(g.iso){const k=kS();for(const t of Object.values(S.tokens)){if(!S.gm&&t.kind!=='pc'&&!cellVisible(t.x,t.y))continue;const n=t.size||1,T=tokGeo(t),by=(T.cy/dpr-S.view.y)/k;for(const s of L)if(!on.has(s.id)&&RTM_STRUCT.hides(g,m,s,t.x+n/2,t.y+n/2,by))on.add(s.id);}}
  const key=[...on].sort().join();if(key!==fadeKey){fadeKey=key;FADE=on;terrStale=true;}}
@@ -776,6 +777,8 @@ function signSpots(cs){const m=S.meta,g=G(),k=kS()*dpr,out=[];for(const s of RTM
   const R=Math.max(9*dpr,Math.min(20*dpr,cs*.5)),fs=Math.max(11*dpr,Math.min(16*dpr,cs*.42)),h=fs+7*dpr,name=cs>=15*dpr; // zoomed far out: symbols alone, names would cover the map
   ctx.font=`700 ${fs}px 'Alegreya Sans',sans-serif`;const w=name?ctx.measureText(s.n).width+14*dpr:R*2.2;
   const ly=g.iso?y-h:S.view.y*dpr+(s.y+s.h)*cs-h-3*dpr,cy=g.iso?(name?ly-R*1.05:y-R*.6):y;out.push({s,x,cy,ly,w,h,R,fs,name,box:[x-w/2,g.iso?cy-R*1.1:Math.min(ly,cy-R),x+w/2,g.iso?y:ly+h]});}return out;}
+// the sign under a screen point (the last one drawn is on top)
+const signAt=(x,y)=>{x*=dpr;y*=dpr;const q=(S.signs||[]).filter(q=>x>=q.box[0]&&x<=q.box[2]&&y>=q.box[1]&&y<=q.box[3]).pop();return q?q.s:null;};
 function drawSigns(sp){for(const q of sp){const glow=RTM_STRUCT.glow(q.s);if(G().iso)RTM_STRUCT.sign(ctx,[q.x,q.cy],q.s,q.R,glow);if(!q.name)continue;
   ctx.font=`700 ${q.fs}px 'Alegreya Sans',sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';
   ctx.fillStyle='rgba(21,17,13,.9)';ctx.fillRect(q.x-q.w/2,q.ly,q.w,q.h);ctx.strokeStyle=glow;ctx.lineWidth=1.2*dpr;ctx.strokeRect(q.x-q.w/2+.5,q.ly+.5,q.w-1,q.h-1);ctx.fillStyle='#F6EBCF';ctx.fillText(q.s.n,q.x,q.ly+q.h/2+1);}}
@@ -791,12 +794,17 @@ function renderBld(){const el=$('#bld'),m=S.meta,s=BLD&&m&&m.title===BLD.t&&RTM_
  if(!s){BLD=null;el.hidden=true;}
  else{const inn=S.gm&&s.to,f=inn&&FOOTFALL_MAPS.find(q=>q.key===s.to),n=inn?hereNow():0;el.hidden=false;
   el.innerHTML=`<button class="bx" data-bld="x" aria-label="Close">✕</button><b>${RTM_STRUCT.icon(s)} ${esc(s.n)}</b>${BLD.who?`<p class="muted">${esc(BLD.who)} is at the door.</p>`:''}${s.i?`<p>${esc(s.i)}</p>`:''}
-   ${inn?`<div class="row"><button class="pri" data-bld="in">Go inside</button></div><p class="muted" style="font-size:13px">Loads “${esc(f?f.name:s.to)}” for everyone.${n?` ${n>1?`The ${n} enemies`:'The enemy'} here will be waiting when you come back out.`:''}</p>`:''}
+   ${inn?`<div class="row"><button class="pri" data-bld="in">${RTM_STRUCT.isExit(s)?'Go through':'Go inside'}</button></div><p class="muted" style="font-size:13px">Loads “${esc(f?f.name:s.to)}” for everyone.${n?` ${n>1?`The ${n} enemies`:'The enemy'} here will be waiting when you come back.`:''}</p>`:''}
    ${S.gm&&s.take?`<p class="muted" style="font-size:13px">Who takes it?${EMBED?' It goes into their gear.':' It comes off the map; give it to them from the GM screen (Give items).'}</p><div class="row">${Object.values(S.chars).filter(c=>!c.away&&!c.test).map(c=>`<button class="pri" data-bld="take" data-id="${esc(c.id)}">${esc(firstName(c.name))}</button>`).join('')}</div>`:''}`;}
- const b=S.gm&&m?RTM_STRUCT.back(m):null,o=$('#goOut');o.hidden=!b||!el.hidden;if(b)o.textContent='🚪 Back out to '+b.f.name.replace(/:.*$/,'');}
+ // the GM's way on: back out to the overview map, and every map that opens off this one (not on the town map, which has a door to everything)
+ const b=S.gm&&m?RTM_STRUCT.back(m):null,on=S.gm&&m?RTM_STRUCT.links(m).filter(l=>!b||l.f.key!==b.f.key):[],o=$('#goBar');
+ const html=(b?`<button data-go="${esc(b.f.key)}">🚪 Back out to ${esc(b.f.name.replace(/:.*$/,'').replace(/ *\([^)]*\)$/,''))}</button>`:'')+(on.length>6?'':on.map(l=>`<button data-go="${esc(l.f.key)}" data-id="${esc(l.s.id)}" title="${esc(l.s.n)}">➜ ${esc(goName(l.f))}</button>`).join(''));
+ if(o._h!==html){o._h=html;o.innerHTML=html;} // left alone while nothing changed, so a redraw can't swallow a click
+ o.hidden=!html||!el.hidden;}
+const goName=f=>{const n=f.name.replace(/^[^:]*: */,'').replace(/ *\([^)]*\)$/,'');return n[0].toUpperCase()+n.slice(1);};
 $('#bld').addEventListener('click',e=>{const a=e.target.closest('[data-bld]');if(!a)return;const s=BLD&&RTM_STRUCT.list(S.meta).find(q=>q.id===BLD.id);openBld(null);if(a.dataset.bld==='in'&&s)goMap(s.to,s);
  if(a.dataset.bld==='take'&&s&&S.gm){hostSay({rtm:'take',item:s.take,char:a.dataset.id,key:RTM_STRUCT.keyOf(S.meta)});S.meta.structs=S.meta.structs.filter(q=>q!==s);terrainDirty();saveMeta(true);changed();toast(s.n+' is off the map.');}});
-$('#goOut').addEventListener('click',()=>{const b=RTM_STRUCT.back(S.meta);if(b)goMap(b.f.key,null);});
+$('#goBar').addEventListener('click',e=>{const a=e.target.closest('[data-go]');if(a)goMap(a.dataset.go,a.dataset.id?RTM_STRUCT.list(S.meta).find(q=>q.id===a.dataset.id):null);});
 // A character stopped on a door tile: the GM gets the building's card.
 function atDoor(t){if(!S.gm||!t||t.kind!=='pc'||!S.meta)return;const s=RTM_STRUCT.door(S.meta,t.x,t.y,t.size||1);if(s)openBld(s,firstName(stats(t).name));else if(BLD&&BLD.who)openBld(null);}
 let going=false;
@@ -879,7 +887,7 @@ function paint(){
  // tokens
  const cur=curTurnId(),now=performance.now();
  const gD=G(),list=Object.values(S.tokens).sort((p,q)=>(p.id===S.sel)-(q.id===S.sel)||(gD.iso?gD.depth(p.x+(p.size||1)/2,p.y+(p.size||1)/2)-gD.depth(q.x+(q.size||1)/2,q.y+(q.size||1)/2):0)||(p.kind==='pc')-(q.kind==='pc'));
- const signs=signSpots(cs);drawRoomLabels(ox,oy,cs,signs);drawSigns(signs);
+ const signs=S.signs=signSpots(cs);drawRoomLabels(ox,oy,cs,signs);drawSigns(signs);
  for(const t of list){if(!S.gm&&t.kind!=='pc'&&!cellVisible(t.x,t.y))continue;const s=t.size||1,st=stats(t);const TG=drawGeo(t),x0=TG.x0,y0=TG.y0,sz=TG.sz,cx=TG.cx,cy=TG.cy;
   const pic=t.kind==='pc'?RTM_PORTRAITS.image(pcOf(t)):(t.npcRef&&npcFace(t)&&RTM_PORTRAITS.image({id:t.npcRef,name:t.name}))||(t.typeId&&RTM_BESTIARY.image(t.typeId));const r=sz*(pic?.47:.4);
   const dead=st.maxHp&&st.hp<=0;ctx.globalAlpha=t.hidden?.5:dead?.55:1;
@@ -1141,7 +1149,7 @@ function endPtr(e){
   if((ok||S.gm&&walkable(S.meta,d.x,d.y,t.size||1)&&!occupied(d.x,d.y,t.size||1,t.id))&&(d.x!==d.ox||d.y!==d.oy)){S.drag=null;moveToken(t,d.x,d.y);}
   else{if(d.x!==d.ox||d.y!==d.oy)toast('Can\'t end there.');revertDrag();}
   return;}
- if(pr&&!pr.moved&&!pr.pinged){const t=tokAt(pr.x,pr.y,pr.cell);{const k=kS(),s=!t&&S.meta&&RTM_STRUCT.at(G(),S.meta,(pr.x-S.view.x)/k,(pr.y-S.view.y)/k);const b=s&&structShown(s)?s:null;openBld(b);RTM_MARKS.tap(t||b?null:RTM_MARKS.at(pr.x,pr.y));}if(!S.gm)openFoe(t&&isFoe(t)?t:null);S.sel=t?t.id:null;{const ai=actChar(t);if(ai)openAct(ai);}if(t&&window.innerWidth<=760&&S.tab!=='token'&&!hostPanel()){S.tab='token';}changed();tellHost(S.sel);}
+ if(pr&&!pr.moved&&!pr.pinged){const t=tokAt(pr.x,pr.y,pr.cell);{const k=kS(),s=!t&&S.meta&&(signAt(pr.x,pr.y)||RTM_STRUCT.at(G(),S.meta,(pr.x-S.view.x)/k,(pr.y-S.view.y)/k));const b=s&&structShown(s)?s:null;openBld(b);RTM_MARKS.tap(t||b?null:RTM_MARKS.at(pr.x,pr.y));}if(!S.gm)openFoe(t&&isFoe(t)?t:null);S.sel=t?t.id:null;{const ai=actChar(t);if(ai)openAct(ai);}if(t&&window.innerWidth<=760&&S.tab!=='token'&&!hostPanel()){S.tab='token';}changed();tellHost(S.sel);}
 }
 cv.addEventListener('pointerup',endPtr);cv.addEventListener('pointercancel',endPtr);
 cv.addEventListener('dblclick',e=>PAT.draw||doPing(cellAt(e.offsetX,e.offsetY)));

@@ -6,6 +6,7 @@ Terrain codes match mapgen.js: ' ' void, '.' floor, '#' wall, '+' door, 'c' cove
 Heights: m.lift(x0, y0, x1, y1, ft) raises squares (5 ft steps); the map then carries 'elev' (base 36, ft / 5 per cell).
 Rooms are labelled zones; rooms with on=False start hidden from players.
 Buildings on the hub and overview maps: m.struct(kind, name, x, y, w, h, ft, doors, to, info), drawn by structures.js.
+Ways on into the next map of a dungeon (a door, stair or tug): m.exit(...). Give every map of a new dungeon its exits, both ways.
 Run: python3 tools/footfall_maps.py  (writes footfall-maps.js next to map.html)."""
 import json, os, re
 
@@ -16,6 +17,7 @@ class M:
         s.g = [[' '] * w for _ in range(h)]
         s.rooms = []
         s.structs = []
+        s.exits = []
         s.start = s.foe = None
         s.e = [[0] * w for _ in range(h)]
 
@@ -89,6 +91,21 @@ class M:
         s.structs.append({'id': 'b%d' % (len(s.structs) + 1), 'k': kind, 'n': name, 'x': x, 'y': y, 'w': w, 'h': h, 'z': ft,
                           **({'m': mats} if mats else {}), **({'to': to} if to else {}), **({'v': v} if v else {}), **({'at': list(at)} if at else {}), **({'take': take} if take else {}), **({'i': info} if info else {})})
 
+    def exit(s, name, x, y, w, h, side, to, at=None, info='', gm=False, door=True):
+        """A way on into another map. x, y, w, h: the doorway, in the wall; side: the side of it the party stands on (glowing tiles go there).
+        name: its sign, which players can read once they see the doorway; info: one line players can read. gm=True: only the GM sees it (secret ways).
+        at: square of the other map where the party arrives (default: that map's start); its room opens for the players.
+        door=False: leave the terrain alone (the end of a street, a berth, and every gm=True one: a drawn door would give it away)."""
+        if door:
+            s.fill(x, y, x + w - 1, y + h - 1, '+')
+        xs, ys = range(x, x + w), range(y, y + h)
+        mats = {'n': [[i, y - 1, 'n'] for i in xs], 's': [[i, y + h, 's'] for i in xs],
+                'w': [[x - 1, j, 'w'] for j in ys], 'e': [[x + w, j, 'e'] for j in ys]}[side]
+        if door: # the doorway sits at the height of the floor in front of it
+            s.lift(x, y, x + w - 1, y + h - 1, s.e[mats[0][1]][mats[0][0]])
+        s.exits.append({'id': 'x%d' % (len(s.exits) + 1), 'k': 'exit', 'n': name, 'x': x, 'y': y, 'w': w, 'h': h, 'z': 8, 'm': mats, 'to': to,
+                        **({'at': list(at)} if at else {}), **({'gm': True} if gm else {}), **({'i': info} if info else {})})
+
     def edge_walls(s):
         """Any void touching floor becomes wall, so open edges read as the edge of the map."""
         walk = set('.+cdhslkrgq')
@@ -130,7 +147,7 @@ class M:
         cut = [p for p in total if p not in seen]
         if cut:
             print('WARN', s.key, 'unreachable cells:', len(cut), cut[:6])
-        for b in s.structs:
+        for b in s.structs + s.exits:
             for x, y, _ in b.get('m', []):
                 assert (x, y) in seen, (s.key, b['n'], 'door tile not reachable', x, y)
         if s.rooms:
@@ -155,6 +172,8 @@ class M:
             extra['elev'] = ''.join(d36[s.e[y][x] // 5] for y in range(s.h) for x in range(s.w))
         if s.structs:
             extra['structs'] = s.structs
+        if s.exits:
+            extra['exits'] = s.exits
         return {**extra, 'key': s.key, 'name': s.name, 'blurb': s.blurb, 'tags': TAGS.get(s.key, ''), 'w': s.w, 'h': s.h, 'theme': 'footfall',
                 'seed': s.key, 'cells': ''.join(''.join(r) for r in s.g),
                 'start': {'x': s.start[0], 'y': s.start[1]}, 'foe': {'x': s.foe[0], 'y': s.foe[1]},
@@ -491,6 +510,7 @@ def shrine():
     m.fill(21, 14, 27, 21); m.room("Sabine's vestry", 21, 14, 27, 21, on=False)
     m.put(25, 20, 'd'); m.put(26, 20, 'd')  # hidden stair down
     m.pts('c', (23, 16), (24, 16))
+    m.exit('Hidden stair to the Hush', 28, 16, 1, 1, 'w', 'hush', at=(19, 24), gm=True, door=False)
     m.start = (10, 2); m.foe = (10, 18)
     return m
 
@@ -578,6 +598,7 @@ def claw():
     m.room("Ironjaw's crane cab", 27, 18, 32, 22, on=False)
     m.pts('d', (28, 16), (28, 15))  # ladder
     m.pts('c', (30, 20), (31, 20))
+    m.exit("Ironjaw's tug", 26, 6, 2, 1, 's', 'lament', at=(4, 11), info="The dockmaster's tug, engine running. It goes out to the wreck.", door=False)
     m.start = (2, 19); m.foe = (24, 9)
     return m
 
@@ -623,6 +644,8 @@ def hush():
     m.fill(25, 9, 29, 13, 'c')  # pump housings
     m.fill(24, 18, 30, 20, 'h')  # sump
     m.pts('c', (23, 16), (31, 16), (27, 23))
+    m.exit('Down to the singing room', 33, 14, 1, 1, 'w', 'singing', at=(1, 2), info='The humming is coming from down here.')
+    m.exit('Hidden stair to the shrine', 19, 25, 1, 1, 'n', 'shrine', at=(27, 16), gm=True, door=False)
     m.start = (5, 2); m.foe = (27, 15)
     return m
 
@@ -700,6 +723,8 @@ def lament():
     m.pts('h', (32, 16), (38, 20), (42, 16))  # plasma vents
     m.pts('d', (30, 20), (31, 20), (40, 18), (41, 18))  # cables
     m.pts('+', (20, 9), (30, 9), (38, 9), (21, 14), (36, 14))
+    m.exit("Founder's Promenade", 14, 11, 1, 2, 'w', 'lpromenade', info='Big-band music, and frost on the door.')
+    m.exit('Tug back to the Claw', 1, 11, 1, 2, 'e', 'claw', at=(26, 7), info='The way home.')
     m.start = (4, 11); m.foe = (38, 6)
     return m
 
@@ -753,6 +778,9 @@ def lpromenade():
     m.box(35, 24, 43, 29); m.room('Service hatch', 36, 25, 42, 28, on=False)
     m.pts('+', (39, 24), (40, 24))
     m.pts('d', (37, 27), (41, 26))
+    m.exit("Founder's sanctum", 22, 0, 2, 1, 's', 'lsanctum', info='Tall brass doors, and warm light under them.')
+    m.exit('Engine room', 39, 29, 1, 1, 'n', 'lengine', info='A service passage. The deck hums underfoot.')
+    m.exit('Boarding tube', 43, 13, 1, 2, 'w', 'lament', at=(12, 11), info='Back out the way you came aboard.')
     m.start = (41, 13); m.foe = (5, 15)
     return m
 
@@ -787,6 +815,7 @@ def lsanctum():
         m.struct('statue', '', x, y, 1, 1, 11, solid=False)  # each one is the Founder
     m.pts('d', (15, 11), (20, 11), (17, 19), (18, 19))  # spilled tonic, bodies
     m.pts('+', (17, 27), (18, 27))
+    m.exit('Promenade galleries', 17, 27, 2, 1, 'n', 'lpromenade', at=(22, 2), info='Back down to the Promenade.')
     m.start = (17, 25); m.foe = (17, 4)
     return m
 
@@ -809,6 +838,7 @@ def singing():
     m.pts('h', (5, 11), (6, 11), (24, 18), (25, 18), (7, 19))  # open shafts: the Remade rise here
     m.fill(28, 9, 31, 13, '.'); m.room('Scratched wall', 28, 9, 31, 13)
     m.vline(31, 9, 13, 'c')  # the scratched bulkhead
+    m.exit('Up to the Hush', 0, 2, 1, 1, 'e', 'hush', at=(31, 14), info='Back up to the pump chamber.')
     m.start = (16, 2); m.foe = (16, 11)
     return m
 
@@ -842,6 +872,7 @@ def flophouse():
     m.pts('.', (12, 21), (23, 22))  # planks across the gaps
     m.pts('c', (4, 20), (9, 22), (16, 20), (20, 23), (27, 20), (31, 22))  # chimneys and vents
     m.fill(17, 22, 18, 22, '#')
+    m.exit('The Coffin Stack', 35, 15, 1, 1, 'w', 'lcoffin', at=(1, 20), info='Further down the row.', door=False)
     m.start = (17, 4); m.foe = (16, 21)
     return m
 
@@ -965,6 +996,7 @@ def medicae2():
         m.put(x, 25, 'c'); m.struct('crib', '', x, 25, 1, 1, 6, solid=False, v=(i + 1) % 2)
     m.hline(28, 37, 14, 'g')
     m.pts('+', (2, 3), (6, 11), (14, 11), (28, 11), (36, 11), (21, 6), (20, 14), (21, 14), (8, 14), (39, 14))
+    m.exit('Shaft down to the laundry dock', 11, 2, 1, 1, 'w', 'medicae', at=(53, 21), info='Pipes, warm air and a ladder.', door=False)
     m.start = (22, 19); m.foe = (21, 8)
     return m
 
@@ -1058,6 +1090,7 @@ def lcoffin():
     m.pts('c', (2, 2), (4, 2), (6, 2), (2, 7))
     m.hline(1, 8, 9, '#')
     m.pts('+', (5, 9))
+    m.exit("Vosk's flophouse", 0, 20, 1, 1, 'e', 'flophouse', at=(33, 15), info='Back up the row.', door=False)
     m.start = (5, 21); m.foe = (26, 3)
     return m
 
@@ -1091,6 +1124,7 @@ def lengine():
     m.pts('d', (29, 12), (30, 11), (28, 14))  # dead guests
     m.pts('c', (34, 12))  # the shut-off valve
     m.pts('c', (10, 7), (10, 16), (23, 7), (23, 16))  # toolboxes, generators
+    m.exit('Service hatch to the Promenade', 0, 11, 1, 2, 'e', 'lpromenade', at=(39, 27), info='Back up to the Promenade.')
     m.start = (2, 11); m.foe = (29, 11)
     return m
 
@@ -1243,12 +1277,27 @@ def ladder10():
     return m
 
 
+def check_links():
+    """Every door leads to a real map, and lands on floor there."""
+    by = {m['key']: m for m in MAPS}
+    for m in MAPS:
+        for b in m.get('structs', []) + m.get('exits', []):
+            if 'to' not in b:
+                continue
+            assert b['to'] in by, (m['key'], b['n'], 'leads to no map', b['to'])
+            t = by[b['to']]
+            if 'at' in b:
+                x, y = b['at']
+                assert t['cells'][y * t['w'] + x] in '.+cdslk', (m['key'], b['n'], 'arrives inside something', b['at'])
+
+
 def main():
+    check_links()
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     js = ('/* Footfall battle maps (built by tools/footfall_maps.py; edit that, not this). Loaded by map.html. */\n'
           'const FOOTFALL_MAPS=' + json.dumps(MAPS, separators=(',', ':')) + ';\n'
           '// A fresh map meta from a Footfall preset (deep copy; keeps the current initiative tracker; starts hidden).\n'
-          'function ffMeta(f,old){const m=JSON.parse(JSON.stringify(f));delete m.blurb;delete m.key;delete m.name;m.title=f.name;'
+          'function ffMeta(f,old){const m=JSON.parse(JSON.stringify(f));delete m.blurb;delete m.key;delete m.name;delete m.exits;m.title=f.name;'
           'm.init=old&&old.init||{on:false,order:[],turn:0,round:1};m.live=false;return m;}\n' + FIND_JS)
     open(os.path.join(root, 'footfall-maps.js'), 'w').write(js)
     print('wrote', len(MAPS), 'maps,', len(js), 'bytes')

@@ -40,6 +40,8 @@ function rpc(db, name, a) {
     case 'map_claim_gm': return gm;
     case 'map_get': return {meta: db.meta, tokens: db.tokens, has_pin: true, gm};
     case 'map_token_put': db.tokens[a.p_token.id] = a.p_token; return null;
+    case 'map_save_meta': if (!gm) throw new Error('Wrong PIN'); db.meta = a.p_meta; return null;
+    case 'map_token_del': delete db.tokens[a.p_id]; return null;
     case 'gm_get': if (!gm) throw new Error('Wrong PIN'); return {data: db.gm, updated_at: '1'};
     case 'gm_save': if (!gm) throw new Error('Wrong PIN'); db.gm = a.p_data; return '1';
     case 'codex_known_get': return db.known;

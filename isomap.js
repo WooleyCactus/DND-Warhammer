@@ -101,7 +101,8 @@ function build(m,g,opt){
  c.lineJoin='round';
  // Buildings: which squares each covers, and its door tiles (in turned squares).
  const ST=window.RTM_STRUCT,stAt=new Map(),matAt=new Map();
- if(ST)for(const s of ST.list(m)){let seen=false;for(let y=s.y;y<s.y+s.h&&!seen;y++)for(let x=s.x;x<s.x+s.w&&!seen;x++)seen=m.cells[y*m.w+x]!==' '&&vis(x,y);if(!seen)continue;
+ if(ST)for(const s of ST.list(m)){if(ST.isExit(s)){if(!s.gm||opt.gm)for(const d of s.m){const q=g.fw(d[0]+.5,d[1]+.5);matAt.set(Math.floor(q[0])+','+Math.floor(q[1]),{s,d});}continue;}
+  let seen=false;for(let y=s.y;y<s.y+s.h&&!seen;y++)for(let x=s.x;x<s.x+s.w&&!seen;x++)seen=m.cells[y*m.w+x]!==' '&&vis(x,y);if(!seen)continue;
   const r=ST.rect(g,s),o={s,u0:Math.round(r.u0),v0:Math.round(r.v0),u1:Math.round(r.u1),v1:Math.round(r.v1),done:false};
   for(let v=o.v0;v<o.v1;v++)for(let u=o.u0;u<o.u1;u++)stAt.set(u+','+v,o);
   for(const d of s.m||[]){const q=g.fw(d[0]+.5,d[1]+.5);matAt.set(Math.floor(q[0])+','+Math.floor(q[1]),{s,d});}}
