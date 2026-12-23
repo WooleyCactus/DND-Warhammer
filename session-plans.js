@@ -3330,12 +3330,12 @@ window.RTM_PLANS=/*PLANS*/[
        ],
        [
         "**Polly** (Paulianus)",
-        "Coming. He's a \"Founding Member\" now and won't shut up about it.",
+        "Not on Footfall. **Joins at the Claw for the Lament** (section 4). He's a \"Founding Member\" now and won't shut up about it.",
         "You out of combat. **Gabe in combat.**"
        ],
        [
         "**Silvian**",
-        "Coming. He flies the tug (section 4).",
+        "Not on Footfall. **Joins at the Claw** and flies the tug (section 4).",
         "You out of combat. **Izzi in combat.**"
        ],
        [
@@ -3351,7 +3351,7 @@ window.RTM_PLANS=/*PLANS*/[
       ]
      },
      {
-      "p": "This is already set in the app: Polly and Silvian are marked as **in the party**, Polly is run by Garrus's player and Silvian by Antonio's. To swap a cousin, it's one click (section 11). Every fight scales itself to whoever is ticked in **⚔ Encounter → Who's here**."
+      "p": "**On Footfall it's just Antonio and Garrus.** In the app Polly and Silvian are **On ship** right now, so every Footfall fight is set for two. At the Claw, press **↩ Bring back** on both (Party list) and the Lament fights set themselves for four. Polly is already set to be run by Garrus's player and Silvian by Antonio's. To swap a cousin, it's one click (section 11). Every fight scales itself to whoever is ticked in **⚔ Encounter → Who's here**."
      },
      {
       "h": "The order the night will probably go"
@@ -3370,7 +3370,7 @@ window.RTM_PLANS=/*PLANS*/[
        ],
        [
         "0:10–0:45",
-        "The Coffin Stack: the landlord, room 14C, the \"cleaners\" (short fight or bluff), Crake's wall and his lockbox",
+        "The Coffin Stack: the landlord, room 14C, the \"cleaners\" (fight or bluff), Crake's wall and his lockbox, then the recruiter's ambush on the way out",
         "3"
        ],
        [
@@ -3462,8 +3462,6 @@ window.RTM_PLANS=/*PLANS*/[
      },
      {
       "ul": [
-       "Polly is wearing his brand-new **Founding Member pin**. It came in the post this morning. It's plastic, a bit bent, and says **FOUNDING MEMBER #48,113 · BRONZE TIER**. He polishes it on his sleeve every time someone looks at him.",
-       "Silvian has already \"borrowed\" a flophouse laundry bag. Nobody asks.",
        "Roll **one Flophouse Row street event** now (section 12) while they walk up.",
        "Anyone who listens to the humming (Perception DC 10): it's three notes. Antonio recognises them at once. That's the Choir."
       ]
@@ -3501,7 +3499,7 @@ window.RTM_PLANS=/*PLANS*/[
      {
       "ul": [
        "They are **Hollow Choir** cultists pretending to be a cleaning firm. The Choir is quietly scrubbing every trace of the yacht's \"song\" off Footfall before anyone reads it.",
-       "On the map: **2 Choir Whisperer** (Mr. Spotless in 14C, and one on Tier B) and **5 Choir Cultist** spread over the gantries and the aisle with paint and rollers. Two more are by the van (the wave **\"Backup from the van\"**).",
+       "On the map (set for Antonio and Garrus): **Mr. Spotless** (a Choir Whisperer) in 14C, a second **Choir Whisperer** on Tier B, a **Choir Fanatic** on the ground aisle running a floor buffer, and **4 Choir Cultist** on the gantries with paint and rollers. Two more cultists are by the van (the wave **\"Backup from the van\"**). Only the street is revealed: reveal each tier as they go in.",
        "**The wall timer:** while the party talks, stalls or fights, **the cleaners keep painting**. At the start of every round of combat, or every minute of talking, roll on **\"What's left on Crake's wall\"** below: that clue is painted over and lost. A clue that's already gone means nothing new is lost."
       ]
      },
@@ -3535,7 +3533,7 @@ window.RTM_PLANS=/*PLANS*/[
       ]
      },
      {
-      "gm": "**The fight (easy on purpose, about 15 minutes).** This is the warm-up where Izzi and Gabe get used to running two characters each. Both Whisperers can use **Three Notes** (a 20-foot charm: anyone who fails lowers their weapon and hums). The cultists drop fast. When both Whisperers are down, any cultist left alive runs. A fall from Tier C is 20 ft (2d6). Shoving someone over a railing is a normal shove."
+      "gm": "**The fight (medium, about 20 minutes, or none if they scare or talk past them).** It's the first of two back to back: the recruiter's crew jumps them on the way out (below), so don't let this one drag. The Fanatic hits hardest: two knives, a once-per-fight Warp Whisper (stun) and Hymn of Pain (3d10). Both Whisperers can use **Three Notes** (a 20-foot charm: anyone who fails lowers their weapon and hums). The cultists drop fast. When both Whisperers are down, any cultist left alive runs. A fall from Tier C is 20 ft (2d6). Shoving someone over a railing is a normal shove."
      },
      {
       "h": "What's left on Crake's wall (d6)"
@@ -3571,6 +3569,22 @@ window.RTM_PLANS=/*PLANS*/[
      },
      {
       "p": "Nessa, when it's over: {{\"That's coming out of the deposit.\"}}"
+     },
+     {
+      "h": "On the way out: the recruiter's ambush"
+     },
+     {
+      "p": "The job-interview \"recruiter\" from the Spine works for **Amazeon Void Fulfilment** (\"Earth's most customer-obsessed subsector\", founded by Lord Jeph Bezzos of Terra, who lives in a rocket-shaped spire). Antonio's fake access codes (8008S 42069 69) bounced, and he's been tailing them since. When they step back onto Flophouse Row, launch the wave **\"On the way out: the recruiter's crew\"** from ⚔ Encounter on the Coffin Stack map: a **Bounty Hunter** and **4 Underhive Ganger** close in from both ends of the street."
+     },
+     {
+      "p": "{{\"Servus Ben Doveris! Rock star! Your access codes bounced. Let's circle back. Amazeon is a family, and family shares its ship codes.\"}}"
+     },
+     {
+      "ul": [
+       "They want the real codes, not a massacre: two down and the rest run. The cleaners' van is good cover.",
+       "Talking: Persuasion DC 15 (\"the codes changed, we'll send the new ones\") buys a day; Intimidation DC 14 once one of them is down and they all run. The Bounty Hunter can be bought off for 300₮.",
+       "On him: an Amazeon lanyard, a data-slate of \"candidates\" (the only other name is \"Servitus E Dominus\" twice) and a 5-star review card for himself."
+      ]
      }
     ]
    },
@@ -3580,6 +3594,18 @@ window.RTM_PLANS=/*PLANS*/[
     "blocks": [
      {
       "p": "Tick **Strand's race** as they leave the Coffin Stack. Send the Vox **\"S6 Ironjaw: no pilot\"**."
+     },
+     {
+      "h": "The cousins join them"
+     },
+     {
+      "p": "Polly and Silvian are waiting at Ironjaw's berth with bags packed (they heard there's a ship to scrap). **In the app, press ↩ Bring back on both** (Party list), then place them on the map when the Lament starts."
+     },
+     {
+      "ul": [
+       "Polly is wearing his brand-new **Founding Member pin**. It came in the post this morning. It's plastic, a bit bent, and says **FOUNDING MEMBER #48,113 · BRONZE TIER**. He polishes it on his sleeve every time someone looks at him.",
+       "Silvian has already \"borrowed\" Ironjaw's spare flight jacket. Nobody asks."
+      ]
      },
      {
       "h": "Ironjaw's tug, and why Silvian flies it"
@@ -4303,7 +4329,7 @@ window.RTM_PLANS=/*PLANS*/[
     "title": "10 · Tonight's fights and how hard they are",
     "blocks": [
      {
-      "p": "Balanced for **Antonio and Garrus (6) plus Polly and Silvian (5)**: four characters, about 178 HP between them. Every map below knows this group, so with those four ticked in **⚔ Encounter → Who's here** the app sets each fight to the step in the table. Only the two players (cousins left home)? Untick the cousins and everything gets lighter on its own."
+      "p": "**On Footfall it's just Antonio and Garrus** (the Coffin Stack fights are built for two). **On the Lament it's Antonio and Garrus (6) plus Polly and Silvian (5)**: four characters, about 178 HP between them. Every map below knows this group, so with those four ticked in **⚔ Encounter → Who's here** the app sets each fight to the step in the table. Only the two players (cousins left home)? Untick the cousins and everything gets lighter on its own."
      },
      {
       "table": [
@@ -4311,22 +4337,22 @@ window.RTM_PLANS=/*PLANS*/[
         "Fight",
         "Map (🗺 Maps, search)",
         "Enemies (all in the Bestiary)",
-        "Step for the four",
+        "Step",
         "How hard"
        ],
        [
-        "The cleaners (room 14C)",
+        "The cleaners (room 14C), on the way in",
         "\"Coffin Stack\"",
-        "**2 Choir Whisperer**, **5 Choir Cultist**, +2 from the van (wave)",
-        "As written",
-        "Easy warm-up, about 15 minutes. They run when both Whisperers drop."
+        "**Mr. Spotless** + **1 Choir Whisperer**, **1 Choir Fanatic**, **4 Choir Cultist**, +2 from the van (wave)",
+        "As written (for two)",
+        "Medium, about 20 minutes. Skipped if they scare or talk past them. They run when both Whisperers drop."
        ],
        [
-        "The recruiter (street event 7 only)",
-        "\"Flophouse Row\"",
+        "The recruiter's crew, on the way out",
+        "\"Coffin Stack\", wave \"On the way out: the recruiter's crew\"",
         "**Bounty Hunter** + **4 Underhive Ganger**",
-        "Tougher (that map was built for two)",
-        "Easy to medium. Two down and the rest run."
+        "As written (for two)",
+        "Easy to medium. Two down and the rest run. Back to back with the cleaners, so the pair together is about one hard fight."
        ],
        [
         "Nix (only if they insult or attack her)",
@@ -4398,7 +4424,7 @@ window.RTM_PLANS=/*PLANS*/[
      },
      {
       "ul": [
-       "Polly and Silvian are **in the party** (not on the ship). Gaius and Talia stay on the ship.",
+       "Polly and Silvian join at the Claw (press **↩ Bring back** on both there; until then they're On ship and Footfall fights are set for two). Gaius and Talia stay on the ship.",
        "**Polly is run by Garrus's player (Gabe). Silvian is run by Antonio's player (Izzi).**"
       ]
      },
@@ -4427,11 +4453,11 @@ window.RTM_PLANS=/*PLANS*/[
       ]
      },
      {
-      "h": "Before the first fight (one minute)"
+      "h": "Before the first fight on the Lament (one minute)"
      },
      {
       "ol": [
-       "Load the map. In **🛠 Map tools**, press **👥 Place the party** (everyone not left on the ship). Polly's and Silvian's tokens appear with the others.",
+       "At the Claw, press **↩ Bring back** on Polly and Silvian. Load the map. In **🛠 Map tools**, press **👥 Place the party** (everyone not left on the ship). Polly's and Silvian's tokens appear with the others.",
        "Open **⚔ Encounter** and check **Who's here** shows Antonio, Garrus, Paulianus and Silvian. That's what sets the difficulty.",
        "Ask Izzi and Gabe to click their cousin's token once, so they've seen the panel before it matters."
       ]
@@ -4456,7 +4482,7 @@ window.RTM_PLANS=/*PLANS*/[
        "Gig courier. A servitor in a SwiftGrot cap delivers a cold stew to the wrong coffin, rates Antonio one star and rolls off. For the rest of the night, every shopkeeper on Footfall can see Antonio is a one-star customer (+10% prices until he fixes it).",
        "The guard board. \"GUARDS WANTED. 100₮ A DAY. BRING YOUR OWN GUN, ARMOUR AND BLOOD.\" A queue of sad hard men. For 100₮ one of them will stand on the tug's dock and \"watch it\" (he does; nothing more).",
        "The doom-scroller. A man in bunk 9A reads the Ledger feed out loud to nobody: Strand's shares are up, Ledger loans are 229%, and \"Founding Memberships are BACK, by popular demand.\" He also says Strand's shuttle has been fuelling since dawn.",
-       "The recruiter is back. \"Servus Ben Doveris! Rock star! Your access codes bounced.\" He offers a \"second-round interview\". If they mouth off, it becomes the recruiter's fight (map \"Flophouse Row\", wave \"The recruiter's crew\").",
+       "The recruiter is watching. Across the row, the smiling recruiter is on his vox, looking right at them. He waves. \"Servus Ben Doveris! Rock star! Your access codes bounced. Let's circle back.\" Then he's gone into the crowd. (His crew jumps them on the way out of the Coffin Stack: wave \"On the way out: the recruiter's crew\" on the Coffin Stack map.)",
        "Every bunk on Tier C hums three notes at the same moment, then stops. Nessa, without looking up: \"Pipes.\""
       ]
      },
@@ -4564,7 +4590,7 @@ window.RTM_PLANS=/*PLANS*/[
     "title": "14 · If they wander: the side threads",
     "blocks": [
      {
-      "p": "The Lament is tonight's job, and you're steering them there. But if they detour first, every open thread below is ready: a map with the enemies already placed (🗺 Maps, search the name, \"Place the planned enemies\" ticked) and set for the four in **⚔ Encounter → Who's here**."
+      "p": "The Lament is tonight's job, and you're steering them there. But if they detour first, every open thread below is ready: a map with the enemies already placed (🗺 Maps, search the name, \"Place the planned enemies\" ticked) and set for whoever is ticked in **⚔ Encounter → Who's here**. On Footfall that's just Antonio and Garrus, and the numbers below are for the two of them."
      },
      {
       "p": "**The lever that pulls them back:** every side trip they take before the yacht puts **Strand's race +1**. Say it out loud the first time: Oskar on the Vox, {{\"Strand's shuttle is fuelling. Just saying.\"}} At race 2 his shuttle leaves (section 1)."
@@ -4574,19 +4600,19 @@ window.RTM_PLANS=/*PLANS*/[
        [
         "Thread",
         "Map (🗺 Maps, search)",
-        "Enemies placed for the four",
+        "Enemies placed for Antonio and Garrus",
         "How hard"
        ],
        [
         "Wazbolt's contract",
         "\"Wazbolt's Kustom Shop\"",
-        "**Wazbolt the Mek** + **3 Gretchin**; wave: **3 Ork Boy**",
+        "**Wazbolt the Mek** + **2 Gretchin**; wave: **2 Ork Boy**",
         "Easy. The hard part is taking him alive."
        ],
        [
         "Gristle's banner (stealing it)",
         "\"Da Rusty Fangz' bunk-hull\"",
-        "**Gorbad Bigmouf**, **6 Ork Boy**, **8 Gretchin**, **3 Attack Squig** (the app adds one of each group for four)",
+        "**Gorbad Bigmouf**, **5 Ork Boy**, **6 Gretchin**, **2 Attack Squig**",
         "Medium to hard if they wake the whole hold. Sneaking in skips most of it."
        ],
        [
@@ -4598,25 +4624,25 @@ window.RTM_PLANS=/*PLANS*/[
        [
         "Pit fight 2: Squig Stampede",
         "\"Pit ladder 2: Squig Stampede\"",
-        "**8 Attack Squig** + **1 Bomb Squig** if all four fight",
+        "**6 Attack Squig** + **1 Bomb Squig**",
         "Easy and loud. The Bomb Squig is the danger."
        ],
        [
         "The Choir comes for Dask",
         "\"The Claw docks\", wave \"The Choir comes for Dask\"",
-        "**Choir Whisperer** + **2 Choir Cultist**",
+        "**Choir Whisperer** + **1 Choir Cultist**",
         "Easy. Only if they leave him with Gaius alone overnight."
        ],
        [
         "Mother Sabine: the Hush",
         "\"The Hush (dark lower decks)\"",
-        "**5 Hush Mutant** (hidden)",
+        "**4 Hush Mutant** (hidden)",
         "Easy. Or pay the smugglers 50₮."
        ],
        [
         "Mother Sabine: the singing room",
         "\"The singing room (flooded reactor hall)\"",
-        "**Remade Preacher** (Brother Hollis), **3 Choir Whisperer**, **5 Choir Cultist**, **3 Remade** rise in round 2",
+        "**Remade Preacher** (Brother Hollis), **2 Choir Whisperer**, **4 Choir Cultist**, **2 Remade** rise in round 2",
         "Medium to hard. Don't run this AND the Lament in one night."
        ]
       ]
@@ -4668,19 +4694,19 @@ window.RTM_PLANS=/*PLANS*/[
       "ul": [
        "**Gitgrabba:** 2,000₮, the shiny, the favour. Gristle won't serve them again.",
        "**Gristle:** the Saint's Second Skin, and she sings (badly). Gitgrabba hears; the next Pit ladder fight gets **2 extra Ork Boyz** (\"for da banner fiefs\").",
-       "**Both (the clever one):** Orks only care about the paint. Polly or Silvian paints a copy (Sleight of Hand or a painter's kit, DC 15). Gitgrabba gets the copy, Gristle gets the real one. If the roll fails, the copy says \"WAAGH\" backwards."
+       "**Both (the clever one):** Orks only care about the paint. Someone paints a copy (Sleight of Hand or a painter's kit, DC 15). Gitgrabba gets the copy, Gristle gets the real one. If the roll fails, the copy says \"WAAGH\" backwards."
       ]
      },
      {
       "h": "Pit fight 2: Squig Stampede"
      },
      {
-      "p": "Send the Vox \"S6 Pit · fight 2 promo\" if they're near the Pit. **1,000₮ a head**, anything goes, the only foul is hitting after {{\"ENUFF!\"}} All four can go in. Snikrot the ticket grot takes bets (Garrus likes even money)."
+      "p": "Send the Vox \"S6 Pit · fight 2 promo\" if they're near the Pit. **1,000₮ a head**, anything goes, the only foul is hitting after {{\"ENUFF!\"}} Antonio and Garrus fight (the cousins aren't on Footfall). Snikrot the ticket grot takes bets (Garrus likes even money)."
      },
      {
       "ul": [
-       "The map has two packs of Attack Squigs (pen gate and far side) and one **Bomb Squig**. With all four fighting, the app adds one squig to each pack.",
-       "**The Bomb Squig** runs at whoever hit it last and explodes. Spotting which one is ticking: Perception DC 13 (Polly, Gloom Stalker, has advantage in the dim pen).",
+       "The map has two packs of 3 Attack Squigs (pen gate and far side) and one **Bomb Squig**.",
+       "**The Bomb Squig** runs at whoever hit it last and explodes. Spotting which one is ticking: Perception DC 13.",
        "**Grubnatz's offer:** 25% of their winnings and he \"helps\". He spikes the squig feed: the squigs have disadvantage on attacks for the first 2 rounds. Mikko (Rokky's old coach) is in the crowd watching Grubnatz's hands. If they say no, Grubnatz bets against them.",
        "**After:** the announcer teases that **Logan Brawl** may headline next week."
       ]

@@ -113,7 +113,7 @@ window.FF_EVENTS=[
 "Gig courier. A servitor in a SwiftGrot cap delivers a cold stew to the wrong coffin, rates Antonio one star and rolls off. For the rest of the night, every shopkeeper on Footfall can see Antonio is a one-star customer (+10% prices until he fixes it).",
 "The guard board. \"GUARDS WANTED. 100₮ A DAY. BRING YOUR OWN GUN, ARMOUR AND BLOOD.\" A queue of sad hard men. For 100₮ one of them will stand on the tug's dock and \"watch it\" (he does; nothing more).",
 "The doom-scroller. A man in bunk 9A reads the Ledger feed out loud to nobody: Strand's shares are up, Ledger loans are 229%, and \"Founding Memberships are BACK, by popular demand.\" He also says Strand's shuttle has been fuelling since dawn.",
-"The recruiter is back. \"Servus Ben Doveris! Rock star! Your access codes bounced.\" He offers a \"second-round interview\". If they mouth off, it becomes the recruiter's fight (map \"Flophouse Row\", wave \"The recruiter's crew\").",
+"The recruiter is watching. Across the row, the smiling recruiter is on his vox, looking right at them. He waves. \"Servus Ben Doveris! Rock star! Your access codes bounced. Let's circle back.\" Then he's gone into the crowd. (His crew jumps them on the way out of the Coffin Stack: wave \"On the way out: the recruiter's crew\" on the Coffin Stack map.)",
 "Every bunk on Tier C hums three notes at the same moment, then stops. Nessa, without looking up: \"Pipes.\""
 ]
 },
