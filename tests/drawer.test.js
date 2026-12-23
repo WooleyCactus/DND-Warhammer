@@ -89,6 +89,28 @@ const tests = {
     await page.evaluate(() => { S.sel = 'e0'; changed(); }); assert.strictEqual(await page.evaluate(() => document.querySelector('#act').hidden), true, 'an enemy closes the character panel');
     assert.deepStrictEqual(page.errs, []);
   },
+  async 'GM Codex: NPCs, full version and as players see them'() {
+    const db = database(); db.gm.npcs.push({id: 'n2', name: 'Zed Unmet', met: false, faction: 'Test Guild', status: 'alive', notes: 'PUBLIC-NOTE', secret: 'ZED-SECRET', stats: 'ZED-STATS'});
+    const page = await open(db, {screen: SCREEN, gm: true}); await page.goto(BASE + 'gm.html'); await until(() => page.evaluate(() => !!G.data), 'GM data');
+    await page.click('[data-act=tab][data-v=codex]'); await page.click('[data-act=cxview][data-v=npcs]'); await until(() => page.isVisible('#nxQ'), 'NPCs view');
+    const names = () => page.evaluate(() => [...document.querySelectorAll('#nxBody .cdx-tn b')].map(b => b.textContent));
+    assert((await names()).includes('Zed Unmet') && (await names()).includes('Captain Talia'), 'full version lists everyone');
+    await page.fill('#nxQ', 'zed-secret'); assert.deepStrictEqual(await names(), ['Zed Unmet'], 'full version searches secrets');
+    await page.click('#nxBody [data-id=n2]'); await until(() => page.isVisible('.nx-bar'), 'NPC page opens');
+    const body = () => page.innerText('#dBody'); assert(/ZED-SECRET/.test(await body()) && /ZED-STATS/.test(await body()));
+    await page.click('#dBody [data-act=nxas][data-v=pl]'); await until(() => page.isVisible('#dBody .kw-box'), 'player card');
+    assert(/PUBLIC-NOTE/.test(await body()) && !/ZED-SECRET|ZED-STATS/.test(await body()) && /can’t see this card yet/.test(await body()));
+    assert.deepStrictEqual(await names(), [], 'the player view leaves out unmet people and never searches secrets');
+    await page.click('#drawer .dh [data-act=dclose]'); await page.fill('#nxQ', ''); assert.deepStrictEqual(await names(), ['Captain Talia'], 'only met people');
+    await page.click('#nxBody [data-id=n1]'); await until(() => page.isVisible('#dBody .kw-box'), 'card');
+    const card = await page.innerHTML('#dBody .kw-box'); assert(!/SECRET-TEXT|GM-ONLY-TEXT/.test(card));
+    const pl = await open(db, {screen: SCREEN, me: 'pal'}); await pl.goto(BASE + 'index.html#sheet-pal'); await until(() => pl.evaluate(() => !!document.querySelector('.sh-tab')), 'sheet');
+    await pl.click('.sh-tab[data-v=codex]'); await until(() => pl.isVisible('.cdx-v [data-v=people]'), 'Codex tab'); await pl.click('.cdx-v [data-v=people]');
+    await until(() => pl.isVisible('.cdx-t[data-id=n1]'), 'person tile'); await pl.click('.cdx-t[data-id=n1]'); await until(() => pl.isVisible('.cdx-side .kw-box'), 'player card');
+    const mine = (await pl.innerHTML('.cdx-side .kw-box')).replace(/<button class="kw-x"[^]*?<\/button>/, '');
+    assert.strictEqual(card, mine, 'the GM player view is the same card players get');
+    assert.deepStrictEqual(page.errs.concat(pl.errs), []);
+  },
   async 'players never get the GM side'() {
     const db = database(); const page = await open(db, {screen: SCREEN, me: 'pal'}); await page.goto(BASE + 'gm.html'); await page.waitForTimeout(600);
     assert(await page.isVisible('#lock'), 'the GM screen asks for the PIN');
