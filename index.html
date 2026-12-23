@@ -951,6 +951,7 @@ html{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:10
 <div class="dice" id="dice" aria-live="polite"></div>
 <script src="corruption.js"></script>
 <script src="insanity.js"></script>
+<script src="perils.js"></script>
 <script src="portraits.js"></script>
 <script src="item-images.js"></script>
 <script src="halo.js"></script>
@@ -1236,7 +1237,7 @@ function spell40k(name,trad){
  return {name40k:key,discipline:disc,curated:false};
 }
 
-const PERILS=[[1,5,'Warp whispers: gain 1 Insanity.'],[6,9,'Psychic backlash: take 1d6 psychic damage per spell level.'],[10,12,'Lights die, temperature drops: Frightened until the end of your next turn.'],[13,15,'The power fails; the slot is spent; gain 1d4 Corruption.'],[16,17,'Warp surge: roll on the Wild Magic Surge table.'],[18,19,'Daemonic attention: the GM summons a minor warp entity within 30 ft.'],[20,20,'A gate opens: gain 1d10 Corruption and a major daemonic event.']];
+/* Perils of the Warp results: perils.js (window.RTM_PERILS) */
 
 const SLOTS={1:[2],2:[3],3:[4,2],4:[4,3],5:[4,3,2],6:[4,3,3],7:[4,3,3,1],8:[4,3,3,2],9:[4,3,3,3,1],10:[4,3,3,3,2],11:[4,3,3,3,2,1],12:[4,3,3,3,2,1],13:[4,3,3,3,2,1,1],14:[4,3,3,3,2,1,1],15:[4,3,3,3,2,1,1,1],16:[4,3,3,3,2,1,1,1],17:[4,3,3,3,2,1,1,1,1],18:[4,3,3,3,3,1,1,1,1],19:[4,3,3,3,3,2,1,1,1],20:[4,3,3,3,3,2,2,1,1]};
 const PACT=l=>l<1?null:l===1?[1,1]:l<=2?[2,1]:l<=4?[2,2]:l<=6?[2,3]:l<=8?[2,4]:l<=10?[2,5]:l<=16?[3,5]:[4,5];
@@ -5211,7 +5212,7 @@ document.addEventListener('click',e=>{
   case 'restask':case 'restx':case 'restdo':case 'hdspend':case 'hpadj':case 'insp':restClick(a,b,ch,d);break;
   case 'perils':{const wis=d.mods.wis+(d.saves.find(x=>x.a==='wis').prof?d.pb:0);const pd=corrPerilsD10(ch)?10:20;const r=die(pd);const tot=r+wis;
    if(r!==1&&tot>=10){S.perils=`<b>Resisted.</b> Wis save ${r} ${sgn(wis)} = ${tot} against DC 10${pd===10?' (d10: the warp is watching)':''}.`;pushRoll({label:'Perils save: resisted',total:tot,detail:`d${pd}[${r}] ${sgn(wis)}`});}
-   else{const p=die(20);const row=PERILS.find(x=>p>=x[0]&&p<=x[1]);S.perils=`<b style="color:var(--blood)">Failed</b> (Wis save ${tot}). Perils roll <span class="mono">${p}</span>: ${esc(row[2])}`;pushRoll({label:'Perils of the Warp',total:p,detail:row[2],fail:true});}
+   else{TAPE.forEach(t=>{t[2]=true;}); /* the save die isn't part of the d100 total */ const p=die(100);const row=RTM_PERILS.rows[p-1];S.perils=`<b style="color:var(--blood)">Failed</b> (Wis save ${tot}). Perils roll (d100) <span class="mono">${p}</span>: <b>${esc(row.n)}.</b> ${esc(row.t)}`;pushRoll({label:'Perils of the Warp: '+row.n,total:p,detail:row.t,fail:true});}
    render();break;}
  }
 });
