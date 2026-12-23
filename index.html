@@ -828,6 +828,7 @@ html.panel .sh-body{padding:10px 10px 4px}
 html.panel .lo-grid{grid-template-columns:minmax(0,1fr)}
 html.panel .spd{position:fixed;inset:0;top:0;width:auto;max-height:none;z-index:20;border:0;border-radius:0}
 html.panel .spd-scrim{display:none}
+.pn-rest{display:flex;gap:6px;margin-bottom:8px}.pn-rest .btn{flex:1;justify-content:center}html.panel .mbar{grid-template-columns:minmax(0,1fr)}
 html.panel.ctl .dice,html.panel.ctl #how{display:none}
 html.panel #how .how-card.hw{left:8px;right:8px;top:auto;bottom:8px;width:auto;max-height:78vh}
 html.panel .dice{left:8px;right:8px;max-width:none}
@@ -5068,15 +5069,19 @@ function aimRoll(ch,which){const a=S.aim;const r=a&&a[which];if(!r)return;openHo
  if(n)h.sub=(h.sub?h.sub+' · ':'')+'→ '+n;
  if(r[0]==='atk'&&(a.targets||[]).some(x=>x.far)){const d=h.addons.find(x=>x.k==='dis');if(d){d.on=true;d.why=(d.why?d.why+', ':'')+'Long range';}}
  drawHow();}
-// Tabs: Loadout and Spells to fight with, plus Powers & features, Stims and Skills so a companion the GM hands a player can be run in full from the map.
-function vPanel(ch){const d=derive(ch);const T=[['loadout','Loadout']];if(canSpell(d))T.push(['spells','Spells']);T.push(['powers','Features'],['stims','Stims'],['skills','Skills']);if(PANEL_GM)T.unshift(['ctl','Controls']);
+// Everything a character can do, so the token on the map is enough to run them in full (your own, or a companion the GM hands you).
+// "HP & stats" = the sheet's top rows: rests, ability checks, HP, saves, initiative, conditions, Thrones, then skills. Only the personal tabs
+// (Vox, Codex, Notes) stay on the full sheet. tests/drawer.test.js fails if the sheet gains an action that this panel lacks.
+function panelStats(ch,d){return `<div class="pn-st"><div class="pn-rest"><button class="btn sm rest-b" data-act="restask" data-v="short">☾ Short rest</button><button class="btn sm rest-b" data-act="restask" data-v="long">☾ Long rest</button></div>
+ ${sheetRow1(ch,d)}${sheetRow2(ch,d)}${PANEL_GM?'':meterBar(ch)}${skillsList(ch,d)}${passivesBox(ch,d)}</div>`;}
+function vPanel(ch){const d=derive(ch);const T=[['loadout','Loadout']];if(canSpell(d))T.push(['spells','Spells']);T.push(['powers','Features'],['stims','Stims'],['gear','Gear'],['skills','HP &amp; stats']);if(PANEL_GM)T.unshift(['ctl','Controls']);
  let tab=S.shTab;if(!T.some(x=>x[0]===tab))tab=!d.weapons.length&&canSpell(d)?'spells':'loadout';S.shTab=tab;
  const u=RTM_PORTRAITS.url({id:ch.id,name:ch.src.name});
  return `<div class="pn-h">${u?`<img src="${esc(u)}" alt="">`:''}<div class="pn-id"><b>${esc(ch.src.name)}</b><small>HP ${hpOf(ch,d)}/${d.maxHp} · AC ${d.ac} · Speed ${speedOf(ch,d).v} ft · <a href="./#sheet-${encodeURIComponent(ch.id)}" target="_blank" rel="noopener" title="Open the whole sheet in a new tab">Full sheet</a></small></div><button class="step" data-act="pnclose" aria-label="Close" title="Close">×</button></div>
  <div id="aimbar">${aimBar()}</div>
  <div class="sh-tabs" role="tablist">${T.map(([k,l])=>`<button class="sh-tab${k===tab?' on':''}" role="tab" aria-selected="${k===tab}" data-act="shtab" data-v="${k}">${l}</button>`).join('')}</div>
- ${tab==='ctl'?'':`<div class="sh-body">${tab==='spells'||tab==='powers'||tab==='stims'?tabBody(ch,d,tab):tab==='skills'?skillsList(ch,d)+passivesBox(ch,d):(vLoadout(ch,d)+vKit(ch,'grenade'))||'<p class="muted">No weapons bonded. Bond them on your sheet.</p>'}</div>`}
- ${tab==='spells'?spDrawer(ch,d):''}`;}
+ ${tab==='ctl'?'':`<div class="sh-body">${tab==='spells'||tab==='powers'||tab==='stims'?tabBody(ch,d,tab):tab==='gear'?vEquip(ch,d)+vGear(ch,d):tab==='skills'?panelStats(ch,d):(vLoadout(ch,d)+vKit(ch,'grenade'))||'<p class="muted">No weapons bonded. Bond them on your sheet.</p>'}</div>`}
+ ${tab==='spells'?spDrawer(ch,d):''}${tab==='ctl'?'':restDialog(ch,d)}`;}
 function panelClick(a,b){if(!PANEL)return false;const ch=cur();
  if(a==='pnclose'){if(S.aim){S.aim=null;toMap({rtm:'aimx'});}toMap({rtm:'actclose'});return true;}
  if(a==='aim'){if(ch)aimStart(ch,b.dataset.t,b.dataset.v);return true;}

@@ -208,7 +208,10 @@ body.gmact aside #act{position:static;flex:1;width:auto;min-height:0;border:0;bo
 body.gmact aside #tabs,body.gmact:not(.gmctl) aside #panel{display:none}
 body.gmact.gmctl aside #act{flex:none;height:var(--acth,120px)}
 @media (min-width:761px){body.gmact main{grid-template-columns:1fr min(420px,50vw)}}
-@media (max-width:760px){body.gmact aside{height:48dvh}}
+/* its GM controls are the Command Center's own (gm.html?pc=<id>), with this token's map settings below */
+#gmf{display:none;border:0;width:100%;flex:1;min-height:0;background:var(--plate)}
+body.gmact.gmctl #gmf{display:block}body.gmact.gmctl aside #panel{flex:none;max-height:32%;border-top:1px solid var(--gold-dk)}
+@media (max-width:760px){body.gmact aside{height:48dvh}body.gmact.gmctl aside{height:70dvh;max-height:70dvh}body.gmact.gmctl aside #panel{display:none}}
 /* Players: no Token/GM sidebar; the party sits on the left instead. The Vox log button moves to the bottom right so it never covers the zoom buttons. */
 #party{display:none}
 @media (min-width:761px){body.player main{grid-template-columns:270px 1fr}body.player.foeon main{grid-template-columns:270px 1fr 440px}}
@@ -310,6 +313,7 @@ html{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:10
   <section id="foe" aria-label="Enemy" hidden></section>
   <div id="act" hidden><iframe id="actf" title="Your loadout and powers"></iframe></div>
   <aside id="side">
+   <iframe id="gmf" title="GM controls" hidden></iframe>
    <div class="tabs" id="tabs"></div>
    <div class="body" id="panel"></div>
   </aside>
@@ -940,10 +944,13 @@ function actChar(t){if(!t||t.kind!=='pc'||!t.charId)return null;const c=S.chars[
 const gmSide=()=>S.gm&&!EMBED;
 function openAct(id){const box=$('#act');if(!box||hostPanel())return;const f=actFrame();const side=gmSide(),home=side?$('#side'):$('main');
  if(box.parentNode!==home){home.prepend(box);ACT.id=null;}
- if(ACT.id!==id){aimOff(true);ACT.id=id;const c=S.chars[id]||{},ctl=side&&!(c.npc||c.test);if(side)document.body.classList.toggle('gmctl',ctl);
+ if(ACT.id!==id){aimOff(true);ACT.id=id;const c=S.chars[id]||{},ctl=side&&!(c.npc||c.test);if(side){document.body.classList.toggle('gmctl',ctl);gmCtl();}
   f.src='index.html?panel='+encodeURIComponent(id)+(side?'&gm='+(ctl?'ctl':'lo'):'');}
  if(side){S.tab='token';S.min=false;}
  box.hidden=false;document.body.classList.add('acton');document.body.classList.toggle('gmact',side);actLayout();if(side)setTimeout(resize,0);}
+// Load the GM controls only once they're looked at.
+function gmCtl(){const f=$('#gmf');if(!document.body.classList.contains('gmctl')||!ACT.id||f.dataset.id===ACT.id)return;const was=f.dataset.id;f.dataset.id=ACT.id;f.hidden=false;
+ if(was)try{f.contentWindow.postMessage({rtm:'pc',id:ACT.id},location.origin);}catch(e){}else f.src='gm.html?pc='+encodeURIComponent(ACT.id);}
 function closeAct(){aimOff(true);const box=$('#act');if(box)box.hidden=true;const side=document.body.classList.contains('gmact');document.body.classList.remove('acton','gmact');actLayout();if(side)setTimeout(resize,0);}
 function actLayout(){const h=$('.hud');if(!h)return;if(hostPanel()){h.style.left=S.inset?S.inset+10+'px':'';return;}
  const box=$('#act');if(!box||box.hidden||box.parentNode===$('#side')){h.style.left='';return;}
@@ -953,7 +960,7 @@ function toPanel(m){if(hostPanel()){try{window.parent.postMessage({rtm:'topanel'
 window.addEventListener('message',e=>{const f=actFrame();if(!f||e.source!==f.contentWindow||e.origin!==location.origin)return;const m=e.data||{};
  if(m.rtm==='actclose')closeAct();
  if(m.rtm==='aimx')aimOff(false);
- if(m.rtm==='ptab'){$('#act').style.setProperty('--acth',m.h+'px');document.body.classList.toggle('gmctl',!!m.ctl);}
+ if(m.rtm==='ptab'){$('#act').style.setProperty('--acth',m.h+'px');document.body.classList.toggle('gmctl',!!m.ctl);gmCtl();}
  if(m.rtm==='aim'&&m.spec&&ACT.id)aimStart(m.spec);});
 function aimStart(spec){const t=S.tokens['pc-'+ACT.id];if(!t){toast('Put your token on the map first.');toPanel({rtm:'aimoff'});return;}
  ACT.aim={by:ACT.id,tok:t.id,spec,pt:null,sel:[],locked:false};aimSend(true);draw();}
