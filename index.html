@@ -2368,7 +2368,7 @@ function powerBody(name,trad){
  const paras=spellText(name,trad).split(/\n+/).map(p=>p.trim()).filter(Boolean).map(p=>`<p>${esc(p)}</p>`).join('');
  return `<dl class="sp-facts"><dt>Casting time</dt><dd>${esc(info.time)}${info.ritual?' (ritual)':''}</dd><dt>Range</dt><dd>${esc(info.range)}</dd><dt>Duration</dt><dd>${info.conc?'Concentration, ':''}${esc(info.dur)}</dd><dt>Needs</dt><dd>${esc(compText(info.comp,trad))}</dd></dl>
  ${paras}${info.higher&&!/Higher-Level|Cantrip Upgrade/.test(info.desc)?`<p><b>${trad==='tech'?'Overclocked':'Empowered'}.</b> ${esc(spellText(name,trad,'higher'))}</p>`:''}
- ${m.perils?`<p class="sp-perils">Psyker power: risks Perils of the Warp at your highest slot, at Corruption 10+, on a natural 1 on its attack roll, or when a daemon, Aeldari or other psyker rolls a natural 20 on its save against it. Only powers cast with a slot count, never cantrips.</p>`:''}`;
+ ${m.perils?`<p class="sp-perils">Psyker power: risks Perils of the Warp at your highest slot, at Corruption 30+, on a natural 1 on its attack roll, or when a daemon, Aeldari or other psyker rolls a natural 20 on its save against it. Only powers cast with a slot count, never cantrips.</p>`:''}`;
 }
 document.addEventListener('toggle',e=>{const d=e.target;if(!d.matches||!d.matches('details.sp-d'))return;if(d.open){const b=d.querySelector('.sp-body');if(b&&!b.dataset.done){b.innerHTML=powerBody(d.dataset.sp,d.dataset.trad);b.dataset.done='1';}}},true);
 
@@ -3698,8 +3698,8 @@ function canSpell(d){return !!(d.cast.trads.length||d.spells.length);}
 function spHigher(x,trad){const i=SPELL_INFO[N(x.src)];if(!i)return '';if(i.higher)return spellText(x.src,trad,'higher');const m=spellText(x.src,trad).match(/With a higher slot:\s*([^\n]+)/);return m?m[1]:'';}
 function slotLevels(d){const L=[];d.cast.slots.forEach((n,i)=>{if(n>0)L.push(i+1);});if(d.cast.pact&&!L.includes(d.cast.pact[1]))L.push(d.cast.pact[1]);return L.sort((a,b)=>a-b);}
 function slotsLeft(ch,d,l){const st=ch.state||{};const left=Math.max(0,(d.cast.slots[l-1]||0)-((st.slots||{})[l]||0));const pact=d.cast.pact&&d.cast.pact[1]===l?Math.max(0,d.cast.pact[0]-(st.pact||0)):0;return {left,pact,total:left+pact};}
-/* Perils of the Warp: a cast is only risky with the highest slot or at Corruption 10+ (x.perils = a power that can trigger it at all) */
-function perilsAt(ch,d,x,l){return !!(x&&x.perils)&&(((ch.state||{}).corruption||0)>=10||l===Math.max(...slotLevels(d)));}
+/* Perils of the Warp: a cast is only risky with the highest slot or at Corruption 30+ (x.perils = a power that can trigger it at all) */
+function perilsAt(ch,d,x,l){return !!(x&&x.perils)&&(((ch.state||{}).corruption||0)>=30||l===Math.max(...slotLevels(d)));}
 /* the slot a power is cast with unless a higher one is picked */
 function baseSlot(d,x){return slotLevels(d).find(l=>l>=x.lvl)||x.lvl;}
 /* wide screens: the effect text sits between the title and Cast (click to show all); phones keep the foldout */
@@ -3734,7 +3734,7 @@ function vSpellbook(ch,d){const st=ch.state||{};const used=st.slots||{};const tr
   ${d.cast.trads.map(t=>`<div class="trad"><b>${esc(TRAD[t.trad].name)}</b><span>Save DC <span class="mono">${t.dc+dcBonus(ch,d)}</span>${dcBonus(ch,d)?` <small class="muted">(gear +${dcBonus(ch,d)})</small>`:''}</span><span>Attack <button class="roll" data-act="d20" data-l="${esc(TRAD[t.trad].name)} attack" data-m="${t.atk}">${sgn(t.atk)}</button></span></div>`).join('')}
   ${slotRows?`<div class="spb-slots">${slotRows}</div>`:''}
   ${fpickHtml}
-  ${psy?`<div class="row" style="margin-bottom:6px"><button class="btn sm perils-b" data-act="perils">Perils of the Warp check</button><span class="muted" style="font-size:13px">Wis save DC 10 when casting a power with a slot: at Corruption 10+, at your highest slot, if you roll a natural 1 on its attack, or if a daemon, Aeldari or other psyker rolls a natural 20 on its save. Cantrips never risk it.${corrPerilsD10(ch)?' The warp is watching you: the save is rolled on a d10.':''}</span></div>${S.perils?`<div class="perils-out">${S.perils}</div>`:''}`:''}
+  ${psy?`<div class="row" style="margin-bottom:6px"><button class="btn sm perils-b" data-act="perils">Perils of the Warp check</button><span class="muted" style="font-size:13px">Wis save DC 10 when casting a power with a slot: at Corruption 30+, at your highest slot, if you roll a natural 1 on its attack, or if a daemon, Aeldari or other psyker rolls a natural 20 on its save. Cantrips never risk it.${corrPerilsD10(ch)?' The warp is watching you: the save is rolled on a d10.':''}</span></div>${S.perils?`<div class="perils-out">${S.perils}</div>`:''}`:''}
   <div class="pk-tabs spb-tabs">${tabs}</div>
   <div class="spb-list">${list||'<p class="muted">No powers known yet.</p>'}</div></section>`;}
 function spClick(a,b,ch){const st=ch.state=ch.state||{};
@@ -3742,7 +3742,7 @@ function spClick(a,b,ch){const st=ch.state=ch.state||{};
  if(a==='spcast'){const d=derive(ch);const l=+b.dataset.l;const sl=slotsLeft(ch,d,l);if(!sl.total){toastMsg(`No ${ORD[l]}-level slots left.`);return true;}
   if(sl.left){st.slots=st.slots||{};st.slots[l]=(st.slots[l]||0)+1;}else st.pact=(st.pact||0)+1;persist(ch);render();
   const risk=perilsAt(ch,d,d.spells.find(x=>x.name40k===b.dataset.n),l);const top=Math.max(...slotLevels(d));
-  toastMsg(`${b.dataset.n} cast at ${ORD[l]} level. ${sl.total-1} ${ORD[l]}-level slot${sl.total-1===1?'':'s'} left.${risk?` ${l===top?'Highest slot':'Corruption 10+'}: make a Perils of the Warp check.`:''}`);return true;}
+  toastMsg(`${b.dataset.n} cast at ${ORD[l]} level. ${sl.total-1} ${ORD[l]}-level slot${sl.total-1===1?'':'s'} left.${risk?` ${l===top?'Highest slot':'Corruption 30+'}: make a Perils of the Warp check.`:''}`);return true;}
  return false;}
 /* EQUIP-END */
 /* STASH-START: the Ship's Armoury, a shared stash per party (supabase/stash.sql) */
