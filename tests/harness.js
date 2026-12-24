@@ -2,7 +2,7 @@
 const {chromium, devices} = require('playwright');
 const fs = require('fs'), path = require('path');
 const ROOT = path.join(__dirname, '..'), BASE = 'https://app.test/';
-const TYPES = {html: 'text/html', js: 'text/javascript', json: 'application/json', webmanifest: 'application/manifest+json', png: 'image/png', svg: 'image/svg+xml'};
+const TYPES = {html: 'text/html', js: 'text/javascript', css: 'text/css', json: 'application/json', webmanifest: 'application/manifest+json', png: 'image/png', svg: 'image/svg+xml'};
 const CODE = 'TEST-TEST', PIN = '1234';
 const clone = x => JSON.parse(JSON.stringify(x));
 
@@ -58,7 +58,9 @@ const FAKE = `window.supabase={createClient:()=>({
   const c={on:(t,f,fn)=>{on.push([f,fn]);return c;},subscribe:cb=>{cb&&setTimeout(()=>cb('SUBSCRIBED'),10);return c;},send:m=>{bc.postMessage({event:m.event,payload:JSON.parse(JSON.stringify(m.payload||{}))});},unsubscribe(){bc.close();}};return c;},
  removeChannel(){},storage:{from:()=>({getPublicUrl:()=>({data:{publicUrl:''}})})}})};`;
 
-const SCREENS = {ipad: devices['iPad Pro 11 landscape'], iphone: devices['iPhone 13'], desktop: {viewport: {width: 1440, height: 900}}};
+// iPhone Duo as an installed app: the phone reports the folded screen's size in every pose
+const DUO = {...devices['iPhone 13'], viewport: {width: 867, height: 669}, screen: {width: 466, height: 678}};
+const SCREENS = {duo: DUO, ipad: devices['iPad Pro 11 landscape'], iphone: devices['iPhone 13'], desktop: {viewport: {width: 1440, height: 900}}};
 let browser;
 async function open(db, {screen = 'ipad', gm = false, me = ''} = {}) {
   browser = browser || await chromium.launch();
