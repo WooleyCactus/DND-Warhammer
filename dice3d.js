@@ -5,7 +5,7 @@
 (function(){
  const BASE=(document.currentScript&&document.currentScript.src||location.href).replace(/[^/]*$/,'');
  const get=k=>{try{return localStorage.getItem(k);}catch(e){return null;}},put=(k,v)=>{try{localStorage.setItem(k,v);}catch(e){}};
- const SIDES=[4,6,8,10,12,20];
+ const SIDES=[4,6,8,10,12,20,100];
  let warned=false,box=null,loading=null,queue=Promise.resolve(),el=null,hideT=0,dims='';
  const on=()=>get('rtm.dice3d')!=='0',sound=()=>get('rtm.dice3d.sound')!=='0';
  const webgl=(()=>{try{const c=document.createElement('canvas');return !!(c.getContext('webgl2')||c.getContext('webgl'));}catch(e){return false;}})();
@@ -30,7 +30,8 @@
   .catch(e=>{loading=null;box=null;if(el)el.innerHTML='';window.Dice3D.status='failed: '+(e&&e.message||e);throw e;});
   return loading;}
  async function animate(tape){
-  const T=tape.filter(t=>SIDES.includes(+t[0])).slice(0,15);if(!T.length)return;
+  // a d100 is a tens die (00-90) and a ones die (0-9), both read as 100 = 00 and 0
+  const T=tape.filter(t=>SIDES.includes(+t[0])).flatMap(([s,v])=>+s===100?[[100,Math.floor(v%100/10)*10||100],[10,v%10||10]]:[[s,v]]).slice(0,15);if(!T.length)return;
   const groups=[];T.forEach(([s,v])=>{const g=groups[groups.length-1];if(g&&g.s===s)g.v.push(v);else groups.push({s,v:[v]});});
   const note=groups.map(g=>g.v.length+'d'+g.s).join('+')+'@'+groups.flatMap(g=>g.v).join(',');
   await load();

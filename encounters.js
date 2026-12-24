@@ -38,11 +38,11 @@
  };
  const KIND={ork:'ork',choir:'human',footfall:'human',chaos:'human',imperium:'human',civilian:'human',mutant:'mutant',daemon:'daemon',mechanicus:'servitor',
   eldar:'xenos',drukhari:'xenos',rakgol:'xenos',yuvath:'xenos',stryxis:'xenos',kroot:'xenos',necron:'servitor',tyranid:'xenos',beast:'beast',void:'beast'};
- const UNIQUE=new Set(['choir-dask','choir-morrow','ff-hesk-damarr','ff-rustcrow-bosun','ff-crowmother-nix','ff-ironjaw','ff-snazz-paulz','ff-rokky-balgrot','ff-ivan-drakka','lament-castor']);
+ const UNIQUE=new Set(['choir-dask','choir-morrow','ff-hesk-damarr','ff-rustcrow-bosun','ff-crowmother-nix','ff-ironjaw','ff-snazz-paulz','ff-rokky-balgrot','ff-ivan-drakka','lament-castor','peril-better-you','peril-warp-clerk','peril-party-clown']);
  const isUnique=b=>!!b&&(UNIQUE.has(b.id)||b.group==='Named NPCs');
  function kindOf(b){if(!b)return'human';const id=b.id||'',ty=(b.type||'').toLowerCase();
   if(id==='lament-reveller'||id==='lament-prodigy')return'gala';if(id==='lament-cherub')return'child';if(id==='lament-warden')return'warden';
-  if(/gretchin|snotling|grot/.test(id))return'grot';if(/servitor|skull|construct/.test(id+' '+ty))return'servitor';
+  if(b.faction==='choir'&&/fiend/.test(ty))return'daemon';if(/gretchin|snotling|grot/.test(id))return'grot';if(/servitor|skull|construct/.test(id+' '+ty))return'servitor';
   if(/squig/.test(id))return'beast';return KIND[b.faction]||'human';}
  const SKIP=new Set(['lord','lady','baron','baroness','count','countess','sir','dame','madame','master','the','unit','servitor','drone','cog','hand']);
  const firstWord=n=>{const w=String(n||'').toLowerCase().replace(/[",]/g,'').split(/\s+/).filter(x=>x&&!SKIP.has(x));return w[0]||'';};
