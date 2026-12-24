@@ -1,4 +1,4 @@
-// The d100 Perils of the Warp table (perils.js), the sheet's roll and the guide's list. Run: node tests/perils.test.js [ipad|iphone|desktop]
+// The d100 Perils of the Warp table (perils.js), the sheet's roll and the guide's ranges. Run: node tests/perils.test.js [ipad|iphone|desktop]
 const assert = require('assert');
 const fs = require('fs'), path = require('path');
 const {BASE, open, close, database} = require('./harness');
@@ -28,11 +28,12 @@ const tests = {
     }
     assert.deepStrictEqual(page.errs, []);
   },
-  async 'the guide lists all 100, folded away'() {
+  async 'the guide shows the ranges but none of the 100 results'() {
     const page = await open(database(), {screen: SCREEN}); await page.goto(BASE + 'guide.html');
-    await page.waitForSelector('.perils-all', {state: 'attached'});
-    assert.strictEqual(await page.evaluate(() => document.querySelector('.perils-all').open), false);
-    assert.strictEqual(await page.evaluate(() => document.querySelectorAll('.perils-all tbody tr').length), 100);
+    await page.waitForSelector('#powers', {state: 'attached'});
+    const text = await page.evaluate(() => document.querySelector('#guide').textContent);
+    for (const b of P.BANDS) assert(text.includes(b[2]), b[2]);
+    for (const r of P.rows) assert(!text.includes(r.t), r.n);
     assert.deepStrictEqual(page.errs, []);
   },
 };

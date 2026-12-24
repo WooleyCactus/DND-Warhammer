@@ -1,6 +1,7 @@
 /* Rogue Trader Manifest: Perils of the Warp, a d100 table.
    When a psyker fails the Perils save, the sheet rolls d100 and shows that row. Low is odd but harmless, high is a daemon.
-   index.html (the roll) and guide.html (the list) both read window.RTM_PERILS, so this is the only copy.
+   index.html (the roll) and guide.html (the ranges) both read window.RTM_PERILS, so this is the only copy.
+   The guide must not list the 100 results: Kevin wants them to stay a surprise for the players.
    Every row must be complete on its own: no "roll on another table" and nothing for the GM to make up.
    "Per spell level" means the level of the slot used. A row with foes puts those Bestiary monsters (ids) on the table. */
 (function(){
