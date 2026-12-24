@@ -4648,8 +4648,8 @@ window.RTM_PLANS=/*PLANS*/[
        [
         "Mother Sabine: the singing room",
         "\"The singing room (flooded reactor hall)\"",
-        "**Remade Preacher** (Brother Hollis), **2 Choir Whisperer**, **4 Choir Cultist**, **2 Remade** rise in round 2",
-        "Medium to hard. Don't run this AND the Lament in one night."
+        "**Brother Hollis**, **2 Choir Whisperer**, **4 Deck Militiaman**, **2 Remade** rise in round 2. Or the Wardens outside.",
+        "The Wardens have the place under siege: it's a whole session. Quest log → Mother Sabine → Running it. Don't start it AND the Lament in one night."
        ]
       ]
      },
@@ -4750,7 +4750,7 @@ window.RTM_PLANS=/*PLANS*/[
       "h": "Mother Sabine (if they follow the clipboard)"
      },
      {
-      "p": "Mr. Spotless's clipboard names the **Shrine of the Last Light**. If they go: run Sabine's pitch from the quest log (twelve faithful gone into the Hush, the rest hum three notes, 3,000₮ is all the shrine has). The maps are ready: \"Shrine of the Last Light\", \"The Hush\", \"The singing room\"."
+      "p": "Mr. Spotless's clipboard names the **Shrine of the Last Light**. If they go: run Sabine's pitch from the quest log (twelve faithful gone into the Hush, the rest hum three notes, 3,000₮ is all the shrine has). The Wardens have them surrounded, day 40, and that siege is its own session (Quest log → Mother Sabine → Running it). The maps are ready: \"Shrine of the Last Light\", \"The Hush\", \"The singing room\"."
      },
      {
       "p": "**Steering them back to the Lament** (use one or all):"

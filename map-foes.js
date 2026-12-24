@@ -36,8 +36,11 @@ window.FF_FOES={
  lsanctum:[{id:'lament-castor',n:1,xy:[[17,4]],hide:true,wave:'audience'},{id:'lament-reveller',n:2,xy:[[13,18],[22,18]],hide:true,wave:'audience',sc:[3,2,2,1,0]},
   {id:'lament-prodigy',n:1,xy:[[30,15]],hide:true,wave:'audience',sc:[1,1,1,0,0]}],
  hush:[{id:'ff-hush-mutant',n:4,at:'Corridors',hide:true}],
- singing:[{id:'choir-whisperer',n:2,at:'Catwalk (dry)'},{id:'choir-remade-preacher',n:1,at:'Flooded reactor hall'},
-  {id:'choir-cultist',n:4,at:'Flooded reactor hall'},{id:'choir-remade',n:2,at:'Flooded reactor hall',hide:true}],
+ // The siege of the singing room (2026-12-24, built for Antonio and Garrus). Two sides, and the party should only ever fight one of them:
+ // the Wardens on the cordon (wave 'storm') or Hollis's people inside (wave 'hollis'); the two who "went ahead" wait in the shafts.
+ singing:[{id:'ff-hesk-damarr',n:1,xy:[[10,5]],wave:'storm'},{id:'ff-warden-sergeant',n:1,xy:[[21,5]],wave:'storm',sc:[1,1,1,0,0]},{id:'ff-claw-warden',n:4,xy:[[12,6],[20,6],[26,6],[34,6],[5,6],[40,6]],wave:'storm',sc:[6,4,3,2,2]},
+  {id:'ffn-brother-hollis',n:1,xy:[[22,17]],wave:'hollis'},{id:'choir-whisperer',n:2,xy:[[21,12],[25,12]],wave:'hollis',sc:[3,2,1,1,0]},{id:'ff-militiaman',n:4,xy:[[17,11],[28,11],[20,11],[26,11],[30,12],[16,12]],wave:'hollis',sc:[6,4,3,2,2]},
+  {id:'choir-remade',n:2,xy:[[20,21],[29,25],[23,27]],hide:true,wave:'ahead',sc:[3,2,2,1,1]}],
  // Session 6 side threads (Kevin 2026-12-21: "prepare all those, including their maps"), built for the four (Antonio, Garrus, Polly, Silvian).
  // Luigi's Final Appeal (side quest, 2026-12-23): the night shift on the hospital's second floor. Built for Antonio and Garrus.
  medicae2:[{id:'trauma-orderly',n:2,at:'Night desk',sc:[3,2,2,1,1]},{id:'ffn-matron-mildrit-ratchet',n:1,at:'Night desk'},{id:'ffn-nurse-kay',n:1,xy:[[30,20]]}],
@@ -49,7 +52,7 @@ window.FF_FOES={
   {id:'ffn-gorbad-bigmouf',n:1,xy:[[64,10]],wave:'gorbad'},{id:'ork-boy',n:1,xy:[[63,15]],sc:[2,1,1,0,0],wave:'gorbad'}]
 };
 // Maps where people live AND planned enemies wait out of sight: the regulars are placed too, and the players keep watching as they walk in.
-window.FF_CALM={pit:{at:[4,13]}}; // at = where the regulars stand (by the bar)
+window.FF_CALM={pit:{at:[4,13]},singing:{at:[13,4]}}; // at = where the regulars stand (by the bar; at the command post)
 
 // Scripted waves: one click in the GM screen launches each one. Launching a wave reveals the hidden tokens tagged with its id
 // (placed with the map above), adds any `spawn` groups, reveals `reveal` rooms, rolls initiative for everything it brought in
@@ -57,6 +60,13 @@ window.FF_CALM={pit:{at:[4,13]}}; // at = where the regulars stand (by the bar)
 // `heal` = {typeId, dice}: heals that enemy (Castor's third eye). `lair` = the lair action that launches it from the stat card.
 // `when` and `gm` are GM-only reminders.
 window.FF_WAVES={
+ singing:[
+  {id:'hollis',name:'The aviators come off (Hollis fights)',when:'The party attacks him, tries to drag him out, or breaks his hold on the flock and he won\u2019t come quietly.',
+   gm:'Hollis, two Choir Whisperers and four frightened people with autoguns (Deck Militiamen). The four aren\u2019t Choir: an action and Persuasion or Intimidation DC 13 makes one put the gun down, and all of them stop when Hollis drops. Nobody else inside fights. They kneel, and stray blasts can hit them.'},
+  {id:'ahead',name:'The two who \u201cwent ahead\u201d',when:'Round 2 of the fight with Hollis, or anyone goes into the water near the shafts.',
+   gm:'Two Remade climb out of the shafts, still wearing their soup-kitchen aprons. The flock recognises them. From now on nobody but the Whisperers fights for Hollis.'},
+  {id:'storm',name:'Damarr goes in',when:'The Lights-up clock is full, someone fires on the cordon, or the party fights the Wardens.',reveal:['Front hall (barricades)'],
+   gm:'The crawler takes the gate off (anyone within 5 ft of it: Dex save DC 13 or 2d10 bludgeoning and prone). Damarr, a Sergeant and four Claw Wardens come in behind it. They shoot at anyone armed who isn\u2019t with the Inquisitor, and Hollis\u2019s people shoot back, so let the two sides fight each other while the party gets families out. Damarr stops if the Inquisitor orders it to his face (Intimidation or Persuasion DC 15), or when he\u2019s below half HP.'}],
  medicae2:[
   {id:'security',name:'Hospital security',when:'Hospital alert reaches 6 (Luigi\u2019s Final Appeal). Two rounds after the call.',
    spawn:[{id:'trauma-orderly',n:3,at:'Second floor lobby',sc:[4,3,2,2,1]}],

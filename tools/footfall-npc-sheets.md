@@ -167,9 +167,9 @@ Skills: Athletics +5, Perception +3, Intimidation +2
 - **Look:** Scarred face, tired eyes, carapace with the paint worn off, cheap cigar he never lights.
 - **Personality & voice:** Weary, honest-ish, practical. 'I don't care what you did. I care who saw it.'
 - **Background:** Grew up a militia kid in the Hush, joined the Wardens for regular meals. Twenty years of being paid by whoever owns the most debt.
-- **Wants:** No trouble on his decks. Retire alive.
-- **Secret / lever:** Underpaid and behind on his own debt. 200₮ buys a blind eye (Heat −1). He's being paid by someone to ignore Berth Null and doesn't know it's the Choir.
-- **How to run:** Shows up at Heat 3+ or after a big fight. Gives them one chance to 'make this go away' before he gets serious.
+- **Wants:** No trouble on his decks. Retire alive. Right now: somebody else's name on the siege of the singing room.
+- **Secret / lever:** Underpaid and behind on his own debt. 200₮ buys a blind eye (Heat −1). He's being paid by someone ('B. Null', 300₮ a month) to ignore Berth Null and doesn't know it's the Choir. On day 9 of the siege a man called Jud walked out with his hands up and one of Damarr's Wardens shot him. Damarr wrote it down as 'shots from inside' and has Jud's wife, Corrie, locked in a cage so she can't say otherwise.
+- **How to run:** The man outside the singing room (Mother Sabine's quest): forty days without sleep, a napkin with a plan on it, and a badge walking toward him that isn't his. Not a monster, just a tired man who keeps picking the easy thing. Elsewhere he shows up at Heat 3+ or after a big fight and gives them one chance to 'make this go away' before he gets serious.
 - **If attacked:** Calls Lockdown immediately. Fights to subdue, not kill. Surrenders if alone and bloodied.
 
 **Stats:** CR 4 · AC 17 (carapace) · HP 76 (9d10+27) · Speed 30  
@@ -295,7 +295,7 @@ Skills: Intimidation +3, Athletics +5
 - **Personality & voice:** Quiet, careful, dry humour. Never sits with his back to the water.
 - **Background:** Smuggler for 15 years, running goods through the Hush. Opened the bar as a front. The Choir moving in has scared off his customers.
 - **Wants:** The Hush safe for smuggling again.
-- **Secret / lever:** Knows a back way to the singing room through an old coolant pipe. Stealthy, wet, skips the mutants.
+- **Secret / lever:** Knows a back way to the singing room through an old coolant pipe. Stealthy, wet, skips the mutants and the Wardens' siege.
 - **How to run:** The Q1 guide. Help him with the Black Brotherhood and he's a free ally below decks.
 - **If attacked:** Runs into the water and disappears (knows the drains). Comes back with 2 smugglers (Pirates).
 
@@ -397,10 +397,10 @@ Skills: Medicine +5, Religion +3, Insight +5
 
 - **Look:** Eighteen, thin, nervous, ink-stained, hums three notes under his breath.
 - **Personality & voice:** Eager to please, jumpy, lonely. Desperate for someone to be kind to him.
-- **Background:** Orphan Sabine took in. The Choir told him he was special. He now carries messages and money between Dario Vell and the singing room.
+- **Background:** Orphan Sabine took in. The Choir told him he was special. He carries medicine, letters and money past the Wardens to the singing room, through an old coolant pipe.
 - **Wants:** To be loved and to matter.
 - **Secret / lever:** Choir courier. Skims shrine stock to fund the Choir. Hands out hymn charms (recruiting tokens) to buyers.
-- **How to run:** Insight DC 14 or telepathy reveals him. Kindness (Persuasion 13) flips him: he'll lead them to the singing room and name Dario.
+- **How to run:** Insight DC 14 or telepathy reveals him. Kindness (Persuasion 13) flips him: he'll show them the coolant pipe into the bunk room. Ask about the money and he's no use: a sealed pouch turns up in the donation box every week and he has never seen who leaves it.
 - **If attacked:** Cultist. Surrenders instantly and sobs.
 
 **Stats:** CR 1/8 · AC 11 · HP 9 (2d8) · Speed 30  
@@ -408,16 +408,16 @@ STR 9 DEX 12 CON 10 INT 11 WIS 8 CHA 12
 Skills: Religion +2, Deception +3  
 - Ritual knife. +3, 1d4+1 piercing.
 
-**Loot:** Hymn charms ×5, Dario's money pouch (300₮), map scrawl of the Hush.
+**Loot:** Hymn charms ×5, this week's sealed pouch (300₮, no name on it), map scrawl of the Hush.
 
 ### Ennie
 *Faithful girl · the shrine / Drowned Saint*
 
 - **Look:** Fourteen, barefoot, staring at drains, humming.
 - **Personality & voice:** Dreamy, polite, unsettling. Speaks of the singing room like a home.
-- **Background:** Her mother was one of the twelve who went down. She wants to follow.
+- **Background:** Her mother, Wenna, is one of the twelve who went down. Ennie wants to follow.
 - **Wants:** To join her mother in the singing room.
-- **Secret / lever:** If the party doesn't take her, she'll go alone that night. They'll find her there in Q1.
+- **Secret / lever:** If the party doesn't take her, she goes alone that night, straight past the cordon. They'll find her inside at the long table next to her mother, very happy.
 - **How to run:** The guide and the emotional hook. Save her and Sabine gives them anything.
 - **If attacked:** Non-combatant (Commoner).
 
@@ -428,28 +428,28 @@ Skills: Stealth +3
 
 **Loot:** Her mother's prayer card (hymn notation on the back).
 
-### Brother Hollis, the Remade Preacher
-*Choir leader in the singing room (Q1 boss)*
+### Brother Hollis
+*Preacher in the Hush · runs the singing room*
 
-- **Look:** Once a priest; now his skin is stitched with wire, eyes sewn shut, mouth always moving in song. Stands waist-deep in green water.
-- **Personality & voice:** Serene, joyful, terrifying. Speaks in hymn-verse.
-- **Background:** Sabine's former deacon. Went into the Hush six months ago to minister to the poor and found Oriel's message waiting.
-- **Wants:** To bring every soul on Footfall to be remade at Vesper's Rest.
-- **Secret / lever:** Has a vox-log of Oriel's sermon (the Q1 payoff). Knows fragment #2 is scratched on the wall behind him.
-- **How to run:** The boss of Q1. Talks before fighting. If Antonio enters his mind, he hears a city singing.
-- **If attacked:** Ghast + Three Notes. Fights to the death joyfully.
+- **Look:** Forty or so, lanky, handsome, long wavy hair, clean open-necked shirt, deacon's stole. Big mirrored aviator glasses he never takes off, even in the dark. A battered guitar on a rope strap.
+- **Personality & voice:** Warm, funny, unhurried. Remembers everyone's name. Answers a hard question with a nice story and, somehow, you're the one apologising. 'Sit down, brother. You look like nobody's fed you.' Plays guitar badly and often.
+- **Background:** Sabine's former deacon. Went into the Hush six months ago to feed the poor and found a message from Oriel Ashgrave waiting. When the Wardens came to shut him down, he locked the gate. That was forty days ago.
+- **Wants:** To keep everyone inside, together and singing, until he has finished writing down the Seventh Verse. Then they all 'go ahead'.
+- **Secret / lever:** Under the glasses his eyes are sewn shut with silver wire. The two people who asked to leave are in the shafts, Remade. The Seventh Verse is hundreds of pages of the same three notes. He always stops Oriel's message before the end, because the end says most of the flock isn't needed.
+- **How to run:** Let him win the first conversation. He's reasonable, he's kind, and he's right about Damarr. The dread comes from what he won't answer. If Antonio enters his mind, he hears a city singing.
+- **If attacked:** Looks disappointed, takes off the glasses, and doesn't stop smiling.
 
-**Stats:** CR 3 · AC 13 · HP 45 (10d8) · Speed 30  
-STR 16 DEX 17 CON 10 INT 11 WIS 10 CHA 14  
-Skills: Religion +2, Performance +4  
-- Multiattack: bite and claws.
-- Bite. +3, 2d8+3 piercing.
-- Claws. +5, 2d6+3 slashing; Con DC 10 or paralysed for 1 minute (repeat save each turn).
-- Three Notes (recharge 5–6): 20-ft radius, Wis DC 12 or charmed until end of his next turn.
-- *Stench: creatures starting turn within 5 ft, Con DC 10 or poisoned until start of next turn.*
-- *Choir's Hymn: Cultists within 30 ft have advantage on attacks while he sings.*
+**Stats:** CR 3 · AC 13 · HP 45 (6d8+18) · Speed 30  
+STR 16 DEX 17 CON 16 INT 11 WIS 10 CHA 16  
+Skills: Performance +5, Persuasion +5, Religion +2  
+- Multiattack: guitar and wire fingers.
+- Guitar. +5, 2d8+3 bludgeoning.
+- Wire fingers. +5, 10 ft, 2d6+3 slashing; Con DC 11 or paralysed until the end of its next turn.
+- Three Notes (recharge 5–6): 20-ft radius, Wis DC 13 or charmed until end of his next turn.
+- *Behind the Aviators: first sight of his eyes, Wis DC 13 or frightened until the end of your next turn.*
+- *Lead the Room: allies within 30 ft have advantage on attacks while he sings.*
 
-**Loot:** Oriel's vox-log, a silver Ashgrave coin, 140₮ in offerings.
+**Loot:** Oriel's vox-log, a silver Ashgrave coin, 140₮ in offerings, the aviators.
 
 ### Choir Whisperer
 *Choir agent · door guard / ambushers*
@@ -459,7 +459,7 @@ Skills: Religion +2, Performance +4
 - **Background:** Footfall locals who came to the shrine for help and found the Choir.
 - **Wants:** Bring others to be remade.
 - **Secret / lever:** Each carries a hymn charm that hums near the Vesper Key.
-- **How to run:** Door guards in Q1, book-snatchers on day 3.
+- **How to run:** Hollis's doormen in the singing room, book-snatchers later.
 - **If attacked:** Use Three Notes first, then knives.
 
 **Stats:** CR 2 · AC 12 · HP 33 (6d8+6) · Speed 30  

@@ -995,10 +995,12 @@ function vPolls(){const gs=pollGroups();
 const LORE_K=['tagline','look','personality','background','wants','lever','howto','attacked','stats','loot'];
 function loreRe(e){return new RegExp('\\b('+e.match+')\\b','i');}
 function seedLore(D){if(typeof FOOTFALL_NPCS==='undefined')return false;let ch=false;D.loreSeeded=D.loreSeeded||[];
- FOOTFALL_NPCS.forEach(e=>{let n=D.npcs.find(x=>x.loreKey===e.name)||D.npcs.find(x=>!x.loreKey&&loreRe(e).test(x.name||''));
-  if(!n){if(D.loreSeeded.includes(e.name))return;n={id:uid(),name:e.name,faction:e.faction||'',role:e.role||'',attitude:e.faction==='Hollow Choir'?-1:0,status:'alive',where:'',notes:'',secret:''};D.npcs.push(n);ch=true;}
+ FOOTFALL_NPCS.forEach(e=>{let n=D.npcs.find(x=>x.loreKey===e.name||e.prev&&x.loreKey===e.prev)||D.npcs.find(x=>!x.loreKey&&loreRe(e).test(x.name||''));
+  if(!n){if(D.loreSeeded.includes(e.name)||e.prev&&D.loreSeeded.includes(e.prev))return;n={id:uid(),loreRev:e.rev||1,name:e.name,faction:e.faction||'',role:e.role||'',attitude:e.faction==='Hollow Choir'?-1:0,status:'alive',where:'',notes:'',secret:''};D.npcs.push(n);ch=true;}
   if(!D.loreSeeded.includes(e.name)){D.loreSeeded.push(e.name);ch=true;}
-  if(!n.loreKey){n.loreKey=e.name;ch=true;}
+  if(!n.loreKey||e.prev&&n.loreKey===e.prev){n.loreKey=e.name;ch=true;}
+  // a rewritten sheet (rev): replace only the fields that still hold the old shipped text
+  if(e.rev&&(n.loreRev||1)<e.rev){n.loreRev=e.rev;ch=true;Object.entries(e.was||{}).forEach(([k,h])=>{const v=n[k];if(v!=null&&txtHash(typeof v==='string'?v:JSON.stringify(v))===h)n[k]=clone(e[k]);});}
   LORE_K.forEach(k=>{if(n[k]==null&&e[k]){n[k]=e[k];ch=true;}});
   if(n.maps==null){n.maps=(e.maps||[]).slice();ch=true;}
   if(!n.faction&&e.faction){n.faction=e.faction;ch=true;}

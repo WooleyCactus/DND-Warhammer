@@ -45,6 +45,7 @@ const K={
  medicae:{ic:'🚑',wall:'#d9dcd8',roof:'#aeb6b8',glow:'#ff5a5a'},medship:{ic:'',wall:'#e4e4de',roof:'#c9cdcb',glow:'#ff5a5a'},desk:{ic:'',wall:'#d9dcd8',roof:'#eceee9',glow:'#ff5a5a'},
  ticket:{ic:'',wall:'#3a3f42',roof:'#5a6164',glow:'#ff5a5a'},saint:{ic:'',wall:'#cfcabd',roof:'#e6e1d4',glow:'#ff5a5a'},bed:{ic:'',wall:'#8d9698',roof:'#d5dad8',glow:'#9fe0ff'},
  optable:{ic:'',wall:'#7b8588',roof:'#aab4b6',glow:'#c8f4ff'},lockers:{ic:'',wall:'#6b777b',roof:'#7f8b8f',glow:'#9fe0ff'},crib:{ic:'',wall:'#aab4b6',roof:'#d5dad8',glow:'#ffb070'},pipe:{ic:'',wall:'#5f8a98',roof:'#8fc4d4',glow:'#9fe0ff'},lift:{ic:'🛗',wall:'#aab4b6',roof:'#7f8b8f',glow:'#ff5a5a'},
+ crawler:{ic:'',wall:'#7a6a3a',roof:'#a08a3e',glow:'#ffb347'},command:{ic:'📋',wall:'#4a5446',roof:'#5c6a54',glow:'#ffd98a'},horns:{ic:'',wall:'#3a4042',roof:'#6b757a',glow:'#ff7a5a'},
  exit:{ic:'🚪',wall:'#3b4448',roof:'#8fe3ff',glow:'#8fe3ff'},
  core:{ic:'☢',wall:'#3b4448',roof:'#556066',glow:'#58d8ff'},spiral:{ic:'🌀',wall:'#8a6a2a',roof:'#c9a24a',glow:'#ffe09a'}};
 const kind=s=>K[s.k]||K.scrap;
@@ -338,6 +339,16 @@ const ART={
  spiral(D,r,H,k){const[u,v]=mid(r),I=D.g.IH,R=Math.min(r.u1-r.u0,r.v1-r.v0)*.47;D.cyl(u,v,R,0,.8,'#2a2830','#201e26',GOLD);D.ell(u,v,.8,R*.7,null,'rgba(216,173,78,.6)',1.4);const n=20,st=[];for(let i=0;i<n;i++){const t=i/n*Math.PI*2.8-1;st.push({t,z:.8+i/n*(H-1)});}
   const seg=o=>{const a=D.P(u,v,o.z),b=D.P(u+Math.cos(o.t)*R,v+Math.sin(o.t)*R,o.z),e=D.P(u+Math.cos(o.t+.46)*R,v+Math.sin(o.t+.46)*R,o.z),h=D.g.ZPX*3;D.poly([b,e,[e[0],e[1]+3],[b[0],b[1]+3]],'#8a6424');D.poly([a,b,e],'#2f2b36',GOLD,1.3);D.line(b,[b[0],b[1]-h],GOLD,1.4);D.line([b[0],b[1]-h],[e[0],e[1]-h-D.g.ZPX*(H-1)/n],GOLDL,2.6);};
   st.filter(o=>Math.cos(o.t)+Math.sin(o.t)<0).forEach(seg);D.cyl(u,v,.17,.8,H+2,'#c9962e',GOLDL);st.filter(o=>Math.cos(o.t)+Math.sin(o.t)>=0).forEach(seg);const q=D.P(u,v,H+2);D.glow([q[0],q[1]-I*.3],I*.9,'#ffe6a0',.6);dot(D,[q[0],q[1]-I*.25],I*.24,'#fff2c8');rays(D,[q[0],q[1]-I*.25],I*.8,-Math.PI,0,8,GOLD,2);},
+/* ---- the siege of the singing room ---- */
+ // a dockyard hauler on tracks, with a girder where the bumper was
+ crawler(D,r,H,k){const L=longU(r),I=D.g.IH,f=L?'v':'u';for(const w of[[.02,.24],[.76,.98]]){const t=sub(r,.02,.84,w[0],w[1]);D.box(t,0,2.2,'#2a2622',{trim:'#5a5248'});for(let i=0;i<5;i++)dot(D,D.F(t,f,(i+.5)/5,1.1),I*.15,'#6a6258');}
+  const b=sub(r,.04,.82,.12,.88);D.box(b,1.8,H*.55,k.wall,{trim:'#d8c06a'});plates(D,b,1.9,H*.5,57,{cols:['#7a6a3a','#8a7840','#6a5a34','#74502f']});const cab=sub(r,.44,.78,.2,.8);D.box(cab,H*.55,H,'#8a7840',{trim:'#d8c06a'});for(const q of FACES)D.fq(cab,q,.15,.85,H*.66,H*.9,'#ffd98a','#2a2218',1.4);
+  words(D,b,f,.42,H*.36,'WIDE LOAD',1.5,'#1c1810',{max:D.len(b,f)*.8});const a=D.P(...ax(r,.8,.5),2.6),e=D.P(...ax(r,1.12,.5),2.6);D.line(a,e,'#1c1a18',I*.34);D.line(a,e,'#8b969b',I*.16);dot(D,e,I*.2,'#b0562a');for(const w of[.22,.78])D.glow(D.P(...ax(r,.84,w),3.2),I*.6,k.glow,.6);},
+ // a folding table under an awning
+ command(D,r,H,k){const b=inset(r,.2),I=D.g.IH;D.box(sub(r,.14,.86,.25,.75),0,2.8,'#4a4438',{trim:'#8a7a68',top:'#cfc5a8'});const q=D.P(...mid(r),2.9);D.poly([[q[0]-I*.3,q[1]],[q[0],q[1]-I*.13],[q[0]+I*.26,q[1]],[q[0]-I*.04,q[1]+I*.13]],'#f4f0e0','#8a7a68',1);
+  for(const[t,w]of[[.05,.1],[.95,.1],[.05,.9],[.95,.9]]){const p=ax(r,t,w);D.line(D.P(...p,0),D.P(...p,H*.8),'#8a7a68',2.4);}D.hip(b,H*.78,H,.5,.5,k.roof,'#a8b49a');D.glow(q,I*1.2,k.glow,.35);},
+ // a stack of loudspeakers on a scaffold
+ horns(D,r,H,k){const I=D.g.IH,b=inset(r,.1);for(const f of FACES)for(const a of[.05,.95])D.line(D.F(b,f,a,0),D.F(b,f,a,H),'#5a5248',3);for(let j=0;j<3;j++){const z=1+j*(H-1)/3;D.box(inset(r,.16),z,z+(H-1)/3-.4,k.wall,{trim:'#8b979b'});for(const f of FACES){const n=Math.max(1,Math.round(D.len(b,f)));for(let i=0;i<n;i++){const q=D.F(inset(r,.16),f,(i+.5)/n,z+(H-1)/6-.2);dot(D,q,I*.26,'#8b979b');dot(D,q,I*.2,'#15181a');dot(D,q,I*.07,k.glow);}}}},
 /* ---- St. Deductius (the hospital) ---- */
  // white tile and cold light, a glowing red halo over the door, and a much smaller sign for everyone else
  medicae(D,r,H,k,ds){const I=D.g.IH,L=longU(r),W='#d9dcd8',RED='#e2302f';D.box(r,0,.7,'#9aa1a2',{trim:'#e9ecea'});const b=inset(r,.3);
