@@ -14,7 +14,9 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="GM Command">
+<script src="duo.js"></script>
 <script src="pwa.js" defer></script>
+<link rel="stylesheet" href="duo.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:ital,wght@0,400;0,500;0,700;1,400&family=Cinzel:wght@500;700&family=Share+Tech+Mono&display=swap">
@@ -1187,6 +1189,12 @@ function vCtabs(){const a=G.data.quests.filter(q=>(q.status||'active')==='active
 function applyView(){const v=G.view;$('#vMap').hidden=v!=='map';$('#pTonight').hidden=v!=='tonight';$('#pQuests').hidden=v!=='quests';$('#pLog').hidden=v!=='log';$('#cc').classList.toggle('nomap',v!=='map');}
 function hdrSize(){document.documentElement.style.setProperty('--hdr',$('#hdr').offsetHeight+'px');}
 if(window.ResizeObserver)new ResizeObserver(hdrSize).observe($('#hdr'));hdrSize();
+/* iPhone Duo (duo.js): open, the Morris and Polls row moves in with the party so the map keeps the height. Folding puts you back on the map if that's where you were. */
+function duoCmd(){const c=$('#cmd'),open=/side|up/.test(RTM_DUO.pose);if(open)$('.colL').append(c);else if(c.parentNode!==document.body)$('#cc').before(c);
+ const b=$('#testBtn');if(RTM_DUO.pose==='up')$('.colL').append(b);else if(b.parentNode!==$('#hdr'))$('#hdr .sp').after(b);}
+addEventListener('duopose',duoCmd);duoCmd();
+RTM_DUO.onfold=(p,was)=>{if(G.tab!=='cc'||G.view!=='map'||p===was)return false;
+ if(p==='shut')scrollTo(0,$('.colC').getBoundingClientRect().top+scrollY-$('#hdr').offsetHeight-4);else if(was==='shut')scrollTo(0,0);return true;};
 // Each tab remembers how far down you were. Tapping the tab you're already on goes back to its top (the contents list).
 const viewY={};
 function setView(v){const was=G.view;const topY=()=>Math.max(0,Math.round($('.colC').getBoundingClientRect().top+scrollY-$('#hdr').offsetHeight));
@@ -2659,7 +2667,7 @@ document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if($('#ladPre
 (function init(){
  applyView();
  // Tablets start with the big map (full width, above the party); the ⤢ button's last setting wins after that.
- {const v=lsGet('rtm.gm.bigmap');if(v?v!=='0':matchMedia('(pointer:coarse) and (min-width:761px)').matches)$('#cc').classList.add('bigmap');}
+ {const v=lsGet('rtm.gm.bigmap');if(v?v!=='0':matchMedia('(pointer:coarse) and (min-width:761px)').matches&&!RTM_DUO.pose)$('#cc').classList.add('bigmap');}
  const code=normCode(lsGet('rtm.party.code'));const pin=code.length===9?lsGet('rtm.map.pin.'+code):null;
  if(code.length===9&&pin)unlock(code,pin).then(()=>{if(!G.data)relock();});
  else relock();

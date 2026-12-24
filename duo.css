@@ -1,0 +1,88 @@
+/* iPhone Duo layouts. duo.js sets the classes; no other device has them, so nothing here can touch desktop, iPad or other phones.
+   duo-side = open sideways, duo-up = open upright, duo-shut = folded, duo-in = a page inside another page. */
+
+/* ---- All pages: windows on top of the page stay clear of the clock and camera ---- */
+html.duo:not(.duo-in) :is(#drawer,#lock,#picBig,#ladPrev,#join,.ov,.kw-ov,#rtm-poll,#rtm-shop,#rtm-vox){padding-right:max(var(--dp,14px),env(safe-area-inset-right))}
+html.duo:not(.duo-in) :is(#lock,#picBig,#ladPrev,#join,.ov,.kw-ov,#rtm-poll,#rtm-shop,#rtm-vox){padding-top:max(14px,env(safe-area-inset-top))}
+html.duo #drawer{--dp:0px}
+html.duo-shut:not(.duo-in) #how .how-card.hw{right:calc(8px + env(safe-area-inset-right))}
+html.duo-shut:not(.duo-in) .spd{padding-right:calc(16px + env(safe-area-inset-right))}
+
+/* A framed page is already inside a page that keeps clear of the edges */
+html.duo-in{padding-top:0!important;padding-bottom:0!important}
+html.duo-in body::before{display:none}
+
+/* ---- GM screen ---- */
+html.duo #hdr{padding-left:10px;padding-right:max(10px,env(safe-area-inset-right));gap:6px 8px}
+html.duo #hdr h1,html.duo #hdr .code{display:none}
+html.duo #hdr .tabs button{padding:7px 9px;letter-spacing:.05em}
+html.duo-up #hdr,html.duo-side #hdr{flex-wrap:nowrap}
+html.duo-up #hdr>*,html.duo-side #hdr>*{white-space:nowrap}
+html.duo-up #hdr .tabs,html.duo-side #hdr .tabs{flex-wrap:nowrap}
+html.duo-up #hdr #save{display:none}
+html.duo-up .colL>#testBtn{align-self:flex-start}
+html.duo .colL>#cmd,html.duo .colR>#cmd{padding:8px 10px;border:1px solid var(--line)}
+
+/* Open: the map stays put and only the party, enemies and story scroll */
+html.duo-side .cc{grid-template-columns:minmax(0,1fr) 284px;grid-template-areas:"C L" "C R";grid-template-rows:auto 1fr;gap:8px;padding:8px;padding-bottom:max(8px,env(safe-area-inset-bottom))}
+html.duo-side #pParty .pcs{display:flex}
+html.duo:is(.duo-side,.duo-up) .cc:not(.nomap) .colC{position:sticky;top:calc(var(--hdr,46px) + 8px);z-index:4;gap:4px}
+html.duo-side .cc:not(.nomap) .colC{height:calc(100dvh - var(--hdr,46px) - 8px - max(8px,env(safe-area-inset-bottom) - 12px))}
+html.duo:is(.duo-side,.duo-up) #vMap{flex:1;min-height:0;padding:6px;gap:6px}
+html.duo:is(.duo-side,.duo-up) #vMap iframe{flex:1;min-height:0;height:auto}
+html.duo:is(.duo-side,.duo-up) .mapbox>h2{gap:4px;min-height:0}
+html.duo:is(.duo-side,.duo-up) .mapbox>h2 .mb-t{display:none}
+html.duo:is(.duo-side,.duo-up) .mapbox>h2 button.sm{padding:5px 7px;letter-spacing:.02em}
+/* ⤢ on the map bar: the map takes the whole width, the rest sits under it */
+html.duo-side .cc.bigmap:not(.nomap){grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"C C" "L R"}
+html.duo-side .cc.bigmap:not(.nomap) .colC{position:static}
+/* Tonight's session and the logs: a wide reading column, the party beside it */
+html.duo-side .cc.nomap{grid-template-columns:minmax(0,1fr) 250px;grid-template-areas:"C L" "C R";grid-template-rows:auto 1fr}
+/* Upright: map on top, everything else scrolls under it */
+html.duo-up .cc,html.duo-up .cc.bigmap{display:flex;flex-direction:column;align-items:stretch;gap:10px;padding:8px;padding-bottom:max(12px,env(safe-area-inset-bottom))}
+html.duo-up .colC{order:-1}
+html.duo-up .cc:not(.nomap) .colC{height:calc((100dvh - var(--hdr,46px))*.62);background:var(--bg);box-shadow:0 -8px 0 var(--bg),0 8px 0 var(--bg),0 16px 14px -4px rgba(0,0,0,.8)}
+html.duo-up .cc.bigmap:not(.nomap) .colC{height:calc(100dvh - var(--hdr,46px) - 8px - max(8px,env(safe-area-inset-bottom)))}
+html.duo-up .colR{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+/* Folded: one column, clear of the clock column on the right */
+html.duo-shut:not(.duo-in) .cc,html.duo-shut:not(.duo-in) #tabView,html.duo-shut:not(.duo-in) body>#cmd{padding-right:max(8px,env(safe-area-inset-right))}
+html.duo-shut .rs-page{padding:16px 14px 20px;overflow:clip}
+html.duo-shut .rs-page table{display:block;overflow:auto hidden}
+html.duo-shut #hdr{gap:4px 8px}
+html.duo-shut #hdr .tabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;flex-basis:100%}
+html.duo-shut #hdr .tabs button{flex:none}
+
+/* ---- Battle map ---- */
+html.duo #order .bar{zoom:1}
+html.duo.duo-in header{padding:4px 6px}
+html.duo-side:not(.duo-in) header h1 .long,html.duo-side:not(.duo-in) #codeLbl{display:none}
+html.duo-side:not(.duo-in) #app header{flex-wrap:nowrap}
+html.duo-side:not(.duo-in) #app header #order{order:0;flex:1 1 0;margin:-4px 0 -46px}
+html.duo-side #role{max-width:150px}
+html.duo-side body:not(.embed):not(.gmact):not(.player) main{grid-template-columns:minmax(0,1fr) 290px}
+html.duo-side body.player:not(.foeon):not(.pplon) main{grid-template-columns:220px minmax(0,1fr)}
+html.duo-side body.player:is(.foeon,.pplon) main{grid-template-columns:minmax(0,1fr) 330px}
+html.duo-side body.player:is(.foeon,.pplon) #party{display:none}
+html.duo-side body.player:is(.foeon,.pplon) #rtm-voxfab{right:344px}
+html.duo:not(.duo-in) .hud{bottom:max(10px,env(safe-area-inset-bottom) - 8px)}
+/* Upright: the party is a strip across the top of the map */
+html.duo-up body.player main{grid-template-rows:auto minmax(0,1fr)}
+html.duo-up body.player #party{display:flex!important;flex-direction:row;overflow-x:auto;overflow-y:hidden;padding:8px;border-right:0;border-bottom:1px solid var(--gold-dk);scrollbar-width:none}
+html.duo-up body.player #party h2{display:none}
+html.duo-up body.player #party .pm{flex:0 0 200px}
+html.duo-shut:not(.duo-in) #app header h1,html.duo-shut .hud .chip{display:none}
+html.duo-shut #role{max-width:150px}
+html.duo-shut aside{max-height:38dvh}
+
+/* ---- Character sheet and guide ---- */
+html.duo-side:not(.duo-in) .top .brand small,html.duo-up:not(.duo-in) .top .brand small{display:none}
+html.duo-side .top-in{flex-wrap:nowrap}
+html.duo-side .nav button,html.duo-side .nav a{padding:6px 9px;letter-spacing:.08em}
+html.duo-side .top .brand b{font-size:18px;white-space:nowrap}
+html.duo-side:not(.duo-in) main:not(#app main){padding-top:14px}
+html.duo-side .sb-ab .k{letter-spacing:0;font-size:9px}
+html.duo-side .sh-main{grid-template-columns:232px minmax(0,1fr)}
+html.duo-side .sh-main.spd-on{grid-template-columns:232px minmax(0,1fr)}
+html.duo-up .sh-r1 .sb-abs{grid-template-columns:repeat(6,minmax(0,1fr))}
+html.duo-up:not(.duo-in) .sh-tabs{position:sticky}
+html.duo-up #how .how-card.hw{max-width:460px;left:auto}

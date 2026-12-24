@@ -13,7 +13,9 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="Rogue Trader">
+<script src="duo.js"></script>
 <script src="pwa.js" defer></script>
+<link rel="stylesheet" href="duo.css">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -762,7 +764,7 @@ details.mc summary{cursor:pointer;font-family:var(--f-caps);font-weight:700;lett
 .dc-x{background:none;border:0;color:inherit;opacity:.7;cursor:pointer;padding:0 0 0 2px;font-size:14px;line-height:1}.dc-x:hover{opacity:1}
 .dc-none{font-size:12.5px}.dc-add{font-size:12.5px}
 .dc-pick{display:flex;flex-wrap:wrap;gap:4px;position:absolute;z-index:6;left:50%;right:-1px;top:calc(100% + 4px);padding:10px;background:linear-gradient(180deg,#221d18,#16130f);border:1px solid var(--gold-dk);border-radius:var(--r);box-shadow:0 10px 26px rgba(0,0,0,.7)}
-@media (max-width:900px){.dc-pick{left:-1px}}.dc-pick .tab{font-size:12px;padding:2px 7px}
+@media (max-width:860px){.dc-pick{left:-1px}}.dc-pick .tab{font-size:12px;padding:2px 7px}
 .dc-addrow{display:inline-flex;gap:4px;align-items:center}.dc-addrow .inp{padding:3px 7px;font-size:13px;width:150px}
 .vx-list{display:flex;flex-direction:column;gap:8px}
 .vx{border:1px solid #2d5a33;border-left:3px solid #3f8f4a;background:#07110a;padding:8px 12px;border-radius:var(--r)}
@@ -808,7 +810,7 @@ details.mc summary{cursor:pointer;font-family:var(--f-caps);font-weight:700;lett
 .spd-b{margin-top:0;max-width:none;border-left:0;background:none;padding:0}
 @media (max-width:1180px){.sh-r1{grid-template-columns:minmax(0,1fr) 96px 96px 104px}.sh-r1 .sb-hp{grid-column:1/-1}
  .sh-r2{grid-template-columns:repeat(4,minmax(0,1fr))}.sh-r2 .sb-saves,.sh-r2 .sb-dc,.sh-r2 .sb-thr{grid-column:span 2}}
-@media (max-width:900px){
+@media (max-width:860px){
  .sh-main,.sh-main.spd-on{grid-template-columns:minmax(0,1fr)}.sh-skills{display:none}
  .sh-r1{grid-template-columns:repeat(3,minmax(0,1fr))}.sh-r1 .sb-abs{grid-column:1/-1;grid-template-columns:repeat(3,minmax(0,1fr))}
  .sh-r2{grid-template-columns:repeat(2,minmax(0,1fr))}.sh-r2 .sb-saves,.sh-r2 .sb-dc,.sh-r2 .sb-thr{grid-column:1/-1}
@@ -4760,7 +4762,7 @@ async function loadVox(ch){if(S.voxBusy)return;S.voxBusy=true;const id=ch.id;
   S.vox={id,list};}catch(e){S.vox={id,err:e.message||String(e)};}
  S.voxBusy=false;if(S.view==='sheet'&&S.cur===id)render();}
 /* ---- sheet layout: header, two stat rows, a Skills column beside a tabbed panel, a spell detail drawer (laid out after D&D Beyond's desktop sheet) ---- */
-function narrowSheet(){try{return matchMedia('(max-width:900px)').matches;}catch(e){return false;}}
+function narrowSheet(){try{return matchMedia('(max-width:860px)').matches;}catch(e){return false;}}
 function saveTot(ch,d,a){const sv=d.saves.find(x=>x.a===a);return sv.total+(clsLevel(ch.src,'paladin')>=6?Math.max(1,d.mods.cha):0);}
 function skTot(ch,d,k){return totalOf(skillParts(ch,d,k).parts);}
 function resRowHtml(r,used){const u=used[r.k]||0;
