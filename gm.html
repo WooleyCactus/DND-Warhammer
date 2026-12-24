@@ -70,6 +70,8 @@ h2 .n{font:12px var(--f-mono);color:var(--muted);letter-spacing:0;text-transform
 #mapPop .mt{display:flex;flex-direction:column;gap:4px}#mapPop .mt button{text-align:left;padding:7px 10px;font-size:14px;display:flex;gap:8px;align-items:center}
 #mapPop .mt button small{display:block;color:var(--muted);font-size:12px}#mapPop .mt button.bad{border-color:var(--blood-dk)}#mapPop .mt hr{border:0;border-top:1px solid var(--line);margin:3px 0;width:100%}
 .ev-roll{background:var(--sunk);border:1px solid var(--gold-dk);padding:8px 10px;font-size:14.5px;line-height:1.45}.ev-roll b.n{font:700 13px var(--f-mono);color:var(--gold-hi);margin-right:4px}
+.per-q{align-items:center;gap:10px}.per-q label{font:700 15px var(--f-mono);color:var(--gold-hi);flex:none;margin:0}#mapPop #perN{font:700 24px var(--f-mono);width:120px;min-height:46px;flex:none;text-align:center}
+.per-r{font-size:17px}.per-n{display:block;font-size:19px;color:var(--gold-hi)}.per-r button{display:block;margin-top:8px;min-height:40px}.ev-tbl.per-l{padding-left:38px}
 .ev-tbl{margin:0;padding-left:26px;font-size:13.5px;line-height:1.4;color:var(--ink)}.ev-tbl li{margin:2px 0;padding:1px 4px}.ev-tbl li.hit{background:#2b2312;outline:1px solid var(--gold-dk);color:var(--gold-hi)}
 .br{border:1px solid var(--line);padding:6px 9px;font-size:14px;line-height:1.45}.br.hit{border-color:var(--gold)}.br summary{cursor:pointer;display:flex;align-items:center;gap:8px}.br .br-t{flex:1;font-weight:700;color:var(--ink)}.br p{margin:6px 0 0}.br-x{white-space:pre-wrap;background:var(--sunk);border-left:3px solid var(--gold-dk);padding:8px 10px;margin-top:7px}
 .ev-tbl li::marker{color:var(--muted);font-family:var(--f-mono)}
@@ -532,6 +534,7 @@ details.qg-twists{border-color:var(--blood-dk)}details.qg-truth{border-color:#45
 <script src="footfall-npcs.js"></script>
 <script src="corruption.js"></script>
 <script src="insanity.js"></script>
+<script src="perils.js"></script>
 <script src="bestiary-data.js"></script>
 <script src="bestiary.js"></script>
 <script src="map-foes.js"></script>
@@ -686,7 +689,7 @@ let rT=0;function render(){if(rT)return;rT=requestAnimationFrame(()=>{rT=0;if(!G
  if(G.drawer){$('#drawer').hidden=false;$('#drawer').classList.toggle('wide',G.drawer.type==='codex');$('#drawer').classList.toggle('mid',G.drawer.type==='beast'||G.drawer.type==='npcx');$('#drawer').classList.toggle('peek',G.drawer.type==='tok'||G.drawer.type==='pc');$('#drawer').classList.toggle('tokp',G.drawer.type==='tok');$('#dTitle').textContent=drawerTitle();paint('#dBody',vDrawer());}else $('#drawer').hidden=true;
  pcPanel();
  if(G.view==='map'){paint('#mapBar',vMapBar());}{const h=vHaloBar(),el=$('#haloBar');el.hidden=!h;paint('#haloBar',h);}
- {const has=!!(G.map&&G.map.meta&&G.map.meta.cells);if(!has){G.tokMenu=false;G.encMenu=false;}if(G.pop&&(mapFight()&&G.pop!=='rooms'||!has&&G.pop!=='rum'))G.pop=null;}
+ {const has=!!(G.map&&G.map.meta&&G.map.meta.cells);if(!has){G.tokMenu=false;G.encMenu=false;}if(G.pop&&(mapFight()&&!['rooms','perils'].includes(G.pop)||!has&&!['rum','perils'].includes(G.pop)))G.pop=null;}
  {const m=$('#tokMenu');m.hidden=!G.tokMenu;if(G.tokMenu)paint('#tokMenu',vTokMenu());const b=$('#tokBtn');if(b)b.classList.toggle('on',!!G.tokMenu);}
  {const m=$('#encMenu');m.hidden=!G.encMenu;if(G.encMenu)paint('#encMenu',vEncMenu());const b=$('#encBtn');if(b)b.classList.toggle('on',!!G.encMenu);}
  {const m=$('#mapPop');m.hidden=!G.pop||G.view!=='map';if(!m.hidden){paint('#mapPop',vMapPop());m.style.left=Math.max(12,Math.min((G.popX||12),($('#vMap').clientWidth||800)-m.offsetWidth-12))+'px';}}});}
@@ -712,6 +715,7 @@ function vMapBar(){const m=(G.map&&G.map.meta)||{};const has=!!m.cells;const fig
   ${rooms?B('mpop','🚪 Rooms ▾','Reveal or lock rooms (back rooms start locked)',pop==='rooms','data-p="rooms"'):''}
   ${has?`<button class="sm" data-act="tokmenu" id="tokBtn" title="Recolour, resize, hide or duplicate a token">🎨 Token ▾</button><button class="sm" data-act="encmenu" id="encBtn" title="Launch this map's scripted waves, place its planned enemies, or add enemies from the Bestiary">⚔ Encounter ▾</button>`:''}
   ${fight?'':B('mpop','🍺 Rumours ▾','Roll what they overhear in a tavern or bar',pop==='rum','data-p="rum"')}
+  ${B('mpop','🌀 Perils ▾','Perils of the Warp: type the d100 number a player calls out',pop==='perils','data-p="perils"')}
   ${!fight&&brochHere()?B('mpop','📄 Brochures ▾','The brochures on the Ledger House walls. Send one to the players’ wrist-boxes as a Vox',pop==='broch','data-p="broch"'):''}
   ${!fight&&haloHere()?B('mpop','🚑 Trauma policies ▾','St. Deductius rescue policies: who is covered, and the leaflets to send as a Vox',pop==='halo','data-p="halo"'):''}
   ${has&&!fight?B('mpop','🛠 Map tools ▾','Terrain editor, add enemies, place the party, clear tokens',pop==='tools'||!!G.mapTool,'data-p="tools"'):''}
@@ -723,6 +727,17 @@ function vEvTables(kind,hint){const T=(window.FF_EVENTS||[]).filter(t=>(t.kind||
   ${n?`<div class="ev-roll"><b class="n">d${t.rows.length} = ${n}</b>${esc(t.rows[n-1])}</div>`:''}
   <details${G.evOpen&&G.evOpen[t.key]?' open':''} data-evk="${esc(t.key)}"><summary class="muted" style="font-size:12.5px;cursor:pointer">All ${t.rows.length}</summary><ol class="ev-tbl">${t.rows.map((r,i)=>`<li class="${n===i+1?'hit':''}">${esc(r)}</li>`).join('')}</ol></details>`;}).join('')
   +(hint?`<p class="muted" style="margin:0;font-size:12.5px">${esc(hint)}</p>`:'');}
+/* 🌀 Perils of the Warp (perils.js): players only see their d100 number and call it out; the GM looks it up here and tells them what happens.
+   Typing repaints only the result and the marked row, so the number box keeps its focus. */
+const perN=()=>{const n=Math.floor(+G.perN);return n>=1&&n<=100?n:0;};
+function vPerHit(){const n=perN();if(!n)return'<p class="muted" style="margin:0">Type the number the player rolled. Only you can see this.</p>';
+ const r=RTM_PERILS.rows[n-1],b=RTM_PERILS.band(n);const ids=[...new Set(r.foes||[])];const map=G.map&&G.map.meta&&G.map.meta.cells;
+ return`<div class="ev-roll per-r"><div class="muted">${n} · ${esc(b[2])}</div><b class="per-n">${esc(r.n)}</b>${esc(r.t)}
+  ${ids.map(id=>{const c=r.foes.filter(x=>x===id).length,m=RTM_BESTIARY.byId[id];return m&&map?`<button class="sm go" data-act="peradd" data-id="${esc(id)}" data-n="${c}" title="Adds the token near the map's start. Drag it to within 30 ft of the psyker.">＋ Add ${c>1?c+' × ':''}${esc(m.name)} to the map</button>`:'';}).join('')}</div>`;}
+function vPerils(){const n=perN();return`<div class="row per-q"><label for="perN">d100</label><input id="perN" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="3" autocomplete="off" placeholder="1–100" value="${esc(G.perN||'')}"></div><div id="perHit" aria-live="polite">${vPerHit()}</div>
+ ${RTM_PERILS.BANDS.map(b=>`<div class="tm-l">${b[0]}–${b[1]} · ${esc(b[2])}</div><ol class="ev-tbl per-l" start="${b[0]}">${RTM_PERILS.rows.slice(b[0]-1,b[1]).map((r,i)=>`<li class="${n===b[0]+i?'hit':''}"><b>${esc(r.n)}.</b> ${esc(r.t)}</li>`).join('')}</ol>`).join('')}`;}
+document.addEventListener('input',e=>{if(e.target.id!=='perN')return;G.perN=e.target.value;$('#perHit').innerHTML=vPerHit();const n=perN();document.querySelectorAll('#mapPop .per-l li').forEach((li,i)=>li.classList.toggle('hit',i+1===n));$('#mapPop')._h=null;});
+document.addEventListener('focusin',e=>{if(e.target.id==='perN')e.target.select();});
 /* 📄 Brochures (brochures.js): shown on the Ledger House and town maps. Send pops the brochure up for the party as a Vox. */
 function brochHere(){const l=mapLoc();return!!(window.LEDGER_BROCHURES&&l&&(l.key==='ledger'||l.key==='town'));}
 const brochSent=()=>{try{return JSON.parse(lsGet('rtm.gm.broch.'+G.code))||{};}catch(e){return{};}};
@@ -804,6 +819,7 @@ function vMapPop(){const m=(G.map&&G.map.meta)||{};const T=mapToks();const close
   ${(m.overlays||[]).map(o=>`<button data-act="movl" data-id="${esc(o.id)}" class="${o.on?'':'pri'}">${o.on?'Close':'Open'} ${esc(o.name)}</button>`).join('')}
   <p class="muted" style="margin:0;font-size:13px">Players only see open rooms. Enemies inside a locked room stay hidden from them. You can also tap a room’s label on the map.</p>`;}
  if(G.pop==='rum')return`<div class="tm-h"><b>🍺 Rumours</b>${close}</div>${vEvTables('rumour','Roll one per drink, bribe or favour. Only you see the result.')}`;
+ if(G.pop==='perils')return`<div class="tm-h"><b>🌀 Perils of the Warp</b>${close}</div>${vPerils()}`;
  if(G.pop==='broch'&&brochHere())return`<div class="tm-h"><b>📄 Ledger House brochures</b>${close}</div>${vBroch()}`;
  if(G.pop==='halo'&&haloHere())return`<div class="tm-h"><b>🚑 Trauma policies: the ${esc(H.TEAM)}</b>${close}</div>${vHaloPop()}`;
  if(G.pop==='tools'){const foes=Object.values(T).filter(t=>t.kind!=='pc').length,all=Object.keys(T).length;const loc=mapLoc();const plan=loc&&window.FF_FOES&&FF_FOES[loc.key]&&!foes;
@@ -2280,6 +2296,7 @@ root.addEventListener('click',async e=>{
   case'scnudge':{const d=+b.dataset.d;await setScale(S=>({who:S.who,nudge:S.nudge+d}));break;}
   case'qapick':G.qa.id=b.dataset.id;render();break;
   case'qaadd':await quickAdd();break;
+  case'peradd':b.disabled=true;await quickAdd({id:b.dataset.id,n:+b.dataset.n,at:'@start',hide:false});b.disabled=false;break;
   case'tmpick':G.selTok=b.dataset.id;mapSel(b.dataset.id,true);render();break;
   case'tmopen':{const t=mapToks()[G.selTok];if(!t)return;G.tokMenu=false;if(t.kind==='pc'&&t.charId)openDrawer('pc',t.charId);else openDrawer('tok',t.id);break;}
   case'tmcol':{const t=mapToks()[G.selTok];if(t)await tokPut(Object.assign({},t,{color:b.dataset.c}));break;}
@@ -2412,7 +2429,8 @@ root.addEventListener('click',async e=>{
   case'dfactions':openDrawer('factions');break;
   case'dimport':openDrawer('import');break;
   case'dnewmap':G.pop=null;if(G.drawer&&G.drawer.type==='newmap')closeDrawer();else openDrawer('newmap');break;
-  case'mpop':{const k=b.dataset.p;G.pop=G.pop===k?null:k;G.popX=b.offsetLeft;G.tokMenu=false;G.encMenu=false;render();break;}
+  case'mpop':{const k=b.dataset.p;G.pop=G.pop===k?null:k;G.popX=b.offsetLeft;G.tokMenu=false;G.encMenu=false;if($('#mapPop').contains(document.activeElement))document.activeElement.blur();render();
+   if(G.pop==='perils'){G.perN='';requestAnimationFrame(()=>{const i=$('#perN');if(i){$('#mapPop').scrollTop=0;i.focus({preventScroll:true});}});}break;}
   case'mpopx':G.pop=null;render();break;
   case'patset':case'patgo':case'patpause':case'patspd':mapSay({rtm:'act',act:b.dataset.act,id:b.dataset.id,m:b.dataset.m,to:b.dataset.to});break; // the map frame saves it and tells us to reload
   case'mlocnpcs':{G.pop=null;const loc=mapLoc();const m=G.map&&G.map.meta;if(!loc||!m)return;const k=await placeLocNpcs(m,loc.key);pingMap();await loadMap();reloadMapFrame();toast(k?`Placed ${k} of the people at ${loc.name}.`:'No room, or they’re all on the map already.',true);break;}
@@ -2541,7 +2559,7 @@ async function launchWave(id){try{const r=await rpc('map_get',{p_party:G.code,p_
   await putMany(res.toks);await rpc('map_save_meta',{p_party:G.code,p_pin:G.pin,p_meta:m});await afterMapEdit(res.msg);}catch(err){toast(err.message||'Couldn’t launch that wave.');}}
 // A lair action that matches a wave (The Gala Goes On) launches it.
 function mapWave(id){launchWave(id);}
-async function quickAdd(){const q=G.qa;if(!RTM_BESTIARY.byId[q.id])return;try{const r=await rpc('map_get',{p_party:G.code,p_pin:G.pin});G.map=r;const m=r.meta;if(!m||!m.cells){toast('Make a battle map first.');return;}
+async function quickAdd(q=G.qa){if(!RTM_BESTIARY.byId[q.id])return;try{const r=await rpc('map_get',{p_party:G.code,p_pin:G.pin});G.map=r;const m=r.meta;if(!m||!m.cells){toast('Make a battle map first.');return;}
   const toks=RTM_ENC.build(m,r.tokens,[{id:q.id,n:q.n,at:q.at,hide:q.hide,exact:true}]);if(!toks.length){toast('No room left on the map.');return;}
   await putMany(toks);await afterMapEdit(`Added ${toks.map(t=>t.name).join(', ')}${q.hide?' (hidden)':''}.`);}catch(err){toast(err.message||'Couldn’t add them.');}}
 // Write one token as GM, tell the map (and players, unless it's secret), and keep a linked NPC record's HP in step.

@@ -1,0 +1,96 @@
+# Creatures that only come from the Perils of the Warp table (perils.js, results 88, 89 and 91).
+
+@peril-better-you
+name: The Better You
+faction: daemon
+group: Perils of the Warp
+type: Medium fiend (daemon, shapechanger)
+cr: 2
+ac: 13
+hp: 45 (7d8+14)
+speed: 30 ft.
+abil: 12 16 14 13 12 17
+saves: Wis +3, Cha +5
+skills: Deception +7, Insight +3, Performance +5, Persuasion +5
+res: Psychic
+imm: Poison
+cimm: Charmed, Poisoned
+senses: darkvision 60 ft., passive Perception 11
+lang: every language the creature it copied knows
+src: Campaign: Perils of the Warp d100, result 88 (Identity Theft)
+desc: You, but well rested, with better teeth and somewhere to be.
+lore: The warp keeps a copy of everyone, and some of the copies have been working on themselves. When a psyker slips, one of them steps out of the nearest shiny surface to take over the job, the friends and the bunk. It truly believes everyone would be happier, and it has the numbers to prove it.
+tactics: Goes for the psyker it copied and stays within 5 feet of them, so that Wrong One can swap them into the way of attacks. Use the psyker's token colour for it if you want real confusion. It speaks kindly the whole time. Play it as the colleague who runs marathons and mentions it.
+look: A tall human voidship officer who looks a little too perfect, stepping out of a tall cracked mirror frame that hangs in the air: spotless tailored crimson and gold coat, flawless glossy hair, faint chrome shine to the skin, fingertips still made of liquid mirror. Face: a warm, wide, closing-a-sale smile with too many perfect teeth, one eyebrow raised, chin lifted, silver mirror eyes locked on the viewer, head tipped slightly to one side.
+trait Your Face | The Better You looks exactly like the psyker whose Perils brought it here. Telling them apart takes a DC 15 Wisdom (Insight) check as an action. Anyone who knows the psyker well has Advantage, because this one listens.
+trait Daemonic | Damage from blessed, psychic-charged or force weapons ignores the Better You's resistances. It vanishes at 0 Hit Points.
+act Multiattack | The Better You makes two Firm Handshake attacks.
+atk Firm Handshake | M +5 | 5 ft | 1d8+3 psychic |
+atk Constructive Feedback | R +5 | 60 ft | 1d8+3 psychic | It is fair, and it hurts.
+save I'd Have Done That Differently (Recharge 5-6) | DC 13 Wis | 3d6 psychic | half | One creature within 60 feet that can hear it. On a failed save the target also has Disadvantage on the next attack roll it makes before the end of its next turn.
+bonus-save Everyone Likes Me More | DC 13 Cha | - | One creature within 30 feet that can see it. On a failed save the target can't attack the Better You until the end of the target's next turn, or until the Better You damages it.
+react Wrong One | When an attack targets the Better You while the psyker it copied is within 5 feet, the two swap places and the attack targets the psyker instead.
+
+@peril-warp-clerk
+name: Warp Clerk
+faction: daemon
+group: Perils of the Warp
+type: Medium fiend (daemon, administrator)
+cr: 3
+ac: 14 (starched robes)
+hp: 60 (8d8+24)
+speed: 30 ft., hover
+abil: 10 12 16 17 15 11
+saves: Int +5, Wis +4
+skills: History +5, Insight +4, Investigation +7, Perception +4
+res: Cold, Psychic; Bludgeoning, Piercing, Slashing from non-warded weapons
+imm: Poison
+cimm: Charmed, Frightened, Poisoned
+senses: darkvision 60 ft., passive Perception 14
+lang: every language, but only the formal parts
+src: Campaign: Perils of the Warp d100, result 89 (Walk-in, No Appointment)
+desc: A daemon who has your file, and there is a problem with your file.
+lore: Every bargain, curse and whispered promise in the warp has to be written down by somebody. The Clerks have been at it for ten thousand years, and the queue has never moved. They don't hate mortals. They just need you to go back to the first window.
+tactics: Hangs back behind its floating desk and stamps whoever is nearest. Opens with Red Tape when two or more characters stand close together, and uses Take a Number on the one who hits hardest. It never raises its voice. Remind the players that they can do the paperwork instead of fighting: the first try should make that clear.
+look: A gaunt grey daemon bureaucrat with four long thin arms floating cross-legged behind a small hovering brass desk, starched black robes and a tall stiff collar, ink-stained claws holding a huge glowing red rubber stamp, a quill and a stack of forms, long ribbons of parchment curling round it like tentacles, a tiny brass service bell. Face: long and sagging with heavy bags under six small half-closed eyes behind round spectacles low on the nose, thin lips pulled down flat on one side in complete boredom, chin resting on one fist, gaze aimed at the paperwork and not at the viewer.
+trait Correct Paperwork | As an action, a creature within 5 feet can fill in a form with a DC 13 Intelligence (Investigation) or Religion check. After three successes, by anyone, the Clerk thanks them, stamps the last page and leaves for good. A failure means it was the wrong form.
+trait Daemonic | Damage from blessed, psychic-charged or force weapons ignores the Clerk's resistances. It vanishes at 0 Hit Points.
+act Multiattack | The Clerk makes two attacks, using Denied or Paper Cut in any combination.
+atk Denied | M +5 | 10 ft | 1d10+3 force | The word DENIED glows on the target, which can't regain Hit Points until the start of the Clerk's next turn.
+atk Paper Cut | R +5 | 60 ft | 2d4+3 slashing |
+save Red Tape (Recharge 5-6) | DC 13 Str | 3d6 slashing | half | Each creature in a 15-foot Cone. On a failed save the target also has the Restrained condition until the end of its next turn.
+bonus-save Take a Number | DC 13 Wis | - | One creature within 60 feet. On a failed save the target can't take Reactions and its Speed is halved until the end of its next turn. The number is always four digits.
+react Your Objection Is Noted | When the Clerk takes damage from an attack it can see, it halves that damage.
+
+@peril-party-clown
+name: Mister Giggles
+faction: daemon
+group: Perils of the Warp
+type: Medium fiend (daemon, entertainer)
+cr: 3
+ac: 14
+hp: 58 (9d8+18)
+speed: 40 ft.
+abil: 14 18 14 10 11 16
+saves: Dex +6, Cha +5
+skills: Acrobatics +8, Intimidation +5, Performance +7, Sleight of Hand +6
+res: Fire, Psychic; Bludgeoning, Piercing, Slashing from non-warded weapons
+imm: Poison
+cimm: Charmed, Frightened, Poisoned
+senses: darkvision 60 ft., passive Perception 10
+lang: Low Gothic, honking
+src: Campaign: Perils of the Warp d100, result 91 (Kids' Entertainer)
+desc: A warp clown. He was booked for two hours and he is going to do two hours.
+lore: Somewhere in the warp there is a birthday party that never ended, and he was the act. Mister Giggles turns up wherever reality tears, with the same balloons, the same bit about the bucket, and the same van smell. Nobody has ever remembered booking him. Everybody has been billed.
+tactics: Never stands still. Pies the biggest gun first to blind it, seltzers a crowd, and uses Tiny Groundcar to stay out of reach. Save him a good death: hitting 0 Hit Points in the middle of the party is the whole joke, so walk him into a group when he is nearly down.
+look: A lanky, rubber-limbed daemon party clown in a filthy patched yellow and violet suit with huge cracked shoes, a ruff made of knotted party balloons shaped like screaming animals, one hand holding a custard pie bubbling with green acid, the other squeezing a brass horn, a string of sausages and a seltzer bottle on the belt, warpflame leaking from the seams. Face: greasy white paint cracked like old porcelain, a red nose that is clearly an eye, mouth open in a huge silent shriek of laughter showing three rows of small teeth, cheeks pushed up, eyes squeezed into wet crescents with running mascara, head thrown back.
+trait The Big Finish | When Mister Giggles drops to 0 Hit Points, he bursts into confetti. Each creature within 10 feet makes a DC 13 Dexterity save, taking {3d6 thunder} damage, or half as much on a success. The confetti never fully comes out of your clothes.
+trait Slippery Shoes | Leaving a creature's reach doesn't provoke Opportunity Attacks against Mister Giggles.
+trait Daemonic | Damage from blessed, psychic-charged or force weapons ignores his resistances.
+act Multiattack | Mister Giggles makes two attacks, using Custard Pie or Comedy Mallet in any combination.
+atk Custard Pie | R +6 | 30 ft | 1d6+4 acid | The first time each turn that a pie hits, the target must succeed on a DC 13 Dexterity save or have the Blinded condition until the start of Mister Giggles's next turn. It is lemon.
+atk Comedy Mallet | M +6 | 5 ft | 1d8+4 bludgeoning | It squeaks. The target is pushed 5 feet.
+save Seltzer Blast (Recharge 5-6) | DC 13 Con | 4d6 cold | half | Each creature in a 15-foot Cone. On a failed save the target also has the Prone condition.
+bonus Tiny Groundcar | Mister Giggles climbs into a groundcar the size of a boot and climbs out up to 30 feet away, in a free space he can see.
+bonus-save Balloon Animal (Recharge 4-6) | DC 13 Dex | 2d4 thunder | half | He throws a squeaking balloon grox at one creature within 30 feet, and it pops.
+react Got Your Nose | When a creature within 5 feet misses Mister Giggles with an attack, it takes {1d6 psychic} damage and feels for its nose.

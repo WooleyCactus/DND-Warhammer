@@ -5,7 +5,7 @@
 @faction eldar | Aeldari (Eldar) | Craftworld warhosts, corsair princes and the dead walking in wraithbone, all of them older and prouder than mankind. | Corsairs & Guardians; Aspect Warriors; Seers & Psykers; Wraith Constructs; Harlequins & Heralds
 @faction drukhari | Drukhari (Dark Eldar) | Raiders from the hidden city who feed on suffering. Not in the Rogue Trader books; built from wider 40k lore. | Kabals; Wych Cults; Covens & Horrors
 @faction chaos | Chaos Renegades | Cultists, reavers, heretek and sorcerers sworn to the Ruinous Powers, from slum cells to the Citadel of Skulls. | Cults & Heretics; Reavers & Renegades; Sorcerers & Champions; Heretic Astartes
-@faction daemon | Daemons & Warp Entities | Things from the Sea of Souls that wear the shapes of nightmares. Most only stay in reality while the warp is thin. | Lesser Daemons; Daemon Beasts; Warp Predators; Greater Horrors
+@faction daemon | Daemons & Warp Entities | Things from the Sea of Souls that wear the shapes of nightmares. Most only stay in reality while the warp is thin. | Lesser Daemons; Daemon Beasts; Warp Predators; Greater Horrors; Perils of the Warp
 @faction mutant | Mutants & Underhive | Twisted outcasts, warp-touched wretches and the desperate scum of hives, hulks and stations. | Mutants; Scum & Scavengers
 @faction imperium | Imperial Foes & Pirates | Humans with guns: void pirates, rival Rogue Trader household troops, armsmen, assassins and the occasional Angel of Death. | Pirates & Gangers; Household & Armsmen; Agents & Assassins; Psykers & Witches; Adeptus Astartes
 @faction mechanicus | Servitors & Mechanicus | Flesh-and-iron drones, Skitarii and the Machine God's priests, loyal or otherwise. | Servitors & Skulls; Skitarii; Tech-Priests

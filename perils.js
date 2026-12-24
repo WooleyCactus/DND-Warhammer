@@ -1,7 +1,7 @@
 /* Rogue Trader Manifest: Perils of the Warp, a d100 table.
-   When a psyker fails the Perils save, the sheet rolls d100 and shows that row. Low is odd but harmless, high is a daemon.
-   index.html (the roll) and guide.html (the ranges) both read window.RTM_PERILS, so this is the only copy.
-   The guide must not list the 100 results: Kevin wants them to stay a surprise for the players.
+   When a psyker fails the Perils save, the sheet rolls d100 and shows the player only the number. They call it out, and the GM
+   looks it up under 🌀 Perils on the map bar (gm.html) and tells them what happens. Low is odd but harmless, high is a daemon.
+   This is the only copy. gm.html shows all of it; guide.html shows only BANDS. The results must stay hidden from players (Kevin's rule).
    Every row must be complete on its own: no "roll on another table" and nothing for the GM to make up.
    "Per spell level" means the level of the slot used. A row with foes puts those Bestiary monsters (ids) on the table. */
 (function(){
@@ -108,10 +108,10 @@
   // 86-95: something comes through
   P('Pocket Full of Nurglings','A Nurgling Swarm pours out of your coat, giggling. '+FOE_RULE,['nurgling-swarm']),
   P('Buy One, Get One','Two Breach-Spawn crawl out of a tear in the air, fighting over who goes first. Each appears in a free space within 30 ft of you, is hostile to everyone, and is gone at 0 HP or after 1 minute.',['choir-breach-spawn','choir-breach-spawn']),
-  P('Identity Theft','A Warp Reflection steps out of the nearest shiny surface wearing your face. It wears it better. '+FOE_RULE,['choir-warp-reflection']),
-  P('Walk-in, No Appointment','A Lesser Daemon was next in the queue. '+FOE_RULE,['daemon']),
+  P('Identity Theft','The Better You steps out of the nearest shiny surface wearing your face. It wears it better, and it would like your job. '+FOE_RULE,['peril-better-you']),
+  P('Walk-in, No Appointment','A Warp Clerk floats in behind a small brass desk. It has your file, and there is a problem with your file. '+FOE_RULE,['peril-warp-clerk']),
   P('Bird Strike','A Fury of Chaos comes through at speed and is as surprised as you are. '+FOE_RULE,['daemon-fury']),
-  P('Kids\' Entertainer','A Pink Horror cartwheels in. If you kill it, it turns into two smaller ones, so there is an encore. '+FOE_RULE,['daemon-pink-horror']),
+  P('Kids\' Entertainer','Mister Giggles, a warp clown, climbs out of a groundcar the size of a boot. Nobody booked him. He bursts when he dies, so don\'t be standing next to him. '+FOE_RULE,['peril-party-clown']),
   P('Low-flying Traffic','A Screamer of Tzeentch swims out of the ceiling. '+FOE_RULE,['daemon-screamer']),
   P('Thirsty','An Unquenched climbs out of your shadow and looks at everyone the way you look at a cold beer. '+FOE_RULE,['unquenched']),
   P('Who\'s a Good Boy','Not this one. A Flesh Hound of Khorne has your scent, and it goes for you first. '+FOE_RULE,['daemon-flesh-hound']),
