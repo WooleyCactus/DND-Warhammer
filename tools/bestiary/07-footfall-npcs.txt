@@ -261,7 +261,7 @@ lang: Low Gothic
 src: Campaign: Footfall NPC sheets (footfall-npcs.js)
 desc: Runs Saints & Sundries · Choir courier.
 lore: 
-tactics: Background (GM only): Orphan Sabine took in. The Choir told him he was special. He now carries messages and money between Dario Vell and the singing room. Insight DC 14 or telepathy reveals him. Kindness (Persuasion 13) flips him: he'll lead them to the singing room and name Dario. If attacked: Cultist. Surrenders instantly and sobs.
+tactics: Background (GM only): Orphan Sabine took in. The Choir told him he was special. He runs supplies and letters to the singing room past the siege. Insight DC 14 or telepathy reveals him. Kindness (Persuasion 13) flips him: he'll show them the coolant pipe. He has no idea whose money he carries. If attacked: Cultist. Surrenders instantly and sobs.
 look: Eighteen, thin, nervous, ink-stained, hums three notes under his breath.
 atk Ritual knife | M +3 | 5 ft | 1d4+1 piercing | 
 

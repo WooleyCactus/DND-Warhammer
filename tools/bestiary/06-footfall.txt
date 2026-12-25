@@ -63,7 +63,7 @@ lang: Low Gothic
 src: Campaign: Footfall prep (footfall-npc-sheets.md)
 desc: The commander of the Claw Wardens: scarred, tired, and only interested in who saw it.
 lore: Hesk grew up a militia kid in the Hush and joined the Wardens for regular meals. Twenty years later he runs them, paid by whoever owns the most debt on the station. "I don't care what you did. I care who saw it."
-tactics: Shows up at Heat 3+ or after a big fight, with Wardens. Gives one chance to make it go away (200 Thrones buys a blind eye). Calls Lockdown at once if attacked; fights to subdue; surrenders if alone and bloodied. Secret: he's paid to ignore Berth Null and doesn't know it's the Choir.
+tactics: Shows up at Heat 3+ or after a big fight, with Wardens. Gives one chance to make it go away (200 Thrones buys a blind eye). Calls Lockdown at once if attacked; fights to subdue; surrenders if alone and bloodied. Secret: he's paid to ignore Berth Null and doesn't know it's the Choir. In Mother Sabine's quest he commands the siege of the singing room (map "The singing room", wave "Damarr goes in").
 look: A scarred middle-aged human warden-captain in worn carapace armour with the paint rubbed off, tired eyes, an unlit cheap cigar, a shock maul and a hellpistol, a captain's braid on one shoulder.
 act Multiattack | Hesk makes three Shock Maul attacks, or two Hellpistol attacks.
 atk Shock Maul | M +6 | 5 ft | 1d6+4 bludgeoning | The target can't take Reactions until the start of its next turn.

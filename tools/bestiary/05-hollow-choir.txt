@@ -92,7 +92,7 @@ lang: Low Gothic
 src: Campaign: Beyond the Maw, Footfall NPC sheets (the Hush, Shrine of the Last Light)
 desc: An ordinary Footfaller in grey with a three-note symbol inked behind one ear, smiling, humming.
 lore: The Choir's agents on Footfall look like nobody at all: dockhands, shrine-goers, hab-workers who came looking for help and found the hymn instead. They speak in unison, smile too much and hum three notes, and when they sing together, the people around them lower their weapons and start humming too.
-tactics: Open with Three Notes, then knives. Door guards in the singing room; book-snatchers sent after the hymn-book. Each carries a hymn charm that hums near the Vesper Key. Antonio has Advantage on the save.
+tactics: Open with Three Notes, then knives. Doormen at Brother Hollis's place under the Hush; book-snatchers sent after the hymn-book. Each carries a hymn charm that hums near the Vesper Key. Antonio has Advantage on the save.
 look: An unremarkable human station worker in a plain grey work coat, a small three-note musical symbol tattooed behind one ear, a calm unsettling smile, ritual knife held low, mouth open mid-hum.
 trait Devotion | The whisperer has Advantage on saving throws against being Charmed or Frightened.
 atk Ritual Knife | M +4 | 5 ft | 1d4+2 piercing + 1d6 psychic |
@@ -141,10 +141,10 @@ skills: Performance +4, Religion +2
 cimm: Charmed, Frightened
 senses: darkvision 60 ft., passive Perception 10
 lang: Low Gothic; speaks only in hymn-verse
-src: Campaign: Beyond the Maw, Footfall NPC sheets (Brother Hollis, the singing room in the Hush)
+src: Campaign: Beyond the Maw, Footfall NPC sheets
 desc: A priest the Choir has Remade: skin stitched with wire, eyes sewn shut, mouth always singing.
 lore: Some of the Choir's preachers go further than their flock. Their skin is stitched with wire, their eyes sewn shut, and their mouths never stop moving in song. They stand waist-deep in the flooded dark below Footfall leading the missing faithful in the hymn, serene and joyful, and they smell of the grave.
-tactics: Brother Hollis, Mother Sabine's former deacon, is the Q1 boss in the singing room. Talks before fighting, fights to the death joyfully. Has Oriel's vox-log; fragment #2 is scratched on the wall behind him. If Antonio enters his mind he hears a city singing.
+tactics: The generic Choir preacher, for any cell but the one in the Hush (that one is Brother Hollis, who has his own entry). Talks before fighting, fights to the death joyfully.
 look: A tall Remade preacher in rotting priest's robes, skin stitched together with silver wire, eyes sewn shut, mouth wide open in song, long clawed fingers, standing waist-deep in glowing green water in a flooded reactor hall.
 trait Stench | Any creature that starts its turn within 5 feet of the preacher must succeed on a DC 10 Constitution saving throw or have the Poisoned condition until the start of its next turn.
 trait Choir's Hymn | While the preacher sings, cultists within 30 feet of it have Advantage on attack rolls.
@@ -152,6 +152,32 @@ act Multiattack | The preacher makes one Bite attack and one Claws attack.
 atk Bite | M +3 | 5 ft | 2d8+3 piercing |
 atk Claws | M +5 | 5 ft | 2d6+3 slashing | The target must succeed on a DC 10 Constitution saving throw or have the Paralyzed condition for 1 minute (it repeats the save at the end of each of its turns).
 save Three Notes (Recharge 5-6) | DC 12 Wis | - | - | Each creature of the preacher's choice in a 20-foot radius. On a failure, it has the Charmed condition until the end of the preacher's next turn.
+
+@ffn-brother-hollis
+name: Brother Hollis
+faction: choir
+group: Choir Leaders
+type: Medium humanoid (mutant, psyker)
+cr: 3
+ac: 13
+hp: 45 (6d8+18)
+speed: 30 ft.
+abil: 16 17 16 11 10 16
+skills: Performance +5, Persuasion +5, Religion +2
+cimm: Charmed, Frightened
+senses: blindsight 60 ft., passive Perception 10
+lang: Low Gothic, High Gothic
+src: Campaign: Beyond the Maw, Act 1 stop 2 (the siege of the singing room)
+desc: A friendly preacher in aviator glasses with a guitar he can't really play.
+lore: Brother Hollis used to be Mother Sabine's deacon at the Shrine of the Last Light. He went down into the Hush to feed the poor, and the poor stayed. He remembers everybody's name, he always has soup on, and he has an answer for everything.
+tactics: Runs the siege from the inside (Mother Sabine's quest, map "The singing room"). He would always rather talk. Under the aviators his eyes are sewn shut with silver wire and he sees perfectly well. The glasses come off when he has lost the argument. He fights near the shafts so the two who "went ahead" can reach him, and never lets go of the guitar. If Antonio enters his mind he hears a city singing.
+look: A lanky, handsome, sunburnt-looking human preacher of about forty in a clean open-necked shirt and a deacon's stole, long wavy hair, big gold-rimmed mirrored aviator glasses, an easy smile, a cheap battered guitar on a rope strap.
+trait Behind the Aviators | The first time a creature sees Hollis without his glasses, it must succeed on a DC 13 Wisdom saving throw or have the Frightened condition until the end of its next turn. Hollis can take them off at any time (no action).
+trait Lead the Room | While Hollis is singing, his allies within 30 feet that can hear him have Advantage on attack rolls.
+act Multiattack | Hollis makes one Guitar attack and one Wire Fingers attack.
+atk Guitar | M +5 | 5 ft | 2d8+3 bludgeoning | It twangs.
+atk Wire Fingers | M +5 | 10 ft | 2d6+3 slashing | The target must succeed on a DC 11 Constitution saving throw or have the Paralyzed condition until the end of its next turn.
+save Three Notes (Recharge 5-6) | DC 13 Wis | - | - | Each creature of Hollis's choice in a 20-foot radius. On a failure, it has the Charmed condition (lowers its weapon and hums) until the end of Hollis's next turn.
 
 @choir-breach-spawn
 name: Breach-Spawn

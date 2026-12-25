@@ -24,11 +24,11 @@
    e:['the Loud','Big-Gob','Skarface','One-Eye','Tin-Jaw','Da Biter','Toofgrin','Iron-Gut','Gitstompa','the Sneaky']},
   grot:{a:['Snikkit','Gitz','Weedle','Nibbz','Skrit','Pokka','Zip','Grizzle','Snotbag','Ratgob','Tikk','Pib','Nobbit','Squeek','Grabbit','Skweel'],b:[],e:['Sneaky','Quick-Fingers','Lil','Runty','Squinty']},
   human:{f:['Aurelia','Castus','Vexa','Ottilie','Brannoc','Severin','Lucan','Ines','Corvin','Marius','Tibalt','Odessa','Quill','Hester','Ambrose','Livia','Darrow','Junia','Petra','Silas','Mordecai','Tamsin','Halvard','Isolde','Garran','Seraphine','Ulric','Wren','Desmond','Calla','Orrin','Bastien','Mireille','Thaddeus','Ysolde','Kasimir'],
-   l:['Vane','Morrow','Hask','Delacroix','Thorne','Calder','Revel','Ashby','Quell','Marlowe','Sterne','Halloway','Graves','Kessick','Varro','Lisle','Brandt','Orsk','Dunmore','Pell','Ruskin','Vashti','Corwen','Harrowgate','Strake','Veil','Ostrander','Rook']},
+   l:['Vane','Morrow','Hask','Delacroix','Thorne','Calder','Revel','Ashby','Quell','Marlowe','Sterne','Halloway','Graves','Kessick','Varro','Lisle','Brandt','Orsk','Dunmore','Pell','Ruskin','Vashti','Corwen','Hargrove','Strake','Veil','Ostrander','Rook']},
   gala:{m:['Lord','Baron','Count','Sir','Master'],w:['Lady','Baroness','Countess','Dame','Madame'],
    mf:['Ambrose','Lucan','Bastien','Thaddeus','Percival','Augustin','Florian','Leopold','Casimir','Montague','Rupert','Fitzroy','Barnaby','Cornelius'],
    wf:['Ottilie','Seraphine','Isolde','Mireille','Ysolde','Genevieve','Cordelia','Valeska','Odette','Henrietta','Arabella','Celestine','Philippa','Rosalind'],
-   l:['Delacroix','Vashti','Ostrander','Harrowgate','Lisle','Montclair','Vandermeer','Asquith','Beaumont','Carrow','Fairweather','Grisholm','Lockhart','Pemberton','Ravensworth','Sinclair','Thistlewood','Whitcombe']},
+   l:['Delacroix','Vashti','Ostrander','Hargrove','Lisle','Montclair','Vandermeer','Asquith','Beaumont','Carrow','Fairweather','Grisholm','Lockhart','Pemberton','Ravensworth','Sinclair','Thistlewood','Whitcombe']},
   child:{f:['Pip','Dot','Wren','Tilly','Bea','Mimi','Lottie','Nell','Clem','Posy','Ada','Juno','Kit','Mouse','Penny','Rosie']},
   warden:{f:['Moss','Kessel','Brine','Hollis','Rivet','Ballast','Keel','Tarrow','Bulkhead','Anchor','Gage','Hawser'],l:['the Diver','of Deck Six','the Patcher','Seven','Nine','the Deep']},
   servitor:{a:['Unit','Servitor','Drone','Cog','Hand'],b:['Kappa','Theta','Sigma','Iota','Omicron','Rho','Delta','Epsilon','Lambda','Tau']},
@@ -38,7 +38,7 @@
  };
  const KIND={ork:'ork',choir:'human',footfall:'human',chaos:'human',imperium:'human',civilian:'human',mutant:'mutant',daemon:'daemon',mechanicus:'servitor',
   eldar:'xenos',drukhari:'xenos',rakgol:'xenos',yuvath:'xenos',stryxis:'xenos',kroot:'xenos',necron:'servitor',tyranid:'xenos',beast:'beast',void:'beast'};
- const UNIQUE=new Set(['choir-dask','choir-morrow','ff-hesk-damarr','ff-rustcrow-bosun','ff-crowmother-nix','ff-ironjaw','ff-snazz-paulz','ff-rokky-balgrot','ff-ivan-drakka','lament-castor','peril-better-you','peril-warp-clerk','peril-party-clown']);
+ const UNIQUE=new Set(['choir-dask','choir-morrow','ff-hesk-damarr','ff-rustcrow-bosun','ff-crowmother-nix','ff-ironjaw','ff-snazz-paulz','ff-rokky-balgrot','ff-ivan-drakka','lament-castor','peril-better-you','peril-warp-clerk','peril-party-clown','ffn-brother-hollis']);
  const isUnique=b=>!!b&&(UNIQUE.has(b.id)||b.group==='Named NPCs');
  function kindOf(b){if(!b)return'human';const id=b.id||'',ty=(b.type||'').toLowerCase();
   if(id==='lament-reveller'||id==='lament-prodigy')return'gala';if(id==='lament-cherub')return'child';if(id==='lament-warden')return'warden';

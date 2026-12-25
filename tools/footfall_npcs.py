@@ -21,7 +21,7 @@ META = {
  'Ilsabet Vey': ('ilsabet', 'House Vey', ['lsanctum']),
  'Pim': ('pim', 'Footfall', ['lament', 'claw']),
  'Dockmaster Mabrenn "Ironjaw"': ('ironjaw|mabrenn', 'Footfall', ['claw']),
- 'Warden-Captain Hesk Damarr': ('damarr', 'Claw Wardens', ['claw', 'town']),
+ 'Warden-Captain Hesk Damarr': ('damarr', 'Claw Wardens', ['claw', 'town', 'singing']),
  'Ma Ketta': ('ketta', 'Footfall', ['grox']),
  'Don Lucan Vell': ('lucan', 'Vell family', ['den', 'town']),
  'Dario Vell': ('dario', 'Vell family', ['den']),
@@ -34,7 +34,7 @@ META = {
  'Mother Sabine Varro': ('sabine', 'Ecclesiarchy', ['shrine']),
  'Acolyte Bram': ('bram', 'Hollow Choir', ['shrine']),
  'Ennie': ('ennie', 'Ecclesiarchy', ['shrine', 'den']),
- 'Brother Hollis, the Remade Preacher': ('hollis', 'Hollow Choir', ['hush']),
+ 'Brother Hollis': ('hollis', 'Hollow Choir', ['singing']),
  'Choir Whisperer': ('whisperer', 'Hollow Choir', ['hush', 'shrine']),
  'Kaptin Gitgrabba': ('gitgrabba', "Gitgrabba's Freebooterz", ['pit']),
  'Wazbolt the Mek': ('wazbolt', "Gitgrabba's Freebooterz", ['wazbolt', 'pit']),
@@ -114,6 +114,17 @@ EXTRA = [
   loot="Nothing: if he drops, the cabinet closes itself and wheels away. Taped inside the door: BACK IN 5 MIN - M.", faction='Independent', maps=[]),
 ]
 
+# Sheets rewritten after they were first seeded: rev, prev (the old name, if renamed) and was = {field: hash of the text it replaces}
+# (txtHash in gm.html; lists hashed as compact JSON). gm.html swaps in the new text once, only where the GM hasn't edited the old one.
+REV = {
+ 'Warden-Captain Hesk Damarr': {'rev': 2, 'was': {'wants': 1728088706, 'lever': 2401814375, 'howto': 3928917763, 'maps': 2806833216}},
+ '"Low" Ennis Marr': {'rev': 2, 'was': {'lever': 4074330304}},
+ 'Acolyte Bram': {'rev': 2, 'was': {'background': 943610918, 'howto': 1975820666, 'loot': 333092779}},
+ 'Ennie': {'rev': 2, 'was': {'background': 738884432, 'lever': 2793522270}},
+ 'Brother Hollis': {'rev': 2, 'prev': 'Brother Hollis, the Remade Preacher', 'was': {'name': 1170887915, 'role': 2842556501, 'tagline': 2842556501, 'look': 1533935907, 'personality': 3841350275, 'background': 3805185029, 'wants': 4049651396, 'lever': 114272991, 'howto': 3297039833, 'attacked': 385984209, 'stats': 2138204510, 'loot': 1356597017, 'maps': 2876541625}},
+ 'Choir Whisperer': {'rev': 2, 'was': {'howto': 3120720643}},
+}
+
 FIELDS = {'Look': 'look', 'Personality & voice': 'personality', 'Background': 'background', 'Wants': 'wants',
           'Secret / lever': 'lever', 'How to run': 'howto', 'If attacked': 'attacked'}
 
@@ -154,6 +165,7 @@ def parse():
         e['ac'] = num(s, r'AC (\d+)'); e['hp'] = num(s, r'HP (\d+)'); e['speed'] = num(s, r'hover-chair (\d+)') or num(s, r'Speed (\d+)')
         if e['match'] == 'nobodies': e['ac'] = e['hp'] = e['speed'] = None
         e['role'] = e['tagline'].split(' · ')[0]
+        e.update(REV.get(e['name'], {}))
     return out
 
 if __name__ == '__main__':

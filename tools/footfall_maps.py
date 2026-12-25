@@ -203,7 +203,7 @@ TAGS = {
     'medicae2': 'hospital medicae st deductius upstairs upper floors second floor lift luigi heist ward 9 nursery cradle xenos archive records shaft',
     'medicae3': 'hospital medicae st deductius upstairs upper floors third floor lift closed',
     'medicae4': 'hospital medicae st deductius upstairs upper floors top floor lift closed',
-    'singing': 'singing room hush choir hollis sabine flooded reactor water faithful remade whisperers star map wall cult',
+    'singing': 'singing room hush choir hollis sabine flooded reactor water faithful remade whisperers star map wall cult siege standoff cordon wardens damarr compound waco crawler ram ennie',
     'flophouse': 'flophouse row vosk rooftops snipers ambush night street',
     'lcoffin': 'flophouse row coffin stack 14c crake bunk capsule landlord cleaners choir cult walls session 6',
     'lengine': 'lament yacht engine room drive core void warden vial cherub little girl pim coolant catwalk session 6',
@@ -628,7 +628,7 @@ def ledger():
 @reg
 def hush():
     m = M('hush', 'The Hush (dark lower decks)', 34, 26,
-          'Lower decks where the lights died. Damp, dark, humming. Flooded sumps (hazard), collapsed decking (difficult). A Choir cell meets in the old pump chamber.')
+          'Lower decks where the lights died. Damp, dark, humming. Flooded sumps (hazard), collapsed decking (difficult). The old pump chamber is where the Choir used to meet; past it, the Claw Wardens have the singing room surrounded. GM only: a coolant pipe in the south-west corner comes up inside the bunk room there.')
     m.fill(1, 1, 32, 3); m.room('Service ramp', 1, 1, 32, 3)
     m.wallbox(0, 4, 33, 25)
     m.fill(1, 5, 20, 24); m.room('Corridors', 1, 5, 20, 24)
@@ -644,7 +644,8 @@ def hush():
     m.fill(25, 9, 29, 13, 'c')  # pump housings
     m.fill(24, 18, 30, 20, 'h')  # sump
     m.pts('c', (23, 16), (31, 16), (27, 23))
-    m.exit('Down to the singing room', 33, 14, 1, 1, 'w', 'singing', at=(1, 2), info='The humming is coming from down here.')
+    m.exit('Down to the singing room', 33, 14, 1, 1, 'w', 'singing', at=(1, 2), info='Two kinds of music are coming up from down here, and they are fighting.')
+    m.exit('Coolant pipe to the bunk room', 0, 24, 1, 1, 'e', 'singing', at=(2, 28), gm=True, door=False)
     m.exit('Hidden stair to the shrine', 19, 25, 1, 1, 'n', 'shrine', at=(27, 16), gm=True, door=False)
     m.start = (5, 2); m.foe = (27, 15)
     return m
@@ -822,24 +823,49 @@ def lsanctum():
 
 @reg
 def singing():
-    m = M('singing', 'The singing room (flooded reactor hall)', 34, 24,
-          "Under the Hush: a dead reactor hall, waist-deep green water (difficult). A dry catwalk inside the door where two Choir Whisperers stand guard. The twelve faithful kneel in a ring of dead lamps around the reactor housing; Brother Hollis sings among them. Open shafts in the water (hazard) are where the Remade rise. The scratched star-map wall is on the dry ledge to the east.")
-    m.fill(1, 1, 32, 3); m.room('Hush passage', 1, 1, 32, 3)
-    m.pts('d', (4, 2), (5, 2), (25, 1), (26, 2), (29, 3))  # fallen decking
-    m.wallbox(1, 4, 32, 22)
-    m.pts('+', (16, 4), (17, 4))  # the guarded door
-    m.fill(2, 5, 31, 7); m.room('Catwalk (dry)', 2, 5, 31, 7)
-    m.pts('c', (14, 6), (19, 6), (3, 6), (30, 6))  # rail stanchions, junction boxes
-    m.fill(2, 8, 26, 21, 'd'); m.room('Flooded reactor hall', 2, 8, 31, 21)
-    m.fill(27, 8, 31, 21, 'd')
-    m.fill(14, 13, 18, 16, '#')  # dead reactor housing
-    for (x, y) in ((16, 10), (11, 12), (21, 12), (10, 15), (22, 15), (11, 19), (21, 19), (16, 20)):
-        m.put(x, y, 'c')  # ring of dead lamps (the faithful kneel between them)
-    m.pts('h', (5, 11), (6, 11), (24, 18), (25, 18), (7, 19))  # open shafts: the Remade rise here
-    m.fill(28, 9, 31, 13, '.'); m.room('Scratched wall', 28, 9, 31, 13)
-    m.vline(31, 9, 13, 'c')  # the scratched bulkhead
+    """The siege of the singing room: the Wardens' cordon along the north, Brother Hollis's compound behind the barricaded gate."""
+    m = M('singing', 'The singing room (flooded reactor hall)', 46, 32,
+          "Day 40 of the siege. North: the Claw Wardens' cordon (command post, loudspeakers, a cargo crawler with a ram on it). South, behind the barricaded gate: Brother Hollis's compound. Front hall, kitchen, bunk room, armoury, Hollis's room, the flooded reactor hall (water is difficult, open shafts are a hazard) and the scratched wall. "
+          "Boarded windows are half cover and can be climbed through. GM only: an old coolant pipe comes up in the bunk room from the Hush. Only the cordon starts revealed.")
+    m.fill(1, 1, 44, 9); m.room('Warden cordon', 1, 1, 44, 9)
+    m.struct('crawler', 'Cargo crawler', 22, 1, 3, 5, 8, info='A dockyard hauler with a girder welded to the front. The sign on the back still says CAUTION: WIDE LOAD.')
+    m.struct('command', 'Command post', 8, 2, 4, 2, 8, info='Cold recaf, forty days of forms, and a plan of attack drawn on a napkin.')
+    for x in (16, 29):
+        m.struct('horns', 'Loudspeakers', x, 6, 2, 1, 12, info='Aimed at the gate. They have been playing the same song for forty days.')
+    m.struct('cart', 'Souvenirs', 38, 2, 2, 1, 7, info='"I SURVIVED THE FUMIGATION" shirts. Small and medium only.')
+    for x0, x1 in ((3, 7), (10, 13), (19, 21), (25, 27), (33, 36), (39, 42)):
+        m.hline(x0, x1, 7, 'c')  # the barricade line
+    m.pts('c', (34, 3), (35, 3), (43, 5)); m.pts('d', (14, 9), (15, 8), (31, 9), (32, 9), (41, 8))
+    m.wallbox(1, 10, 44, 30)
+    # front hall: sandbags facing the gate
+    m.fill(15, 11, 30, 14); m.room('Front hall (barricades)', 15, 11, 30, 14, on=False)
+    m.pts('c', (18, 12), (19, 12), (27, 12), (28, 12), (22, 13), (24, 13))
+    # kitchen: one long table, everybody eats together
+    m.fill(2, 11, 13, 18); m.room('Kitchen and long table', 2, 11, 13, 18, on=False)
+    m.hline(4, 11, 15, 'c'); m.pts('q', (2, 11), (3, 11), (2, 12)); m.pts('c', (13, 17), (13, 18))
+    # bunk room
+    m.fill(2, 20, 13, 29); m.room('Bunk room', 2, 20, 13, 29, on=False)
+    for i, x in enumerate((4, 7, 10)):
+        for y in (21, 25):
+            m.vline(x, y, y + 1, 'c'); m.struct('bed', '', x, y, 1, 2, 3, solid=False, v=(i + y) % 3)
+    # armoury
+    m.fill(32, 11, 43, 15); m.room('Armoury', 32, 11, 43, 15, on=False)
+    m.hline(37, 42, 15, 'q'); m.struct('lockers', '', 37, 15, 6, 1, 8, solid=False); m.pts('c', (34, 13), (35, 13))
+    # the flooded reactor hall: a dry walkway all round, the pool in the middle
+    m.fill(15, 16, 34, 29); m.room('Flooded reactor hall', 15, 16, 34, 29, on=False)
+    m.fill(18, 19, 31, 27, 'd'); m.fill(23, 21, 26, 24, '#')  # the pool, the dead reactor
+    m.pts('c', (18, 18), (31, 18), (18, 28), (31, 28), (21, 20), (28, 20), (21, 26), (28, 26))  # ring of dead lamps
+    m.pts('h', (19, 21), (19, 22), (30, 24), (30, 25), (24, 27))  # open shafts: the two who "went ahead" rise here
+    # Hollis's room, and the wall behind it all
+    m.fill(36, 17, 43, 21); m.room("Hollis's room", 36, 17, 43, 21, on=False)
+    m.vline(42, 18, 19, 'c'); m.struct('bed', '', 42, 18, 1, 2, 3, solid=False, v=1); m.pts('c', (38, 17), (39, 17))
+    m.fill(36, 23, 43, 29); m.room('Scratched wall', 36, 23, 43, 29, on=False)
+    m.vline(43, 23, 29, 'c')  # the scratched bulkhead
+    m.pts('+', (22, 10), (23, 10), (24, 10), (14, 13), (7, 19), (14, 24), (31, 13), (22, 15), (23, 15), (35, 19), (35, 26))
+    m.pts('c', (6, 10), (11, 10), (17, 10), (28, 10), (35, 10), (40, 10))  # boarded windows
     m.exit('Up to the Hush', 0, 2, 1, 1, 'e', 'hush', at=(31, 14), info='Back up to the pump chamber.')
-    m.start = (16, 2); m.foe = (16, 11)
+    m.exit('Coolant pipe to the Hush', 1, 28, 1, 1, 'e', 'hush', at=(1, 24), gm=True, door=False)
+    m.start = (5, 4); m.foe = (22, 17)
     return m
 
 
