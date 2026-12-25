@@ -215,7 +215,7 @@ Skills: Athletics +5, Insight +4, Intimidation +3
 - **Background:** Came to Footfall forty years ago as a bodyguard for a Rogue Trader who never came back from the Maw. Built the family from that crew. Runs the Spine's taverns, flophouses, and gambling.
 - **Wants:** Tribute and respect from any new 'family'. Mostly: an heir worth leaving it to.
 - **Secret / lever:** His son Dario has joined the Choir. Vell suspects something is wrong but can't see what.
-- **How to run:** Antonio's mirror and rival. Make the dinner theatrical (Q4). If the party proves Dario is Choir, Vell becomes a powerful ally.
+- **How to run:** Antonio's mirror and rival. Make the dinner theatrical. Dario is very hard to catch there on purpose (see the quest). If the party proves he's Choir anyway, Vell becomes a powerful ally.
 - **If attacked:** Never fights. Six soldiers and a capo are always near. He leaves; the assassin comes 1–2 days later.
 
 **Stats:** CR 1 · AC 12 · HP 27 (6d8) · Speed 30  
@@ -226,18 +226,18 @@ Skills: Deception +6, Insight +5, Persuasion +6
 - *Protected: while one of his soldiers is within 5 ft, attacks against him have disadvantage.*
 - *Escape Plan: bonus action Disengage.*
 
-**Loot:** Signet ring (opens every Vell door), 200₮, a letter from Dario's 'new friends' (hymn notation).
+**Loot:** Signet ring (opens every Vell door), 200₮, a letter from Dario asking for more money, very politely.
 
 ### Dario Vell
 *Vell's son · Lucky Ninth regular*
 
-- **Look:** Twenty-five, pretty, hollow-eyed, expensive clothes worn carelessly, a hymn charm on a chain under his shirt.
-- **Personality & voice:** Charming and distracted. Laughs at the wrong moments. Hums three notes when he loses at cards, which is often.
+- **Look:** Twenty-five, pretty, hollow-eyed, expensive clothes worn carelessly, a thin chain that disappears under his shirt.
+- **Personality & voice:** Charming and distracted. Laughs at the wrong moments. Always humming the song he's writing for his cousin Taela, mostly while he loses at cards, which is often.
 - **Background:** Grew up in his father's shadow and was never good at the family business. The Choir told him he could be 'remade' into someone worthy.
 - **Wants:** To be remade. To matter.
 - **Secret / lever:** He is the Choir's money man: he's been losing family money at the tables to Bram's couriers on purpose.
-- **How to run:** The emotional core of Q4. If Antonio reads him (DC 14), he hears 'Soon Father will be proud of something real.' Can be saved.
-- **If attacked:** Panics and runs to the Hush. If cornered, uses Three Notes (as Choir Whisperer).
+- **How to run:** Keep him clean until the wedding. Nobody notices anything unless a player asks, and then it's DC 20 (see the dinner quest). In his head: 'Soon Father will be proud of something real.' Can be saved.
+- **If attacked:** Panics and runs to his father's soldiers. Only if he's cornered and alone does he use Three Notes (as Choir Whisperer), and that gives him away.
 
 **Stats:** CR 1/2 · AC 12 · HP 22 (5d8) · Speed 30  
 STR 10 DEX 14 CON 10 INT 11 WIS 9 CHA 15  
@@ -254,7 +254,7 @@ Skills: Deception +4, Performance +4
 - **Personality & voice:** Bored, witty, dangerous. Flirts with competence. 'Cheat well and I might hire you. Cheat badly and I'll have you fed to Uncle's birds.'
 - **Background:** Raised by Vell after her parents died. The smartest person in the family, and she knows she'll never inherit because she's not his child.
 - **Wants:** The family, eventually. She'd love Dario out of the way.
-- **Secret / lever:** She knows Dario is involved in 'something religious' and has said nothing, hoping it ruins him.
+- **Secret / lever:** She knows Dario is hiding something and has said nothing, hoping it ruins him. She doesn't know what it is.
 - **How to run:** Ally or schemer. If Antonio befriends her, she can be the family's inside track.
 - **If attacked:** Two Vell soldiers per door step in. She fights with a needle-pistol and retreats upstairs to the capo.
 
@@ -335,8 +335,8 @@ Skills: Perception (hearing) +7
 - **Personality & voice:** Friendly, mischievous, honest about dishonesty. Only cheats cheaters.
 - **Background:** Footfallen orphan. Taught herself cards to eat. Banned from the Lucky Ninth twice.
 - **Wants:** Enough to buy passage out of the Maw.
-- **Secret / lever:** Has seen Dario Vell hand casino winnings to Bram in an alley.
-- **How to run:** Fun gambling NPC and a witness for Q4. Could become a party hireling.
+- **Secret / lever:** Knows Dario Vell loses a lot of money at the tables on purpose. She doesn't know why, or who ends up with it.
+- **How to run:** Fun gambling NPC. The Dario story is gossip to her, not evidence. Could become a party hireling.
 - **If attacked:** Spy-lite. Throws cards in the face and runs.
 
 **Stats:** CR 1/4 · AC 13 · HP 16 (3d8+3) · Speed 30  

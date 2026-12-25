@@ -122,6 +122,10 @@ REV = {
  'Acolyte Bram': {'rev': 2, 'was': {'background': 943610918, 'howto': 1975820666, 'loot': 333092779}},
  'Ennie': {'rev': 2, 'was': {'background': 738884432, 'lever': 2793522270}},
  'Brother Hollis': {'rev': 2, 'prev': 'Brother Hollis, the Remade Preacher', 'was': {'name': 1170887915, 'role': 2842556501, 'tagline': 2842556501, 'look': 1533935907, 'personality': 3841350275, 'background': 3805185029, 'wants': 4049651396, 'lever': 114272991, 'howto': 3297039833, 'attacked': 385984209, 'stats': 2138204510, 'loot': 1356597017, 'maps': 2876541625}},
+ 'Don Lucan Vell': {'rev': 2, 'was': {'howto': 1079075974, 'loot': 2631424983, 'secret': 4114985781}, 'secret': "Wants 10% of Antonio's Footfall business. His son is Choir (very hard to spot, see the dinner quest). Spy + 6 Toughs."},
+ 'Dario Vell': {'rev': 2, 'was': {'look': 3035862385, 'personality': 211124376, 'howto': 557789179, 'attacked': 2869886295}},
+ 'Signora Pell Hask': {'rev': 2, 'was': {'lever': 1160380289}},
+ 'Teska Vane': {'rev': 2, 'was': {'lever': 1855265699, 'howto': 1664330302}},
  'Choir Whisperer': {'rev': 2, 'was': {'howto': 3120720643}},
 }
 

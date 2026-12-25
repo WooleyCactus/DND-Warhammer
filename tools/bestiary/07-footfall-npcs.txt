@@ -84,7 +84,7 @@ lang: Low Gothic
 src: Campaign: Footfall NPC sheets (footfall-npcs.js)
 desc: Head of the Vell family · the Spine.
 lore: 
-tactics: Background (GM only): Came to Footfall forty years ago as a bodyguard for a Rogue Trader who never came back from the Maw. Built the family from that crew. Runs the Spine's taverns, flophouses, and gambling. Antonio's mirror and rival. Make the dinner theatrical (Q4). If the party proves Dario is Choir, Vell becomes a powerful ally. If attacked: Never fights. Six soldiers and a capo are always near. He leaves; the assassin comes 1–2 days later.
+tactics: Background (GM only): Came to Footfall forty years ago as a bodyguard for a Rogue Trader who never came back from the Maw. Built the family from that crew. Runs the Spine's taverns, flophouses, and gambling. Antonio's mirror and rival. Make the dinner theatrical. Dario is very hard to catch there on purpose. If the party proves he's Choir anyway, Vell becomes a powerful ally. If attacked: Never fights. Six soldiers and a capo are always near. He leaves; the assassin comes 1–2 days later.
 look: Seventy, silver-haired, impeccable dark coat, a cane with a brass bird on top. Always has a small bird cage nearby.
 atk Sword-cane | M +4 | 5 ft | 1d6+2 piercing | 
 atk Hidden digi-needle (1/Day) | M +4 | 5 ft | 1 piercing | The target must succeed on a DC 13 Con save or be poisoned and paralysed for 1 minute.
@@ -107,8 +107,8 @@ lang: Low Gothic
 src: Campaign: Footfall NPC sheets (footfall-npcs.js)
 desc: Vell's son · Lucky Ninth regular.
 lore: 
-tactics: Background (GM only): Grew up in his father's shadow and was never good at the family business. The Choir told him he could be 'remade' into someone worthy. The emotional core of Q4. If Antonio reads him (DC 14), he hears 'Soon Father will be proud of something real.' Can be saved. If attacked: Panics and runs to the Hush. If cornered, uses Three Notes (as Choir Whisperer).
-look: Twenty-five, pretty, hollow-eyed, expensive clothes worn carelessly, a hymn charm on a chain under his shirt.
+tactics: Background (GM only): Grew up in his father's shadow and was never good at the family business. The Choir told him he could be 'remade' into someone worthy. Keep him clean until the wedding (DC 20 to catch him out, and only if a player asks). Can be saved. If attacked: Panics and runs to his father's soldiers. Only if he's cornered and alone does he use Three Notes (as Choir Whisperer), and that gives him away.
+look: Twenty-five, pretty, hollow-eyed, expensive clothes worn carelessly, a thin chain that disappears under his shirt.
 atk Laspistol | R +4 | 60/180 ft | 1d6+2 radiant | 
 save Three Notes (1/Day) | DC 11 Wis | - | none | Everyone within 15 ft is charmed until the end of Dario's next turn.
 
@@ -194,7 +194,7 @@ lang: Low Gothic
 src: Campaign: Footfall NPC sheets (footfall-npcs.js)
 desc: Card-sharp · the Grox and the Ninth.
 lore: 
-tactics: Background (GM only): Footfallen orphan. Taught herself cards to eat. Banned from the Lucky Ninth twice. Fun gambling NPC and a witness for Q4. Could become a party hireling. If attacked: Spy-lite. Throws cards in the face and runs.
+tactics: Background (GM only): Footfallen orphan. Taught herself cards to eat. Banned from the Lucky Ninth twice. Fun gambling NPC. Could become a party hireling. If attacked: Spy-lite. Throws cards in the face and runs.
 look: Young, red braid, fingerless gloves, a deck that seems to deal itself.
 atk Stiletto | M +5 | 5 ft | 1d4+3 piercing | 
 act Card in the eye (1/fight) | Ranged +5 against a target within 5 ft: on a hit it is blinded until the end of its next turn.
