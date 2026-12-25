@@ -583,7 +583,7 @@ window.RTM_PLANS=/*PLANS*/[
       ]
      },
      {
-      "p": "**Hidden layer:** his son **Dario** arrives late, distracted, and hums under his breath. Telepathy DC 14: {{\"Soon I'll be new. Soon Father will be proud.\"}} Telling Vell (with proof) makes him an ally against the Choir."
+      "p": "**Hidden layer:** his son **Dario** arrives late, distracted, humming a song he's writing for his cousin Taela. He's Choir, but keep that quiet until the wedding: Insight DC 20, only if a player asks, one try each. Telling Vell (with proof) makes him an ally against the Choir."
      },
      {
       "h": "E · Ironjaw's salvage (back to the void)"
@@ -1529,7 +1529,7 @@ window.RTM_PLANS=/*PLANS*/[
        "**Hook tonight:** barefoot **Ennie** (14, hums) tugs a sleeve on the Spine: {{\"Are you the ship from the Breach? Mother Sabine prays for people like you.\"}} Or Talia: {{\"Dask said half her flock sings. I'd rather know which half before they come for the book.\"}}",
        "**Sabine's pitch:** 12 of her congregation went into the Hush; the rest hum when they pray. 3,000₮, everything the shrine has.",
        "**Parody beat at the Shrine:** the Ecclesiarchy has just ruled that hymns composed by servitors earn no tithe; only \"human-made worship\" counts. Sabine's servitor organ has been unplugged in protest. In the silence you can hear the congregation humming the three notes, perfectly in tune. Nobody taught them.",
-       "**Acolyte Bram** (Saints & Sundries) is the Choir's courier, paid with Dario Vell's money. He's also selling **Saint Ozzimpia's Blessed Drops**: \"You stop being hungry. Then you stop being.\" (They're harmless. Mostly.)",
+       "**Acolyte Bram** (Saints & Sundries) is the Choir's courier. The money comes in a sealed pouch and he doesn't know whose it is. He's also selling **Saint Ozzimpia's Blessed Drops**: \"You stop being hungry. Then you stop being.\" (They're harmless. Mostly.)",
        "**Path:** Shrine → the Hush (Stealth DC 13 or 4 **Hush Mutant**) → the singing room: **Remade Preacher** (Brother Hollis), 2 **Choir Whisperer**, 4 **Choir Cultist**, 2 **Remade** rise in round 2.",
        "**Maps:** \"Shrine of the Last Light & Saints and Sundries\", \"The Hush (dark lower decks)\", \"The singing room (flooded reactor hall)\".",
        "**Bonus buyer:** Calcus Calinnicus (Black Brotherhood) pays 1,000₮ for a dead Choir preacher."

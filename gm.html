@@ -1059,7 +1059,7 @@ function seedQuestGM(d){const B=window.RTM_QUEST_GM;if(!B)return false;let ch=fa
   if(!has){q.gm=Object.assign({},b);['rev','was','fix','steps'].forEach(k=>delete q.gm[k]);}d.gmSeeded.push(q.id);if(b.rev&&!has)q.gmRev=b.rev;ch=true;});
  // a rewritten brief (rev): replace only the fields that still hold the old shipped text
  d.quests.forEach(q=>{const b=B[q.id];if(!b||!b.rev||(q.gmRev||1)>=b.rev)return;q.gm=q.gm||{};q.gmRev=b.rev;ch=true;
-  Object.entries(b.was||{}).forEach(([k,h])=>{if(!q.gm[k]||txtHash(q.gm[k])===h)q.gm[k]=b[k];});
+  Object.entries(b.was||{}).forEach(([k,h])=>{if(!q.gm[k]||[].concat(h).includes(txtHash(q.gm[k])))q.gm[k]=b[k];});
   Object.entries(b.fix||{}).forEach(([k,[a,z]])=>{if(!q[k]||q[k]===a)q[k]=z;});
   if(b.steps&&!(q.steps||[]).some(s=>s.done))q.steps=b.steps.map(t=>({t,done:false}));});return ch;}
 const txtHash=t=>{let x=5381;for(let i=0;i<t.length;i++)x=(Math.imul(x,33)+t.charCodeAt(i))>>>0;return x;};
