@@ -3233,9 +3233,9 @@ window.RTM_PLANS=/*PLANS*/[
   "id": "s6",
   "n": 6,
   "title": "Session 6 — Cleaning Fees and the Free Vessel",
-  "date": "2026-12-22",
+  "date": "2026-12-29",
   "pdf": "session-6-cleaning-fees-and-the-free-vessel.pdf",
-  "sub": "GM run sheet · Tue 2026-12-22, 7–10 PM · Party: Antonio Sopranius (Bard 6, Izzi) and Garrus Rook (Eldritch Knight 6, Gabe), with cousins Polly (Gloom Stalker ranger 5) and Silvian (Assassin rogue 5) · Gaius stays on the ship guarding Dask · Talia stays on the ship · Money is Thrones (₮) only",
+  "sub": "GM run sheet · Tue 2026-12-29, 7–10 PM · Party: Antonio Sopranius (Bard 6, Izzi) and Garrus Rook (Eldritch Knight 6, Gabe) on Footfall · For the *Lament* the cousins Polly (Gloom Stalker ranger 5) and Silvian (Assassin rogue 5) join, plus Talia if they still have Dask, or Gaius if Dask is sold or handed to Talia · Money is Thrones (₮) only",
   "goals": [
    "Get into room 14C and read what's left of Crake's wall before the cleaners paint it over",
    "Fly the tug out (Silvian) and get aboard the Lament by one of the two doors",
@@ -3274,7 +3274,7 @@ window.RTM_PLANS=/*PLANS*/[
      {
       "ol": [
        "Before you start",
-       "Opening: outside Flophouse Row",
+       "Opening: out of the Hacksaw Saint, down to Flophouse Row",
        "The Coffin Stack and room 14C",
        "To the Claw: the tug, and who flies it",
        "The *Saint Ossian's Lament*: what it is",
@@ -3300,7 +3300,7 @@ window.RTM_PLANS=/*PLANS*/[
      },
      {
       "ul": [
-       "Session 5 ended inside the **Hacksaw Saint** after the shopping. The plan they said out loud: **room 14C on Flophouse Row first, then the *Lament***. Tonight opens with them standing on Flophouse Row, about to go in.",
+       "Session 5 ended inside the **Hacksaw Saint** on the Spine, after the shopping. The plan they said out loud: **room 14C on Flophouse Row first, then the *Lament***. Tonight opens with them stepping out of Sister Gristle's shop (the live map has Antonio and Garrus outside the Hacksaw Saint), then the walk down to Flophouse Row.",
        "They have the **key to 14C** (it was sewn into the gold-suit seller's jacket). Lord Aurelian Crake, a founding member of the yacht, came back by lifeboat and died in that bunk two weeks ago, humming and writing on the walls.",
        "Garrus is carrying what they took off the seller (Brennick Saul): **Crake's gold eye pin** (Crake's real Founder's pin), the **Coffin Stack key, room 14C** and a **half-empty vial of violet tonic**. All three are on his sheet now as Codex items, with what they do. Polly's plastic **bronze Founding Member pin** is on Polly's sheet. They also hold a receipt for 50 V-Marks (worthless).",
        "**Strand's people bought Crake's gold keycard** for 2,000₮ yesterday. The receipt was signed \"P. Strand\". That's **Percival Strand**, the Factor's 19-year-old nephew. GM secret: he used the keycard to join Nix's wreck tour this morning and is now trapped aboard (room 5).",
@@ -3339,19 +3339,19 @@ window.RTM_PLANS=/*PLANS*/[
         "You out of combat. **Izzi in combat.**"
        ],
        [
-        "Gaius",
-        "Stays on the *Reckoner's Due* guarding Dask, since Polly's coming.",
+        "Talia",
+        "**Comes to the *Lament* if they still have Dask.** If they sell Dask, or let Talia take him to her buyer, she's busy with that and stays behind.",
         "You"
        ],
        [
-        "Talia",
-        "Stays on the ship.",
-        "You"
+        "Gaius",
+        "**Stays on the *Reckoner's Due* guarding Dask while they still have him.** If Dask is sold or handed to Talia, Gaius comes instead.",
+        "You (or hand him to a player, section 11)"
        ]
       ]
      },
      {
-      "p": "**On Footfall it's just Antonio and Garrus.** In the app Polly and Silvian are **On ship** right now, so every Footfall fight is set for two. At the Claw, press **↩ Bring back** on both (Party list) and the Lament fights set themselves for four. Polly is already set to be run by Garrus's player and Silvian by Antonio's. To swap a cousin, it's one click (section 11). Every fight scales itself to whoever is ticked in **⚔ Encounter → Who's here**."
+      "p": "**On Footfall it's just Antonio and Garrus.** In the app Polly and Silvian are **On ship** right now, so every Footfall fight is set for two. At the Claw, press **↩ Bring back** on both (Party list), plus **Talia** (Dask still aboard) **or Gaius** (Dask gone). The Lament fights then set themselves for five (section 10). Polly is already set to be run by Garrus's player and Silvian by Antonio's. To swap a cousin, it's one click (section 11). Every fight scales itself to whoever is ticked in **⚔ Encounter → Who's here**."
      },
      {
       "h": "The order the night will probably go"
@@ -3454,9 +3454,15 @@ window.RTM_PLANS=/*PLANS*/[
     ]
    },
    {
-    "id": "2-opening-outside-flophouse-row",
-    "title": "2 · Opening: outside Flophouse Row",
+    "id": "2-opening-out-of-the-hacksaw-saint-down-",
+    "title": "2 · Opening: out of the Hacksaw Saint, down to Flophouse Row",
     "blocks": [
+     {
+      "read": "**Read aloud:** The Hacksaw Saint's door clangs shut behind you. Sister Gristle is still singing inside, badly and loudly, over the hiss of her forge. Out on the Spine the crowd shoves past fight posters and food carts. Flophouse Row is three levels down and a ten-minute walk, past the recruitment stall, which is empty now. The sign says BACK IN 5 · AMAZEON VOID FULFILMENT · WE'RE A FAMILY."
+     },
+     {
+      "p": "If they want anything else on the Spine first, it costs a tick of **Strand's race** (section 14). Then:"
+     },
      {
       "read": "**Read aloud:** Flophouse Row is where Footfall keeps the people it hasn't finished using. A long canyon of stacked hab-boxes under the sunset glow of the Furnace Core, laundry lines strung between the gantries, a vending servitor selling single cigarettes. Halfway down the row is a five-storey block with a flickering sign: **THE COFFIN STACK · ROOMS FROM 3₮ · NOW WITH WINDOWS***. The asterisk has been explained in smaller letters: **painted*. Parked outside it is a white van with a smiling cartoon mop on the side: **PRISTINE PASSINGS · Bereavement & Estate Cleaning · We Make Problems Disappear**. Its back doors are open. There are paint rollers inside. Somewhere upstairs, somebody is humming."
      },
@@ -3599,7 +3605,7 @@ window.RTM_PLANS=/*PLANS*/[
       "h": "The cousins join them"
      },
      {
-      "p": "Polly and Silvian are waiting at Ironjaw's berth with bags packed (they heard there's a ship to scrap). **In the app, press ↩ Bring back on both** (Party list), then place them on the map when the Lament starts."
+      "p": "Polly and Silvian are waiting at Ironjaw's berth with bags packed (they heard there's a ship to scrap). So is **Talia** if they still have Dask (Gaius stays on the ship with him), or **Gaius** if Dask has been sold or handed to Talia. **In the app, press ↩ Bring back on each one who's coming** (Party list), then place them on the map when the Lament starts."
      },
      {
       "ul": [
@@ -3922,10 +3928,44 @@ window.RTM_PLANS=/*PLANS*/[
       ]
      },
      {
-      "h": "How hard it is with the four of them"
+      "h": "How hard it is tonight (five of them)"
      },
      {
-      "p": "The sanctum was built for the whole crew. With Antonio, Garrus, Polly and Silvian ticked in **⚔ Encounter → Who's here**, the app picks **Light** on its own. That's what this fight is tonight:"
+      "p": "The sanctum was built for the whole crew. The app picks the step from whoever is ticked in **⚔ Encounter → Who's here**:"
+     },
+     {
+      "table": [
+       [
+        "Who's there",
+        "Step",
+        "Castor",
+        "Helpers"
+       ],
+       [
+        "Antonio, Garrus, Polly, Silvian + **Talia** (they kept Dask)",
+        "As written",
+        "165 HP, 3 legendary actions, Gaze 6d8 DC 17, Address DC 16",
+        "2 Gilded Reveller + Third-Eye Prodigy; Gala Goes On twice; the Void-Warden wave is available"
+       ],
+       [
+        "Antonio, Garrus, Polly, Silvian + **Gaius** (Dask gone)",
+        "Reduced",
+        "140 HP, 3 legendary actions, Gaze 6d8 DC 17, Address DC 16",
+        "2 Gilded Reveller + Third-Eye Prodigy; Gala Goes On twice"
+       ],
+       [
+        "Only the four (nobody else came)",
+        "Light",
+        "115 HP, 2 legendary actions, Gaze 5d8 DC 16, Address DC 15",
+        "1 Gilded Reveller; Gala Goes On once"
+       ]
+      ]
+     },
+     {
+      "p": "The notes below were written for the four. With five, the danger is the same (the Gaze cone), just bigger: Talia (Battle Master 7) and Gaius (65 HP) are both sturdy front-liners. Skip the optional Void-Warden wave unless they're cruising."
+     },
+     {
+      "p": "The four-person version, for reference:"
      },
      {
       "ul": [
@@ -4329,7 +4369,7 @@ window.RTM_PLANS=/*PLANS*/[
     "title": "10 · Tonight's fights and how hard they are",
     "blocks": [
      {
-      "p": "**On Footfall it's just Antonio and Garrus** (the Coffin Stack fights are built for two). **On the Lament it's Antonio and Garrus (6) plus Polly and Silvian (5)**: four characters, about 178 HP between them. Every map below knows this group, so with those four ticked in **⚔ Encounter → Who's here** the app sets each fight to the step in the table. Only the two players (cousins left home)? Untick the cousins and everything gets lighter on its own."
+      "p": "**On Footfall it's just Antonio and Garrus** (the Coffin Stack fights are built for two). **On the Lament it's Antonio and Garrus (6), Polly and Silvian (5), plus Talia (7) if they kept Dask or Gaius (5) if he's gone**: five characters. With five ticked, the Lament fights below stay As written (the app adds nothing), and Castor's step goes up (section 7). Every map below knows this group, so with those four ticked in **⚔ Encounter → Who's here** the app sets each fight to the step in the table. Only the two players (cousins left home)? Untick the cousins and everything gets lighter on its own."
      },
      {
       "table": [
@@ -4392,8 +4432,8 @@ window.RTM_PLANS=/*PLANS*/[
        [
         "**Castor (boss)**",
         "\"Lament: the Founder's sanctum\"",
-        "**Patriarch Castor Vey, the Founder** + **1 Gilded Reveller** (+1 from his room trick)",
-        "Light (the app picks it)",
+        "**Patriarch Castor Vey, the Founder** + **2 Gilded Reveller** + **Third-Eye Prodigy** (+2 twice from his room trick)",
+        "As written with Talia, Reduced with Gaius (the app picks it)",
         "Hard, as a boss should be. Section 7 has the numbers and the safety valves."
        ]
       ]
@@ -4424,7 +4464,7 @@ window.RTM_PLANS=/*PLANS*/[
      },
      {
       "ul": [
-       "Polly and Silvian join at the Claw (press **↩ Bring back** on both there; until then they're On ship and Footfall fights are set for two). Gaius and Talia stay on the ship.",
+       "Polly and Silvian join at the Claw (press **↩ Bring back** on both there; until then they're On ship and Footfall fights are set for two). **Talia also comes if they still have Dask, and Gaius stays to guard him. If Dask is sold or handed to Talia, Gaius comes instead and Talia stays.** You run Talia or Gaius unless you hand them to a player.",
        "**Polly is run by Garrus's player (Gabe). Silvian is run by Antonio's player (Izzi).**"
       ]
      },
@@ -4434,7 +4474,7 @@ window.RTM_PLANS=/*PLANS*/[
      {
       "ol": [
        "**Bring a cousin along, or leave one home:** on the Party list, each companion has a button: **🚀 Leave on ship** or **↩ Bring back**. On the ship means no map token, no initiative, and not counted in Who's here.",
-       "**Hand a cousin to a player:** click the cousin's name to open their drawer. Near the top is **RUN IN COMBAT BY**, a dropdown with every player character. Pick one. The party card then says \"Run by Antonio\" (or Garrus).",
+       "**Hand a cousin to a player:** click the cousin's name in the Party list (or their token on the map) to open their drawer, then open its **Controls** tab. There is **RUN IN COMBAT BY**, a dropdown with every player character. Pick one. The party card then says \"Run by Antonio\" (or Garrus).",
        "**Take a cousin back:** same dropdown, pick **You (GM)**. You can do this in the middle of a fight; it takes effect straight away.",
        "The dropdown warns you if a player \"already runs\" someone, but it doesn't stop you. One player can run both cousins if the other has to leave early."
       ]
