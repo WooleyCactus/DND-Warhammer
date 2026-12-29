@@ -3235,7 +3235,7 @@ window.RTM_PLANS=/*PLANS*/[
   "title": "Session 6 — Cleaning Fees and the Free Vessel",
   "date": "2026-12-29",
   "pdf": "session-6-cleaning-fees-and-the-free-vessel.pdf",
-  "sub": "GM run sheet · Tue 2026-12-29, 7–10 PM · Party: Antonio Sopranius (Bard 6, Izzi) and Garrus Rook (Eldritch Knight 6, Gabe) on Footfall · For the *Lament* the cousins Polly (Gloom Stalker ranger 5) and Silvian (Assassin rogue 5) join, plus Talia if they still have Dask, or Gaius if Dask is sold or handed to Talia · Money is Thrones (₮) only",
+  "sub": "GM run sheet · Tue 2026-12-29, 7–10 PM · Party: Antonio Sopranius (Bard 6, Izzi) and Garrus Rook (Eldritch Knight 6, Gabe) on Footfall · For the *Lament* the cousins Polly (Gloom Stalker ranger 6) and Silvian (Assassin rogue 6) join, plus Talia if they still have Dask, or Gaius if Dask is sold or handed to Talia · Money is Thrones (₮) only",
   "goals": [
    "Get into room 14C and read what's left of Crake's wall before the cleaners paint it over",
    "Fly the tug out (Silvian) and get aboard the Lament by one of the two doors",
@@ -3878,7 +3878,7 @@ window.RTM_PLANS=/*PLANS*/[
        "**Athletics DC 13:** haul the heavy core out.",
        "**Tinker's tools or Intelligence DC 14:** disconnect it safely.",
        "**Investigation DC 12:** find the coolant shut-off (on the east wall, in the coolant bay, next to the girl).",
-       "**Silvian or Polly can help once each** (gives advantage). Silvian knows engines from smuggling: he can roll Tinker's tools himself.",
+       "**Silvian or Polly can help once each** (gives advantage). **Polly is the techie:** Tinker's tools +4 with advantage on fixing, hacking or sabotaging machines, so he's the one to roll the DC 14 disconnect. His \"I told you it was listening\" can also open or seal the coolant bay door.",
        "**A breather:** the job takes an hour. Anyone who isn't rolling can take a **short rest** while the others work. Say it out loud. It's the party's chance to heal before the boss."
       ]
      },
@@ -3931,7 +3931,7 @@ window.RTM_PLANS=/*PLANS*/[
       "h": "How hard it is tonight (five of them)"
      },
      {
-      "p": "The sanctum was built for the whole crew. The app picks the step from whoever is ticked in **⚔ Encounter → Who's here**:"
+      "p": "The cousins are level 6 now, on par with Antonio and Garrus. The app picks Castor's step from whoever is ticked in **⚔ Encounter → Who's here**:"
      },
      {
       "table": [
@@ -3942,37 +3942,25 @@ window.RTM_PLANS=/*PLANS*/[
         "Helpers"
        ],
        [
-        "Antonio, Garrus, Polly, Silvian + **Talia** (they kept Dask)",
+        "Antonio, Garrus, Polly, Silvian + **Talia** (they kept Dask) or + **Gaius** (Dask gone)",
         "As written",
         "165 HP, 3 legendary actions, Gaze 6d8 DC 17, Address DC 16",
-        "2 Gilded Reveller + Third-Eye Prodigy; Gala Goes On twice; the Void-Warden wave is available"
+        "2 Gilded Reveller + Third-Eye Prodigy; Gala Goes On twice (4 more Revellers); the Void-Warden wave is there if they're cruising"
        ],
        [
-        "Antonio, Garrus, Polly, Silvian + **Gaius** (Dask gone)",
+        "Only the four",
         "Reduced",
-        "140 HP, 3 legendary actions, Gaze 6d8 DC 17, Address DC 16",
-        "2 Gilded Reveller + Third-Eye Prodigy; Gala Goes On twice"
-       ],
-       [
-        "Only the four (nobody else came)",
-        "Light",
-        "115 HP, 2 legendary actions, Gaze 5d8 DC 16, Address DC 15",
-        "1 Gilded Reveller; Gala Goes On once"
+        "140 HP, 3 legendary actions, same DCs",
+        "Same helpers"
        ]
       ]
      },
      {
-      "p": "The notes below were written for the four. With five, the danger is the same (the Gaze cone), just bigger: Talia (Battle Master 7) and Gaius (65 HP) are both sturdy front-liners. Skip the optional Void-Warden wave unless they're cruising."
-     },
-     {
-      "p": "The four-person version, for reference:"
-     },
-     {
       "ul": [
-       "**Castor: 115 HP, 2 legendary actions**, Navigator's Gaze **5d8 at DC 16** (about 22, half on a save), Founder's Address at DC 15.",
-       "**1 Gilded Reveller** at the tables. The Gala Goes On (his room trick) brings **1 more, once**. No Prodigy, no Void-Warden.",
-       "Expect him to deal about 20–25 a round. Antonio has 48 HP, Garrus 53, Polly 44, **Silvian 33**. The danger is the Gaze: a 30-foot cone, so if all four bunch up it can hit everyone. Have Castor say {{\"Do stand together, it's so much more efficient,\"}} before the first one. That's their hint to spread out.",
-       "If it's going too well, press **− Harder** (Reduced: 140 HP, 3 legendary actions). If someone is about to die, press **Easier +** (Minimal: 85 HP) mid-fight; damage already taken is kept."
+       "This is the boss as designed, so it should be hard. HP to protect: Antonio 48, Garrus 53, Polly 52, **Silvian 39**, Gaius 77 (rages, \"Get behind me\"), Talia (Battle Master 7).",
+       "Expect about 25–35 a round from him and his guests. The danger is the Gaze: a 30-foot cone, so if they bunch up it can hit everyone. Have Castor say {{\"Do stand together, it's so much more efficient,\"}} before the first one. That's their hint to spread out.",
+       "Cousin tricks that matter here: Polly's **\"The Box\"** sentry gun gives Castor another target; Silvian's **\"Off the books\"** (invisible) gets him up to the balcony; Gaius's **\"Human wrecking ball\"** throws a Reveller (or Silvian) 20 ft.",
+       "If someone is about to die, press **Easier +** mid-fight (Reduced 140 HP, then Light 115 HP with 2 legendary actions); damage already taken is kept. Too easy: launch the Void-Warden wave."
       ]
      },
      {
@@ -4369,7 +4357,7 @@ window.RTM_PLANS=/*PLANS*/[
     "title": "10 · Tonight's fights and how hard they are",
     "blocks": [
      {
-      "p": "**On Footfall it's just Antonio and Garrus** (the Coffin Stack fights are built for two). **On the Lament it's Antonio and Garrus (6), Polly and Silvian (5), plus Talia (7) if they kept Dask or Gaius (5) if he's gone**: five characters. With five ticked, the Lament fights below stay As written (the app adds nothing), and Castor's step goes up (section 7). Every map below knows this group, so with those four ticked in **⚔ Encounter → Who's here** the app sets each fight to the step in the table. Only the two players (cousins left home)? Untick the cousins and everything gets lighter on its own."
+      "p": "**On Footfall it's just Antonio and Garrus** (the Coffin Stack fights are built for two). **On the Lament it's Antonio and Garrus (6), Polly and Silvian (6), plus Talia (7) if they kept Dask or Gaius (6) if he's gone**: five characters. With five ticked, the app sets the yacht fights one step up (Tougher: the gala gets 5 Revellers, then 4 on the galleries; Nix brings 5 Scavengers, the hold 3), and Castor comes out As written (section 7). Every map below knows this group, so with those four ticked in **⚔ Encounter → Who's here** the app sets each fight to the step in the table. Only the two players (cousins left home)? Untick the cousins and everything gets lighter on its own."
      },
      {
       "table": [
@@ -4397,15 +4385,15 @@ window.RTM_PLANS=/*PLANS*/[
        [
         "Nix (only if they insult or attack her)",
         "\"Saint Ossian's Lament (derelict yacht)\"",
-        "**Crowmother Nix** + **4 Rustcrow Scavenger**",
-        "As written",
+        "**Crowmother Nix** + **4 Rustcrow Scavenger** (5 with five)",
+        "Tougher with five",
         "Medium. Nix gives up at half HP."
        ],
        [
         "The gala (Promenade)",
         "\"Lament: the Founder's Promenade\"",
-        "**4 Gilded Reveller** + **Third-Eye Prodigy**, then **3 Gilded Reveller** on the galleries",
-        "As written",
+        "**4 Gilded Reveller** + **Third-Eye Prodigy**, then **3 Gilded Reveller** on the galleries (5 and 4 with five)",
+        "Tougher with five",
         "Medium: lots of weak enemies. Skipped if they use the servants' door."
        ],
        [
@@ -4418,8 +4406,8 @@ window.RTM_PLANS=/*PLANS*/[
        [
         "Cargo hold",
         "\"Saint Ossian's Lament (derelict yacht)\"",
-        "**2 Rustcrow Scavenger**",
-        "As written",
+        "**2 Rustcrow Scavenger** (3 with five)",
+        "Tougher with five",
         "Talk them down (DC 12)."
        ],
        [
@@ -4433,7 +4421,7 @@ window.RTM_PLANS=/*PLANS*/[
         "**Castor (boss)**",
         "\"Lament: the Founder's sanctum\"",
         "**Patriarch Castor Vey, the Founder** + **2 Gilded Reveller** + **Third-Eye Prodigy** (+2 twice from his room trick)",
-        "As written with Talia, Reduced with Gaius (the app picks it)",
+        "As written with five (the app picks it)",
         "Hard, as a boss should be. Section 7 has the numbers and the safety valves."
        ]
       ]
