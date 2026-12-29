@@ -683,6 +683,7 @@ function buildTerrain(){
  const TW=m.w*TP,TH=m.h*TP;c.fillStyle='#08070a';c.fillRect(0,0,TW,TH);
  const R=rng(m.seed+'paint');
  for(let i=0;i<220;i++){c.fillStyle=`rgba(232,222,198,${.05+R()*.2})`;c.fillRect(R()*TW,R()*TH,1.4,1.4);}
+ const hulls=new Set();for(const s of RTM_STRUCT.list(m))if(RTM_STRUCT.overDrop(m,s))for(let y=s.y;y<s.y+s.h;y++)for(let x=s.x;x<s.x+s.w;x++)hulls.add(y*m.w+x);// a ship's squares over its berth
  const SOLID='#',FLOORISH='.+cdhslkrgq';
  // which way a stair / ladder climbs: toward its highest orthogonal neighbour
  const upDir=(x,y)=>{let best=null,bd=-1;for(const[dx,dy]of[[0,-1],[1,0],[0,1],[-1,0]]){const ch=at(x+dx,y+dy);if(!FLOORISH.includes(ch)||ch===' ')continue;const d=E(x+dx,y+dy)-E(x,y);if(d>bd){bd=d;best=[dx,dy];}}return best||[0,-1];};
@@ -695,6 +696,7 @@ function buildTerrain(){
  for(let y=0;y<m.h;y++)for(let x=0;x<m.w;x++){
   const ch=at(x,y),X=x*P,Y=y*P,hsh=hashStr(x+','+y);
   if(ch===' '||!vis(x,y))continue;
+  if(ch==='#'&&hulls.has(y*m.w+x)){c.fillStyle='#050509';c.fillRect(X,Y,P,P);continue;}
   if(ch==='#'){
    const face=FLOORISH.includes(at(x,y+1))&&at(x,y+1)!==' ';
    c.fillStyle='#352c23';c.fillRect(X,Y,P,P);
@@ -741,7 +743,8 @@ function buildTerrain(){
    // chevron pointing up the climb
    c.save();c.translate(X+P/2,Y+P/2);c.rotate(Math.atan2(dy,dx)+Math.PI/2);c.fillStyle='rgba(255,240,200,.85)';c.beginPath();c.moveTo(0,-P*.28);c.lineTo(P*.16,-P*.06);c.lineTo(-P*.16,-P*.06);c.closePath();c.fill();c.restore();}
   if(ch==='d'){const r2=rng(hsh);c.fillStyle='#4a4036';for(let i=0;i<7;i++){c.beginPath();c.arc(X+4+r2()*(P-8),Y+4+r2()*(P-8),1.5+r2()*3,0,7);c.fill();}}
-  if(ch==='h'){c.fillStyle='rgba(179,38,42,.28)';c.fillRect(X,Y,P,P);c.save();c.beginPath();c.rect(X,Y,P,P);c.clip();c.strokeStyle='rgba(220,60,50,.5)';c.lineWidth=3;c.beginPath();
+  if(ch==='h'&&RTM_STRUCT.drop(m,x,y)){c.fillStyle='#050509';c.fillRect(X,Y,P,P);for(const[dx,dy]of[[0,-1],[1,0],[0,1],[-1,0]]){const n=at(x+dx,y+dy);if(n===' '||n==='#'||x+dx<0||y+dy<0||x+dx>=m.w||y+dy>=m.h||RTM_STRUCT.drop(m,x+dx,y+dy))continue;for(let i=0;i<4;i++){c.fillStyle=i%2?'#1a1712':'#d9a83a';dx?c.fillRect(dx>0?X+P-5:X,Y+i*P/4,5,P/4):c.fillRect(X+i*P/4,dy>0?Y+P-5:Y,P/4,5);}}}
+  else if(ch==='h'){c.fillStyle='rgba(179,38,42,.28)';c.fillRect(X,Y,P,P);c.save();c.beginPath();c.rect(X,Y,P,P);c.clip();c.strokeStyle='rgba(220,60,50,.5)';c.lineWidth=3;c.beginPath();
    for(let k=-P;k<P;k+=12){c.moveTo(X+k,Y);c.lineTo(X+k+P,Y+P);}c.stroke();c.restore();}
  }
  for(const s of RTM_STRUCT.list(m))if(structShown(s))RTM_STRUCT.flat(c,P,s);

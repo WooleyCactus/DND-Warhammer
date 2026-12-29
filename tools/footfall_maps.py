@@ -20,6 +20,20 @@ class M:
         s.exits = []
         s.start = s.foe = None
         s.e = [[0] * w for _ in range(h)]
+        s.open_drops = False  # True: no wall where a hazard square reaches the edge of the map (berths open onto the void)
+
+    def grow_north(s, n):
+        """Add n empty rows on top; everything laid out so far moves down with its rooms, buildings, exits and start squares."""
+        s.g = [[' '] * s.w for _ in range(n)] + s.g
+        s.e = [[0] * s.w for _ in range(n)] + s.e
+        s.h += n
+        for r in s.rooms:
+            r['y0'] += n; r['y1'] += n
+        for b in s.structs + s.exits:
+            b['y'] += n
+            for d in b.get('m', []):
+                d[1] += n
+        s.start, s.foe = [q and (q[0], q[1] + n) for q in (s.start, s.foe)]
 
     def lift(s, x0, y0, x1, y1, ft):
         for y in range(y0, y1 + 1):
@@ -68,18 +82,20 @@ class M:
     def pts(s, c, *xy):
         for x, y in xy: s.put(x, y, c)
 
-    def room(s, name, x0, y0, x1, y1, on=True, sky=None):
-        """sky=True: no ceiling drawn over it in the 3D view (streets, yards)."""
+    def room(s, name, x0, y0, x1, y1, on=True, sky=None, drop=False):
+        """sky=True: no ceiling drawn over it in the 3D view (streets, yards).
+        drop=True: hazard squares in it are open drops (berths over the void), drawn dark with a striped lip instead of red."""
         s.rooms.append({'id': 'r%d' % (len(s.rooms) + 1), 'name': name, 'x0': x0, 'y0': y0, 'x1': x1, 'y1': y1, 'on': on,
-                        **({} if sky is None else {'sky': sky})})
+                        **({} if sky is None else {'sky': sky}), **({'drop': True} if drop else {})})
 
-    def struct(s, kind, name, x, y, w, h, ft, doors='', to=None, info='', solid=True, v=0, at=None, take=None):
+    def struct(s, kind, name, x, y, w, h, ft, doors='', to=None, info='', solid=True, v=0, at=None, take=None, b=None):
         """A little building or landmark on an overview map (kinds: structures.js). doors: sides with a door tile in front, e.g. 's' or 'se'
         (a number after the side shifts that door along the wall from the middle: 's-2'). to: key of the map inside.
         info: one line PLAYERS can read, so no secrets. solid=False keeps the terrain under it (stalls on low cover); name '' = scenery.
         v: which look, for kinds with several (cart: 0 food, 1 recruiter, 2 membership seller, 3 Grotflix screen, 4 scrap; bed: 0-2 common ward, 3 Platinum;
         optable: 1 morgue slab; crib: 0 heat-lamp crib, 1 tank; hatch: 1 laundry shaft).
         at: square of the inside map where the party arrives (default: that map's start); its room opens for the players.
+        b: which way a ship's bow points, 'n' 'e' 's' 'w' (ship, tug, barge, launch, pilgrim, hulk; default 's'). post: v = the berth's number.
         take: item id the party can carry off (map.html shows the GM who takes it; the thing then leaves the map)."""
         if solid:
             s.fill(x, y, x + w - 1, y + h - 1, '#')
@@ -89,7 +105,7 @@ class M:
             cx, cy = x + (w - 1) // 2 + o, y + (h - 1) // 2 + o
             mats.append({'n': [cx, y - 1, 'n'], 's': [cx, y + h, 's'], 'w': [x - 1, cy, 'w'], 'e': [x + w, cy, 'e']}[side])
         s.structs.append({'id': 'b%d' % (len(s.structs) + 1), 'k': kind, 'n': name, 'x': x, 'y': y, 'w': w, 'h': h, 'z': ft,
-                          **({'m': mats} if mats else {}), **({'to': to} if to else {}), **({'v': v} if v else {}), **({'at': list(at)} if at else {}), **({'take': take} if take else {}), **({'i': info} if info else {})})
+                          **({'m': mats} if mats else {}), **({'to': to} if to else {}), **({'v': v} if v else {}), **({'b': b} if b else {}), **({'at': list(at)} if at else {}), **({'take': take} if take else {}), **({'i': info} if info else {})})
 
     def exit(s, name, x, y, w, h, side, to, at=None, info='', gm=False, door=True):
         """A way on into another map. x, y, w, h: the doorway, in the wall; side: the side of it the party stands on (glowing tiles go there).
@@ -124,10 +140,10 @@ class M:
         edge = set('.cdhslkrq') if set('slkrgq') & set(c for r in s.g for c in r) else walk
         for x in range(s.w):
             for y in (0, s.h - 1):
-                if s.g[y][x] in edge: s.g[y][x] = '#'
+                if s.g[y][x] in edge and not (s.open_drops and (y == 0 or s.g[y][x] == 'h')): s.g[y][x] = '#'
         for y in range(s.h):
             for x in (0, s.w - 1):
-                if s.g[y][x] in edge: s.g[y][x] = '#'
+                if s.g[y][x] in edge and not (s.open_drops and s.g[y][x] == 'h'): s.g[y][x] = '#'
 
     def check(s):
         walk = set('.+cdhslk')
@@ -183,7 +199,7 @@ class M:
 MAPS = []
 # Extra search words for the type-ahead lookup (people, jobs, what you'd type at the table).
 TAGS = {
-    'town': 'overview district street spine chase riot whole station',
+    'town': 'overview district street spine chase riot whole station docks berths quay claw ships reckoner',
     'grox': 'bar tavern inn pub drink rooms ma ketta home base vell sit-down rumours',
     'pit': 'bar orks ork fight ring arena gitgrabba banner squig fight night snazz paulz rokky balgrot ivan drakka ladder grotflix boxing bout betting session 4 rusty fangz bunk hull lander gorbad gretchin boyz steal gristle standard second skin session 6',
     'den': 'bar dive gambling dice cards thugs bookie spine',
@@ -232,13 +248,13 @@ def town():
         for y, v in ((28, a), (31, b)):
             m.struct('cart', '', x, y, 2, 1, 8, solid=False, v=v)
     m.pts('d', (30, 29), (31, 29), (31, 30), (57, 30), (58, 30), (58, 31))
-    # --- The Claw (docks), west, north of Spine: two berths (open drops) and the cargo decks
-    m.fill(1, 2, 24, 25)
+    # --- The Claw (docks), west, north of Spine: the cargo decks. The berths are laid out at the end, along the top of the map.
+    m.fill(1, 1, 24, 25)
     m.room('The Claw (docks)', 1, 2, 24, 25)
-    m.fill(3, 4, 10, 10, 'h'); m.fill(13, 4, 22, 10, 'h')
+    for (x, y) in ((3, 4), (6, 6), (12, 4), (18, 7)):
+        m.fill(x, y, x + 1, y + 1, 'c')
     for (x, y) in ((3, 14), (7, 14), (19, 14), (3, 18), (21, 19), (3, 22)):
         m.fill(x, y, x + 1, y + 1, 'c')
-    m.struct('ship', "The Reckoner's Due", 14, 5, 8, 5, 12, '', None, 'Your ship, clamped into her berth. 50 Thrones a day.')
     m.struct('crane', "Ironjaw's crane", 12, 18, 4, 4, 22, 's', 'claw', "The dockmaster's office: berths, repairs, crew and salvage rights.")
     # --- The Junk Tithe: west, south of the Spine
     m.wallbox(1, 34, 20, 47); m.fill(2, 35, 19, 46, '.')
@@ -316,10 +332,37 @@ def town():
     m.struct('medicae', "St. Deductius Medicae", 64, 53, 11, 8, 26, 's1', 'medicae', "The hospital, four storeys of it. Clean, bright, and it would like to see some proof of cover. Home of the trauma teams.")
     m.struct('medship', 'Rescue lander', 77, 54, 4, 5, 8, '', None, 'An armoured rescue gunship with its engines warm. Clients only.')
     m.struct('cart', '', 72, 63, 2, 1, 8, solid=False, v=0)
-    for r in m.rooms:
-        r['sky'] = True  # hub map: no ceilings over the buildings
     m.start = (3, 29)
     m.foe = (80, 30)
+    # --- The berths: one long quay across the top of town. Slips are open drops into the void, piers between them.
+    # Berth 1 is right above Ironjaw's crane; the far end hangs over the Ork quarter (Oskar's first offer was slot 19, next to the Orks).
+    Q = 25
+    m.grow_north(Q)
+    m.open_drops = True
+    m.fill(1, 0, 82, Q)
+    m.rooms.insert(0, {'id': 'r%d' % (len(m.rooms) + 1), 'name': 'The berths', 'x0': 1, 'y0': 0, 'x1': 82, 'y1': Q, 'on': True, 'drop': True})
+    slips = ((3, 13, 1), (16, 21, 2), (24, 33, 3), (36, 42, 4), (45, 54, 5), (57, 63, 19), (66, 76, 20), (79, 81, 0))
+    for x0, x1, n in slips:
+        m.fill(x0, 0, x1, 18, 'h')
+        px = x0 - 1 if n else 78
+        m.struct('post', '' if n not in (0, 19) else 'Berth 19 (Rust Berths)' if n else 'Unlit berth', px, 19, 1, 1, 8, v=n,
+                 info='' if n not in (0, 19) else "Empty, rusted, and right next door to the Orks. 50 Thrones a day. This is the one Oskar tried to give you." if n
+                 else "The lamp is out and the number has been filed off. It isn't on Oskar's list of berths.")
+    m.struct('ship', "The Reckoner's Due", 5, 1, 7, 17, 14, '', None, "Your ship, in Berth 1. One engine dead, a hole in her left side, still leaking plasma. She needs a new drive.", b='s')
+    m.struct('tug', "Ironjaw's tug", 17, 11, 4, 6, 12, '', None, "Berth 2. Old Biddy: stubby, brass, one big clamp arm. She hauls whatever the dockmaster says she hauls.", b='s')
+    m.struct('barge', 'The Loaf of Terra', 25, 2, 8, 16, 12, '', None, "Berth 3. A grain barge. Somebody has welded half a Navy cruiser's broken spine across her, and nobody has asked her crew if they mind.", b='s')
+    m.struct('launch', "House Strand's launch", 37, 7, 5, 10, 11, '', None, "Berth 4. Cream paint, gold trim, polished daily. A deckhand is paid to stop people breathing on it.", b='s')
+    m.struct('pilgrim', 'Our Lady of the Long Queue', 46, 2, 8, 16, 14, '', None, "Berth 5. A cathedral with engines. Nine hundred pilgrims aboard, all waiting for one form to be stamped. It has been four years.", b='s')
+    m.struct('hulk', 'The Ork hulk', 67, 3, 9, 15, 14, '', None, "Berth 20. Several other people's ships, hammered into one and painted red. There is singing. It's about teeth.", b='s')
+    m.struct('office', 'Oskar Vay, dock control', 15, 21, 4, 2, 11, '', None, "The berth-master's office. Berths 1 to 5 and the Rust Berths are on this quay; 6 to 18 are stacked on the gantries overhead.")
+    for x in (30, 48):
+        m.struct('gantry', '', x, 20, 4, 2, 16)
+    for (x, y) in ((26, 22), (39, 21), (55, 22), (59, 21), (68, 21), (74, 22)):
+        m.fill(x, y, x + 1, y + 1, 'c')
+    m.pts('d', (58, 19), (62, 23), (63, 23), (66, 19), (71, 20), (77, 21))  # rust and scrap at the far end
+    m.pts('+', (40, Q + 1), (41, Q + 1), (66, Q + 1), (67, Q + 1))  # ways down into the Bazaar and the Ork quarter
+    for r in m.rooms:
+        r['sky'] = True  # hub map: no ceilings over the buildings
     return m
 
 
@@ -584,12 +627,14 @@ def wazbolt():
 @reg
 def claw():
     m = M('claw', "The Claw docks & Ironjaw's office", 34, 24,
-          "Berths, cargo stacks and cranes. The berth edges are an open drop (hazard). Ironjaw's office is a crane cab reached by a ladder (difficult). Good for press-gangs or Ironjaw's salvage job.")
+          "Berth 1 with the Reckoner's Due in it, Berth 2 with Ironjaw's tug, cargo stacks and cranes. The berth edges are an open drop (hazard). Ironjaw's office is a crane cab reached by a ladder (difficult). Good for press-gangs or Ironjaw's salvage job.")
     m.fill(1, 1, 32, 22); m.room('Dockside', 1, 8, 32, 22); m.room('Gantry', 13, 1, 19, 7)
-    m.fill(1, 1, 12, 7, 'h'); m.room('Berth 7 (open drop)', 1, 1, 12, 7); m.room('Berth 9 (open drop)', 20, 1, 32, 7)
-    m.fill(3, 3, 10, 5, '#')  # docked shuttle hull
+    m.open_drops = True
+    m.fill(0, 0, 12, 7, 'h'); m.room('Berth 1 (open drop)', 0, 0, 12, 7, drop=True); m.room('Berth 2 (open drop)', 20, 0, 33, 7, drop=True)
     m.hline(1, 12, 8, '.')
-    m.fill(20, 1, 32, 6, 'h'); m.fill(22, 2, 30, 4, '#')
+    m.fill(20, 0, 33, 6, 'h')
+    m.struct('ship', "The Reckoner's Due", 1, 2, 12, 5, 10, '', None, "Your ship, in Berth 1. One engine dead, a hole in her left side, still leaking plasma. She needs a new drive.", b='w')
+    m.struct('tug', '', 23, 2, 6, 4, 10, b='e')  # Old Biddy; the exit below is her sign
     for (x, y) in ((4, 11), (9, 11), (4, 16), (9, 16), (16, 9), (16, 14), (22, 11), (27, 11)):
         m.fill(x, y, x + 2, y + 2, 'c')
     m.fill(14, 18, 15, 22, 'd')  # chains
