@@ -14,6 +14,7 @@
  *   half?, use?:{kind:'recharge'|'day'|'fight', label, max}, cost?}
  * sheet (built here): the map's clickable stat card {init, abilities:[{n,t:'atk'|'dmg'|'use'|'trait',hit?,dmg?,uses?,text?}], tactics}
  * Portraits: files in the public bucket "monster-images", named <id>.webp/.png/.jpg.
+ * Extra looks for the same monster: <id>-alt2.png, <id>-alt3.png... Tokens of that type then share the looks out.
  */
 (function(){
  const D=window.RTM_BESTIARY_DATA||{factions:[],list:[]};
@@ -134,13 +135,20 @@
   }catch(e){files={};}return files;}
  // Named NPCs (group "Named NPCs", ids ffn-*) have no monster-images portrait: they use the NPC's own portrait from
  // character-images (portraits.js), matched by name, wherever portraits.js is loaded.
- const img=id=>{if(!files||!id)return null;const u=files[String(id).toLowerCase()];if(u)return u;
+ // t (optional) = the token: one with extra looks (<id>-alt2.png...) shows the look saved on it, or one picked from its id.
+ const looks=id=>{id=String(id||'').toLowerCase();const L=[];if(files&&files[id]){L.push(files[id]);for(let n=2;files[id+'-alt'+n];n++)L.push(files[id+'-alt'+n]);}return L;};
+ const pickOf=t=>{if(t.look!=null)return Math.abs(+t.look||0);let h=0;for(const c of String(t.id||''))h=(h*31+c.charCodeAt(0))>>>0;return h;};
+ // Look for a new token: the least used one of its type among the tokens already there (random on a tie). Null = only one look.
+ function newLook(id,toks){const n=looks(id).length;if(n<2)return null;const c=Array(n).fill(0);
+  (toks||[]).forEach(t=>{if(t&&t.kind!=='pc'&&t.typeId===id)c[pickOf(t)%n]++;});
+  const lo=Math.min(...c),free=c.map((v,i)=>v===lo?i:-1).filter(i=>i>=0);return free[Math.floor(Math.random()*free.length)];}
+ const img=(id,t)=>{if(!files||!id)return null;const L=looks(id);if(L.length)return L[t&&L.length>1?pickOf(t)%L.length:0];
   const b=/^ffn-/.test(id)&&byId[id];return b&&window.RTM_PORTRAITS?RTM_PORTRAITS.url({id:'',name:b.name}):null;};
  // Cached <img> elements for canvas drawing; onReady fires when one finishes loading.
  let onReady=null;
- function image(id){const u=img(id);if(!u)return null;let e=urls[u];
+ function image(id,t){const u=img(id,t);if(!u)return null;let e=urls[u];
   if(!e){e=urls[u]=new Image();e.decoding='async';e.onload=()=>{e.ok=true;onReady&&onReady();};e.onerror=()=>{e.bad=true;};e.src=u;}
   return e.ok?e:null;}
  window.RTM_BESTIARY={list:B,byId,factions:F,faction:id=>facById[id]||null,find,idFor,slug,glyph:f=>GLYPH[f]||GLYPH.other,
-  sheetOf,textOf,tacticsOf,rowOf,statBlock,tokExtras,css,ruleAt,rollRule,rollInit,roll,loadImages,img,image,set onReady(f){onReady=f;}};
+  sheetOf,textOf,tacticsOf,rowOf,statBlock,tokExtras,css,ruleAt,rollRule,rollInit,roll,loadImages,img,image,looks,newLook,set onReady(f){onReady=f;}};
 })();

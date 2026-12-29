@@ -438,7 +438,7 @@ function beastPic(t){const u=faceUrl(t);const b=beastOf(t);
  return u?`<img class="beast-pic" src="${esc(u)}" alt="">`:t&&t.typeId?`<span class="beast-ph" style="background:${esc(t.color||'#555')}">${b?RTM_BESTIARY.glyph(b.faction):'\u2620'}</span>`:'';}
 // Type name; for the GM it opens the type's Bestiary card.
 const typeLink=(t,st)=>st.type?(S.gm&&t.typeId?`<button class="typ" data-act="beast" data-type="${esc(t.typeId)}" title="Open the ${esc(st.type)} stat block">${esc(st.type)}</button>`:esc(st.type)):'';
-function openBeast(id,t){const b=RTM_BESTIARY.byId[id];const u=RTM_BESTIARY.img(id);let d=$('#beastDlg');if(d)d.remove();RTM_BESTIARY.css();
+function openBeast(id,t){const b=RTM_BESTIARY.byId[id];const u=RTM_BESTIARY.img(id,t);let d=$('#beastDlg');if(d)d.remove();RTM_BESTIARY.css();
  d=document.createElement('div');d.id='beastDlg';const name=b?b.name:(t&&t.type)||id;const f=b&&RTM_BESTIARY.faction(b.faction);
  d.innerHTML=`<div>${u?`<img src="${esc(u)}" alt="">`:''}<div class="row"><b style="font:700 18px var(--f-display);color:var(--gold);flex:1">${esc(name)}</b><button data-x>Close</button></div>
   ${b?`<div class="muted" style="font-size:13px">${esc(f?f.name:'')} \u00b7 ${esc(b.group)} \u00b7 CR ${esc(b.cr)}</div>
@@ -891,7 +891,7 @@ function paint(){
  const gD=G(),list=Object.values(S.tokens).sort((p,q)=>(p.id===S.sel)-(q.id===S.sel)||(gD.iso?gD.depth(p.x+(p.size||1)/2,p.y+(p.size||1)/2)-gD.depth(q.x+(q.size||1)/2,q.y+(q.size||1)/2):0)||(p.kind==='pc')-(q.kind==='pc'));
  const signs=S.signs=signSpots(cs);drawRoomLabels(ox,oy,cs,signs);drawSigns(signs);
  for(const t of list){if(!S.gm&&t.kind!=='pc'&&!cellVisible(t.x,t.y))continue;const s=t.size||1,st=stats(t);const TG=drawGeo(t),x0=TG.x0,y0=TG.y0,sz=TG.sz,cx=TG.cx,cy=TG.cy;
-  const pic=t.kind==='pc'?RTM_PORTRAITS.image(pcOf(t)):(t.npcRef&&npcFace(t)&&RTM_PORTRAITS.image({id:t.npcRef,name:t.name}))||(t.typeId&&RTM_BESTIARY.image(t.typeId));const r=sz*(pic?.47:.4);
+  const pic=t.kind==='pc'?RTM_PORTRAITS.image(pcOf(t)):(t.npcRef&&npcFace(t)&&RTM_PORTRAITS.image({id:t.npcRef,name:t.name}))||(t.typeId&&RTM_BESTIARY.image(t.typeId,t));const r=sz*(pic?.47:.4);
   const dead=st.maxHp&&st.hp<=0;ctx.globalAlpha=t.hidden?.5:dead?.55:1;
   if(t.id===cur){const p=(Math.sin(now/260)+1)/2;ctx.strokeStyle=`rgba(235,203,122,${.5+p*.5})`;ctx.lineWidth=(3+p*3)*dpr;ctx.beginPath();ctx.arc(cx,cy,r+6*dpr+p*3*dpr,0,7);ctx.stroke();}
   if(TG.iso){// a standing piece: shadow and a coloured base on the floor, a stem up to the disc
@@ -1326,7 +1326,7 @@ function pcFrame(c){if(!c)return null;const cf=CLASS_FRAME[c.cls]||['#4f5a60',''
 // Picture for a combatant: a PC/companion portrait (portraits.js) or a monster-type portrait (bestiary.js).
 const pcOf=t=>{const c=t&&S.chars[t.charId];return{id:t&&t.charId,name:c?c.name:t&&t.name};};
 const npcFace=t=>t&&t.npcRef?RTM_PORTRAITS.url({id:t.npcRef,name:t.name}):null;
-const faceUrl=t=>!t?null:t.kind==='pc'?RTM_PORTRAITS.url(pcOf(t)):npcFace(t)||RTM_BESTIARY.img(t.typeId);
+const faceUrl=t=>!t?null:t.kind==='pc'?RTM_PORTRAITS.url(pcOf(t)):npcFace(t)||RTM_BESTIARY.img(t.typeId,t);
 function portrait(t,cur,setup){const st=stats(t),pc=t.kind==='pc';const dead=isDead(t)||(pc&&+st.maxHp>0&&+st.hp<=0);frameDefs();
  const showHp=+st.maxHp>0&&(pc||S.gm);const f=showHp?Math.max(0,Math.min(1,(+st.hp||0)/st.maxHp)):0;const conds=t.cond||[];
  const ini=t.init==null?'':String(t.init);const drag=S.gm&&!setup;const col=String(t.color||'#555');
@@ -1577,7 +1577,7 @@ function onPanelClick(e){
    for(let i=0;i<n.count;i++){const p=freeSpot(c.x,c.y,n.size);if(!p){toast('No room left on the map.');break;}
     let nm;if(given)nm=given[i];else{do{num++;nm=(n.count>1||existing)?`${n.name} ${num}`:n.name;}while(taken.has(nm.toLowerCase())&&num<999);}taken.add(nm.toLowerCase());
     const tk={id:'n-'+uid(),kind:'npc',name:nm,label:given?RTM_ENC.label(nm):'',color:col,x:p.x,y:p.y,size:n.size,hp:n.hp,maxHp:n.hp,ac:n.ac,speed:n.speed,hidden:n.hidden,cond:[],type:n.name,typeId:n.typeId};
-    if(bb){tk.type=bb.name;if(bb.sheet)tk.sheet=RTM_ENC.slim(bb.sheet);}
+    if(bb){tk.type=bb.name;if(bb.sheet)tk.sheet=RTM_ENC.slim(bb.sheet);const lk=RTM_BESTIARY.newLook(bb.id,Object.values(S.tokens));if(lk!=null)tk.look=lk;}
     S.tokens[tk.id]=tk;saveToken(tk);ids.push(tk.id);k++;}
    if(k)toast(`Added ${ids.map(id=>S.tokens[id]&&S.tokens[id].name).filter(Boolean).join(', ')}${n.hidden?' (hidden)':''}.${ai&&bb?' Asking Claude for better names\u2026':''}`);
    if(ai&&k)aiRename(ids,n.name);break;}
@@ -1587,7 +1587,7 @@ function onPanelClick(e){
   case'dmg':case'heal':{if(!t)return;const di=b.closest('#side,#tcard').querySelector('[data-dmg]');const v=+(di&&di.value)||0;S.dmgDraft='';if(di)di.value='';if(!v)return;const max=+t.maxHp||0;let hp=(+t.hp||0)+(b.dataset.act==='dmg'?-v:v);if(max)hp=Math.min(max,hp);saveToken(Object.assign({},t,{hp:Math.max(0,hp)}));break;}
   case'dup':{if(!t)return;const p=freeSpot(t.x,t.y,t.size||1);if(!p)return;const base=(t.name||'Enemy').replace(/\s*\d+$/,'');const n=Object.values(S.tokens).filter(x=>(x.name||'').replace(/\s*\d+$/,'')===base).length+1;
    const tk=Object.assign({},t,{id:'n-'+uid(),x:p.x,y:p.y,hp:t.maxHp,name:`${base} ${n}`,label:'',cond:[]});
-   {const bb=RTM_BESTIARY.byId[t.typeId];if(bb){tk.name=RTM_ENC.names(bb,1,Object.values(S.tokens).map(x=>x.name))[0];tk.label=RTM_ENC.label(tk.name);}
+   {const bb=RTM_BESTIARY.byId[t.typeId];const lk=RTM_BESTIARY.newLook(t.typeId,Object.values(S.tokens));if(lk!=null)tk.look=lk;if(bb){tk.name=RTM_ENC.names(bb,1,Object.values(S.tokens).map(x=>x.name))[0];tk.label=RTM_ENC.label(tk.name);}
     else if(t.type){const m=Object.values(S.tokens).filter(x=>x.kind!=='pc'&&baseName(x)===t.type).length+1;tk.name=`${t.type} ${m}`;tk.label=(t.type.trim()[0]||'?').toUpperCase()+m;}delete tk.wave;}
    S.tokens[tk.id]=tk;S.sel=tk.id;saveToken(tk);if(t.type&&aiNamesOn())aiRename([tk.id],t.type);break;}
   case'beast':openBeast(b.dataset.type,t);break;
