@@ -140,7 +140,7 @@ class M:
         edge = set('.cdhslkrq') if set('slkrgq') & set(c for r in s.g for c in r) else walk
         for x in range(s.w):
             for y in (0, s.h - 1):
-                if s.g[y][x] in edge and not (s.open_drops and s.g[y][x] == 'h'): s.g[y][x] = '#'
+                if s.g[y][x] in edge and not (s.open_drops and (y == 0 or s.g[y][x] == 'h')): s.g[y][x] = '#'
         for y in range(s.h):
             for x in (0, s.w - 1):
                 if s.g[y][x] in edge and not (s.open_drops and s.g[y][x] == 'h'): s.g[y][x] = '#'
