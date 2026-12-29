@@ -95,7 +95,10 @@ window.FF_WAVES={
  flophouse:[
   {id:'recruiter',name:'The recruiter\u2019s crew (the fake codes)',when:'Night, after the party fed the job-interview \u201crecruiter\u201d fake ship codes and he found out.',
    spawn:[{id:'bounty-hunter',n:1,at:'Flophouse Row (street)'},{id:'underhive-ganger',n:3,at:'Flophouse Row (street)'}],
-   gm:'The smiling recruiter isn\u2019t smiling. A Bounty Hunter and three Underhive Gangers come down Flophouse Row to collect the real codes the hard way. They want the codes, not a massacre: two down and the rest run.'}],
+   gm:'The smiling recruiter isn\u2019t smiling. A Bounty Hunter and three Underhive Gangers come down Flophouse Row to collect the real codes the hard way. They want the codes, not a massacre: two down and the rest run.'},
+  {id:'buyers',name:'Move-in day: the buyers',when:'The deposit scam (Scams tab) blows up and they decide to fight their way out of the queue.',
+   spawn:[{id:'hive-mob',n:2,at:'Flophouse Row (street)',sc:[3,2,2,1,1]}],
+   gm:'Two Rioting Mobs with suitcases, a cot and a grandfather. A mob that drops to half health scatters. Handing back half the money, or somebody to blame, stops it at any point.'}],
  lpromenade:[
   {id:'gala',name:'The gala wakes up',when:'Halfway down the Promenade, or the moment anyone touches a guest. Perception DC 13 first spots one breathing.',
    gm:'Four masked guests rise out of the deck chairs, giggling; a Third-Eye Prodigy stands up behind the tonic bar counter (10 ft up, behind armourglass: they can see her, they can\u2019t shoot her until they take the stairs or the door).'},
