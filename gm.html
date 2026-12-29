@@ -515,7 +515,7 @@ details.qg-twists{border-color:var(--blood-dk)}details.qg-truth{border-color:#45
   <nav class="ctabs" id="ctabs"></nav>
   <section class="box mapbox" id="vMap"><h2 id="mapBar"></h2><div id="haloBar" hidden></div>
    <iframe id="mapf" title="Battle map" loading="eager"></iframe><div id="tokMenu" hidden></div><div id="encMenu" hidden></div><div id="mapPop" hidden></div></section>
-  <section class="box" id="pTonight" hidden></section><section class="box" id="pQuests" hidden></section><section class="box" id="pLog" hidden></section>
+  <section class="box" id="pTonight" hidden></section><section class="box" id="pHustles" hidden></section><section class="box" id="pQuests" hidden></section><section class="box" id="pLog" hidden></section>
  </div>
  <div class="colR"><section class="box" id="pNpcs"></section><section class="box" id="pGoals"></section><section class="box" id="pStory"></section><section class="box" id="pPolls"></section><section class="box" id="pClocks"></section></div>
 </div>
@@ -552,6 +552,7 @@ details.qg-twists{border-color:var(--blood-dk)}details.qg-truth{border-color:#45
 <script src="people-view.js"></script>
 <script src="ai.js"></script>
 <script src="session-plans.js"></script>
+<script src="hustles.js"></script>
 <script src="quest-briefs.js"></script>
 <script>
 const SUPA_URL='https://xpljuyatduvrbhiwfbwn.supabase.co',SUPA_KEY='sb_publishable_zU8au39xaYFxmL3cZH09gQ_w95iJkD5',
@@ -686,7 +687,7 @@ document.addEventListener('toggle',e=>{const d=e.target;if(d.dataset&&d.dataset.
 document.addEventListener('focusout',()=>setTimeout(()=>{const a=document.activeElement;[...pend].forEach(sel=>{const el=$(sel);if(!(a&&el&&el.contains(a)&&a.matches('input,textarea,select'))){pend.delete(sel);render();}});},0));
 let rT=0;function render(){if(rT)return;rT=requestAnimationFrame(()=>{rT=0;if(!G.data)return;
  paint('#cmd',vCmd());paint('#pParty',vParty());paint('#pGoals',vGoals());paint('#pStory',vStory());paint('#pPolls',vPolls());paint('#pNpcs',vNpcs());paint('#pClocks',vClocks());
- paint('#ctabs',vCtabs());if(G.view==='quests')paint('#pQuests',vQuests());if(G.view==='tonight')paint('#pTonight',vTonight());if(G.view==='log')paint('#pLog',vLog());
+ paint('#ctabs',vCtabs());if(G.view==='quests')paint('#pQuests',vQuests());if(G.view==='tonight')paint('#pTonight',vTonight());if(G.view==='hustles')paint('#pHustles',vHustles());if(G.view==='log')paint('#pLog',vLog());
  paint('#tabs',vTabs());{const tv=$('#tabView');const onCC=G.tab==='cc';$('#cc').hidden=!onCC;tv.hidden=onCC;if(!onCC)paint('#tabView',G.tab==='items'?`<section class="box"><h2>Give items</h2>${vItemsDrawer()}</section>`:G.tab==='codex'?`<section class="box"><h2>${({beasts:'Codex · Bestiary',npcs:'Codex · NPCs'})[G.cx.view]||'Codex · every weapon, armour and item'}</h2>${vCodex()}</section>`:G.tab==='vox'?vVoxTab():vShops());}
  if(G.drawer){$('#drawer').hidden=false;$('#drawer').classList.toggle('wide',G.drawer.type==='codex');$('#drawer').classList.toggle('mid',G.drawer.type==='beast'||G.drawer.type==='npcx');$('#drawer').classList.toggle('peek',G.drawer.type==='tok'||G.drawer.type==='pc');$('#drawer').classList.toggle('tokp',G.drawer.type==='tok');$('#dTitle').textContent=drawerTitle();paint('#dBody',vDrawer());}else $('#drawer').hidden=true;
  pcPanel();
@@ -1178,17 +1179,25 @@ function vTonight(){const P=PLANS();const p=planFull(curPlan());
  const head=(sid,i)=>R.find(r=>r.sid===sid&&(r.i===i||r.i===i-1));
  return`<h2>Tonight's session<span class="sp"></span><select id="planSel" aria-label="Session plan">${P.map(x=>`<option value="${esc(x.id)}" ${x.id===p.id?'selected':''}>${esc(x.title)}${G.data.tonight===x.id?' (tonight)':''}</option>`).join('')}</select>
    ${isT?'<span class="tag ok">Running tonight</span>':`<button class="sm pri" data-act="plantonight" data-id="${esc(p.id)}" title="Mark it as tonight's plan">Run this tonight</button>`}</h2>
-  <div class="rs"><nav class="rs-toc"><div class="qh">Contents</div>${S.map(s=>`<div class="rs-ti" data-act="rsjump" data-id="${esc(s.id)}">${esc(s.title)}</div>`).join('')}
+  ${rsPage(p,S,R,hit,head,st)}`;}
+/* The parchment page itself, shared by Tonight's session and the Scams tab. */
+function rsPage(p,S,R,hit,head,st){return`<div class="rs"><nav class="rs-toc"><div class="qh">Contents</div>${S.map(s=>`<div class="rs-ti" data-act="rsjump" data-id="${esc(s.id)}">${esc(s.title)}</div>`).join('')}
     ${R.length?`<div class="qh">🎲 Roll tables</div>${R.map(r=>`<div class="rs-rl"><span data-act="rsjump" data-id="${esc(r.sid)}" data-h="${r.i}" title="Jump to the table">${esc(plainH(r.h).replace(/\s*\(.*$/,''))}</span><button data-act="rsroll" data-id="${esc(r.id)}" data-go="1" title="Roll and jump to the result">d${rsDie(r.h)}${hit[r.id]?` · ${hit[r.id]}`:''}</button></div>`).join('')}`:''}
     <label class="rs-notes">Table notes<textarea data-pnotes="${esc(p.id)}" style="min-height:90px" placeholder="What changed at the table">${esc(st.notes||'')}</textarea></label></nav>
    <article class="rs-page"><h1>${esc(p.title)}</h1>${p.sub?`<div class="rs-sub">${rich(p.sub)}</div>`:''}${p.pdf?`<div class="rs-sub" title="The approved PDF this page matches">PDF: ${esc(p.pdf)}${p.date?' · '+esc(p.date):''}</div>`:''}${p.played?`<div class="rs-played">${rich(p.played)}</div>`:''}
     ${S.map(s=>`<section class="rs-sec" id="rs-${esc(s.id)}"><h3 class="rs-st">${esc(s.title)}</h3>${(s.blocks||[]).map((b,i)=>{const r=head(s.id,i);return vBlock(b,r?(r.i===i?{h:r,blk:r.blk,id:r.id}:{blk:r.blk,id:r.id}):null,hit);}).join('')}</section>`).join('')}</article></div>`;}
 
+/* Scams tab (hustles.js): how the party makes money outside quests. Always there, whatever session is running. */
+function vHustles(){const p=window.RTM_HUSTLES;if(!p)return'<p class="empty">hustles.js is missing.</p>';
+ const R=rsRolls(p),hit=G.rsHit=G.rsHit||{},c=p.clock,on=G.data.story.clocks.find(x=>x.id===c.id);
+ return`<h2>Scams and side hustles<span class="sp"></span>${on?`<span class="tag" title="It's with the Pressure clocks">Suspicion ${+on.filled||0} / ${+on.size||6}</span><button class="sm" data-act="hustleclock" data-d="-1" aria-label="Suspicion down">−</button><button class="sm" data-act="hustleclock" data-d="1" aria-label="Suspicion up">＋</button>`:`<button class="sm pri" data-act="hustleclock" data-d="0" title="Adds a 6-box Suspicion clock to the Pressure clocks">Start the deposit scam</button>`}</h2>
+  ${rsPage(p,p.sections,R,hit,(sid,i)=>R.find(r=>r.sid===sid&&(r.i===i||r.i===i-1)),planSt(p.id))}`;}
+
 /* Centre tabs over the map column: Map (default, combat), Tonight's session, Quest log. The map iframe stays loaded. */
-G.view=(()=>{const v=lsGet('rtm.gm.view');return ['map','tonight','quests','log'].includes(v)?v:'map';})();
+G.view=(()=>{const v=lsGet('rtm.gm.view');return ['map','tonight','hustles','quests','log'].includes(v)?v:'map';})();
 function vCtabs(){const a=G.data.quests.filter(q=>(q.status||'active')==='active').length;const p=curPlan();const st=p&&planSt(p.id);const S=(p&&p.sections)||[];
- return [['map','Map'],['tonight',"Tonight's session"],['quests',`Quest log${a?` <i>${a}</i>`:''}`],['log',`Session log${G.slog&&G.slog.sessions&&G.slog.sessions.length?` <i>${G.slog.sessions.length}</i>`:''}`]].map(([k,l])=>`<button class="ctab${G.view===k?' on':''}" data-act="cview" data-v="${k}">${l}</button>`).join('');}
-function applyView(){const v=G.view;$('#vMap').hidden=v!=='map';$('#pTonight').hidden=v!=='tonight';$('#pQuests').hidden=v!=='quests';$('#pLog').hidden=v!=='log';$('#cc').classList.toggle('nomap',v!=='map');}
+ return [['map','Map'],['tonight',"Tonight's session"],['hustles','Scams'],['quests',`Quest log${a?` <i>${a}</i>`:''}`],['log',`Session log${G.slog&&G.slog.sessions&&G.slog.sessions.length?` <i>${G.slog.sessions.length}</i>`:''}`]].map(([k,l])=>`<button class="ctab${G.view===k?' on':''}" data-act="cview" data-v="${k}">${l}</button>`).join('');}
+function applyView(){const v=G.view;$('#vMap').hidden=v!=='map';$('#pTonight').hidden=v!=='tonight';$('#pHustles').hidden=v!=='hustles';$('#pQuests').hidden=v!=='quests';$('#pLog').hidden=v!=='log';$('#cc').classList.toggle('nomap',v!=='map');}
 function hdrSize(){document.documentElement.style.setProperty('--hdr',$('#hdr').offsetHeight+'px');}
 if(window.ResizeObserver)new ResizeObserver(hdrSize).observe($('#hdr'));hdrSize();
 /* iPhone Duo (duo.js): open, the Morris and Polls row moves in with the party so the map keeps the height. Folding puts you back on the map if that's where you were. */
@@ -2286,7 +2295,8 @@ root.addEventListener('click',async e=>{
    if((p.goals||[]).length)D.story.goals=p.goals.map(t=>({id:uid(),text:t,done:false}));const nc=planClocks(p);dirty();render();toast(`${p.title}: set as tonight's plan${(p.goals||[]).length?', goals loaded':''}${nc?`, ${nc} clock${nc>1?'s':''} set`:''}.`,true);break;}
   case'plangoals':{const p=(window.RTM_PLANS||[]).find(x=>x.id===b.dataset.id);if(!p)return;D.story.goals=(p.goals||[]).map(t=>({id:uid(),text:t,done:false}));dirty();render();break;}
   case'rsjump':{const el=document.getElementById('rs-'+b.dataset.id);if(el)el.scrollIntoView({behavior:'smooth',block:'start'});break;}
-  case'rsroll':{const p=planFull(curPlan());const r=p&&rsRolls(p).find(x=>x.id===b.dataset.id);if(!r)return;G.rsHit=G.rsHit||{};let n=1+Math.floor(Math.random()*r.n);G.rsHit[r.id]=n;render();
+  case'hustleclock':{const c=window.RTM_HUSTLES.clock,cs=D.story.clocks,o=cs.find(x=>x.id===c.id);if(!o)cs.push(clone(c));else o.filled=Math.max(0,Math.min(+o.size||6,(+o.filled||0)+(+b.dataset.d)));dirty();render();break;}
+  case'rsroll':{const p=G.view==='hustles'?window.RTM_HUSTLES:planFull(curPlan());const r=p&&rsRolls(p).find(x=>x.id===b.dataset.id);if(!r)return;G.rsHit=G.rsHit||{};let n=1+Math.floor(Math.random()*r.n);G.rsHit[r.id]=n;render();
    if(b.dataset.go)setTimeout(()=>{const el=document.querySelector('#rs-'+CSS.escape(r.sid)+' .hit');if(el)el.scrollIntoView({behavior:'smooth',block:'center'});},60);break;}
   case'npcmet':{const n=D.npcs.find(x=>x.id===b.dataset.id);if(!n)return;n.met=!n.met;if(n.met&&!n.metAt)n.metAt=Date.now();dirty();render();
    {const t=n.met&&npcToken(n);if(t&&t.hidden)tokPut(Object.assign({},t,{hidden:false}));}
