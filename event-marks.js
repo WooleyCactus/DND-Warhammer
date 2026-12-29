@@ -10,9 +10,9 @@
 (function(){
 const EVENT_MARKS={
  town:[
-  {x:42,y:27,roll:6,session:5,date:'16 Dec 2026',name:'Met Brennick Saul',
+  {x:42,y:52,roll:6,session:5,date:'16 Dec 2026',name:'Met Brennick Saul',
    text:'A sweaty man in a gold suit was hawking memberships across from the Gilded Grox. Antonio slapped him, he ran, and Garrus clotheslined him three steps later. They went through his pockets.'},
-  {x:47,y:30,roll:5,session:5,date:'16 Dec 2026',name:'Recruitment stall',
+  {x:47,y:55,roll:5,session:5,date:'16 Dec 2026',name:'Recruitment stall',
    text:'“Hey, rock star.” A recruiter had set up in the middle of the Spine under a big sign: RECRUITMENT. Antonio signed on as a void engineer, under a fake name.'},
  ],
 };

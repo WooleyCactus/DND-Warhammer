@@ -4,7 +4,7 @@
  * They are f.exits in the map data (kind 'exit', built with m.exit; gm: true = only the GM sees it), and are read from there, not from the
  * saved map, so a map that was already loaded has them too.
  * Buildings come from the map data: meta.structs = [{id, k: kind, n: name ('' = scenery, no sign), x, y, w, h: footprint in squares,
- *   v: which look, for kinds with several, z: height in ft, m: [[x, y, side]] door tiles (side 'n'|'e'|'s'|'w' = the wall the door is in), to: key of the map inside, at: [x, y] where that map is entered,
+ *   v: which look, for kinds with several, b: which way a ship's bow points ('n'|'e'|'s'|'w'), z: height in ft, m: [[x, y, side]] door tiles (side 'n'|'e'|'s'|'w' = the wall the door is in), to: key of the map inside, at: [x, y] where that map is entered,
  *   take: item id the party can carry off, i: one line players may read}]
  * Built in tools/footfall_maps.py (m.struct). A solid building's squares are walls ('#'), so moves, range and line of sight need nothing new;
  * a footprint over other terrain (a market stall on low cover) only changes how those squares look.
@@ -18,6 +18,7 @@
  *   RTM_STRUCT.hides(g, m, s, x, y, by) is something on square x,y (drawn from base-px y `by` down to its foot) behind it?
  *   RTM_STRUCT.at(g, m, bx, by)        the structure under a base-px point (nearest first)
  *   RTM_STRUCT.door(m, x, y, size)     the structure or exit whose door tile the token at x,y stands on
+ *   RTM_STRUCT.drop(m, x, y)           is this square an open drop (a berth: see room.drop in tools/footfall_maps.py)?   RTM_STRUCT.overDrop(m, s): does ship s hang over one?
  *   RTM_STRUCT.hubOf(key)              {f, s}: the overview map and building that lead into map `key`
  *   RTM_STRUCT.back(meta)              the same for the loaded map, with the door the party used, or null when it isn't inside anything
  *   RTM_STRUCT.trip(code, meta, tokens, key, s)   GM: leave the loaded map for map `key` through building s (or out again: s = null).
@@ -33,6 +34,9 @@ const K={
  ork:{ic:'👊',wall:'#7a3b20',roof:'#5d3a1e',glow:'#9be04a'},wreck:{ic:'🔧',wall:'#8a2f22',roof:'#a33a28',glow:'#ffb347'},
  lander:{ic:'🚩',wall:'#6a4a32',roof:'#7d5638',glow:'#9be04a'},scrap:{ic:'⚙',wall:'#6a5a44',roof:'#7a6a4e',glow:'#ffd06a'},
  crane:{ic:'⚓',wall:'#a87a22',roof:'#c4922c',glow:'#ffd06a'},ship:{ic:'🚀',wall:'#4d5a68',roof:'#63727f',glow:'#7fc6ff'},
+ tug:{ic:'🪝',wall:'#a8742a',roof:'#c08a34',glow:'#ffd06a'},barge:{ic:'🌾',wall:'#6a4a30',roof:'#7d5a3a',glow:'#ffd98a'},launch:{ic:'💰',wall:'#e9dfc4',roof:'#f1e8d0',glow:'#8affd8'},
+ pilgrim:{ic:'🕯',wall:'#6d675c',roof:'#4a5262',glow:'#ffd98a'},hulk:{ic:'👊',wall:'#7a3320',roof:'#93402a',glow:'#9be04a'},post:{ic:'⛓',wall:'#5a5344',roof:'#6b6250',glow:'#e0b050'},
+ gantry:{ic:'',wall:'#a87a22',roof:'#c4922c',glow:'#ffd06a'},office:{ic:'📋',wall:'#4d6a64',roof:'#5c7d76',glow:'#ffd98a'},
  flop:{ic:'🛏',wall:'#5a5048',roof:'#3d3630',glow:'#ff8ac0'},stack:{ic:'🛏',wall:'#4a5254',roof:'#363d3f',glow:'#8fe3ff'},
  den:{ic:'🎲',wall:'#3a2240',roof:'#562a5e',glow:'#ff5ad0'},hatch:{ic:'⬇',wall:'#4a463e',roof:'#2a2824',glow:'#ffb347'},
  guns:{ic:'💰',wall:'#e9dfc4',roof:'#f1e8d0',glow:'#8affd8'},cart:{ic:'',wall:'#5a4a3a',roof:'#8a5a34',glow:'#ffd98a'},
@@ -146,6 +150,132 @@ const MOTTO='NO TITHE · NO PRIEST · NO THRONE';
 const DECO="'Poiret One','Limelight','Century Gothic',Futura,sans-serif";
 // black marble with gold veins and fluting
 function marble(D,r,z0,z1,seed){const R=rng(seed);D.box(r,z0,z1,'#26242c',{trim:GOLD,lw:1.8,top:'#302d37'});for(const f of FACES){for(let i=0;i<D.len(r,f)*1.4;i++){let a=R(),z=z0+R()*(z1-z0);for(let j=0;j<3;j++){const b=Math.min(.99,a+.05*R()+.01),y=Math.max(z0,Math.min(z1,z+(R()-.5)*3));D.line(D.F(r,f,a,z),D.F(r,f,b,y),'rgba(216,173,78,.33)',.8);a=b;z=y;}}}}
+
+/* ---- ships: little solid models, so they are ship-shaped from all four sides and from above ----
+   A ship is built along its own length: t = squares from the stern (0) to the bow (L), w = squares off the centre line (+ is port, the ship's left),
+   z = feet up. MODEL[kind](M, L, W, s) adds solids; ship3d turns them into faces, drops the ones facing away and paints from back to front. */
+function flatPen(c,P){const D=pen(c,{P:(u,v,z)=>[u*P+(z||0)*P*.004,v*P-(z||0)*P*.012],IH:P*.62,IW:P*1.24,ZPX:P*.05},0);return D;}
+function ship3d(D,rot,s,r,above){
+ const c=D.c,d=turn(rot,DIR[s.b||'s']),a=[d[0],d[1]],p=[d[1],-d[0]],[cu,cv]=mid(r),L=d[0]?r.u1-r.u0:r.v1-r.v0,W=d[0]?r.v1-r.v0:r.u1-r.u0,out=[],E=above?[0,.05,1]:[1,1,1.11];
+ const at=(t,w,z)=>[cu+a[0]*(t-L/2)+p[0]*w,cv+a[1]*(t-L/2)+p[1]*w,z],S=q=>D.P(q[0],q[1],q[2]),dep=q=>q[0]*E[0]+q[1]*E[1]+q[2]/5*E[2];
+ const avg=l=>l.reduce((m,q)=>[m[0]+q[0]/l.length,m[1]+q[1]/l.length,m[2]+q[2]/l.length],[0,0,0]);
+ const mix=(q,o,f)=>[q[0]+(o[0]-q[0])*f,q[1]+(o[1]-q[1])*f,q[2]+(o[2]-q[2])*f];
+ function face(l,cen,col,o,deco){const g=avg(l);let nx=0,ny=0,nz=0;for(let i=0;i<l.length;i++){const q=l[i],e=l[(i+1)%l.length];nx+=(q[1]-e[1])*(q[2]+e[2])/5;ny+=(q[2]-e[2])/5*(q[0]+e[0]);nz+=(q[0]-e[0])*(q[1]+e[1]);}
+  const m=Math.hypot(nx,ny,nz);if(m<1e-6)return;nx/=m;ny/=m;nz/=m;if(nx*(g[0]-cen[0])+ny*(g[1]-cen[1])+nz*(g[2]-cen[2])/5<0){nx=-nx;ny=-ny;nz=-nz;}if(nx*E[0]+ny*E[1]+nz*E[2]<=1e-4)return;
+  const k=above?.55+.55*Math.max(0,nz)-(nx+ny)*.12:nx*nx*(nx>0?.84:.42)+ny*ny*(ny>0?.6:.5)+nz*nz*(nz>0?1.18:.3);
+  out.push({d:dep(g)+(o.bias||0),f(){D.poly(l.map(S),o.lit?col:sh(col,k),o.trim||(o.lit?null:sh(col,k*.72)),o.lw||.8);if(deco)deco(l,k);}});}
+ const M={L,W,at,S,D,I:D.g.IH,above,
+  // a solid between two rings of [t,w,z] points; side i runs from point i to i+1. o.skin(i) = that side's colour, o.deco(i,quad,k) paints on it, o.a / o.b = end caps (false: open)
+  solid(A,B,col,o){o=o||{};const X=A.map(q=>at(...q)),Y=B.map(q=>at(...q)),cen=avg(X.concat(Y)),n=X.length;for(let i=0;i<n;i++){const j=(i+1)%n;face([X[i],X[j],Y[j],Y[i]],cen,o.skin&&o.skin(i)||col,o,o.deco&&((l,k)=>o.deco(i,l,k)));}
+   if(o.a!==false)face(X,cen,o.a||col,o.aLit?{...o,lit:1}:o);if(o.b!==false)face(Y,cen,o.b||col,o);},
+  // a hull: rings one behind the other
+  loft(R,col,o){o=o||{};for(let i=0;i<R.length-1;i++)M.solid(R[i],R[i+1],col,{...o,a:i?false:o.a,b:i<R.length-2?false:o.b,skin:o.skin&&(j=>o.skin(j,i)),deco:o.deco&&((j,l,k)=>o.deco(j,l,k,i))});},
+  // eight-sided hull section: sides 1 port chine, 2 port side, 3 port shoulder, 4 deck, 5-7 the same to starboard, 0 keel
+  ring:(t,h,z0,z1,w)=>{const H=z1-z0;w=w||0;return[[t,w-h*.5,z0],[t,w+h*.5,z0],[t,w+h,z0+H*.32],[t,w+h,z1-H*.2],[t,w+h*.76,z1],[t,w-h*.76,z1],[t,w-h,z1-H*.2],[t,w-h,z0+H*.32]];},
+  box(t0,t1,w0,w1,z0,z1,col,o){o=o||{};const e=o.in||0,f=o.inw==null?e:o.inw;M.solid([[t0,w0,z0],[t1,w0,z0],[t1,w1,z0],[t0,w1,z0]],[[t0+e,w0+f,z1],[t1-e,w0+f,z1],[t1-e,w1-f,z1],[t0+e,w1-f,z1]],col,o);},
+  tube(t0,t1,w,z,r0,r1,col,o){const R=(t,q)=>[...Array(10)].map((_,i)=>[t,w+Math.cos(i*.628)*q,z+Math.sin(i*.628)*q*5]);M.solid(R(t0,r0),R(t1,r1),col,o);},
+  drum(t,w,q,z0,z1,q1,col,o){const R=(z,k)=>[...Array(10)].map((_,i)=>[t+Math.cos(i*.628)*k,w+Math.sin(i*.628)*k,z]);M.solid(R(z0,q),R(z1,q1),col,o);},
+  spire(t,w,h,z0,z1,col,trim){M.box(t-h,t+h,w-h,w+h,z0,z1,col,{in:h*.96,trim,lw:.7});},
+  turret(t,w,z,q,col,fwd){M.box(t-q,t+q,w-q*.8,w+q*.8,z,z+2,col,{in:q*.25,trim:'#c9b27a',lw:.7});const f=fwd===false?-1:1;for(const o of[-.32,.32])M.solid([[t,w+o*q-.06,z+1],[t,w+o*q+.06,z+1],[t,w+o*q+.06,z+1.6],[t,w+o*q-.06,z+1.6]],[[t+f*q*2.3,w+o*q-.05,z+1.3],[t+f*q*2.3,w+o*q+.05,z+1.3],[t+f*q*2.3,w+o*q+.05,z+1.8],[t+f*q*2.3,w+o*q-.05,z+1.8]],'#2f363b',{bias:.2});},
+  // anything drawn flat at one spot (glows, smoke, an eagle)
+  spot(t,w,z,f,bias){const q=at(t,w,z);out.push({d:dep(q)+(bias||0),f:()=>f(S(q))});},
+  // lettering along a vertical side at w (side +1 port, -1 starboard), only when that side faces us
+  text(t0,t1,w,z,ft,str,col,o){o=o||{};const sd=w<0?-1:1,n=[p[0]*sd,p[1]*sd];if(above||n[0]+n[1]<=0)return;const q=at((t0+t1)/2,w,z);out.push({d:dep(q)+(t1-t0)/2+(o.bias||.5),f(){let A=S(at(t0,w,z)),B=S(at(t1,w,z));if(A[0]>B[0])[A,B]=[B,A];const l=(t1-t0)*20;c.save();const m=S(q);c.transform((B[0]-A[0])/l,(B[1]-A[1])/l,0,D.g.ZPX/4,m[0],m[1]);c.font=`900 ${ft*4}px 'Alegreya Sans SC','Arial Narrow',Impact,sans-serif`;c.textAlign='center';c.textBaseline='middle';if(o.glow){c.shadowColor=o.glow;c.shadowBlur=8;}c.fillStyle=col;c.fillText(str,0,0,l*.96);c.restore();}});},
+  quad(l,a0,a1,b0,b1,fill,stroke,lw){const q=(x,y)=>S(mix(mix(l[0],l[3],x),mix(l[1],l[2],x),y));D.poly([q(a0,b0),q(a1,b0),q(a1,b1),q(a0,b1)],fill,stroke,lw||.6);},
+  // a row of lit windows on a quad (n of them, between b0 and b1 of its height)
+  wins(l,n,b0,b1,col,dark){for(let i=0;i<n;i++)M.quad(l,(i+.25)/n,(i+.75)/n,b0,b1,dark&&(i*7+Math.round(l[0][2]*3+l[0][0]*5))%dark===0?'#15120f':col);}};
+ MODEL[s.k](M,L,W,s);out.sort((x,y)=>x.d-y.d).forEach(q=>q.f());}
+// plate colours for hull segment i, side j
+const hullSkin=(cols,seed)=>(j,i)=>{const h=((i*73856093)^((j+3)*19349663)^(seed*83492791))>>>0;return cols[h%cols.length];};
+// the docking claw's jaws, one from each pier
+function jaws(M,t,w,z){for(const o of[-1,1]){const A=o*M.W/2,B=o*w,lo=Math.min(A,B),hi=Math.max(A,B);M.box(t-.55,t+.55,lo,hi,0,2.6,'#b8862a',{trim:'#f0c65a',lw:1});M.box(t-.8,t+.8,Math.min(B,B+o*.35),Math.max(B,B+o*.35),0,z,'#c4922c',{trim:'#f0c65a',lw:1,in:.15,inw:0,deco(i,l){for(let k=0;k<3;k++)M.quad(l,k*.36,k*.36+.16,0,1,'rgba(20,16,8,.7)');}});}}
+const MODEL={
+ // The Reckoner's Due: a small Imperial corvette, gothic stern castle and armoured prow. Her port engine is dead and leaking plasma,
+ // and there's a hole blown in her port side (the explosion on the way in, Session 3).
+ ship(M,L,W){const I=M.I,D=M.D,H=['#5d6b77','#53606c','#697682','#5a6671','#6a5a4c'],G='#c9a24a',k=L/17,T=t=>t*k,h=W/7;
+  // engines
+  M.loft([M.ring(T(1.1),2*h,2.5,12),M.ring(T(2.2),2.45*h,1.5,13.5),M.ring(T(5),2.35*h,1.5,13.5),M.ring(T(5.9),1.8*h,2.5,11.5)],'#56636f',{skin:hullSkin(H,3),trim:'rgba(18,22,26,.6)'});
+  for(const[w,z,ok]of[[-1.45,6.6,1],[0,8.6,1],[1.45,6.6,0]]){M.tube(T(-.25),T(1.2),w*h,z,.78*h,.5*h,'#45403a',{a:ok?'#bfe6ff':'#1a120d',aLit:1,trim:'#8a7a5a'});if(ok)M.spot(T(-.3),w*h,z,q=>D.glow(q,I*1.5,'#58b8ff',.75),-.3);}
+  M.spot(T(-.2),1.45*h,8,q=>{D.glow(q,I*1.1,'#ff7a2a',.6);for(let i=0;i<5;i++){D.c.fillStyle=`rgba(120,112,108,${.34-i*.055})`;D.c.beginPath();D.c.arc(q[0]+i*I*.16,q[1]-I*(.5+i*.55),I*(.26+i*.11),0,7);D.c.fill();}},3);
+  // waist
+  M.loft([5.6,6.9,8.2,9.5,10.8,12.1].map(t=>M.ring(T(t),1.85*h,2.5,11.5)),'#5d6b77',{skin:hullSkin(H,8),trim:'rgba(18,22,26,.6)',deco(j,l){if(j===3||j===5)M.wins(l,3,.3,.75,'#9fdcff',4);}});
+  M.box(T(5.8),T(12.4),-.62*h,.62*h,11.5,13.4,'#6f7d89',{in:.2,trim:G});
+  // gun decks
+  for(const o of[-1,1]){const a=o*1.8*h,b=o*2.35*h;M.box(T(6.3),T(11.3),Math.min(a,b),Math.max(a,b),3.4,6.6,'#4a5560',{trim:G,lw:1,in:.12,inw:0});
+   for(let i=0;i<5;i++){if(o>0&&(i===1||i===2))continue;const t=T(6.8+i);const c0=Math.min(b,b+o*.75*h),c1=Math.max(b,b+o*.75*h);M.box(t-.13,t+.13,c0,c1,4.5,5.4,'#272d31',{trim:'#6a7074',lw:.6});}}
+  // the hole in her port side
+  M.spot(T(8.4),2.4*h,6.2,q=>{const c=D.c,J=[[-1.1,.25],[-.7,-.5],[-.35,-.3],[-.05,-.95],[.35,-.45],[.8,-.75],[.75,-.05],[1.15,.35],[.5,.45],[.3,.9],[-.15,.5],[-.6,.8]],X=M.S(M.at(T(9.4),2.4*h,6.2)),Y=M.S(M.at(T(8.4),2.4*h,11.2)),e=[X[0]-q[0],X[1]-q[1]],f=[Y[0]-q[0],Y[1]-q[1]],pp=k=>J.map(([x,y])=>[q[0]+(e[0]*x*1.05-f[0]*y*.62)*k,q[1]+(e[1]*x*1.05-f[1]*y*.62)*k]);
+   D.poly(pp(1.3),'rgba(14,10,8,.75)');D.poly(pp(1),'#0c0807','#8a4a22',1.6);D.poly(pp(.5),'#2a0f06');D.glow(q,I*1.2,'#ff6a1a',.5);D.glow([q[0]+e[0]*.3,q[1]+I*.2],I*.75,'#58d8ff',.75);
+   for(const[x,n]of[[-.5,1.5],[.25,2.1],[.6,1.2]]){const a=[q[0]+e[0]*x,q[1]+e[1]*x+I*.15];D.line(a,[a[0],a[1]+I*n],'rgba(110,220,255,.75)',2);D.glow([a[0],a[1]+I*n],I*.3,'#58d8ff',.8);}},2.2);
+  // armoured prow with the blade
+  M.loft([M.ring(T(11.9),1.7*h,2.5,11.5),M.ring(T(12.4),2.25*h,.8,13.6),M.ring(T(13.9),2.05*h,.8,13.8)],'#7a6334',{trim:'#e8c66a',lw:1});
+  M.loft([M.ring(T(13.9),1.95*h,1,13.4),M.ring(T(15.4),1.12*h,1.4,12.6),M.ring(T(16.95),.1,2.6,11.2)],'#8a7038',{trim:'#e8c66a',lw:1});
+  M.solid([[T(13),-.12,13.4],[T(13),.12,13.4],[T(13.4),.12,17],[T(13.4),-.12,17]],[[T(17.2),-.05,9],[T(17.2),.05,9],[T(16.6),.05,12.4],[T(16.6),-.05,12.4]],'#b08c3c',{trim:'#ffe6a0'});
+  for(const o of[-1,1])M.spot(T(14.6),o*1.62*h,8,q=>{const n=M.S(M.at(T(14.6),0,8));if(!M.above&&q[1]>n[1])eagle(D,q,I*.85);},1.2);
+  // stern castle, spires, bridge
+  const C='#74808b';
+  M.box(T(1.7),T(5.6),-1.75*h,1.75*h,13.5,18,C,{in:.12,trim:G});
+  const tier=(t0,t1,w,z0,z1,n,col)=>{M.box(T(t0),T(t1),-w*h,w*h,z0,z1,col,{in:.1,trim:G,lw:1});for(const o of[-1,1])for(let i=0;i<n;i++){const t=T(t0+.35+(t1-t0-.7)*(i+.5)/n),b=o*w*h;M.solid([[t-.15,b,z0+1],[t+.15,b,z0+1],[t+.15,b,z1-1.2],[t-.15,b,z1-1.2]],[[t-.15,b+o*.03,z0+1],[t+.15,b+o*.03,z0+1],[t+.15,b+o*.03,z1-1.2],[t-.15,b+o*.03,z1-1.2]],(i*5+z0)%7===0?'#1a1510':'#ffd98a',{lit:1,bias:.3});}
+   for(let i=0;i<3;i++){const x=(i-1)*w*h*.6;M.solid([[T(t1),x-.16,z0+1],[T(t1),x+.16,z0+1],[T(t1),x+.16,z1-1.2],[T(t1),x-.16,z1-1.2]],[[T(t1)+.03,x-.16,z0+1],[T(t1)+.03,x+.16,z0+1],[T(t1)+.03,x+.16,z1-1.2],[T(t1)+.03,x-.16,z1-1.2]],'#ffd98a',{lit:1,bias:.3});}};
+  tier(1.7,5.6,1.75,13.5,18,5,C);tier(2.2,5,1.2,18,22.5,4,'#7d8a96');
+  M.box(T(2.7),T(4.9),-.85*h,.85*h,22.5,24,'#5d6b77',{trim:G});M.box(T(2.8),T(4.8),-.75*h,.75*h,24,26,'#7fd8ff',{lit:1,trim:'#1d2a33',lw:1});M.box(T(2.6),T(5),-.95*h,.95*h,26,27,'#68757f',{trim:G,in:.15});
+  for(const t of[2,5.2])for(const o of[-1.5,1.5])M.spire(T(t),o*h,.26,18,26,'#8a96a1',G);M.spire(T(3.3),0,.3,27,37,'#97a3ad',G);
+  M.turret(T(7.6),0,13.4,.72*h,'#74808b');M.turret(T(10.6),0,13.4,.72*h,'#74808b');
+  // stern fins
+  for(const o of[-1,1])M.solid([[T(1.4),o*2.3*h,6],[T(5),o*2.3*h,6],[T(5),o*2.3*h,7.4],[T(1.4),o*2.3*h,7.4]],[[T(.9),o*3.45*h,7],[T(2.8),o*3.45*h,7],[T(2.8),o*3.45*h,7.8],[T(.9),o*3.45*h,7.8]],'#4d5a66',{trim:G,lw:1});
+  for(const o of[-1,1])M.text(T(2.1),T(5.3),o*2.42*h,8.6,2.5,'RECKONER’S DUE','#f0e6cc',{bias:.8});
+  jaws(M,T(12.05),2.3*h,8);},
+ // Ironjaw's tug, Old Biddy: a stubby brass thing with one big clamp arm
+ tug(M,L,W){const I=M.I,D=M.D,h=W/4,k=L/6,T=t=>t*k,G='#ffd98a';M.tube(T(-.1),T(1),0,5,.95*h,.6*h,'#4a4038',{a:'#ffb060',aLit:1,trim:'#c9a24a'});M.spot(T(-.1),0,5,q=>D.glow(q,I*1.1,'#ff9a3a',.6),-.3);
+  M.loft([M.ring(T(.7),1.1*h,1.5,8),M.ring(T(1.4),1.5*h,.8,9.5),M.ring(T(3.2),1.55*h,.8,9.5),M.ring(T(4.4),1.1*h,1.5,8)],'#b07a2c',{skin:hullSkin(['#b07a2c','#a06c26','#c08a38','#7a5a34'],5),trim:'rgba(60,36,10,.7)'});
+  M.box(T(1.3),T(2.9),-.8*h,.8*h,9.5,14,'#8a6430',{trim:G});M.box(T(1.4),T(3),-.72*h,.72*h,11,13,'#ffe0a0',{lit:1,trim:'#3a2810',lw:1,bias:.2});M.box(T(1.1),T(3.1),-.95*h,.95*h,14,15,'#6a4a22',{trim:G});M.drum(T(1.1),.75*h,.2,9,18,.24,'#4a4038',{b:'#15100c'});
+  M.spot(T(2),0,15.6,q=>{D.glow(q,I*.8,'#ff5a30',.7);dot(D,q,I*.1,'#ffb090');});
+  // the arm
+  M.solid([[T(3.6),-.22,8.6],[T(3.6),.22,8.6],[T(3.6),.22,10],[T(3.6),-.22,10]],[[T(5),-.18,11.6],[T(5),.18,11.6],[T(5),.18,12.8],[T(5),-.18,12.8]],'#c4922c',{trim:G,lw:1});for(const o of[-1,1])M.solid([[T(4.9),o*.1,10.6],[T(4.9),o*.4,10.6],[T(4.9),o*.4,13.4],[T(4.9),o*.1,13.4]],[[T(5.95),o*.55,9],[T(5.95),o*.85,9],[T(5.95),o*.75,11],[T(5.95),o*.5,11]],'#5a5650',{trim:'#c9b27a',lw:1});
+  for(const o of[-1,1])M.text(T(1.3),T(3.4),o*1.57*h,5.2,2.4,'OLD BIDDY','#2a1608');},
+ // a grain barge, with half a Navy cruiser's broken spine welded across her
+ barge(M,L,W){const I=M.I,D=M.D,h=W/8,k=L/16,T=t=>t*k,H=['#6e4d32','#7d5a3a','#5f4a38','#85552f','#64584a'];
+  for(const w of[-1.8,1.8])M.tube(T(-.1),T(1.2),w*h,5,.85*h,.6*h,'#3f3a35',{a:'#2a1a10',trim:'#7a6a4a'});
+  M.loft([1,3.2,5.4,7.6,9.8,12,14].map(t=>M.ring(T(t),3.1*h,1,9)).concat([M.ring(T(15.6),1.9*h,2.5,8.4)]),'#6e4d32',{skin:hullSkin(H,2),trim:'rgba(24,14,8,.7)'});
+  for(const t of[8.6,11.2,13.6])for(const w of[-1.35,1.35]){M.drum(T(t),w*h,1.12*h,9,13.5,1.12*h,'#a8905c',{trim:'rgba(50,38,20,.5)'});M.drum(T(t),w*h,1.12*h,13.5,16,.25,'#c0a566',{trim:'rgba(50,38,20,.5)'});}
+  M.box(T(1.2),T(3.2),-2*h,2*h,9,15,'#7d6a50',{trim:'#c8a468'});M.box(T(1.3),T(3.3),-1.7*h,1.7*h,12,13.8,'#ffd98a',{lit:1,trim:'#2a1c10',lw:1,bias:.2});
+  // the spine: keel beam and ribs, Navy grey, hanging over both sides
+  M.solid([[T(5),-3.9*h,10],[T(6.2),-3.9*h,10],[T(6.2),-3.9*h,12.5],[T(5),-3.9*h,12.5]],[[T(5.4),3.9*h,11.5],[T(6.6),3.9*h,11.5],[T(6.6),3.9*h,14],[T(5.4),3.9*h,14]],'#8b98a4',{trim:'#d6dee4',lw:1});
+  for(let i=0;i<7;i++){const w=(-3.4+i*1.13)*h,t=T(5.6+.05*i),z=11+i*.25;for(const o of[-1,1])M.solid([[t+o*.5,w-.12,z],[t+o*.5,w+.12,z],[t+o*.5,w+.12,z+1.8],[t+o*.5,w-.12,z+1.8]],[[t+o*(i===5?.8:1.35),w-.1,z+5],[t+o*(i===5?.8:1.35),w+.1,z+5],[t+o*(i===5?.7:1.15),w+.08,z+6.4],[t+o*(i===5?.7:1.15),w-.08,z+6.4]],'#75828e',{trim:'#b8c2ca'});}
+  M.spot(T(5.8),3.2*h,11,q=>{D.glow(q,I*.7,'#ffe9a0',.8);for(let i=0;i<6;i++)D.line(q,[q[0]+Math.cos(i*1.3)*I*.5,q[1]+Math.sin(i*1.3)*I*.4],'#ffe9a0',1);},2);
+  for(const o of[-1,1])M.text(T(8),T(14),o*3.12*h,4.9,2.8,'LOAF OF TERRA','#e8d6a8');jaws(M,T(4),3.12*h,5);},
+ // House Strand's launch: a cream and gold dart that wants you to look at it
+ launch(M,L,W){const I=M.I,D=M.D,h=W/5,k=L/10,T=t=>t*k,C='#ece2c8',G='#e0b84e';for(const w of[-.62,.62]){M.tube(T(-.05),T(1),w*h,5.2,.5*h,.42*h,'#8a7a5a',{a:'#a8ffe6',aLit:1,trim:G});M.spot(T(-.1),w*h,5.2,q=>D.glow(q,I*.8,'#8affd8',.7),-.3);}
+  for(const o of[-1,1]){M.solid([[T(1),o*.9*h,4.4],[T(5.2),o*.9*h,4.4],[T(5.2),o*.9*h,5.4],[T(1),o*.9*h,5.4]],[[T(.4),o*2.4*h,5.4],[T(1.7),o*2.4*h,5.4],[T(1.7),o*2.4*h,5.9],[T(.4),o*2.4*h,5.9]],'#ddd0ac',{trim:G,lw:1.2});M.solid([[T(.3),o*2.3*h,5.4],[T(1.8),o*2.3*h,5.4],[T(1.8),o*2.45*h,5.4],[T(.3),o*2.45*h,5.4]],[[T(.1),o*2.35*h,10],[T(.8),o*2.35*h,10],[T(.8),o*2.42*h,10],[T(.1),o*2.42*h,10]],C,{trim:G});}
+  M.loft([M.ring(T(.7),1*h,2.4,7.4),M.ring(T(2.4),1.25*h,2,8.6),M.ring(T(5),1.1*h,2,8.4),M.ring(T(7.4),.7*h,2.6,7),M.ring(T(9.9),.05,4,5)],C,{trim:G,lw:1,skin:j=>j===2||j===6?'#f4ecd6':null});
+  M.box(T(3.4),T(6),-.6*h,.6*h,8.2,10.6,'#24586a',{in:.5,inw:.25,trim:G,lw:1.2});for(const o of[-1,1])M.text(T(1.6),T(4.8),o*1.27*h,5.4,2,'STRAND','#a8842a');},
+ // a pilgrim ship: a cathedral with engines, its prow over the quay and candles in every window
+ pilgrim(M,L,W){const I=M.I,D=M.D,h=W/8,k=L/16,T=t=>t*k,G='#c9a24a',S=['#767064','#6a6458','#807a6c','#655c50'],gl=['#ffcf6a','#ff8a5a','#8fc8ff','#c79aff'];
+  for(const w of[-1.5,1.5]){M.tube(T(-.1),T(1.2),w*h,5,.8*h,.55*h,'#46403a',{a:'#ffcf8a',aLit:1,trim:'#9a865a'});M.spot(T(-.1),w*h,5,q=>D.glow(q,I,'#ffb45a',.5),-.3);}
+  M.loft([1,3.4,5.8,8.2,10.6,13].map(t=>M.ring(T(t),2.7*h,1,9)).concat([M.ring(T(15.9),.15,2.5,11)]),'#767064',{skin:hullSkin(S,6),trim:'rgba(28,24,18,.6)'});
+  // nave: walls, pitched roof, buttresses and stained glass
+  for(let i=0;i<6;i++)M.box(T(1.65+i*1.5),T(3.15+i*1.5),-1.7*h,1.7*h,9,17,'#7d776a',{trim:'rgba(201,162,74,.5)'});M.solid([[T(1.4),-1.95*h,17],[T(1.4),1.95*h,17],[T(1.4),0,25]],[[T(11.2),-1.95*h,17],[T(11.2),1.95*h,17],[T(11.2),0,25]],'#4c5568',{trim:G});
+  for(const o of[-1,1])for(let i=0;i<6;i++){const t=T(2.4+i*1.5),b=o*1.7*h;M.solid([[t-.32,b,10],[t+.32,b,10],[t+.32,b,14.6],[t,b,16.2],[t-.32,b,14.6]],[[t-.32,b+o*.04,10],[t+.32,b+o*.04,10],[t+.32,b+o*.04,14.6],[t,b+o*.04,16.2],[t-.32,b+o*.04,14.6]],gl[i%4],{lit:1,trim:'#2a2418',bias:.3});
+    const u=t+T(.75);M.solid([[u-.14,o*2.6*h,8],[u+.14,o*2.6*h,8],[u+.14,o*2.2*h,8],[u-.14,o*2.2*h,8]],[[u-.12,o*1.8*h,16],[u+.12,o*1.8*h,16],[u+.12,o*1.6*h,16.6],[u-.12,o*1.6*h,16.6]],'#8d8778',{trim:'#b8ae96'});M.spire(u,o*2.45*h,.2,8,15,'#8d8778',G);}
+  // bell towers over the prow, and the rose window
+  for(const o of[-1,1]){M.box(T(10.7),T(12.7),o*1.15*h-.8*h,o*1.15*h+.8*h,9,25,'#857f71',{in:.06,trim:G});M.spire(T(11.7),o*1.15*h,.85*h,25,38,'#4c5568',G);M.spot(T(12.72),o*1.15*h,20,q=>{D.glow(q,I*.7,'#ffd98a',.7);dot(D,q,I*.16,'#ffe6a8');},.8);}
+  M.spot(T(12.75),0,15,q=>{if(M.above||DIRV(M)<=0)return;for(let i=0;i<8;i++){D.c.fillStyle=gl[i%4];D.c.beginPath();D.c.moveTo(q[0],q[1]);D.c.ellipse(q[0],q[1],I*.55,I*.6,0,i*.785,i*.785+.7);D.c.fill();}D.glow(q,I*1.2,'#ffcf6a',.5);},1);
+  M.spire(T(6),0,.35,24,36,'#8d8778',G);for(const o of[-1,1])M.text(T(4),T(12.6),o*2.72*h,4.8,2.2,'OUR LADY OF THE LONG QUEUE','#ecdcae');jaws(M,T(13),2.3*h,5);},
+ // an Ork hulk: other people's ships hammered into one, with teeth
+ hulk(M,L,W){const I=M.I,D=M.D,h=W/9,k=L/15,T=t=>t*k,H=['#8a3a24','#6a4a32','#9a4a28','#5a5046','#7a6a3a','#6f2f20'],R=rng(41);
+  for(const[w,z,q]of[[-2.2,6,1.1],[.3,8,1.4],[2.5,5,.8]])M.tube(T(-.1),T(1.6),w*h,z,q*h,q*.8*h,'#3a322c',{a:'#ff8a2a',aLit:1,trim:'#a0683a'});M.spot(T(-.1),.3*h,8,q=>D.glow(q,I*2,'#ff7a1a',.6),-.3);
+  M.loft([[1.2,3.2,1,11],[3.4,3.9,.5,12.5],[5.6,3.5,1,11.5],[7.8,3.9,.5,13],[10,3.6,1,12],[11.6,3.2,1,11]].map(q=>M.ring(T(q[0]),q[1]*h,q[2],q[3])),'#8a3a24',{skin:hullSkin(H,12),trim:'rgba(20,10,6,.8)',lw:1.1});
+  // welded-on lumps
+  for(let i=0;i<15;i++){const t=T(1.8+R()*8.4),w=(R()*5.6-2.8)*h,a=.45+R()*.8,b=.4+R()*.7,z=10.5+R()*1.5;M.box(t-a,t+a,w-b,w+b,z,z+2+R()*4.5,H[Math.floor(R()*6)],{in:R()*.2,trim:R()<.4?'#c27a42':'rgba(20,10,6,.7)'});}
+  M.box(T(3),T(5.4),-1.4*h,1.4*h,12,21,'#7a3320',{in:.25,trim:'#c27a42'});M.box(T(3.1),T(5.6),-1.2*h,1.2*h,17,19,'#9be04a',{lit:1,trim:'#1a120b',lw:1.4,bias:.3});for(const o of[-1,1])M.spire(T(4.2),o*1.1*h,.22,21,28,'#d8cfb0','#8a7a5a');
+  for(const[t,w]of[[7.4,1.8],[8.6,-1.9],[2.2,2.2]]){M.drum(T(t),w*h,.38,12,20,.46,'#4a3a30',{b:'#1a0e08',trim:'#b0683a'});M.spot(T(t),w*h,21,q=>{for(let i=0;i<4;i++){D.c.fillStyle=`rgba(90,82,76,${.4-i*.08})`;D.c.beginPath();D.c.arc(q[0]+i*4,q[1]-I*i*.45,I*(.24+i*.1),0,7);D.c.fill();}},1);}
+  M.turret(T(9),.2*h,13.5,1.1*h,'#6a4a32');
+  // the jaw
+  M.loft([M.ring(T(11.3),3.3*h,6.8,13.4),M.ring(T(13.2),2.9*h,7,12.6),M.ring(T(14.8),1.5*h,7.6,10.6)],'#a8402a',{trim:'#e07a3a',lw:1.2});M.loft([M.ring(T(11.3),3.4*h,.4,3.6),M.ring(T(13.4),3.1*h,.4,3.4),M.ring(T(15),1.8*h,.8,3)],'#6a4a32',{trim:'#c27a42',lw:1.2});
+  M.box(T(11.3),T(13),-2.4*h,2.4*h,3.4,7,'#1a0a06');for(const o of[-1,1])for(let i=0;i<5;i++){const t=T(11.8+i*.68),w=o*(3-.02*i-(i>2?(i-2)*.5:0))*h;M.spire(t,w,.24,3,7.4,'#efe6c8','#8a7a5a');}for(let i=0;i<4;i++)M.spire(T(14.7),(-1.2+i*.8)*h,.24,2.8,7.6,'#efe6c8','#8a7a5a');
+  for(const o of[-1,1]){M.spot(T(13),o*2.75*h,10.6,q=>{D.glow(q,I*.6,'#ff3a20',.9);dot(D,q,I*.17,'#ffe08a');},1.4);M.text(T(3),T(9.6),o*3.95*h,6.6,4,'WAAAGH','#f0d34a',{bias:1});}}
+};
+const DIRV=M=>{const a=M.S(M.at(0,0,0)),b=M.S(M.at(1,0,0));return b[1]-a[1];};
 
 const ART={
 /* ---- Footfall ---- */
@@ -262,13 +392,17 @@ const ART={
   const a0=D.P(u,v,H+1),e=D.P(u,v-6.2,H*1.24),k2=D.P(u,v+2,H*.98),top=D.P(u,v,H*1.42);D.line(k2,e,'#3a2c12',9);D.line(k2,e,k.roof,6);for(let i=0;i<9;i++){const p=[a0[0]+(e[0]-a0[0])*i/9,a0[1]+(e[1]-a0[1])*i/9];D.line(p,[p[0]+3,p[1]+4],'#3a2c12',2);}D.line(D.P(u,v,H),top,k.wall,5);D.line(top,e,'#bbb3a0',2);D.line(top,k2,'#bbb3a0',2);D.box(at2(0,u,v+1.8,1),H*.84,H*.96,'#5a5650',{trim:'#8a7a68'});
   [[.42,1.2],[.62,2],[.8,1],[.98,1.7]].forEach(([q,d],i)=>{const p=[k2[0]+(e[0]-k2[0])*(.2+q*.8),k2[1]+(e[1]-k2[1])*(.2+q*.8)];cage(D,p,d,1.1);if(i===2)D.poly([[p[0]-I*.5,p[1]+I*1],[p[0],p[1]+I*.72],[p[0]+I*.5,p[1]+I*1]],'#b0552e','#e8dcc0',1);});dot(D,e,3,'#ff3a20');D.glow(e,I*.5,'#ff3a20',.8);
   for(const d of ds)D.fq(b,d.f,d.a-.1,d.a+.1,0,3,al(k.glow,.8),'#1a120b',1);},
- // your own ship: scorched, patched, and missing half an engine
- ship(D,r,H,k){const hull=sub(r,.1,.74,.2,.8),I=D.g.IH,L=longU(r),f=L?'v':'u',cols=['#5a6874','#4d5a68','#6a7883','#62564c','#70503a'];D.hip(sub(r,.14,.52,0,.22),H*.16,H*.3,.1,.05,k.wall,'#c9a24a');D.hip(hull,H*.06,H*.55,-.1,-.1,k.wall,'#a9c4d8');plates(D,inset(hull,-.04),H*.08,H*.52,71,{cols});
-  const n=sub(r,.74,1,.22,.78);D.hip(n,H*.08,H*.56,L?.5:.35,L?.35:.5,'#6a5a34','#e8c66a');D.hip(inset(hull,-.1),H*.55,H*.72,.35,.35,k.roof,'#a9c4d8');D.hip(sub(r,.14,.52,.78,1),H*.16,H*.3,.1,.05,k.wall,'#c9a24a');
-  const br=sub(r,.16,.42,.32,.68);D.box(br,H*.7,H*1,k.roof,{trim:'#d8c07a'});D.box(inset(br,.28),H*1,H*1.22,'#74838f',{trim:'#d8c07a'});D.wins(br,H*.8,H*.93,.7,k.glow,{w:.46,arch:1});D.wins(inset(hull,-.05),H*.34,H*.43,.8,k.glow,{w:.28,dark:4});words(D,inset(hull,-.06),f,.5,H*.49,'RECKONER’S DUE',1.5,'#e8dcc0',{max:D.len(hull,f)*.8});
-  for(const t of[.55,.66]){const q=ax(r,t,.5);D.hip(at2(0,q[0],q[1],.7),H*.72,H*.84,.12,.12,'#74838f','#d8c07a');const p=D.P(q[0],q[1],H*.8),e=D.P(...(L?[q[0]+.9,q[1]]:[q[0],q[1]+.9]),H*.84);D.line(p,e,'#2a3036',4);}
-  for(const w of[.3,.7]){const q=ax(r,.07,w);D.cyl(q[0],q[1],.55,H*.12,H*.5,'#4a4640','#15100c','#8a7a68');}D.glow(D.P(...ax(r,.05,.3),H*.45),I*.9,'#58b8ff',.7);const bad=ax(r,.07,.7);D.glow(D.P(...bad,H*.5),I*.8,'#ff7a2a',.7);D.smoke(bad[0],bad[1],H*.5);const g=D.P(...ax(r,.99,.5),H*.5);eagle(D,g,I*.7);
-  for(const q of[[.3,1],[.62,1]]){const p=D.P(...ax(r,q[0],q[1]),0);D.line(p,D.P(...ax(r,q[0],.8),H*.3),'#e0b050',4);}},
+ // a berth's number board, on its post at the head of the slip (v = the number; 0 = no number, no light)
+ post(D,r,H,k,ds,s){const[u,v]=mid(r),b=at2(0,u,v,1.3,.18),c=D.c,on=!!s.v;D.box(at2(0,u,v,.55),0,1.2,'#5a5344',{trim:'#e0b050'});for(const o of[-.45,.45])D.line(D.P(u+o,v,1),D.P(u+o,v,H),'#6b6250',3);D.box(b,H*.5,H,on?'#1c1a16':'#141312',{trim:on?'#e0b050':'#4a443a'});
+  words(D,b,'v',.5,H*.75,on?String(s.v):'—',H*.42,on?'#ffd06a':'#3a352c',{glow:on?'#ffb040':null});if(on)D.glow(D.P(u,v,H*.75),D.g.IH*1.1,'#ffb040',.25);const w=at2(0,u,v,.18,1.3);D.box(w,H*.5,H,'#1c1a16');words(D,w,'u',.5,H*.75,on?String(s.v):'—',H*.42,on?'#ffd06a':'#3a352c',{glow:on?'#ffb040':null});},
+ // a quay crane with a cargo pod swinging off it
+ gantry(D,r,H,k){const I=D.g.IH,L=longU(r),leg=[[.06,.12],[.94,.12],[.06,.88],[.94,.88]].map(q=>ax(r,q[0],q[1]));for(const[u,v]of leg){D.box(at2(0,u,v,.5),0,1.4,'#4a463e',{trim:'#e0b050'});D.box(at2(0,u,v,.28),1.4,H*.82,k.wall,{trim:'#f0c65a'});}
+  const a=D.P(...ax(r,.5,.5),H*.82),p=[a[0],a[1]+I*2.2];for(const o of[-.4,.4])D.line([a[0]+o*I,a[1]],[p[0]+o*I,p[1]],'#a89a78',1.4);const q=ax(r,.5,.5),z=H*.82-2.2*I/D.g.ZPX;D.box(at2(0,q[0],q[1],L?1.7:1,L?1:1.7),z-3.2,z,'#3f6a78',{trim:'#8fc4d4'});
+  D.box(sub(r,0,1,.36,.64),H*.82,H*.96,k.roof,{trim:'#ffe09a'});D.box(at2(0,...ax(r,.24,.5),1),H*.96,H*1.12,'#5a4a2a',{trim:'#ffe09a'});const e=D.P(...ax(r,.5,.5),H*.98);D.glow(e,I*.5,'#ff3a20',.8);dot(D,e,2.4,'#ff6a4a');},
+ // Oskar Vay's office: two cargo containers, one lamp, a great many forms
+ office(D,r,H,k,ds){const b=inset(r,.12),I=D.g.IH,t=sub(r,.3,1,.1,.8);const cont=(q,z0,z1,col)=>{D.box(q,z0,z1,col,{trim:'#a8c8c0'});for(const f of FACES){const n=Math.round(D.len(q,f)*5);for(let i=1;i<n;i++)D.line(D.F(q,f,i/n,z0+.4),D.F(q,f,i/n,z1-.4),'rgba(10,20,18,.35)',1);}};
+  cont(b,0,H*.5,k.wall);D.wins(b,H*.14,H*.36,1.4,k.glow,{w:.7,frame:'#d8c07a'});cont(t,H*.5,H,'#8a4a30');board(D,t,H*.62,H*.9,['DOCK CONTROL','NO REFUNDS'],'#15120e','#ffd98a',{glow:'#ffb040'});const q=D.P(...ax(r,.12,.4),H*.5);D.line(q,[q[0],q[1]-I*2.4],'#8a8272',2);D.glow([q[0],q[1]-I*2.4],I*.6,'#ff3a20',.8);dot(D,[q[0],q[1]-I*2.4],2.5,'#ff8a70');
+  const s=D.P(...ax(r,.16,.6),H*.8);D.glow(s,I*.5,'#7fd8ff',.7);dot(D,s,I*.2,'#d8d0b8');dot(D,[s[0]+I*.06,s[1]+I*.02],I*.06,'#ff3a20');},
  // hab boxes piled up anyhow, washing strung between them
  flop(D,r,H,k,ds){const b=inset(r,.15),R=rng(15),I=D.g.IH,C=['#6a5a4c','#54605f','#74503a','#5c5548'];let q=b;for(let z=0,i=0;z<H-1;z+=H/4,i++){q=i?{u0:b.u0+R()*.4,v0:b.v0+R()*.4,u1:b.u1+.22-R()*.42,v1:b.v1+.22-R()*.42}:b;D.box(q,z,z+H/4-.25,C[i%4],{trim:'#9a8a70'});plates(D,q,z+.1,z+H/4-.3,50+i,{cols:[C[i%4],sh2(C[i%4],1.15),'#6b5a48']});D.wins(q,z+1.3,z+2.9,1,'#ffc46a',{skip:z<1?skipDoor(ds):null,dark:3,w:.36});
     if(i)for(const f of FACES){D.fq(inset(q,-.1),f,.02,.98,z-.35,z,'#8a7a5a');for(let j=0;j<=6;j++)D.line(D.F(inset(q,-.1),f,.02+j*.16,z),D.F(inset(q,-.1),f,.02+j*.16,z+1),'#b0a080',1);D.line(D.F(inset(q,-.1),f,.02,z+1),D.F(inset(q,-.1),f,.98,z+1),'#b0a080',1.2);}}
@@ -410,19 +544,20 @@ function eagle(D,q,R){const c=D.c;c.fillStyle='#e8c66a';c.beginPath();c.moveTo(q
 function sign(c,q,s,R,glow){const ic=kind(s).ic;if(!ic)return;c.save();c.shadowColor='rgba(0,0,0,.8)';c.shadowBlur=6;c.fillStyle='#15110d';c.beginPath();c.arc(q[0],q[1],R,0,7);c.fill();c.shadowBlur=0;c.lineWidth=R*.16;c.strokeStyle=glow;c.stroke();
  c.font=`${R*1.05}px 'Segoe UI Emoji','Apple Color Emoji','Noto Color Emoji',sans-serif`;c.textAlign='center';c.textBaseline='middle';c.fillStyle='#fff';c.fillText(ic,q[0],q[1]+R*.06);c.restore();}
 // extra height above s.z that a kind's art reaches (chimneys, spires, booms), as a share of s.z
-const TALL={chapel:2.05,tavern:1.5,turret:2.2,guns:1.4,tent:1.45,forge:2,ork:1.8,crane:1.5,wreck:1.5,lander:1.85,den:1.5,scrap:1.4,bank:1.75,ship:1.3,flop:1.3,stack:1.4,hatch:2.3,bar:1.5,clarity:1.35,motto:1.3,cradle:1.4,throne:1.45,spiral:1.55,pod:1.6,medicae:2.2,medship:1.6,saint:1.35,ticket:1.2,desk:1.3};
+const TALL={chapel:2.05,tavern:1.5,turret:2.2,guns:1.4,tent:1.45,forge:2,ork:1.8,crane:1.5,wreck:1.5,lander:1.85,den:1.5,scrap:1.4,bank:1.75,ship:2.5,tug:2,barge:1.9,launch:1.5,pilgrim:2.9,hulk:1.9,post:1.3,gantry:1.2,office:1.6,flop:1.3,stack:1.4,hatch:2.3,bar:1.5,clarity:1.35,motto:1.3,cradle:1.4,throne:1.45,spiral:1.55,pod:1.6,medicae:2.2,medship:1.6,saint:1.35,ticket:1.2,desk:1.3};
 const reach=s=>(s.z||10)*(TALL[s.k]||1.15)+2;
 const maxZ=m=>list(m).reduce((a,s)=>Math.max(a,baseZ(m,s)+reach(s)),0);
 function draw(c,g,m,s,z0,a){if(isExit(s))return;const r=rect(g,s),k=kind(s),D=pen(c,g,z0||0);c.save();if(a!=null&&a<1)c.globalAlpha=a;c.lineJoin='round';
  // shadow on the ground, falling to the front right like the walls'
- const H=s.z||10;c.fillStyle='rgba(0,0,0,.34)';const f=Math.min(1.1,H/18);D.poly([D.P(r.u0,r.v1,0),D.P(r.u1,r.v1,0),D.P(r.u1,r.v0,0),D.P(r.u1+f,r.v0+f*.4,0),D.P(r.u1+f,r.v1+f,0),D.P(r.u0+f*.4,r.v1+f,0)],'rgba(0,0,0,.34)');
- (ART[s.k]||ART.scrap)(D,r,H,k,doors(g,s,r),s);c.restore();}
+ const H=s.z||10;if(!MODEL[s.k]){const f=Math.min(1.1,H/18);D.poly([D.P(r.u0,r.v1,0),D.P(r.u1,r.v1,0),D.P(r.u1,r.v0,0),D.P(r.u1+f,r.v0+f*.4,0),D.P(r.u1+f,r.v1+f,0),D.P(r.u0+f*.4,r.v1+f,0)],'rgba(0,0,0,.34)');}
+ MODEL[s.k]?ship3d(D,g.rot,s,r):(ART[s.k]||ART.scrap)(D,r,H,k,doors(g,s,r),s);c.restore();}
 function mat(c,g,s,d,z){const col=kind(s).glow,p=[[d[0]+.08,d[1]+.08],[d[0]+.92,d[1]+.08],[d[0]+.92,d[1]+.92],[d[0]+.08,d[1]+.92]].map(q=>g.B(q[0],q[1],z));
  c.beginPath();p.forEach((q,i)=>i?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1]));c.closePath();c.fillStyle=al(col,.34);c.fill();c.strokeStyle=col;c.lineWidth=1.8;c.stroke();chev(c,(x,y)=>g.B(x,y,z),d,col);}
 function chev(c,B,d,col){const o=DIR[d[2]],cx=d[0]+.5,cy=d[1]+.5,ux=-o[0],uy=-o[1],px=uy,py=ux;const pt=(a,b)=>B(cx+ux*a+px*b,cy+uy*a+py*b);const q=[pt(.28,0),pt(-.14,.26),pt(-.02,0),pt(-.14,-.26)];c.fillStyle=col;c.beginPath();q.forEach((x,i)=>i?c.lineTo(x[0],x[1]):c.moveTo(x[0],x[1]));c.closePath();c.fill();}
 function flat(c,P,s){const k=kind(s),X=s.x*P,Y=s.y*P,W=s.w*P,H=s.h*P,i=Math.min(W,H)*.06;c.save();
  for(const d of s.m||[]){c.fillStyle=al(k.glow,.32);c.fillRect(d[0]*P+4,d[1]*P+4,P-8,P-8);c.strokeStyle=k.glow;c.lineWidth=2;c.strokeRect(d[0]*P+4,d[1]*P+4,P-8,P-8);chev(c,(x,y)=>[x*P,y*P],d,k.glow);}
  if(isExit(s)){c.restore();return;}
+ if(MODEL[s.k]){ship3d(flatPen(c,P),0,s,{u0:s.x,v0:s.y,u1:s.x+s.w,v1:s.y+s.h},true);if(s.n)sign(c,[X+W/2,Y+H/2],s,Math.min(P*.8,Math.min(W,H)*.2),k.glow);c.restore();return;}
  c.fillStyle='rgba(0,0,0,.45)';c.fillRect(X+i+5,Y+i+7,W-2*i,H-2*i);
  if(s.k==='stall'){const n=Math.max(2,Math.round(Math.max(s.w,s.h)*2));for(let j=0;j<n;j++){c.fillStyle=j%2?'#e8dcc0':k.roof;if(W>=H)c.fillRect(X+W*j/n,Y+P*.12,W/n+.5,H-P*.24);else c.fillRect(X+P*.12,Y+H*j/n,W-P*.24,H/n+.5);}c.restore();return;}
  const x0=X+i,y0=Y+i,x1=X+W-i,y1=Y+H-i,q=Math.min(x1-x0,y1-y0)*.3,tri=(p,col)=>{c.fillStyle=col;c.beginPath();p.forEach((z,j)=>j?c.lineTo(z[0],z[1]):c.moveTo(z[0],z[1]));c.closePath();c.fill();};
@@ -433,6 +568,9 @@ function outline(g,m,s){const r=rect(g,s),z=baseZ(m,s),t=z+(s.z||10),P=g.P;retur
 const inPoly=(p,x,y)=>{let k=false;for(let i=0,j=p.length-1;i<p.length;j=i++)if((p[i][1]>y)!==(p[j][1]>y)&&x<(p[j][0]-p[i][0])*(y-p[i][1])/(p[j][1]-p[i][1])+p[i][0])k=!k;return k;};
 function top(g,m,s){if(!g.iso)return g.B(s.x+s.w/2,s.y,0);const r=rect(g,s),q=mid(r);return g.P(q[0],q[1],baseZ(m,s)+reach(s));}
 function hides(g,m,s,x,y,by){if(!g.iso||isExit(s))return false;const r=rect(g,s),q=g.fw(x,y);if(q[0]>=r.u1||q[1]>=r.v1||(q[0]>=r.u0&&q[1]>=r.v0))return false;const o=outline(g,m,s),f=g.B(x,y,0);return inPoly(o,f[0],f[1])||(by!=null&&inPoly(o,f[0],by));}
+// an open drop: a berth with nothing under it (hazard squares in a room marked drop: true), drawn as the dark outside instead of red hazard
+const drop=(m,x,y)=>m.cells[y*m.w+x]==='h'&&(m.rooms||[]).some(r=>r.drop&&x>=r.x0&&x<=r.x1&&y>=r.y0&&y<=r.y1);
+const overDrop=(m,s)=>!!MODEL[s.k]&&(m.rooms||[]).some(r=>r.drop&&s.x>=r.x0&&s.x<=r.x1&&s.y>=r.y0&&s.y<=r.y1);
 const floorZ=(m,x,y)=>m.elev?(parseInt(m.elev[y*m.w+x]||'0',36)||0)*5:0;
 const onMat=(g,m,s,bx,by)=>(s.m||[]).some(([x,y])=>{const z=floorZ(m,x,y);return inPoly([g.B(x,y,z),g.B(x+1,y,z),g.B(x+1,y+1,z),g.B(x,y+1,z)],bx,by);});
 function at(g,m,bx,by){const L=list(m),mat=L.find(s=>s.n&&onMat(g,m,s,bx,by));if(mat)return mat;if(!g.iso){const q=g.inv(bx,by);return L.find(s=>s.n&&q[0]>=s.x&&q[1]>=s.y&&q[0]<s.x+s.w&&q[1]<s.y+s.h)||null;}
@@ -456,5 +594,5 @@ function trip(code,meta,tokens,key,s){
  const via=s&&Array.isArray(s.at)?s.at:null;if(via)(m.rooms||[]).forEach(r=>{if(via[0]>=r.x0&&via[0]<=r.x1&&via[1]>=r.y0&&via[1]<=r.y1)r.on=true;});
  const d=out&&out.f.key===key&&(out.s.m||[])[0];
  return{meta:m,npcs:old?old.npcs||[]:[],at:d?{x:d[0],y:d[1]}:via?{x:via[0],y:via[1]}:null,fresh:!old};}
-window.RTM_STRUCT={links,isExit,back,trip,keyOf,list,icon:s=>kind(s).ic,glow:s=>kind(s).glow,draw,mat,flat,outline,top,hides,at,door,hubOf,maxZ,baseZ,sign,rect};
+window.RTM_STRUCT={links,isExit,back,trip,keyOf,list,icon:s=>kind(s).ic,glow:s=>kind(s).glow,draw,mat,flat,outline,top,hides,at,door,hubOf,maxZ,baseZ,sign,rect,drop,overDrop};
 })();

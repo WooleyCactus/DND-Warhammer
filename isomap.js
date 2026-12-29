@@ -47,6 +47,7 @@ function build(m,g,opt){
  const src=(u,v)=>{if(u<0||v<0||u>=Wr||v>=Hr)return null;const[x,y]=bk(u+.5,v+.5);return[Math.floor(x),Math.floor(y)];};
  const cell=(u,v)=>{const s=src(u,v);if(!s)return' ';const ch=m.cells[s[1]*m.w+s[0]];return ch&&vis(s[0],s[1])?ch:' ';};
  const ev=(u,v)=>{const s=src(u,v);if(!s||!m.elev)return 0;return(parseInt(m.elev[s[1]*m.w+s[0]]||'0',36)||0)*5;};
+ const isDrop=(u,v)=>{const s=src(u,v);return!!(s&&window.RTM_STRUCT&&RTM_STRUCT.drop(m,s[0],s[1]));};
  const FLOORISH='.+cdhslkrgq';
  const floorish=ch=>ch!==' '&&ch!=='#'&&FLOORISH.includes(ch);
  const wallTop=(u,v)=>{let mx=0;for(let dv=-1;dv<=1;dv++)for(let du=-1;du<=1;du++){const ch=cell(u+du,v+dv);if(floorish(ch))mx=Math.max(mx,ev(u+du,v+dv));}
@@ -99,6 +100,12 @@ function build(m,g,opt){
   c.strokeStyle=GHOST.rib;c.lineWidth=1.6;c.beginPath();for(const[u,v]of R.cells){if(u%4===0&&has(u-1,v))seg(P(u,v,z),P(u,v+1,z));if(v%4===0&&has(u,v-1))seg(P(u,v,z),P(u+1,v,z));}c.stroke();
   c.strokeStyle=GHOST.rim;c.lineWidth=1.3;c.beginPath();for(const[u,v]of R.cells){if(!has(u,v-1))seg(P(u,v,z),P(u+1,v,z));if(!has(u,v+1))seg(P(u,v+1,z),P(u+1,v+1,z));if(!has(u-1,v))seg(P(u,v,z),P(u,v+1,z));if(!has(u+1,v))seg(P(u+1,v,z),P(u+1,v+1,z));}c.stroke();};
  c.lineJoin='round';
+ // an open drop (a berth): the dark outside with a few stars; where the deck ends behind or in front of it, the cut edge of the deck and a striped lip
+ const dropAt=(u,v,x,y)=>{top(u-.02,v-.02,u+1.02,v+1.02,0,'#050509');let h=(x*73856093^y*19349663)>>>0;const r=()=>(h=(h*1103515245+12345)>>>0)/4294967296;r();
+  if(r()<.4){const q=P(u+.2+r()*.6,v+.2+r()*.6,0);c.fillStyle=`rgba(190,210,235,${.25+r()*.5})`;c.beginPath();c.arc(q[0],q[1],.7+r()*.8,0,7);c.fill();}
+  const deck=(a,b)=>{const ch=cell(a,b);return ch!==' '&&ch!=='#'&&!isDrop(a,b);};
+  c.save();top(u,v,u+1,v+1,0,null);c.clip();for(const i of[-1,0,1]){if(deck(u+i,v-1)&&!deck(u+i,v))poly([P(u+i,v,0),P(u+i+1,v,0),P(u+i+1,v,-4),P(u+i,v,-4)],'#2a251e','#2a251e',.6);if(deck(u-1,v+i)&&!deck(u,v+i))poly([P(u,v+i,0),P(u,v+i+1,0),P(u,v+i+1,-4),P(u,v+i,-4)],'#3a3329','#3a3329',.6);}c.restore();
+  for(const[du,dv,a,b]of[[0,-1,[u,v],[u+1,v]],[-1,0,[u,v],[u,v+1]],[0,1,[u,v+1],[u+1,v+1]],[1,0,[u+1,v],[u+1,v+1]]]){if(!deck(u+du,v+dv))continue;for(let i=0;i<4;i++){const f=k=>P(a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k,0),p=f(i/4),q=f((i+1)/4);c.strokeStyle=i%2?'#1a1712':'#d9a83a';c.lineWidth=3;c.beginPath();seg(p,q);c.stroke();}}};
  // Buildings: which squares each covers, and its door tiles (in turned squares).
  const ST=window.RTM_STRUCT,stAt=new Map(),matAt=new Map();
  if(ST)for(const s of ST.list(m)){if(ST.isExit(s)){if(!s.gm||opt.gm)for(const d of s.m){const q=g.fw(d[0]+.5,d[1]+.5);matAt.set(Math.floor(q[0])+','+Math.floor(q[1]),{s,d});}continue;}
@@ -114,12 +121,13 @@ function build(m,g,opt){
  for(let s=0;s<=Wr+Hr;s++)for(let u=Math.max(0,s-Hr+1);u<=Math.min(Wr-1,s);u++)place(u,s-u);
  for(const at of order){
   if(at.s){const s=at.s,z=ST.baseZ(m,s),shut=opt.gm&&!open(s.x+(s.w>>1),s.y+(s.h>>1));
-   for(let v=at.v0;v<at.v1;v++)for(let u=at.u0;u<at.u1;u++){const e=ev(u,v);if(e>0)box(u,v,u+1,v+1,0,e,shade(floorCol(u,v,e),1.75),null,shade(floorCol(u,v,e),.8));else top(u,v,u+1,v+1,0,shade(floorCol(u,v,0),.8));}
+   for(let v=at.v0;v<at.v1;v++)for(let u=at.u0;u<at.u1;u++){const e=ev(u,v),sq=src(u,v);if(ST.overDrop(m,s)){dropAt(u,v,sq[0],sq[1]);continue;}if(e>0)box(u,v,u+1,v+1,0,e,shade(floorCol(u,v,e),1.75),null,shade(floorCol(u,v,e),.8));else top(u,v,u+1,v+1,0,shade(floorCol(u,v,0),.8));}
    ST.draw(c,g,m,s,z,(opt.fade&&opt.fade(s)?.3:arch==='walls'?.55:1)*(shut?.5:1));continue;}
   const[u,v]=at,ch=cell(u,v);if(ch===' ')continue;
   const e=ev(u,v);const sc=src(u,v);const dim=opt.gm&&!open(sc[0],sc[1]);
   if(ch==='#'&&ghost){ghostWall(u,v,dim);continue;}
   if(ch==='#'){box(u,v,u+1,v+1,0,wallTop(u,v),pal.wall,pal.trim,pal.wallTop);if(dim)top(u,v,u+1,v+1,wallTop(u,v),'rgba(8,7,10,.55)');continue;}
+  if(ch==='h'&&isDrop(u,v)){dropAt(u,v,sc[0],sc[1]);if(dim)top(u,v,u+1,v+1,0,'rgba(8,7,10,.55)');continue;}
   let fc=floorCol(u,v,e);if(ch==='h')fc='#5a1d16';
   const sk=shadowK(u,v,e);
   if(ch==='k'){// catwalk: a thin grated deck over the drop, with its shadow on the floor below

@@ -62,7 +62,7 @@ function build(m,g,dpr){
  const quad=(pts,fill)=>{c.beginPath();pts.forEach((p,i)=>i?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]));c.closePath();c.fillStyle=fill;c.fill();c.strokeStyle=fill;c.lineWidth=.6/k;c.stroke();};
  const cells=[];for(let y=0;y<m.h;y++)for(let x=0;x<m.w;x++)if(m.cells[y*m.w+x]!==' '&&A.vis(x,y))cells.push([x,y]);
  if(g.iso)cells.sort((a,b)=>g.depth(a[0],a[1])-g.depth(b[0],b[1]));
- for(const[x,y]of cells){const col=COL[m.cells[y*m.w+x]]||COL['.'],z=A.z(x,y),f=(A.open(x,y)?1:.42)*(1+Math.min(.6,z/40));
+ for(const[x,y]of cells){const col=window.RTM_STRUCT&&RTM_STRUCT.drop(m,x,y)?[16,18,30]:COL[m.cells[y*m.w+x]]||COL['.'],z=A.z(x,y),f=(A.open(x,y)?1:.42)*(1+Math.min(.6,z/40));
   const top=[g.B(x,y,z),g.B(x+1,y,z),g.B(x+1,y+1,z),g.B(x,y+1,z)];
   if(g.iso&&z>0){// the raised block's silhouette down to the ground, darker than its top
    const lo=[g.B(x,y,0),g.B(x+1,y,0),g.B(x+1,y+1,0),g.B(x,y+1,0)];
