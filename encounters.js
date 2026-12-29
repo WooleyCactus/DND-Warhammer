@@ -118,6 +118,7 @@
    for(let i=0;i<n;i++){const a=anchor(meta,g,i);const p=nearestWalk(meta,a.x,a.y,s,(x,y,ss)=>occ(T,x,y,ss));if(!p)break;
     const tk={id:'n-'+Math.random().toString(36).slice(2,9),kind:'npc',name:nm[i],label:label(nm[i]),color:col,x:p.x,y:p.y,size:s,hp:sc.maxHp,maxHp:sc.maxHp,ac:b.ac,speed:b.speed,
      hidden:!!g.hide,cond:[],type:b.name,typeId:b.id};
+    {const lk=RTM_BESTIARY.newLook(b.id,T);if(lk!=null)tk.look=lk;}
     if(sc.sheet)tk.sheet=JSON.parse(JSON.stringify(sc.sheet));if(sc.rule)tk.sc=tier;if(g.wave)tk.wave=g.wave;if(g.fly)tk.fly=g.fly;if(extra)Object.assign(tk,extra);
     T.push(tk);out.push(tk);made.push(tk);}
    // g.patrol: 'room' | 'map' | {route:[[x,y],...]}; g.escort: this group walks with the patrol built just before it

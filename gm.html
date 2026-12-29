@@ -1325,7 +1325,7 @@ const sgnAb=v=>{const m=Math.floor(((+v||10)-10)/2);return(m>=0?'+':'−')+Math.
 // A token's picture, the same order the battle map uses: an NPC token (npcRef) shows that NPC's portrait from
 // character-images, anything else its Bestiary picture from monster-images.
 function tokFace(t){if(!t)return null;if(t.npcRef){const n=G.data&&G.data.npcs.find(x=>x.id===t.npcRef);
-  const u=RTM_PORTRAITS.url({id:t.npcRef,name:(n&&n.name)||t.name});if(u)return u;}return RTM_BESTIARY.img(t.typeId);}
+  const u=RTM_PORTRAITS.url({id:t.npcRef,name:(n&&n.name)||t.name});if(u)return u;}return RTM_BESTIARY.img(t.typeId,t);}
 function vTok(id){const t=mapToks()[id];if(!t){G.drawer=null;return'';}const ref=t.npcRef&&G.data.npcs.find(n=>n.id===t.npcRef);
  const b=RTM_BESTIARY.byId[t.typeId];const pic=tokFace(t);const f=b&&RTM_BESTIARY.faction(b.faction);
  const hp=t.hp==null?(+t.maxHp||0):+t.hp,max=+t.maxHp||0;const fr=max?hp/max:1;const cur=curTurn()===t.id;
@@ -1779,7 +1779,7 @@ function vBestiary(){if(!RTM_BESTIARY.img.loaded&&G.client){RTM_BESTIARY.img.loa
 const bxRollHtml=()=>G.bx.roll?`<div class="bx-roll">🎲 ${esc(G.bx.roll.txt)}</div>`:'';
 function vBeast(id){const b=RTM_BESTIARY.byId[id];if(!b)return '<p class="empty">Not in the Bestiary.</p>';RTM_BESTIARY.css();const f=RTM_BESTIARY.faction(b.faction)||{};
  if(G.bx.roll&&G.bx.roll.id!==id)G.bx.roll=null;
- return `<div class="bx-top">${bxPic(b,'bx-pic')}<div><div class="muted" style="font-size:12px;text-transform:uppercase;letter-spacing:.06em">${esc(f.name||'')} · ${esc(b.group)}</div>
+ return `<div class="bx-top">${RTM_BESTIARY.looks(b.id).length>1?`<div style="display:flex;flex-direction:column;gap:6px" title="Tokens of this type share these pictures out">${RTM_BESTIARY.looks(b.id).map(u=>`<div class="bx-pic"><img src="${esc(u)}" alt="" loading="lazy"></div>`).join('')}</div>`:bxPic(b,'bx-pic')}<div><div class="muted" style="font-size:12px;text-transform:uppercase;letter-spacing:.06em">${esc(f.name||'')} · ${esc(b.group)}</div>
    <p class="bx-desc">${esc(b.desc)}</p><div class="row"><button class="sm" data-act="binit" data-b="${esc(b.id)}">🎲 Roll initiative</button></div>
    <div style="margin-top:6px">${vLoot('bx:'+b.id,'Roll loot')}</div>
    <div class="muted" style="font-size:12px;margin-top:6px">Source: ${esc(b.src||'')}</div>${RTM_BESTIARY.img(b.id)?'':`<div class="muted" style="font-size:12px">No portrait yet: upload <b>${esc(b.id)}.png</b> to the monster-images bucket.</div>`}</div></div>
@@ -2319,7 +2319,7 @@ root.addEventListener('click',async e=>{
    const p=nearestWalk(m,t.x,t.y,s,(x,y,ss)=>all.some(o=>{const os=o.size||1;return x<o.x+os&&x+ss>o.x&&y<o.y+os&&y+ss>o.y;}));if(!p){toast('No room left on the map.');return;}
    const base=tokType(t)||t.type||String(t.name||'Enemy').replace(/\s*\d+$/,'');const n=all.filter(x=>x.kind!=='pc'&&(x.type===base||String(x.name||'').replace(/\s*\d+$/,'')===base)).length+1;
    const bb=RTM_BESTIARY.byId[t.typeId];const nm=bb?RTM_ENC.names(bb,1,all.map(x=>x.name))[0]:`${base} ${n}`;
-   const tk=Object.assign(clone(t),{id:'n-'+uid(),x:p.x,y:p.y,hp:t.maxHp,name:nm,label:bb?RTM_ENC.label(nm):(base.trim()[0]||'?').toUpperCase()+n,cond:[],init:null,wave:null});delete tk.npcRef;delete tk.wave;
+   const tk=Object.assign(clone(t),{id:'n-'+uid(),x:p.x,y:p.y,hp:t.maxHp,name:nm,label:bb?RTM_ENC.label(nm):(base.trim()[0]||'?').toUpperCase()+n,cond:[],init:null,wave:null});delete tk.npcRef;delete tk.wave;const lk=RTM_BESTIARY.newLook(t.typeId,all);if(lk!=null)tk.look=lk;
    if(tk.sheet&&tk.sheet.abilities)tk.sheet.abilities.forEach(a=>{a.used=0;});
    await tokPut(tk);G.selTok=tk.id;mapSel(tk.id);toast(`Added ${tk.name}.`,true);
    if(t.type&&window.RTM_AI&&lsGet('rtm.map.ainames')!=='0'){try{const nm=(await RTM_AI.names({party:G.code,pin:G.pin,type:t.type,count:1,avoid:all.filter(x=>x.kind!=='pc').map(x=>x.name)}))[0];const cur=mapToks()[tk.id];if(cur&&cur.name===tk.name&&nm)await tokPut(Object.assign({},cur,{name:nm}));}catch(err){}}
