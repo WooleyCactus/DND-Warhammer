@@ -475,7 +475,7 @@ label.ck.done{color:var(--muted);text-decoration:line-through}
 .rs-h .rs-h-t{flex:1}
 .rs-h button{flex:none;font:700 12px var(--f-display);letter-spacing:.06em;background:#2b2118;color:#f3e6c8;border:1px solid #6b5a45;padding:2px 10px;margin-bottom:3px}
 .rs-h button:hover{background:#4a3a28}
-.rs-page p{margin:0 0 8px}.rs-page ul,.rs-page ol{margin:0 0 9px;padding-left:24px}.rs-page li{margin-bottom:3px;padding:1px 4px}
+.rs-page p{margin:0 0 8px}.rs-page ul,.rs-page ol{margin:0 0 9px;padding-left:24px}.rs-page li{margin-bottom:3px;padding:1px 4px}.rs-page li:has(>br){margin-bottom:12px}
 .rs-page li.hit,.rs-page tr.hit td{background:#f6d98a;outline:2px solid #8a6a2f}
 .rs-page b{color:#1d1a16}
 .rs-read{background:#f4ecd9;border-left:5px solid #8a6a2f;padding:8px 12px;font-style:italic;margin:6px 0 10px}.rs-read b{font-style:normal}
@@ -1159,7 +1159,7 @@ function planClocks(p){const cs=G.data.story.clocks;let n=0;(p.clocks||[]).forEa
 function planFull(p){if(!p)return p;const have=new Set();(p.sections||[]).forEach(s=>(s.blocks||[]).forEach(b=>{if(b.h!=null)have.add(plainH(b.h).replace(/\s*\(.*$/,'').trim().toLowerCase());}));
  const by={};(window.FF_EVENTS||[]).filter(t=>(t.kind||'event')==='event'&&!have.has(t.title.toLowerCase())).forEach(t=>{(by[t.area||'Footfall']=by[t.area||'Footfall']||[]).push(t);});
  const extra=Object.entries(by).map(([a,T])=>({id:'std-'+a.toLowerCase().replace(/[^a-z0-9]+/g,'-'),title:`${a} standing tables (reused every visit)`,
-  blocks:[].concat(...T.map(t=>[{h:`${t.title} (d${t.rows.length})`},{ol:t.rows}].concat(t.note?[{p:t.note}]:[])))}));
+  blocks:[].concat(...T.map(t=>(t.how?[{gm:t.how}]:[]).concat([{h:`${t.title} (d${t.rows.length})`},{ol:t.rows}],t.note?[{p:t.note}]:[])))}));
  return extra.length?Object.assign({},p,{sections:(p.sections||[]).concat(extra)}):p;}
 /* "(d12" style headings followed by a list or table are roll tables: a roll button, and the rolled line lights up in place. */
 const rsDie=t=>{const m=String(t||'').match(/\bd(\d+)\b/i);return m?+m[1]:0;};
