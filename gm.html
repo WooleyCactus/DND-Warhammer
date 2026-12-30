@@ -295,6 +295,7 @@ html.pconly #drawer,html.pconly #drawer.peek{background:none}html.pconly #drawer
 #ladPrev .glitching{color:#e9dcff;text-shadow:-1px 0 #ff3df0,1px 0 #3df0ff;animation:jit .12s steps(2) infinite;font-family:var(--f-mono)}@keyframes jit{50%{transform:translateX(1px) skewX(-4deg)}}
 .gfx .lpb{font-size:11.5px;padding:0 6px;margin-left:4px}
 .gfx{display:flex;flex-direction:column;gap:3px;font-size:13px}.gfx small{display:block;color:var(--muted);font-size:12px}.gfx .mono{color:var(--muted)}
+.rolls{flex:none;max-height:320px;overflow-y:auto;overscroll-behavior:contain}.rolls .groll{flex:none}
 .groll{display:flex;gap:10px;align-items:center;padding:5px 8px;background:var(--sunk);border:1px solid var(--line)}
 .groll b{font-size:18px;min-width:2.2em;text-align:right;color:var(--gold-hi)}.groll .t{flex:1;min-width:0}.groll small{display:block;color:var(--muted);font:12px var(--f-mono);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .groll.crit{border-color:var(--ok)}.groll.crit b{color:#9BD08A}.groll.fail{border-color:var(--blood-dk)}.groll.fail b{color:#ff8487}
@@ -508,7 +509,7 @@ details.qg-twists{border-color:var(--blood-dk)}details.qg-truth{border-color:#45
 <body>
 <header id="hdr">
  <h1>☩ GM Command Center</h1><nav class="tabs" id="tabs"></nav><span class="dot" id="dot"></span><span class="code" id="codeLbl"></span><span id="save"></span>
- <span class="sp"></span><button class="sm ghost" id="testBtn" data-act="showtest" title="Show or hide your Test Character in the party">Test character: hidden</button><a href="./">Sheets</a><button class="sm ghost" id="lockBtn" title="Lock this device">Lock</button>
+ <span class="sp"></span><button class="sm ghost" id="testBtn" data-act="showtest" title="Show or hide your Test Character in the party">Test character: hidden</button><button class="sm ghost" id="diceBtn" data-act="dice3d" title="3D dice on this device, for every roll you make"></button><a href="./">Sheets</a><button class="sm ghost" id="lockBtn" title="Lock this device">Lock</button>
 </header>
 <div class="cmd" id="cmd"></div>
 <div class="cc" id="cc">
@@ -536,6 +537,7 @@ details.qg-twists{border-color:var(--blood-dk)}details.qg-truth{border-color:#45
 <script src="footfall-maps.js"></script>
 <script src="structures.js"></script>
 <script src="footfall-npcs.js"></script>
+<script src="dice3d.js"></script>
 <script src="corruption.js"></script>
 <script src="insanity.js"></script>
 <script src="perils.js"></script>
@@ -680,11 +682,13 @@ function charInfo(r){const d=r.data||{},src=d.src||{},st=d.state||{};const lvl=(
   corruption:+st.corruption||0,insanity:+st.insanity||0,thrones:st.thrones==null?null:+st.thrones,abil:src.abilities||{}};}
 const tokenFor=id=>(G.map&&G.map.tokens&&G.map.tokens['pc-'+id])||null;
 const charName=id=>{const r=(G.allChars.length?G.allChars:G.chars).find(x=>x.id===id);return r?charInfo(r).name:'(removed character)';};
+function diceBtn(){const b=$('#diceBtn');b.hidden=!Dice3D.available;b.textContent='🎲 '+(Dice3D.on()?'on':'off');}
+diceBtn();
 let toastT=0;function toast(m,ok){const t=$('#toast');t.textContent=m;t.className=ok?'ok':'';t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,3200);}
 
 /* ---------- render: each panel separately so typing and the map iframe are never disturbed ---------- */
 const pend=new Set();
-function paint(sel,html){const el=$(sel);if(!el)return;const a=document.activeElement;if(a&&el.contains(a)&&a.matches('input,textarea,select')){pend.add(sel);return;}if(el._h!==html){el.innerHTML=html;el._h=html;}}
+function paint(sel,html){const el=$(sel);if(!el)return;const a=document.activeElement;if(a&&el.contains(a)&&a.matches('input,textarea,select')){pend.add(sel);return;}if(el._h!==html){const keep=[...el.querySelectorAll('[data-keep]')].map(x=>[x.dataset.keep,x.scrollTop]);el.innerHTML=html;el._h=html;keep.forEach(([k,t])=>{const x=el.querySelector(`[data-keep="${k}"]`);if(x)x.scrollTop=t;});}}
 document.addEventListener('toggle',e=>{const d=e.target;if(d.dataset&&d.dataset.evk){G.evOpen=G.evOpen||{};G.evOpen[d.dataset.evk]=d.open;return;}if(!d.matches||!d.matches('details.qg'))return;const f=d.dataset.qf;const shut=!d.open;if(!!QFOLD[f]===shut)return;QFOLD[f]=shut;lsSet('rtm.gm.qfold',JSON.stringify(QFOLD));},true);
 document.addEventListener('focusout',()=>setTimeout(()=>{const a=document.activeElement;[...pend].forEach(sel=>{const el=$(sel);if(!(a&&el&&el.contains(a)&&a.matches('input,textarea,select'))){pend.delete(sel);render();}});},0));
 let rT=0;function render(){if(rT)return;rT=requestAnimationFrame(()=>{rT=0;if(!G.data)return;
@@ -797,15 +801,15 @@ async function haloRun(act,id){const r=await rpc('map_get',{p_party:G.code,p_pin
  const tier=c?H.by[c.t]:chr?haloOf(chr):tk&&H.by[tk.pol];if(!tier){toast('They don’t have a policy.');return;}
  const nm=c?c.n:chr?charInfo(chr).name.split(',')[0]:(tk&&tk.name)||'the client';
  if(act==='call'){if(c)return;if(!m.cells){toast('No battle map loaded.');return;}if(!tk){toast('Put their token on the map first.');return;}
-  const n=H.roll(),q=H.muster();L.push({id,n:nm,t:tier.id,pc:chr?chr.id:'',r:n,k:q.k});await save();await afterMapEdit(`Rolled a ${q.d}: ${q.k} of them, ${n} round${n===1?'':'s'} out.`);await haloVox(H.vox.call(nm,tier));return;}
+  const n=H.roll(),q=H.muster();L.push({id,n:nm,t:tier.id,pc:chr?chr.id:'',r:n,k:q.k});await Promise.all([save(),RTM_DICE.show(()=>{})]);await afterMapEdit(`Rolled a ${q.d}: ${q.k} of them, ${n} round${n===1?'':'s'} out.`);await haloVox(H.vox.call(nm,tier));return;}
  if(act==='cancel'){if(!c)return;L.splice(L.indexOf(c),1);G.haloSkip[id]=1;await save();await afterMapEdit(c.on?'The rescue failed.':'Call cancelled.');return;}
  if(act==='tick'&&c&&!c.on){c.r=Math.max(0,c.r-1);if(c.r>0){await save();await afterMapEdit(`${c.r} round${c.r===1?'':'s'} out.`);return;}act='land';}
  if(act==='land'){if(!c||c.on)return;if(!tk){toast('Their token isn’t on the map any more.');return;}
   m.init=m.init||{on:false,order:[],turn:0,round:1};
   const res=RTM_ENC.launch(m,T,{id:'halo-'+id,name:'The trauma team',spawn:H.squad(c.k||2).map(g=>Object.assign(g,{xy:g.id==='trauma-longshot'?[haloPerch(m,tk)]:[[tk.x,tk.y]]}))},0);
   delete m.waves['halo-'+id];if(!Object.keys(m.waves).length)delete m.waves;
-  if(!res.toks.length){toast('No room to land.');return;}
-  res.toks.forEach(t=>{t.halo=id;t.color=chr?'#2F8F6B':'#D42A2A';if(chr)t.free=true;});c.on=true;c.r=0;await putMany(res.toks);await save();await afterMapEdit(`The ${H.TEAM} are on the map: ${res.toks.length} in, initiative rolled.`);await haloVox(H.vox.land(nm,tier,res.toks.length));return;}
+  const dice=RTM_DICE.show(()=>{});if(!res.toks.length){toast('No room to land.');return;}
+  res.toks.forEach(t=>{t.halo=id;t.color=chr?'#2F8F6B':'#D42A2A';if(chr)t.free=true;});c.on=true;c.r=0;await putMany(res.toks);await save();await dice;await afterMapEdit(`The ${H.TEAM} are on the map: ${res.toks.length} in, initiative rolled.`);await haloVox(H.vox.land(nm,tier,res.toks.length));return;}
  if(act==='out'){if(chr&&!confirm(`Take ${nm} to the hospital? This uses up their policy.`))return;
   const gone=Object.values(T).filter(t=>t.halo===id).map(t=>t.id).concat(tk?[id]:[]);
   if(m.init&&Array.isArray(m.init.order)){const I=m.init,cur=I.order[I.turn];const nxt=I.order.slice(I.turn).concat(I.order.slice(0,I.turn)).find(x=>!gone.includes(x));I.order=I.order.filter(x=>!gone.includes(x));I.turn=Math.max(0,I.order.indexOf(gone.includes(cur)?nxt:cur));}
@@ -880,7 +884,9 @@ const tokRow=(t,a)=>{const b=t&&RTM_BESTIARY.byId[t.typeId];const s=b&&b.sheet.a
 // a.sc = the fields this token's copy changed when the fight was scaled to the party (⚔ Encounter → Who's here)
 const rowKind=a=>/^Legendary: /.test(a.n)?'leg':/^Lair \(init 20\): /.test(a.n)?'lair':a.n==='Legendary actions'?'pool':a.n==='Legendary Resistance'?'lres':'';
 const bare=n=>String(n).replace(/^(Bonus|Reaction|Legendary|Lair \(init 20\)): /,'').replace(/\s*\(.*\)$/,'');
-function atkTxt(a){const R=RTM_BESTIARY;const d=1+Math.floor(Math.random()*20),tot=d+(+a.hit||0),c=d===20;let out=`to hit ${tot} (d20 ${d}${a.hit>=0?'+':''}${a.hit})${c?' CRIT!':d===1?' natural 1':''}`;
+// Dice first, result after: the panel says "Rolling…" until the 3D dice settle.
+function tokRollShow(id,txt){G.tokRoll={id,txt:'Rolling…'};RTM_DICE.show(()=>{G.tokRoll={id,txt};render();});render();}
+function atkTxt(a){const R=RTM_BESTIARY;const d=RTM_DICE.die(20),tot=d+(+a.hit||0),c=d===20;let out=`to hit ${tot} (d20 ${d}${a.hit>=0?'+':''}${a.hit})${c?' CRIT!':d===1?' natural 1':''}`;
  if(a.dmg){const x=R.roll(c?String(a.dmg).replace(/(\d*)d(\d+)/g,(m,n,dd)=>(2*(+(n||1)))+'d'+dd):a.dmg);out+=` · damage ${x.tot} ${x.txt}`;}return out;}
 function tokRollTxt(a){const R=RTM_BESTIARY;let out=bare(a.n)+': ';
  if(a.t==='atk'||a.hit!=null)return out+atkTxt(a);
@@ -892,14 +898,14 @@ function multiTxt(t,o){const sh=tokSheet(t);const rows=sh.abilities.map(a=>tokRo
  return `Multiattack (${o.map(p=>p.k+'× '+bare(p.n)).join(' + ')})\n`+lines.map((l,i)=>`${i+1}. ${l}`).join('\n');}
 // Roll (or use) ability i of token id: spends a recharge / per-day use, or legendary actions from the pool.
 function tokAbility(id,i,roll,opt){const t=mapToks()[id];const sh=tokSheet(t);if(!sh)return;const raw=sh.abilities[i];if(!raw)return;const a=tokRow(t,raw);
- if(a.multi&&opt!=null){G.tokRoll={id,txt:multiTxt(t,a.multi[+opt]||a.multi[0])};render();return;}
+ if(a.multi&&opt!=null){tokRollShow(id,multiTxt(t,a.multi[+opt]||a.multi[0]));return;}
  const k=rowKind(a);const li=legIdx(sh);
  if(k==='leg'&&li>=0){const pool=sh.abilities[li];const left=(+pool.uses||0)-(+pool.used||0);if(left<legCost(a)){toast(`Not enough legendary actions left (${left} of ${pool.uses}). They come back at the start of its turn.`);return;}}
  if(a.t==='use'&&(+a.used||0)>=(+a.uses||1)){toast(`${bare(a.n)} is spent${a.rech?` (recharges on ${a.rech}-6 at the start of its turn)`:''}.`);return;}
  let txt=roll&&(a.t==='atk'||a.hit!=null||a.dmg||a.dc)?tokRollTxt(a):bare(a.n)+': '+(k==='lair'?'lair action taken':'used');
  if(k==='leg')txt='★ '+txt+(legCost(a)>1?` (costs ${legCost(a)})`:'');
  if(k==='lair')txt='⚑ Lair: '+txt;
- G.tokRoll={id,txt:txt+(a.text&&(k==='leg'||k==='lair'||!roll)?'\n'+a.text:'')};
+ tokRollShow(id,txt+(a.text&&(k==='leg'||k==='lair'||!roll)?'\n'+a.text:''));
  if(k==='leg'&&li>=0)sheetPut(t,A=>{A[li].used=(+A[li].used||0)+legCost(a);});
  else if(k==='lair'){sheetPut(t,(A,S)=>{S.lairLast=a.n;S.lairAt=Date.now();});const w=lairWave(a.n);if(w)mapWave(w.id);}
  else if(a.t==='use')sheetPut(t,A=>{A[i].used=(+A[i].used||0)+1;});
@@ -907,8 +913,8 @@ function tokAbility(id,i,roll,opt){const t=mapToks()[id];const sh=tokSheet(t);if
 // Start of the creature's turn: regain every legendary action and roll d6 for each spent Recharge ability.
 function tokTurnStart(id){const t=mapToks()[id];const sh=tokSheet(t);if(!sh)return;const notes=[];
  sheetPut(t,A=>A.forEach(raw=>{const a=tokRow(t,raw);if(a.n==='Legendary actions'&&+raw.used){raw.used=0;notes.push('legendary actions back to '+a.uses);}
-  if(a.rech&&(+raw.used||0)>=(+a.uses||1)){const d=1+Math.floor(Math.random()*6);if(d>=a.rech){raw.used=0;notes.push(`${bare(a.n)} recharged (d6 ${d})`);}else notes.push(`${bare(a.n)} still spent (d6 ${d}, needs ${a.rech}+)`);}}));
- G.tokRoll={id,txt:'▶ Start of its turn: '+(notes.length?notes.join('; '):'nothing to refill')+'.'};}
+  if(a.rech&&(+raw.used||0)>=(+a.uses||1)){const d=RTM_DICE.die(6);if(d>=a.rech){raw.used=0;notes.push(`${bare(a.n)} recharged (d6 ${d})`);}else notes.push(`${bare(a.n)} still spent (d6 ${d}, needs ${a.rech}+)`);}}));
+ tokRollShow(id,'▶ Start of its turn: '+(notes.length?notes.join('; '):'nothing to refill')+'.');}
 function vTokSheet(t){const sh=tokSheet(t);if(!sh)return'';const A=sh.abilities.map(a=>tokRow(t,a));const li=legIdx(sh);const b=RTM_BESTIARY.byId[t.typeId];const id=esc(t.id);
  const btns=(a,i,spent)=>(a.t==='use'&&rowKind(a)!=='lair'?`<button class="sm ${spent?'':'ghost'}" data-act="tuse" data-id="${id}" data-i="${i}" title="Click to mark one use; shows used / max">${spent?'Spent':(+a.used||0)+'/'+(+a.uses||1)}</button>`:'')
    +(a.t==='atk'||a.hit!=null||!!a.dmg||!!a.dc?`<button class="sm" data-act="troll" data-id="${id}" data-i="${i}" ${spent?'disabled':''}>🎲 Roll</button>`:a.t==='use'?`<button class="sm ghost" data-act="tspend" data-id="${id}" data-i="${i}" ${spent?'disabled':''}>Use</button>`:'');
@@ -1471,7 +1477,7 @@ function vRes(r,c){const g=r.data&&r.data.gmv;
   <div class="gsec"><div class="gst">Bonded weapons</div>${wpn||'<p class="empty">No weapons bonded.</p>'}${ammo?`<div class="row" style="margin-top:4px"><span class="muted">Carried ammo</span>${ammo}</div>`:''}</div>
   <div class="muted" style="font-size:12px">From their sheet, ${ago(g.at)}.</div>`;}
 function vRolls(r){const L=((r.data&&r.data.state)||{}).rollLog||[];
- return L.length?`<div class="lst">${L.map(x=>`<div class="groll${x.c>0?' crit':x.c<0?' fail':''}"><b class="mono">${esc(x.t)}</b><span class="t">${esc(x.l)}<small>${esc(x.d)}</small></span><span class="muted">${ago(x.at)}</span></div>`).join('')}</div>`:'<p class="empty">No rolls in the app yet.</p>';}
+ return L.length?`<div class="lst rolls" data-keep="rolls">${L.map(x=>`<div class="groll${x.c>0?' crit':x.c<0?' fail':''}"><b class="mono">${esc(x.t)}</b><span class="t">${esc(x.l)}<small>${esc(x.d)}</small></span><span class="muted">${ago(x.at)}</span></div>`).join('')}</div>`:'<p class="empty">No rolls in the app yet.</p>';}
 // A companion's backstory reveals (they live on the NPC of the same name), so they can be told from the same drawer as Corruption.
 function pcStory(c){const i=G.data.npcs.findIndex(n=>sameName(n.name,c.name));if(i<0)return'';const n=G.data.npcs[i];
  return`${vNpcStory(n,i)}<div class="row"><button class="sm" data-act="dnpc" data-id="${esc(n.id)}" title="Secret, roleplay sheet, attitude, quests, what the players know">Open ${esc(n.name)}’s NPC page</button></div>`;}
@@ -1494,7 +1500,7 @@ function vPc(id){const r=G.chars.find(x=>x.id===id);if(!r){G.drawer=null;return'
   <div class="row" style="flex-wrap:wrap">${PC_CONDS.map(k=>{const on=cs.some(x=>x===k||x.startsWith(k+' '));const ex=k==='Exhaustion'?cs.find(x=>/^Exhaustion/.test(x)):null;return `<button class="sm ${on?'on':''}" data-act="pccond" data-id="${esc(id)}" data-c="${k}">${ex?esc(ex)+' +1':k}</button>`;}).join('')}</div>
   ${cs.length?`<div class="row" style="flex-wrap:wrap">${cs.map(x=>`<button class="sm bad" data-act="pccondx" data-id="${esc(id)}" data-c="${esc(x)}" title="Remove">${esc(x)} ✕</button>`).join('')}</div>`:''}
   <div class="row"><input id="pcCondIn" placeholder="Other condition" style="flex:1"><button class="sm" data-act="pccond" data-id="${esc(id)}" data-c="">Add</button></div>
-  <h2>Last rolls<span class="sp"></span><span class="n">made in the app</span></h2>${vRolls(r)}
+  <h2>Last rolls<span class="sp"></span><span class="n">made in the app · keeps the last 100</span></h2>${vRolls(r)}
   <label>Private GM notes<textarea data-k="pcNotes.${esc(id)}">${esc(G.data.pcNotes[id]||'')}</textarea></label>
   <div class="row">${G.claims.includes(id)?`<span class="tag ok">🔒 Player PIN set</span><button class="sm ghost" data-act="pinreset" data-id="${esc(id)}" data-name="${esc(c.name)}">Reset PIN</button>`:'<span class="tag">No player PIN yet. Their player sets one on their sheet.</span>'}</div>`;}
 function vPollDrawer(){const D=G.pollDraft;const chars=G.chars.map(charInfo);
@@ -1587,7 +1593,7 @@ const LOOT_TIERS=[ // [max CR, label, Thrones dice, x, stim%, attach%, common we
 const ORKW=/\b(slugga|shoota|choppa|rokkit|stikkbomb|kannon|kustom|skorcha|krumpa|boomstikk)\b|da big/i,KROOTW=/kroot/i;
 const lootTier=cr=>LOOT_TIERS.find(t=>cr<=t[0])||LOOT_TIERS[LOOT_TIERS.length-1];
 const lootPick=a=>a.length?a[Math.floor(Math.random()*a.length)]:null;
-const lootD=(n,s)=>{let t=0;for(let i=0;i<n;i++)t+=1+Math.floor(Math.random()*s);return t;};
+const lootD=(n,s)=>{let t=0;for(let i=0;i<n;i++)t+=RTM_DICE.die(s);return t;};
 function lootPool(cat,rar,fac){const I=((G.catalog||{}).items||[]).filter(c=>c.cat===cat&&(c.rarity||'common')===rar&&!c.hb);
  if(cat!=='weapon')return I;
  const ork=I.filter(c=>ORKW.test(c.name)),kroot=I.filter(c=>KROOTW.test(c.name)),rest=I.filter(c=>!ORKW.test(c.name)&&!KROOTW.test(c.name));
@@ -1597,11 +1603,11 @@ function lootStim(T){const r=Math.random();const rar=T[9]&&r<T[9]?'rare':r<T[9]+
  return lootPick(junk.length&&Math.random()<.25?junk:stims.length?stims:L);}
 /* Roll one body's drop. who: {cr, name, type, faction}. Returns {thr, items:[{id,qty}], note}. */
 function rollLoot(who){const cr=+who.cr||0;const humanoid=!who.type||/humanoid/i.test(who.type);let T=lootTier(cr),note='';
- if(!humanoid){if(Math.random()>=.15)return{thr:0,items:[],note:'Nothing worth taking: it carried no gear.'};
+ if(!humanoid){if(RTM_DICE.die(100)>15)return{thr:0,items:[],note:'Nothing worth taking: it carried no gear.'};
   T=LOOT_TIERS[Math.max(0,LOOT_TIERS.indexOf(T)-1)];note='The remains of an earlier victim, found on or in it.';}
  const out={thr:0,items:[],note};const add=c=>{if(!c)return;const ex=out.items.find(x=>x.id===c.id);if(ex)ex.qty++;else out.items.push({id:c.id,qty:1});};
  const p=x=>Math.random()*100<x;
- if(Math.random()<(humanoid?.8:.5))out.thr=lootD(T[2][0],T[2][1])*T[3];
+ if(RTM_DICE.die(100)<=(humanoid?80:50))out.thr=lootD(T[2][0],T[2][1])*T[3];
  if(p(T[4]))add(lootStim(T));if(cr>=3&&p(T[4]/3))add(lootStim(T));
  if(p(T[5])){const r=Math.random();add(lootPick(lootPool('attachment',T[9]&&r<T[9]/2?'rare':r<T[8]?'uncommon':'common')));}
  if(humanoid&&p(T[4]/2)){const r=Math.random();add(lootPick(lootPool('grenade',T[9]&&r<T[9]/2?'rare':r<T[8]?'uncommon':'common',who.faction)));}
@@ -1618,7 +1624,7 @@ function lootWho(key){const [k,id]=String(key).split(/:(.*)/);
  return{name:'Enemy',cr:G.lootCr==null?1:G.lootCr,type:'',faction:''};}
 function doLootRoll(key,crOverride){if(!G.catalog){loadCatalog();toast('Codex still loading, try again in a second.');return;}
  const who=lootWho(key);if(!who)return;if(crOverride!=null)who.cr=crOverride;const r=rollLoot(who);
- G.loot={key,name:who.name,cr:who.cr,thr:r.thr,thrOn:true,note:r.note,lines:r.items.map(x=>({id:x.id,qty:x.qty,on:true}))};}
+ RTM_DICE.show(()=>{G.loot={key,name:who.name,cr:who.cr,thr:r.thr,thrOn:true,note:r.note,lines:r.items.map(x=>({id:x.id,qty:x.qty,on:true}))};render();});}
 const crTxt=c=>c===.125?'⅛':c===.25?'¼':c===.5?'½':String(c);
 function vLoot(key,label){if(!G.catalog)loadCatalog();const L=G.loot&&G.loot.key===key?G.loot:null;
  const who=lootWho(key)||{cr:1};const cr=L?L.cr:who.cr;
@@ -1787,6 +1793,7 @@ function vBestiary(){if(!RTM_BESTIARY.img.loaded&&G.client){RTM_BESTIARY.img.loa
   <div class="row" style="flex-wrap:wrap"><span class="muted">Faction</span>${[['','All'],...RTM_BESTIARY.factions.map(f=>[f.id,f.name])].map(([v,l])=>`<button class="sm ${G.bx.fac===v?'on':''}" data-act="bxfac" data-v="${esc(v)}">${esc(l)}</button>`).join('')}</div>
   <div class="row"><span class="muted">Challenge</span>${BX_CR.map(([v,l])=>`<button class="sm ${G.bx.cr===v?'on':''}" data-act="bxcr" data-v="${v}">${l}</button>`).join('')}<span class="muted" style="margin-left:auto;font-size:12px">${list.length} of ${RTM_BESTIARY.list.length} · balanced around a level 5–6 party</span></div>
   <div id="bxBody">${secs||'<p class="empty">Nothing matches.</p>'}</div>`;}
+function bxRollShow(id,txt){const put=t=>{G.bx.roll={id,txt:t};const o=$('#bxRoll');if(o)o.innerHTML=bxRollHtml();};put('Rolling…');RTM_DICE.show(()=>put(txt));}
 const bxRollHtml=()=>G.bx.roll?`<div class="bx-roll">🎲 ${esc(G.bx.roll.txt)}</div>`:'';
 function vBeast(id){const b=RTM_BESTIARY.byId[id];if(!b)return '<p class="empty">Not in the Bestiary.</p>';RTM_BESTIARY.css();const f=RTM_BESTIARY.faction(b.faction)||{};
  if(G.bx.roll&&G.bx.roll.id!==id)G.bx.roll=null;
@@ -2114,7 +2121,7 @@ function vMorrisCmd(){const D=morrisD();
 async function morrisRoll(){const D=morrisD();if(D.here){G.shop.sel='morris';setTab('shops');return;}
  if(!Array.isArray(G.data.shops)||!(G.data.shopsV>=8))await ensureShops();
  const s=(G.data.shops||[]).find(x=>x.id==='morris');if(!s){toast('Morris\'s shop is missing from the Shops tab.');return;}
- const chance=morrisChance();const r=1+Math.floor(Math.random()*100);const hit=r<=chance;
+ if(morrisRoll.busy)return;morrisRoll.busy=true;const chance=morrisChance();const r=RTM_DICE.die(100);const hit=r<=chance;await RTM_DICE.show(()=>{});morrisRoll.busy=false;
  D.log=[{t:Date.now(),r,chance,hit},...(D.log||[])].slice(0,20);
  if(!hit){D.miss=(D.miss||0)+1;dirty();toast(`No Morris this time (d100 ${r}, needed ${chance} or less). Next roll: ${morrisChance()}%.`);render();return;}
  D.miss=0;D.visit=(D.visit||0)+1;D.here=true;D.enter=morPick(MORRIS.enter);D.trick=morPick(MORRIS.trick);D.free=null;rotate(s);dirty();
@@ -2123,7 +2130,7 @@ async function morrisRoll(){const D=morrisD();if(D.here){G.shop.sel='morris';set
 const morrisDie=T=>T.reduce((m,r)=>Math.max(m,+r[1]||0),0)||1000;
 function morrisFree(n){const D=morrisD();const s=(G.data.shops||[]).find(x=>x.id==='morris');const T=(s&&s.free)||[];if(!T.length){toast('His free table is empty.');return;}
  if(D.free&&D.free.visit===D.visit){toast('Already rolled this visit. One free trick per visit.');return;}
- const die=morrisDie(T);if(!n)n=1+Math.floor(Math.random()*die);n=Math.max(1,Math.min(die,Math.round(n)));
+ const die=morrisDie(T);if(!n){if(morrisFree.busy)return;morrisFree.busy=true;const x=RTM_DICE.die(die);RTM_DICE.show(()=>{morrisFree.busy=false;morrisFree(x);});return;}n=Math.max(1,Math.min(die,Math.round(n)));
  const row=T.find(r=>n>=r[0]&&n<=r[1]);if(!row){toast('Nothing on his table for '+n+'.');return;}
  D.free={n,id:row[2],visit:D.visit};dirty();const it=shopItem(s,row[2]);toast(`Free trick: ${n} → ${it?it.name:'?'}`,true);render();}
 function vMorrisPanel(s){const D=morrisD();const T=s.free||[];const done=D.free&&D.free.visit===D.visit;const fit=done&&shopItem(s,D.free.id);
@@ -2298,8 +2305,8 @@ root.addEventListener('click',async e=>{
   case'plangoals':{const p=(window.RTM_PLANS||[]).find(x=>x.id===b.dataset.id);if(!p)return;D.story.goals=(p.goals||[]).map(t=>({id:uid(),text:t,done:false}));dirty();render();break;}
   case'rsjump':{const el=document.getElementById('rs-'+b.dataset.id);if(el)el.scrollIntoView({behavior:'smooth',block:'start'});break;}
   case'hustleclock':{const c=window.RTM_HUSTLES.clock,cs=D.story.clocks,o=cs.find(x=>x.id===c.id);if(!o)cs.push(clone(c));else o.filled=Math.max(0,Math.min(+o.size||6,(+o.filled||0)+(+b.dataset.d)));dirty();render();break;}
-  case'rsroll':{const p=G.view==='hustles'?window.RTM_HUSTLES:planFull(curPlan());const r=p&&rsRolls(p).find(x=>x.id===b.dataset.id);if(!r)return;G.rsHit=G.rsHit||{};let n=1+Math.floor(Math.random()*r.n);G.rsHit[r.id]=n;render();
-   if(b.dataset.go)setTimeout(()=>{const el=document.querySelector('#rs-'+CSS.escape(r.sid)+' .hit');if(el)el.scrollIntoView({behavior:'smooth',block:'center'});},60);break;}
+  case'rsroll':{const p=G.view==='hustles'?window.RTM_HUSTLES:planFull(curPlan());const r=p&&rsRolls(p).find(x=>x.id===b.dataset.id);if(!r)return;G.rsHit=G.rsHit||{};const n=RTM_DICE.die(r.n),go=b.dataset.go;RTM_DICE.show(()=>{G.rsHit[r.id]=n;render();
+   if(go)setTimeout(()=>{const el=document.querySelector('#rs-'+CSS.escape(r.sid)+' .hit');if(el)el.scrollIntoView({behavior:'smooth',block:'center'});},60);});break;}
   case'npcmet':{const n=D.npcs.find(x=>x.id===b.dataset.id);if(!n)return;n.met=!n.met;if(n.met&&!n.metAt)n.metAt=Date.now();dirty();render();
    {const t=n.met&&npcToken(n);if(t&&t.hidden)tokPut(Object.assign({},t,{hidden:false}));}
    toast(n.met?`${n.name} added to the players' Codex. Their Codex tab will pulse.`:`${n.name} taken out of the players' Codex.`,n.met);break;}
@@ -2307,8 +2314,8 @@ root.addEventListener('click',async e=>{
   case'npcaway':{const n=D.npcs.find(x=>x.id===b.dataset.id);if(n)await setNpcAway(n,!npcAway(n));break;}
   case'dtok':openDrawer('tok',b.dataset.id);break;
   case'tkren':G.tkRen=b.dataset.id;$('#dBody')._h='';pend.delete('#dBody');render();setTimeout(()=>{const i=$('#tkName');if(i){i.focus();i.select();}},30);break;
-  case'tinit':{const t=mapToks()[b.dataset.id];if(!t)return;const bb=RTM_BESTIARY.byId[t.typeId];const m=bb?+bb.init||0:+((tokSheet(t)||{}).init)||0;const d=1+Math.floor(Math.random()*20);
-   await tokPut(Object.assign({},t,{init:d+m}));toast(`${t.name||'It'} rolled ${d+m} for initiative (d20 ${d}${m?(m>0?'+':'')+m:''}).`,true);break;}
+  case'tinit':{const t=mapToks()[b.dataset.id];if(!t)return;const bb=RTM_BESTIARY.byId[t.typeId];const m=bb?+bb.init||0:+((tokSheet(t)||{}).init)||0;const d=RTM_DICE.die(20);await RTM_DICE.show(()=>{});
+   await tokPut(Object.assign({},mapToks()[t.id]||t,{init:d+m}));toast(`${t.name||'It'} rolled ${d+m} for initiative (d20 ${d}${m?(m>0?'+':'')+m:''}).`,true);break;}
   case'tokmenu':{if(b.dataset.id){G.selTok=b.dataset.id;G.tokMenu=true;}else{G.tokMenu=!G.tokMenu;if(G.tokMenu&&!G.selTok&&G.drawer&&G.drawer.type==='tok')G.selTok=G.drawer.id;}render();break;}
   case'tmclose':G.tokMenu=false;render();break;
   case'encmenu':G.encMenu=!G.encMenu;G.tokMenu=false;if(G.encMenu)loadMap();render();break;
@@ -2357,6 +2364,7 @@ root.addEventListener('click',async e=>{
     else if(n>0&&v<100)toast(`${nm}: ${L.lbl} ${v}. No new effect yet: the next one lands at ${(s1+1)*10}.`,true);}
    break;}
   case'ladprev':ladPreview(b.dataset.id,b.dataset.k,+b.dataset.s);break;
+  case'dice3d':Dice3D.set(!Dice3D.on());if(Dice3D.on())Dice3D.preload();diceBtn();break;
   case'showtest':G.showTest=!G.showTest;lsSet('rtm.gm.showtest',G.showTest?'1':null);filterChars();if(G.drawer&&G.drawer.type==='pc'&&!G.chars.some(r=>r.id===G.drawer.id))G.drawer=null;render();break;
   case'tcond':{const t=mapToks()[b.dataset.id];if(!t)return;const c=new Set(t.cond||[]);c.has(b.dataset.c)?c.delete(b.dataset.c):c.add(b.dataset.c);await tokPut(Object.assign({},t,{cond:[...c]}));break;}
   case'tdel':{const t=mapToks()[b.dataset.id];if(!t||!confirm(`Remove ${t.name||'this token'} from the map?`))return;try{await rpc('map_token_del',{p_party:G.code,p_pin:G.pin,p_id:t.id});try{G.mchan.send({type:'broadcast',event:'del',payload:{id:t.id}});}catch(err){}delete G.map.tokens[t.id];G.drawer=null;render();}catch(err){toast(err.message);}break;}
@@ -2415,8 +2423,8 @@ root.addEventListener('click',async e=>{
   case'dnpcx':openDrawer('npcx',b.dataset.id);break;
   case'nxas':G.nx.as=b.dataset.v;lsSet('rtm.gm.nxas',b.dataset.v==='gm'?null:b.dataset.v);render();break;
   case'nxmet':G.nx.met=b.dataset.v;render();break;
-  case'broll':{const bb=RTM_BESTIARY.byId[b.dataset.b];const r=RTM_BESTIARY.ruleAt(bb,b.dataset.s,b.dataset.i);if(!r)break;G.bx.roll={id:bb.id,txt:RTM_BESTIARY.rollRule(r)};const o=$('#bxRoll');if(o)o.innerHTML=bxRollHtml();break;}
-  case'binit':{const bb=RTM_BESTIARY.byId[b.dataset.b];if(!bb)break;const x=RTM_BESTIARY.rollInit(bb);G.bx.roll={id:bb.id,txt:`Initiative: ${x.tot} (d20 ${x.d}${bb.init>=0?'+':''}${bb.init})`};const o=$('#bxRoll');if(o)o.innerHTML=bxRollHtml();break;}
+  case'broll':{const bb=RTM_BESTIARY.byId[b.dataset.b];const r=RTM_BESTIARY.ruleAt(bb,b.dataset.s,b.dataset.i);if(!r)break;bxRollShow(bb.id,RTM_BESTIARY.rollRule(r));break;}
+  case'binit':{const bb=RTM_BESTIARY.byId[b.dataset.b];if(!bb)break;const x=RTM_BESTIARY.rollInit(bb);bxRollShow(bb.id,`Initiative: ${x.tot} (d20 ${x.d}${bb.init>=0?'+':''}${bb.init})`);break;}
   case'cxsrc':G.cx.src=b.dataset.v;render();break;
   case'cxnew':G.cx.form={kind:'item',cat:'relic',rarity:'uncommon',bonus:0,base:'longsword'};render();break;
   case'cxcancel':G.cx.form=null;render();break;
@@ -2431,7 +2439,7 @@ root.addEventListener('click',async e=>{
   case'lootfoe':doLootRoll('tok:'+b.dataset.id);openDrawer('tok',b.dataset.id);break;
   case'lootln':{const L=G.loot;if(!L)break;const i=b.dataset.i;if(i==='thr')L.thrOn=!L.thrOn;else if(L.lines[+i])L.lines[+i].on=!L.lines[+i].on;render();break;}
   case'lootgive':if(b.disabled)break;b.disabled=true;await giveLoot(b.dataset.id);break;
-  case'iroll':{const L=(G.catalog||{})[b.dataset.v]||[];if(!L.length){toast('Catalogue still loading.');break;}const n=1+Math.floor(Math.random()*L.length);G.items.roll={die:b.dataset.v,n,id:L[n-1]};render();break;}
+  case'iroll':{const L=(G.catalog||{})[b.dataset.v]||[];if(!L.length){toast('Catalogue still loading.');break;}const n=RTM_DICE.die(L.length),die=b.dataset.v;RTM_DICE.show(()=>{G.items.roll={die,n,id:L[n-1]};render();});break;}
   case'igive':{const c=itemById(b.dataset.id);if(c)await giveItems(c,G.items.qty);break;}
   case'icgive':{const C=G.items.c;if(!C.name.trim()){toast('Give the item a name.');break;}const c={id:'x:'+iN(C.name),name:C.name.trim(),cat:C.cat,rarity:C.rarity,desc:C.desc.trim()};
    if(C.cat==='armour'&&C.ac!==''){c.armour=[+C.ac,C.cap===''?99:+C.cap];}await giveItems(c,G.items.qty);break;}
@@ -2456,7 +2464,7 @@ root.addEventListener('click',async e=>{
   case'mpopx':G.pop=null;render();break;
   case'patset':case'patgo':case'patpause':case'patspd':mapSay({rtm:'act',act:b.dataset.act,id:b.dataset.id,m:b.dataset.m,to:b.dataset.to});break; // the map frame saves it and tells us to reload
   case'mlocnpcs':{G.pop=null;const loc=mapLoc();const m=G.map&&G.map.meta;if(!loc||!m)return;const k=await placeLocNpcs(m,loc.key);pingMap();await loadMap();reloadMapFrame();toast(k?`Placed ${k} of the people at ${loc.name}.`:'No room, or they’re all on the map already.',true);break;}
-  case'brroll':{const R=LEDGER_BROCHURES.rows;const s=brochSent();let L=R.map((x,i)=>i).filter(i=>!s[R[i].t]);if(!L.length)L=R.map((x,i)=>i);const i=L[Math.floor(Math.random()*L.length)];
+  case'brroll':{const R=LEDGER_BROCHURES.rows;const s=brochSent();let L=R.map((x,i)=>i).filter(i=>!s[R[i].t]);if(!L.length)L=R.map((x,i)=>i);const i=L[Math.floor(Math.random()*L.length)];RTM_DICE.put(R.length,i+1);await RTM_DICE.show(()=>{});
    G.brHit=i+1;G.evOpen={...(G.evOpen||{})};R.forEach((x,j)=>{G.evOpen['br'+j]=j===i;});render();setTimeout(()=>{const el=document.querySelector('#mapPop .br.hit');if(el)el.scrollIntoView({block:'nearest'});},60);break;}
   case'brsend':{e.preventDefault();const x=LEDGER_BROCHURES.rows[+b.dataset.i];if(!x||!confirm(`Send “${x.t}” to the whole party now?`))break;
    if(await voxSend({from:LEDGER_BROCHURES.from,text:x.text,style:'clear',to:[]})){lsSet('rtm.gm.broch.'+G.code,JSON.stringify(Object.assign(brochSent(),{[x.t]:1})));render();}break;}
@@ -2468,9 +2476,9 @@ root.addEventListener('click',async e=>{
   case'haloskip':G.haloSkip[b.dataset.id]=1;render();break;
   case'halosend':{e.preventDefault();const t=b.dataset.v==='story'?{n:'Our story',pitch:H.LORE.pub}:H.by[b.dataset.v];if(!t||!confirm(`Send the “${t.name||t.n}” leaflet to the whole party now?`))break;await haloVox(t.pitch);break;}
   case'pcpol':{const v=b.dataset.v;pcWrite(b.dataset.id,d=>{if(v)d.state.halo={t:v,at:Date.now()};else delete d.state.halo;},v?`Trauma policy (called at ${H.by[v].n}) is on their sheet.`:'Policy removed.');break;}
-  case'tokpol':case'tokpolr':{const t=mapToks()[b.dataset.id];if(!t)return;let v=b.dataset.v||'';if(a==='tokpolr'){const x=H.pick(RTM_BESTIARY.byId[t.typeId]);v=x.t||'';toast(`Rolled ${x.d} (needs ${x.p} or less): ${v?'covered, called at '+H.by[v].n:'not covered'}.`,true);}
-   const n=Object.assign({},t);if(v)n.pol=v;else delete n.pol;delete G.haloSkip[t.id];await tokPut(n);break;}
-  case'evroll':{const t=(window.FF_EVENTS||[]).find(x=>x.key===b.dataset.key);if(!t)return;G.evHit=G.evHit||{};G.evHit[t.key]=1+Math.floor(Math.random()*t.rows.length);render();break;}
+  case'tokpol':case'tokpolr':{const t=mapToks()[b.dataset.id];if(!t)return;let v=b.dataset.v||'';if(a==='tokpolr'){const x=H.pick(RTM_BESTIARY.byId[t.typeId]);v=x.t||'';await RTM_DICE.show(()=>{});toast(`Rolled ${x.d} (needs ${x.p} or less): ${v?'covered, called at '+H.by[v].n:'not covered'}.`,true);}
+   const n=Object.assign({},mapToks()[t.id]||t);if(v)n.pol=v;else delete n.pol;delete G.haloSkip[t.id];await tokPut(n);break;}
+  case'evroll':{const t=(window.FF_EVENTS||[]).find(x=>x.key===b.dataset.key);if(!t)return;G.evHit=G.evHit||{};const n=RTM_DICE.die(t.rows.length);RTM_DICE.show(()=>{G.evHit[t.key]=n;render();});break;}
   case'mroom':mapSay({rtm:'act',act:'room',id:b.dataset.id});setTimeout(loadMap,600);break;
   case'movl':mapSay({rtm:'act',act:'ovl',id:b.dataset.id});setTimeout(loadMap,600);break;
   case'mtool-terrain':case'mtool-add':{const k=b.dataset.act.slice(6);G.mapTool=G.mapTool===k?null:k;G.pop=null;mapSay({rtm:'tool',tool:G.mapTool});render();break;}
@@ -2577,8 +2585,8 @@ async function placePlanned(){try{const r=await rpc('map_get',{p_party:G.code,p_
   if(m.waves||chg){delete m.waves;await rpc('map_save_meta',{p_party:G.code,p_pin:G.pin,p_meta:m});}
   await afterMapEdit(`Placed ${toks.length} planned enem${toks.length===1?'y':'ies'}${toks.some(t=>t.hidden)?' (ambushers hidden until their wave)':''}.`);}catch(err){toast(err.message||'Couldn’t place them.');}}
 async function launchWave(id){try{const r=await rpc('map_get',{p_party:G.code,p_pin:G.pin});G.map=r;const m=r.meta;const w=RTM_ENC.waves(m).find(x=>x.id===id);if(!w)return;
-  m.init=m.init||{on:false,order:[],turn:0,round:1};ensureScale(m);const res=RTM_ENC.launch(m,r.tokens,w);if(!res.meta){toast(res.msg);return;}
-  await putMany(res.toks);await rpc('map_save_meta',{p_party:G.code,p_pin:G.pin,p_meta:m});await afterMapEdit(res.msg);}catch(err){toast(err.message||'Couldn’t launch that wave.');}}
+  m.init=m.init||{on:false,order:[],turn:0,round:1};ensureScale(m);const res=RTM_ENC.launch(m,r.tokens,w);const dice=RTM_DICE.show(()=>{});if(!res.meta){toast(res.msg);return;}
+  await putMany(res.toks);await rpc('map_save_meta',{p_party:G.code,p_pin:G.pin,p_meta:m});await dice;await afterMapEdit(res.msg);}catch(err){toast(err.message||'Couldn’t launch that wave.');}}
 // A lair action that matches a wave (The Gala Goes On) launches it.
 function mapWave(id){launchWave(id);}
 async function quickAdd(q=G.qa){if(!RTM_BESTIARY.byId[q.id])return;try{const r=await rpc('map_get',{p_party:G.code,p_pin:G.pin});G.map=r;const m=r.meta;if(!m||!m.cells){toast('Make a battle map first.');return;}

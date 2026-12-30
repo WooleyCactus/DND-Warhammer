@@ -135,7 +135,7 @@
   meta.waves=meta.waves||{};const done=+meta.waves[w.id]||0,max=waveMax(w,tier);
   if(!max)return{toks,msg:`${w.name} is skipped at this party size (${TIERS[tier]}).`};
   if(done>=max)return{toks,msg:`${w.name} has already been used${max>1?` ${max} times`:''}.`};
-  const roll=t=>{const b=RTM_BESTIARY.byId[t.typeId];const m=b?+b.init||0:+((t.sheet||{}).init)||0;return 1+Math.floor(Math.random()*20)+m;};
+  const roll=t=>{const b=RTM_BESTIARY.byId[t.typeId];const m=b?+b.init||0:+((t.sheet||{}).init)||0;return RTM_DICE.die(20)+m;};
   T.filter(t=>t.wave===w.id&&t.kind!=='pc'&&(t.hidden||done===0)).forEach(t=>toks.push(Object.assign({},t,{hidden:false,init:t.init==null||t.init===''?roll(t):t.init})));
   // a named NPC who is already on the map (as a regular, or in another group) joins in with that token; move: put them on their xy first
   const fresh=(w.spawn||[]).filter(g=>{const b=RTM_BESTIARY.byId[g.id];if(!isUnique(b)||countFor(g,tier)<1)return true;

@@ -53,8 +53,8 @@
  function ok(g,s,st){if(!g)return false;if(g.k!=='plus1'&&g.k!=='plus2'&&doneKeys(st).includes(g.k))return false;try{return !(g.has&&g.has(s));}catch(e){return true;}}
  function entry(g,s,roll,first){const e={k:g.k,roll};if(first!=null&&first!==roll)e.first=first;if(g.pick)e.ab=g.pick(s);return e;}
  // Roll the d20; anything they already have is rerolled (the first roll is kept for the GM to see).
- function roll(s,st){const first=1+Math.floor(Math.random()*20);let r=first;
-  for(let i=0;i<60&&!ok(byRoll(r),s,st);i++)r=1+Math.floor(Math.random()*20);
+ function roll(s,st){const d20=()=>1+Math.floor(Math.random()*20),first=d20();let r=first;
+  for(let i=0;i<60&&!ok(byRoll(r),s,st);i++)r=d20();
   if(!ok(byRoll(r),s,st)){r=[...Array(20)].map((_,i)=>i+1).find(x=>ok(byRoll(x),s,st))||1;}
   return entry(byRoll(r),s,r,first);}
  const name=e=>{const g=byKey(e.k);return g?g.n:e.k;};
@@ -77,8 +77,9 @@
   const e=Object.assign(roll(ch.src,st),{id:uid(),status:'pending',at:Date.now()});
   st.clarity=(st.clarity||[]).concat([e]);
   const inv=st.inv||[];it.qty=Math.max(0,(+it.qty||1)-1);if(it.qty===0)st.inv=inv.filter(x=>x!==it);
-  persist(ch,true);render();
-  toastMsg(`🔮 Vial of Pure Clarity: d20 ${e.first?e.first+' (you already had that) → '+e.roll:e.roll}: ${what(e)}. The GM is confirming it…`);
+  if(e.first)TAPE.push([20,e.first,1]);TAPE.push([20,e.roll]); // the 3D dice: the reroll first, then the one that counts
+  persist(ch,true);
+  pushRoll({label:it.name||'Vial of Pure Clarity',total:e.roll,detail:`d20[${e.first?e.first+',':''}${e.roll}]`,ch,done(){render();toastMsg(`🔮 Vial of Pure Clarity: d20 ${e.first?e.first+' (you already had that) → '+e.roll:e.roll}: ${what(e)}. The GM is confirming it…`);}});
   return true;}
  // Big reveal once the GM confirms (once per device per gift).
  let showing=null;
