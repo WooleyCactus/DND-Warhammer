@@ -137,6 +137,8 @@ h2 .n{font:12px var(--f-mono);color:var(--muted);letter-spacing:0;text-transform
 .mapbox iframe{width:100%;height:clamp(420px,64vh,820px);border:1px solid var(--line);background:#08070a;display:block}
 .cc.bigmap .mapbox iframe{height:clamp(480px,78vh,1000px)}
 @media (max-width:760px){.mapbox iframe{height:72vh}}
+/* Desktop: the map runs down to the bottom of the window. --cctop = where the columns start (hdrSize). Tablets and phones keep the heights above. */
+@media (min-width:1181px) and (pointer:fine){.cc:not(.nomap) .colC{min-height:calc(100vh - var(--cctop,94px) - 24px)}#vMap{flex:1 0 auto}#vMap iframe,.cc.bigmap #vMap iframe{flex:1 0 420px;height:auto}}
 select,input,textarea,button{font:inherit;color:var(--ink)}
 select,input,textarea{background:var(--sunk);border:1px solid var(--line);border-radius:2px;padding:6px 8px;min-width:0}
 textarea{width:100%;min-height:60px;resize:vertical}
@@ -1198,8 +1200,8 @@ G.view=(()=>{const v=lsGet('rtm.gm.view');return ['map','tonight','hustles','que
 function vCtabs(){const a=G.data.quests.filter(q=>(q.status||'active')==='active').length;const p=curPlan();const st=p&&planSt(p.id);const S=(p&&p.sections)||[];
  return [['map','Map'],['tonight',"Tonight's session"],['hustles','Scams'],['quests',`Quest log${a?` <i>${a}</i>`:''}`],['log',`Session log${G.slog&&G.slog.sessions&&G.slog.sessions.length?` <i>${G.slog.sessions.length}</i>`:''}`]].map(([k,l])=>`<button class="ctab${G.view===k?' on':''}" data-act="cview" data-v="${k}">${l}</button>`).join('');}
 function applyView(){const v=G.view;$('#vMap').hidden=v!=='map';$('#pTonight').hidden=v!=='tonight';$('#pHustles').hidden=v!=='hustles';$('#pQuests').hidden=v!=='quests';$('#pLog').hidden=v!=='log';$('#cc').classList.toggle('nomap',v!=='map');}
-function hdrSize(){document.documentElement.style.setProperty('--hdr',$('#hdr').offsetHeight+'px');}
-if(window.ResizeObserver)new ResizeObserver(hdrSize).observe($('#hdr'));hdrSize();
+function hdrSize(){const st=document.documentElement.style;st.setProperty('--hdr',$('#hdr').offsetHeight+'px');const y=$('#cc').offsetTop;if(y)st.setProperty('--cctop',y+'px');}
+if(window.ResizeObserver){const ro=new ResizeObserver(hdrSize);ro.observe($('#hdr'));ro.observe($('#cmd'));}hdrSize();
 /* iPhone Duo (duo.js): open, the Morris and Polls row moves in with the party so the map keeps the height. Folding puts you back on the map if that's where you were. */
 function duoCmd(){const c=$('#cmd'),open=/side|up/.test(RTM_DUO.pose);if(open)$('.colL').append(c);else if(c.parentNode!==document.body)$('#cc').before(c);
  const b=$('#testBtn');if(RTM_DUO.pose==='up')$('.colL').append(b);else if(b.parentNode!==$('#hdr'))$('#hdr .sp').after(b);}
