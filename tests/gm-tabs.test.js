@@ -2,7 +2,7 @@
 const assert = require('assert');
 const {BASE, open, close, database} = require('./harness');
 const SCREEN = process.argv[2] || 'ipad';
-const SIZES = {ipad: [[1194, 790], [1080, 780], [834, 1150]], iphone: [[390, 664]], desktop: [[1440, 900]]}[SCREEN];
+const SIZES = {ipad: [[1194, 790], [1080, 780], [834, 1150]], iphone: [[390, 664]], desktop: [[1440, 900], [1707, 850], [2560, 1305]]}[SCREEN];
 
 async function check([width, height]) {
   const page = await open(database(), {screen: SCREEN, gm: true});
@@ -16,6 +16,10 @@ async function check([width, height]) {
   const reachable = () => page.evaluate(() => { const b = document.querySelector('.ctab[data-v=map]'), r = b.getBoundingClientRect(); return document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2) === b; });
   const at = `${SCREEN} ${width}x${height}: `;
 
+  if (SCREEN === 'desktop') { // The map runs down to the bottom of the window, whatever its height
+    const gap = await page.evaluate(() => innerHeight - document.querySelector('#vMap').getBoundingClientRect().bottom);
+    assert(gap >= 0 && gap <= 16, at + 'the map does not end at the bottom of the window: ' + gap);
+  }
   await tab('tonight').click();
   assert(await reachable(), at + 'Map tab is out of reach right after opening the session');
   await page.evaluate(() => document.querySelectorAll('.rs-sec')[5].scrollIntoView());
