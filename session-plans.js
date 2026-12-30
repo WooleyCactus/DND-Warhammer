@@ -4818,5 +4818,1381 @@ window.RTM_PLANS=/*PLANS*/[
     ]
    }
   ]
+ },
+ {
+  "id": "s7",
+  "n": 7,
+  "title": "Session 7 — The Free Vessel",
+  "date": "2027-01-05",
+  "pdf": "session-7-the-free-vessel.pdf",
+  "sub": "GM run sheet · next game (date not set yet) · Party on the *Lament*: Antonio Sopranius (Bard 6, Izzi), Garrus Rook (Eldritch Knight 6, Gabe) and all three cousins, Gaius (Berserker 6), Polly (Gloom Stalker 6) and Silvian (Assassin 6) · Talia stays on Footfall and sells Dask · Money is Thrones (₮) only",
+  "goals": [
+   "Long rest on the ship; hear Talia out on night watch if they go looking",
+   "Beat Strand's shuttle out of the gate and get aboard the Lament by one of the two doors",
+   "Pull the drive; decide Pim's fate (rescue or harvest)",
+   "Find Ironjaw's son's message and Ilsabet's log (the next piece of the route)",
+   "Deal with Castor Vey, the Founder, and open vault 1-1-2"
+  ],
+  "clocks": [
+   {
+    "id": "s6-strand",
+    "name": "Strand's race for the drive (3: his men board · 4: they go for the drive)",
+    "size": 4,
+    "filled": 2
+   },
+   {
+    "id": "s6-alarm",
+    "name": "Castor's alarm (2: live on every speaker · 3: no surprise in the sanctum · 4: staff meeting)",
+    "size": 4,
+    "filled": 0
+   },
+   {
+    "id": "ctbzairm7",
+    "name": "Ledger House debt: 40,000₮ due (one per month, 9 months)",
+    "size": 9,
+    "filled": 0
+   }
+  ],
+  "sections": [
+   {
+    "id": "notes",
+    "title": "Notes",
+    "blocks": [
+     {
+      "p": "**How to use this:** it reads top to bottom in the order the night will probably go. Read-aloud text is in the tan boxes. Grey boxes are GM-only notes. Every enemy named in bold is in the app's Bestiary and already placed on its map. There are no statblocks in here on purpose. Sections 4 to 8 are the Lament from the Session 6 packet, updated for five and for what happened last game."
+     },
+     {
+      "ol": [
+       "Before you start: where they stopped, who's coming, the clocks",
+       "Opening: the ground stop, the long rest, and Talia on night watch",
+       "First shift: the Claw, the tug, and the race out",
+       "The *Saint Ossian's Lament*: what it is",
+       "The *Lament*: room by room",
+       "Boss fight: Castor Vey, the Founder",
+       "Loot, rewards, and what they read (Ilsabet's log, the letter in the vault)",
+       "The tonic menu",
+       "Tonight's fights and how hard they are",
+       "The cousins in combat: three cousins, two players",
+       "Random events",
+       "Vox, endings and table tools",
+       "If Talia comes instead",
+       "After the Lament, and loose ends"
+      ]
+     }
+    ]
+   },
+   {
+    "id": "1-before-you-start",
+    "title": "1 · Before you start",
+    "blocks": [
+     {
+      "h": "Where we stopped (Session 6, Tue 12-29)"
+     },
+     {
+      "ul": [
+       "They ended in the **Shrine of the Last Light**, right after Mother Sabine read the hymn-book. Oskar Vay was blowing up Antonio's Vox: **Strand's shuttle has just left for the yacht**. They said out loud: next session, the yacht, on Ironjaw's tug.",
+       "**Room 14C** is done. Crake's wall (half painted over) said: *\"The drive is here, so is she.\"* · *\"Vault 112. He always says it's empty.\"* · *\"She stopped singing. Then the ship started.\"* · *\"Under an eye that never blinks.\"* The gala photo says *\"Ilsabet's 16th best party of my life\"* on the back; they think Ilsabet, the Navigator in the photo, is \"she\".",
+       "**Sabine read the hymn-book as a pilgrim course:** start at the seventh beacon out of the Maw, three jumps from the Emperor's light, **heading 112**. It has no distance, it was split on purpose, they need a Navigator and the other pieces, and she thinks one piece is on the yacht. When she shut the book, the humming stopped and every candle pointed to 112. Garrus linked 112 to the vault and got Heroic Inspiration.",
+       "**Sabine's job** (3,000₮, her roof money, to bring her flock home from the Hush) is parked until after the Lament. She said the siege won't change while they're away.",
+       "**Marus**, the Amazeon recruiter, is crew now: **Chief Goomba Officer**. He keeps working on Footfall and \"loses\" about one parcel in ten to the party. **Roll his d6 at the start of tonight** (your table). He was told to report to Silvian, swap handguns and collect 20₮.",
+       "**Dask is still held** on their ship. The best offer they got at the table was 600₮; Strand's 800₮ is the one Talia knows about."
+      ]
+     },
+     {
+      "h": "What they're carrying that matters tonight"
+     },
+     {
+      "ul": [
+       "**Garrus:** Crake's gold eye pin (opens the grand airlock), **Crake's gala invitation**, the gala photo, the **Doorway tonic** (the glowing vial that smells of daffodils; they don't know what it is: one Dimension Door, 500 ft, brings a friend), the half-empty violet tonic, the hymn-book. He gave the 14C key back to Nessa (it's off his sheet now).",
+       "**Antonio:** the shock net launcher, the forged Rosette, the tar grenade, Brother Snark.",
+       "**Polly:** his plastic **bronze Founding Member pin** (opens the servants' door).",
+       "**Silvian:** Marus's **needle pistol** (quiet, can poison).",
+       "Both players have **Heroic Inspiration**. Garrus has Corruption 3 and Insanity 5; Antonio Insanity 5. Money: Antonio 2,055₮, Garrus 1,711₮.",
+       "HP is down (Garrus 47/53, Antonio 46/48, Gaius 72/77). The long rest in section 2 fixes that."
+      ]
+     },
+     {
+      "h": "Who's coming (the default for tonight)"
+     },
+     {
+      "table": [
+       [
+        "Character",
+        "Tonight",
+        "Who runs them"
+       ],
+       [
+        "Antonio",
+        "Coming",
+        "Izzi"
+       ],
+       [
+        "Garrus",
+        "Coming",
+        "Gabe"
+       ],
+       [
+        "**Gaius**",
+        "Coming. The family bylaws say at least one cousin on any job over 5,000₮, and this one is worth far more, so all three turn up.",
+        "You out of combat. **Izzi in combat** (as last game)."
+       ],
+       [
+        "**Polly** (Paulianus)",
+        "Coming. The techie, and the bronze pin.",
+        "You out of combat. **Gabe in combat** (as last game)."
+       ],
+       [
+        "**Silvian**",
+        "Coming. Flies the tug (section 3).",
+        "**You**, in and out of combat, unless one player wants a third token (section 10)."
+       ],
+       [
+        "Talia",
+        "**Stays on Footfall.** She takes Dask to Strand's people and sells him for 800₮ while the party is on the yacht.",
+        "You (two Voxes, section 12)"
+       ],
+       [
+        "Marus",
+        "Stays on Footfall, working.",
+        "You"
+       ]
+      ]
+     },
+     {
+      "p": "**In the app it's already set:** Gaius, Polly and Silvian are all with the party (not On ship), Gaius is run by Antonio's player, Polly by Garrus's player, Silvian by you. Talia and Marus are On ship. With those five ticked in **⚔ Encounter → Who's here** every Lament fight sets itself (section 9). If you'd rather bring Talia, see section 13: the steps don't change."
+     },
+     {
+      "h": "The order the night will probably go"
+     },
+     {
+      "table": [
+       [
+        "Time",
+        "What",
+        "Section"
+       ],
+       [
+        "0:00–0:20",
+        "The ground stop. Back to the ship: Marus's d6, the long rest, Talia on night watch.",
+        "2"
+       ],
+       [
+        "0:20–0:35",
+        "First shift at the Claw: Ironjaw, the tug, the gate race against Strand's shuttle",
+        "3"
+       ],
+       [
+        "0:35–0:50",
+        "Nix's ship, and which door they use (Crake's pin or Polly's pin)",
+        "5"
+       ],
+       [
+        "0:50–1:30",
+        "The Promenade fight, or the servants' route through the cargo hold. Tonic bar, radio room.",
+        "5"
+       ],
+       [
+        "1:30–2:05",
+        "Engine room: the Void-Warden and the girl, then pulling the drive (a short rest while they work)",
+        "5"
+       ],
+       [
+        "2:05–2:45",
+        "Castor's sanctum (boss)",
+        "6"
+       ],
+       [
+        "2:45–3:00",
+        "The vault, the log, the ride home, ending",
+        "7, 12"
+       ]
+      ]
+     },
+     {
+      "p": "If they rush, the servants' route (Polly's pin) skips the Promenade fight and saves about 30 minutes. If they're slow, the gala is the fight to drop."
+     },
+     {
+      "h": "Mission timers (in the app's Pressure clocks)"
+     },
+     {
+      "p": "Press **Run this tonight** on Session 7 and the clocks below are set for you. Strand's race starts at **2**, because his shuttle had already left when the game ended."
+     },
+     {
+      "table": [
+       [
+        "Clock",
+        "Starts",
+        "Tick it when…",
+        "What happens"
+       ],
+       [
+        "**Strand's race for the drive**",
+        "2/4",
+        "They lose the gate race (+1, section 3). Any stop in town before the Claw (+1). Once aboard, every 45 real minutes (+1). **Doesn't tick for the ground stop:** Strand is stuck at the gate too.",
+        "**2 (now):** Nix's price is already up 200₮; send \"Strand: have you seen my nephew?\" any time. **3:** Strand's men clamp on at the Promenade lounge airlock (launch the wave \"Strand's men\"). **4:** they head for the engine room for the drive: talk, pay or fight. If the drive is already on the tug, they try to take the tug."
+       ],
+       [
+        "**Castor's alarm**",
+        "0/4",
+        "They use Crake's pin at the grand airlock (+1). Smash the tonic machine (+1). Each failed roll pulling the drive (+1). Any fight that goes past round 4 (+1).",
+        "**2:** Castor talks to them live on every speaker from here on. **3:** no surprise in the sanctum: his revellers are already on their feet. **4:** \"Staff meeting\": in the engine room launch \"Castor sends the help\"; in the sanctum, The Gala Goes On fires in round 1."
+       ],
+       [
+        "Ledger House debt: 40,000₮ (9 months)",
+        "0/9",
+        "One per month of game time.",
+        "Nothing tonight. Saving Junia Quill knocks 1 off."
+       ],
+       [
+        "Footfall Heat",
+        "0/6",
+        "As before.",
+        "Nothing planned tonight."
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "id": "2-opening-the-ground-stop-the-long-rest-",
+    "title": "2 · Opening: the ground stop, the long rest, and Talia on night watch",
+    "blocks": [
+     {
+      "read": "**Read aloud:** You come out of the Shrine of the Last Light with the hymn-book still warm in Garrus's pack and the candles behind you still pointing the same way. Out on the Spine, every departure board flips red at once, row by row, with a sound like a hundred tiny guillotines. **GROUND STOP · ALL DEPARTURES HELD UNTIL FIRST SHIFT · REASON: VOID WEATHER.** There's no weather in the void. A recorded voice apologises for any inconvenience to your eternal soul. Antonio's Vox buzzes again. Oskar."
+     },
+     {
+      "p": "Send the Vox **\"S7 · Footfall Traffic Control: ground stop\"** to everyone, then **\"S7 · Oskar: held at the gate\"**."
+     },
+     {
+      "gm": "**Why the long rest is forced, and fair:** the Wardens have shut the outer gates for the night because of the Hush siege (officially \"void weather\"). Strand's shuttle was already in the gate queue and got turned back too, so **Strand's race doesn't tick overnight**. Nobody launches until first shift, eight hours from now. If they try to bribe their way out: Persuasion DC 18 or 500₮ gets them a \"priority slot\" that is the same time as everyone else's."
+     },
+     {
+      "h": "Back aboard their ship (pick what fits, about 15 minutes)"
+     },
+     {
+      "ul": [
+       "**Marus reports for duty.** He's in a fresh Amazeon tabard with \"CGO\" hand-written on the name badge, arm in a sling. He swaps the needle pistol for Silvian's old laspistol, collects his 20₮ and asks where the break room is. **Roll his d6 now** (your table). {{\"Quick thing. Corporate wants to know why my route has a ten percent loss rate. I said space weather.\"}}",
+       "**Silvian and Dask.** Silvian has spent the whole day guarding Dask and looks it. Dask has talked him into a game of cards and is winning. {{\"He cheats. I respect it. I want him off the ship.\"}}",
+       "**The cousins' cut.** Polly brings up the family bylaws: 10% of anything over 5,000₮ to the cousins, split three ways. Players can haggle: Persuasion DC 14 gets it to 5%. Polly wants it in writing. Gaius doesn't care as long as there's food.",
+       "**The long rest:** full HP, slots and features back, and Heroic Inspiration as usual. Remind them it's the last one before the boss."
+      ]
+     },
+     {
+      "h": "Talia on night watch (the backstory scene)"
+     },
+     {
+      "p": "Talia is on the bridge at second watch, alone, with her rifle \"Mercy\" in pieces on a cloth, cleaning it by feel in the dark. Whoever can't sleep, or whoever takes a watch, finds her there. If nobody goes up, she knocks on Garrus's door at the end of his watch with two mugs of recaf. **This is where her stage 2 comes out: she didn't retire, she deserted.** Only if they ask. Don't push it on them."
+     },
+     {
+      "read": "**Read aloud:** The bridge lights are down to red. Talia doesn't look up from the rifle. {{\"You went to see Sabine.\"}} A long pause while she seats the firing pin. {{\"Did she say anything about me?\"}}"
+     },
+     {
+      "gm": "**How to play it.** Sabine said nothing about her at the table, but Talia doesn't know that. Sabine heard her confession years ago and is one of the few people who knows. Let the players answer first."
+     },
+     {
+      "ul": [
+       "**If they say no, or ask why she'd mention her:** she relaxes a little, and that's the opening. Insight DC 12 shows relief, not curiosity. One honest question from them (\"Why would she?\" / \"What would she say?\") is enough.",
+       "**If they lie and say yes:** Insight DC 14 on her side. If she catches the lie, she goes cold: {{\"Don't do that. Not about this.\"}} and the scene ends. Try again another night.",
+       "**If Antonio flashes or even mentions the Rosette:** she says {{\"Put that away. Not on my bridge,\"}} and the scene is over for tonight."
+      ]
+     },
+     {
+      "p": "**What she tells them, in her words** (read as much as they earn):"
+     },
+     {
+      "read": "{{\"You know I was a Sister. Everyone knows that. Lantern's Eye, the Argent Lantern, second company. What I don't say is that I didn't retire.\"}}\n{{\"Fifteen years ago an Inquisitor sent my squad to burn a pilgrim refuge. Mercy's Gate. He said heretics. They were farmers, and a few of them had seen something under the chapel they weren't meant to see. They sang while it burned. I obeyed for most of a night. Then I didn't.\"}}\n{{\"I shot him from the bell tower. He lived. I went back into the fire for one child, I came out with her and this rifle, and I ran. The Order has my name carved on a wall of the fallen. I'm not retired. I'm dead. I'd like to stay that way.\"}}"
+     },
+     {
+      "ul": [
+       "**Hold back** the Inquisitor's name (that's stage 3, and it's tied to Antonio's Rosette) and whose handwriting is in the hymn-book (stage 5). If they ask the name: {{\"No. Not yet. Names travel.\"}}",
+       "**If they ask about the rifle:** {{\"It came out of the vault under that chapel. Don't ask me what made it. I don't know, and I've stopped wanting to.\"}}",
+       "**If they ask about the hymn-book or 112:** her hands stop for a second (Insight DC 13 notices). {{\"Dynasty orders. Don't read it out loud on my bridge.\"}} That's the seed for the letter in the vault (section 7).",
+       "**If they ask about the child:** {{\"She'd be about twenty now. I don't know where. That was the point.\"}}",
+       "**If they ask why she's telling them:** {{\"Because you're about to go somewhere a lot of people sang before they died. I want you to know what that sounds like from the inside. Don't stop to listen.\"}}",
+       "**Her price:** {{\"This stays on this bridge. Not the cousins. Not Marus. Especially not Marus.\"}} If they promise and keep it, she's theirs. If the cousins were listening at the door (Polly would), she knows by morning."
+      ]
+     },
+     {
+      "p": "**In the app:** if they hear it, open Talia's NPC card (Story) and switch on stage 2, \"She didn't retire. She deserted\", so the players' version shows up for them. If nobody goes up to the bridge, nothing is lost: at first shift she says {{\"When you're back, I'd like a word. Not over the Vox,\"}} and the scene waits."
+     },
+     {
+      "h": "Dask, in the morning"
+     },
+     {
+      "p": "At first shift Talia has Dask in binders at the ramp: {{\"Strand pays eight hundred. Strand's money spends the same as anyone's, and while his people are counting it, they're not flying.\"}} If the players object, stop and let them decide: keeping Dask means someone stays to guard him (section 13 has that version). Otherwise she walks him off toward the Strand counting-house, and the party heads for the Claw. Mid-session, send **\"S7 · Talia: sold\"** (section 12). The 800₮ is waiting at the ship when they get back."
+     }
+    ]
+   },
+   {
+    "id": "3-first-shift-the-claw-the-tug-and-the-r",
+    "title": "3 · First shift: the Claw, the tug, and the race out",
+    "blocks": [
+     {
+      "p": "Map: **\"The Claw docks & Ironjaw's office\"**. Send the Vox **\"S7 Claw · Ironjaw: no pilot\"** as they arrive (it still works)."
+     },
+     {
+      "h": "Ironjaw's tug, and why Silvian flies it"
+     },
+     {
+      "p": "Ironjaw is in her crane cabin, watching the dark yacht through a scope. The tug is fuelled at the end of the berth: a stubby brass thing with one big clamp arm, called **Old Biddy**."
+     },
+     {
+      "ul": [
+       "She **won't send a pilot**: {{\"Every pilot I've sent near that thing comes back humming. Tug's yours. Bring her back with the drive on the clamp or don't bring her back.\"}}",
+       "**Silvian flies.** He's a void smuggler; this is his trade, and after a day guarding Dask he's desperate to do something. {{\"Family rate. I'm charging you for fuel.\"}} Send **\"S7 Claw · Silvian: family rate\"**.",
+       "Polly is polishing his bronze pin and telling Ironjaw he's a Founding Member. Gaius has brought a crate of corpse-starch bars \"for the trip\". The tug has four seats and a jump seat. Gaius takes the jump seat and most of the cabin.",
+       "**At the yacht, Silvian clamps the tug to whichever door they pick** (section 5) and comes aboard with everyone. The tug waits, locked. Nobody minds it unless Strand's race hits 4.",
+       "Flying their own broken corvette over instead: Piloting DC 12, or the drive coughs (+300₮ to the repair bill)."
+      ]
+     },
+     {
+      "h": "The gate race"
+     },
+     {
+      "p": "At first shift every held ship launches at once. Strand's shuttle is two berths down: cream and gold, all fins. Its pilot gives them a little salute through the canopy."
+     },
+     {
+      "read": "**Read aloud:** The gate lights go from red to amber to green, and forty ships that have been waiting all night try to fit through one hole at the same time. Old Biddy shudders like a fridge. To your left, Strand's shuttle slides out of its berth as smooth as a knife into butter. On the open channel a bored voice says: {{\"Morning, scrap-tug. Race you.\"}}"
+     },
+     {
+      "ul": [
+       "**Silvian rolls Dexterity (piloting) against DC 14.** One player can help (gives advantage) by navigating, shooting a drone out of the way, or Garrus walking out on the hull in his mag boots to shove off a cargo pod (Athletics DC 12 first).",
+       "**Win:** they're first to the yacht, cut across Strand's bow, and his pilot says something unprintable. Strand's race stays at 2.",
+       "**Lose:** {{\"On your left.\"}} Strand's shuttle docks first. **Strand's race +1 (to 3)**: his men are already aboard and will be at the Promenade lounge when the party gets there.",
+       "Antonio's badge on the open channel: Deception DC 15 makes Strand's pilot hold back \"for the Inquisition\": an automatic win, but Strand hears about it and his nephew favour is off the table."
+      ]
+     },
+     {
+      "p": "Then roll **once on \"On the tug out\"** (section 11). If it comes up 4 (\"Overtaken\"), they lost the race."
+     }
+    ]
+   },
+   {
+    "id": "4-the-saint-ossian-s-lament-what-it-is",
+    "title": "4 · The Saint Ossian's Lament: what it is",
+    "blocks": [
+     {
+      "h": "The short version"
+     },
+     {
+      "p": "It's BioShock's Rapture on a space yacht. **Patriarch Castor Vey** is our Andrew Ryan: a 200-year-old billionaire who got sick of taxes, priests and the Emperor, so he turned his family's luxury yacht into a floating private nation for the ultra-rich. No taxes, no church, no government, only \"merit\", and he decided what merit was. The richest people in the region paid **50,000₮ each** to move aboard."
+     },
+     {
+      "p": "Then he sold them **Clarity**: a glowing violet tonic that gives you powers (it's our plasmids). It's made from the blood of his own granddaughter, **Ilsabet**, the ship's Navigator. (A Navigator is a rare mutant ship-pilot with a third eye in the forehead that can see through the Warp. Their blood is priceless.) The guests drank and drank. It drove them mad. The party never stopped."
+     },
+     {
+      "p": "**And Castor is still aboard, alive,** watching through floating camera-skulls and talking to the party over the ship's speakers the whole way in, like Ryan does."
+     },
+     {
+      "h": "The truth (GM only)"
+     },
+     {
+      "ul": [
+       "**Ilsabet is dead, and Castor killed her.** A messenger from the Lord-Captain (Oriel, the campaign's villain behind the singing cult) offered Castor \"a market that never ends\" if the yacht flew toward the singing in deep space. Ilsabet, the only one who could steer, refused. Castor cut her throat himself. Without a pilot the yacht drifted out of the Maw and ended up at Footfall.",
+       "Her log book is in her lap. It proves the Ashgrave family's own pilot was murdered last year too, and it holds the **next clue to the star map** the party is piecing together.",
+       "The guests who drank the most are **Third-Eye Prodigies** (a third eye forced its way open). The rest are **Gilded Revellers**, still in their party masks, still at the party.",
+       "**Little Sisters → Vial-Cherubs.** When one granddaughter couldn't bleed enough, Castor bought orphan children out of the bank's debtor cages and wired them up to drain leftover tonic out of the guests, dead or alive.",
+       "**Big Daddies → Void-Wardens.** Each child is guarded by a **Void-Warden**: one of the yacht's old hull-repair divers, sealed into his brass diving suit forever. It only cares about its child.",
+       "**Crowmother Nix**, a scavenger captain, was paid by Strand to strip the yacht first. Two of her crew died in the tonic bar. Two are hiding in the cargo hold. She's on her own ship outside, too scared to go in.",
+       "**Ironjaw's son:** the ship's radio log holds a 20-year-old distress call from a scout ship, the *Hesper's Due*, signed by **Lt. Cael Mabrenn**. That's her son."
+      ]
+     },
+     {
+      "h": "What it looks and sounds like"
+     },
+     {
+      "ul": [
+       "**Looks:** Art deco in gold and black marble. Frost on everything. Every saint statue has been chiselled off and replaced with a statue of Castor, chin up, pointing at the future. Champagne glasses frozen to the tables.",
+       "**Banners everywhere:NO TITHE · NO PRIEST · NO THRONE.** · **A FOUNDER CHOOSES. A SERVITOR OBEYS.** · **WHAT YOU EARN, YOU KEEP.**",
+       "**Sounds:** a big-band record looping somewhere. Polite laughter from empty rooms. A deep groan through the hull like a whale: that's a Void-Warden walking. A little girl humming.",
+       "**Money:** loose **Thrones** everywhere. The rich dropped them like litter. Each room has **1d6 × 10₮** on the floor if anyone bothers to pick it up. Let them.",
+       "**Brochures** on every table: {{\"FOUNDING MEMBERSHIP: 50,000₮. Leave the Imperium behind. Oxygen not included.\"}}",
+       "**Castor's recordings**: brass plaques with his face on them play his old speeches when touched (below). Separately, the live Castor cuts in over the speakers; those are loaded as Vox."
+      ]
+     },
+     {
+      "h": "Castor's voice (play him as Andrew Ryan)"
+     },
+     {
+      "p": "Smooth, proud, completely sure he's the hero. He never shouts until phase 2 of the boss fight. Lines to steal:"
+     },
+     {
+      "ul": [
+       "{{\"Is a Navigator not entitled to the sight of his own eye? No, says the Ecclesiarchy, it belongs to God. No, says the Throne, it belongs to the Imperium.\"}}",
+       "{{\"I chose something different. I chose the free vessel.\"}}",
+       "{{\"A Founder chooses. A servitor obeys.\"}} (He says this every time someone does what he asks.)",
+       "His tic: he asks for everything with {{\"if you'd be so good.\"}} If anyone points out that they did what he asked, he smiles."
+      ]
+     },
+     {
+      "h": "The five recordings (brass plaques, one per area)"
+     },
+     {
+      "ol": [
+       "**Airlock:** {{\"Welcome, Founder. You've left behind the tax man, the priest and the Throne itself. Aboard the free vessel, what you see, you own. And you, my friend, are going to see so much.\"}}",
+       "**Promenade:** {{\"They asked me, 'Castor, who'll scrub the toilets on a ship full of geniuses?' I said the market will provide. It did. Servitors. Very affordable ones.\"}}",
+       "**Tonic bar:** {{\"One sip of Clarity and you see as a Navigator sees. A little nosebleed is the price of vision. Side effects may include humming.\"}}",
+       "**Engine room:** {{\"Some call our little helpers 'children'. I call them the youngest entrepreneurs in the galaxy. Every one of them is paying off a debt. That's freedom.\"}}",
+       "**Outside the sanctum:** {{\"Ilsabet refuses to steer for the voice. Ungrateful. Everything she has, I gave her. Everything I have... well. She gave me that.\"}}"
+      ]
+     }
+    ]
+   },
+   {
+    "id": "5-the-lament-room-by-room",
+    "title": "5 · The Lament: room by room",
+    "blocks": [
+     {
+      "p": "**Maps** (🗺 Maps, search \"Lament\"; leave \"Place the map's planned enemies\" ticked):"
+     },
+     {
+      "ul": [
+       "**\"The Saint Ossian's Lament (derelict yacht)\"**: the whole ship. Use it for Nix's ship, the airlock, the radio room and the cargo hold.",
+       "**\"Lament: the Founder's Promenade and tonic bar\"**: the gala fight, and Strand's men if they come.",
+       "**\"Lament: the engine room (the drive)\"**: the Void-Warden, the girl and the drive.",
+       "**\"Lament: the Founder's sanctum (boss)\"**: Castor."
+      ]
+     },
+     {
+      "read": "**Read aloud:** The *Saint Ossian's Lament* hangs at the edge of the station's lights like a ballroom someone threw into space. A long hull of gold and black glass, sunburst fins, and on the prow, where a saint used to be, a smug old man carved in brass, pointing at the stars. Every window is dark except the dome on top, where a violet light pulses slowly, like breathing. As Silvian brings the tug in, every speaker on your suits crackles, and a warm, very pleased old voice says: *\"Welcome, Founder.\"* Clamped to the yacht's side is a scavenger ship with its lights off, and clamped to that, swinging gently, a little brass ball with portholes and a hand-painted sign: WRECK TOURS · NIX'S HAUNTED EXPERIENCE · NO REFUNDS."
+     },
+     {
+      "h": "Room 1 · Nix's ship (talk, pay or fight)"
+     },
+     {
+      "p": "**Crowmother Nix** calls them on the Vox: {{\"Morning, sweethearts. Salvage law is whoever's still breathing. Problem is, the old man in there is still breathing. Not sure he should be.\"}}"
+     },
+     {
+      "p": "She wants to get paid and get away from this ship. She'll tell them for free that her crew went quiet after the singing started, and that \"the rich man\" is paying her."
+     },
+     {
+      "table": [
+       [
+        "They…",
+        "Roll",
+        "What happens"
+       ],
+       [
+        "Pay her off",
+        "None",
+        "400₮ (600₮ if Strand's race is at 2 or more). She takes it and leaves, and hands over the deck plans: advantage on the first search roll aboard, and they learn both doors (same as clue 1 from Crake's wall)."
+       ],
+       [
+        "Talk her into it",
+        "Persuasion DC 15",
+        "Same as paying, for free. On a fail she wants 600₮."
+       ],
+       [
+        "Antonio flashes the fake Inquisitor badge",
+        "Deception DC 13, with advantage",
+        "**Success:** she panics, gives them the deck plans for free, AND hands over **Strand's work order** (Strand paid her 2,000₮ to strip the drive). Show it to Ironjaw: she fines Strand and gives them a 500₮ finder's fee. Show it to Strand: he pays 1,000₮ to get it back and Strand's race freezes. **Fail:** {{\"Nice wallet, grandpa.\"}} Her price goes up 200₮."
+       ],
+       [
+        "Insult her or attack",
+        "Fight",
+        "**Crowmother Nix** and **4 Rustcrow Scavenger** fight from her ship. Nix gives up at half HP and offers the deck plans to stop."
+       ]
+      ]
+     },
+     {
+      "p": "Whatever they choose, she warns them: {{\"The big brass ones won't touch you if you don't touch the little girls. Whatever you do.\"}}"
+     },
+     {
+      "p": "**The tour pod:** {{\"It's a premium experience. They signed a waiver. It mentions death thirty-seven times. I counted.\"}} Four rich tourists paid 2,000₮ each to go in nine hours ago. Three are alive and barricaded in the radio room (room 5): **Percival Strand** (the Factor's nephew, who brought Crake's gold keycard and got them in through the Founder's door), **Junia Quill** (a banker's niece) and **Tobble Wrent**, who narrates everything into a recorder for his followers. The fourth tourist is dead in the tonic bar, smiling."
+     },
+     {
+      "h": "Room 2 · Which door? (the pins)"
+     },
+     {
+      "p": "The yacht has two docking doors, and each has a brass pin-reader shaped like an eye. Silvian can clamp the tug to either one."
+     },
+     {
+      "table": [
+       [
+        "Door",
+        "Opens for",
+        "Where it leads"
+       ],
+       [
+        "**The grand airlock**",
+        "Crake's gold eye pin (Garrus has it)",
+        "The reader chimes: {{\"Welcome home, Founder Crake.\"}} Then Castor's voice, live, puzzled: {{\"Aurelian? ...No. You're not Aurelian.\"}} (Castor's alarm +1.) They come in through the **Promenade**: the gala fight, the tonic bar, the radio room, then the engine room."
+       ],
+       [
+        "**The servants' door**",
+        "Polly's plastic pin",
+        "The reader thinks for a long time. {{\"Welcome, Founding Member number forty-eight thousand, one hundred and thirteen. Bronze tier. Please use the servants' entrance. Do not make eye contact with Founders.\"}} Polly is delighted. They come in through the **cargo hold**, right next to the **engine room**. They skip the Promenade unless they go looking."
+       ],
+       [
+        "Nix's boarding tube",
+        "Nobody (it's cut in)",
+        "Into the Promenade, same as the grand airlock but without the alarm tick."
+       ]
+      ]
+     },
+     {
+      "p": "Frost on the walls. Big-band music ahead. Antonio hears three notes underneath it. Recording 1 plays at whichever door they use. A camera-skull with a gold sunburst floats down to look at them and Castor speaks live for the first time (Vox \"Castor live 1\"). If Polly is seen: Vox **\"S7 Lament · Castor: a bronze member\"**."
+     },
+     {
+      "h": "Room 3 · The Founder's Promenade (fight)"
+     },
+     {
+      "p": "A long gold hall, two storeys high, with galleries 20 ft up behind brass railings. Toppled brass statues of Castor, frozen champagne, Thrones on the floor, masked party guests slumped in deck chairs."
+     },
+     {
+      "ul": [
+       "**Four of the guests are alive:4 Gilded Reveller**, hidden on the map, pretending to be corpses, and a **Third-Eye Prodigy** behind the tonic bar counter. Perception DC 13 spots one breathing. Launch **\"The gala wakes up\"** halfway down the hall: {{\"Are you new money? You smell like new money.\"}}",
+       "Round 2, launch **\"Guests on the galleries\"**: 3 more revellers lean over the railings with gold derringers.",
+       "They fight with broken champagne glasses and tiny gold pistols, and teleport short distances when hurt.",
+       "**Trick:** anyone who shouts one of the banner slogans at a reveller (Deception DC 12) makes it stop and applaud for a round. Crake's invitation turns one reveller into an escort.",
+       "Recording 2 is on the wall. After the fight, Castor live 2 plays."
+      ]
+     },
+     {
+      "h": "Room 4 · The mirror salon and tonic bar (shop)"
+     },
+     {
+      "p": "Velvet couches. Two dead scavengers and a dead tourist sit facing a long mirror, smiling. Recording 3 is behind the bar."
+     },
+     {
+      "ul": [
+       "**The Clarity vending machine still works**, and it takes Thrones. In the app: Shops → **\"The Clarity Bar (vending shrine)\"**. Nine tonics (section 8). With each sale it says, in Castor's voice: {{\"An excellent investment.\"}}",
+       "Smashing it open instead: Athletics DC 15. They get 1d4 random tonics, and it's loud (Castor's alarm +1).",
+       "The Prodigy at the counter is Castor's grandson, **Corvin Vey**. He wears a gold Founder's pin."
+      ]
+     },
+     {
+      "h": "Room 5 · The radio room"
+     },
+     {
+      "p": "The three tourists are barricaded in here; Tobble is narrating ({{\"Day one, hour nine. The rich kid has started crying again.\"}}). **Percival** has Crake's gold keycard in his pocket. He'll trade it for an escort out, and Strand will owe them. The ship's radio log holds Ironjaw's son's last message: automatic if they search and mention her son, otherwise Investigation DC 12 (text in section 8)."
+     },
+     {
+      "h": "Room 6 · The cargo hold (the servants' door)"
+     },
+     {
+      "p": "**2 Rustcrow Scavenger** are behind a wall of crates, and they shoot at anything that moves. Talk them down: Persuasion DC 12. They surrender easily and just want to go home (Silvian can fly them back to Nix's ship for 50₮ each). There's a case of real yacht wine (200₮). If they came in through the servants' door, the engine room is through the next hatch."
+     },
+     {
+      "h": "Room 7 · The engine room: the Void-Warden and the little girl"
+     },
+     {
+      "p": "**Map:** \"Lament: the engine room (the drive)\". The drive core sits in the middle, ringed by hot plasma vents. Catwalks 10 ft up along both long walls. The coolant shut-off valve is on the east wall."
+     },
+     {
+      "read": "**Read aloud:** Something groans through the deck plates, low and long, like a ship about to break. Then you see it: eight feet of riveted brass diving suit, three glowing amber portholes for a face, a huge drill where its right hand should be. It isn't looking at you. It's watching a little girl in a stained party dress who is kneeling beside a dead man with a long brass needle, humming, drawing violet light out of him into the glass tank on her back. She looks up. {{\"Mister Warden, look. More sleepy guests.\"}}"
+     },
+     {
+      "p": "On the map: **1 Void-Warden** (the Big Daddy) and **1 Vial-Cherub** (the Little Sister), in the coolant bay. Recording 4 is on the wall. Castor live 3 plays when they arrive."
+     },
+     {
+      "ul": [
+       "**The Warden ignores them** unless they get in its way, threaten the girl, or attack it. They can sneak past (Stealth DC 12) or simply walk past slowly. The drive core is in the middle of the room; the girl is in the coolant bay. They can work on the drive without touching her.",
+       "**The moment the girl is hurt or grabbed**, the Warden goes berserk: it charges, drills, and fights to the death. It's the toughest normal enemy on the ship. Let them see that before they decide.",
+       "**Keep it from wiping them:** it only cares about the girl. If everyone backs off more than 30 feet from her, it stops after a round and goes back to her side."
+      ]
+     },
+     {
+      "gm": "**The choice (once the Warden is down, or she's alone): rescue or harvest.**"
+     },
+     {
+      "ul": [
+       "**Rescue her:** calm her with Persuasion or Medicine DC 13, or Garrus uses Healing Hands on her (automatic) and the violet drains out of her eyes. She falls asleep and wakes up as a normal, terrified eight-year-old called **Pim**. If the Warden is still alive, it kneels beside her and stays there, harmless. Ironjaw takes her in. Rewards: **Heroic Inspiration for everyone in the room**, and next session Pim brings them a present she found aboard: one random Clarity tonic. The bank also sends a letter saying Pim is their property and the party owes 300₮ for her.",
+       "**Harvest her:** drain her tank into **two Vials of Pure Clarity** (section 7). Pim doesn't wake up. Everyone in the room saw it happen, the cousins included: Polly won't look at whoever did it until the next long rest, Gaius goes quiet (he has a photo of his mum in his pocket), and Talia hears about it."
+      ]
+     },
+     {
+      "h": "Stripping the drive (~1 hour in the game)"
+     },
+     {
+      "p": "They need **3 successes before 2 failures**, using any mix of:"
+     },
+     {
+      "ul": [
+       "**Athletics DC 13:** haul the heavy core out.",
+       "**Tinker's tools or Intelligence DC 14:** disconnect it safely.",
+       "**Investigation DC 12:** find the coolant shut-off (on the east wall, in the coolant bay, next to the girl).",
+       "**Each cousin can help once** (gives advantage). **Polly is the techie:** Tinker's tools +4 with advantage on fixing, hacking or sabotaging machines, so he's the one to roll the DC 14 disconnect. His \"I told you it was listening\" can also open or seal the coolant bay door.",
+       "**A breather:** the job takes an hour. Anyone who isn't rolling can take a **short rest** while the others work. Say it out loud. It's the party's chance to heal before the boss."
+      ]
+     },
+     {
+      "p": "**Success:** the drive comes out clean and Silvian walks it onto the tug's clamp. **Two failures:** it comes out damaged; repairs are still free, but their ship flies at half speed until a 500₮ fix. **Each failure is loud: Castor's alarm +1.**"
+     },
+     {
+      "p": "While they work, Castor talks: {{\"Careful with that. It's worth more than all five of you. I've seen your accounts.\"}}"
+     },
+     {
+      "h": "Strand's men (Strand's race at 3)"
+     },
+     {
+      "p": "A sleek shuttle clamps onto the Promenade lounge. Launch **\"Strand's men\"** on the Promenade map: **4 House Trooper** in cream and gold. Strand on the Vox: {{\"Gentlemen. I have a permit that says this is mine. Shall we not be tiresome about it?\"}}"
+     },
+     {
+      "ul": [
+       "Ironjaw's Salvage Writ beats Strand's permit, on paper. Persuasion or Intimidation DC 14 makes the troopers wait for orders. The fake badge works on the troopers, but not on Strand.",
+       "If they have Percival, Strand withdraws through gritted teeth: {{\"Do give my nephew back. I'll... consider us even.\"}}",
+       "If they showed him his own work order, he leaves without a fight.",
+       "If it comes to a fight, the troopers retreat to their shuttle at half strength. Castor watches on his skulls and claps: {{\"Competition! Marvellous!\"}}"
+      ]
+     }
+    ]
+   },
+   {
+    "id": "6-boss-fight-castor-vey-the-founder",
+    "title": "6 · Boss fight: Castor Vey, the Founder",
+    "blocks": [
+     {
+      "p": "**Map:** \"Lament: the Founder's sanctum (boss)\". Castor live 4 plays at the sanctum door ({{\"Come up, gentlemen. I've poured five glasses.\"}}), followed by recording 5."
+     },
+     {
+      "read": "**Read aloud:** The sanctum is round, under a dome of black glass, and it's the only warm room on the ship. Gold everywhere. Racks of glowing violet bottles. Brass pipes run down from the dome into huge glass vats of tonic along the walls. On the pilot's throne sits a young woman with a cloth tied over her forehead and her throat cut. On the balcony above her, a tall, handsome old man in a gold smoking jacket is pouring amasec into five glasses. He looks at Polly's pin and smiles very kindly. {{\"Gentlemen. Sit. You've done very well, and I respect that. So let's talk like adults. Let's talk like businessmen.\"}}"
+     },
+     {
+      "h": "Before the fight: his offer"
+     },
+     {
+      "p": "He offers them Founding Membership, 50,000₮ each (he doesn't have it), the drive as a gift, and a share of \"the market that never ends\", if they fly the yacht toward the singing for him."
+     },
+     {
+      "ul": [
+       "Antonio reading his mind, or Insight DC 14: he means every word, and he has already decided to kill them afterward.",
+       "He tries to split the cousins off: {{\"Paulianus. A Founding Member. Bronze, yes, but bronze is where gold starts. Why are you carrying their bags?\"}} He tries Gaius too: {{\"And you, big fellow. Muscle is a commodity. Commodities get replaced.\"}} If they somehow agree to his deal, the cousins draw on him themselves: {{\"Family don't sell family, old man.\"}}",
+       "If they ask about Ilsabet, he admits it proudly: {{\"She was a shareholder who refused to vote. I simply... bought her out.\"}}"
+      ]
+     },
+     {
+      "h": "How hard it is tonight (five of them)"
+     },
+     {
+      "p": "The cousins are level 6, on par with Antonio and Garrus. The app picks Castor's step from whoever is ticked in **⚔ Encounter → Who's here**:"
+     },
+     {
+      "table": [
+       [
+        "Who's there",
+        "Step",
+        "Castor",
+        "Helpers"
+       ],
+       [
+        "**Tonight's five:** Antonio, Garrus, Gaius, Polly, Silvian",
+        "As written",
+        "165 HP, 3 legendary actions, Gaze 6d8 DC 17, Address DC 16",
+        "2 Gilded Reveller + Third-Eye Prodigy; the Gala Goes On twice (2 more Revellers each time); the Void-Warden wave is there if they're cruising"
+       ],
+       [
+        "Talia comes too (six), or instead of a cousin (five)",
+        "As written",
+        "Same",
+        "Same"
+       ],
+       [
+        "Only four (someone's down or went back to the tug)",
+        "Reduced",
+        "140 HP, 3 legendary actions, same DCs",
+        "Same helpers"
+       ]
+      ]
+     },
+     {
+      "ul": [
+       "This is the boss as designed, so it should be hard. HP to protect: Antonio 48, Garrus 53, Polly 52, **Silvian 39**, Gaius 77 (rages, \"Get behind me\").",
+       "Expect about 25–35 a round from him and his guests. The danger is the Gaze: a 30-foot cone, so if they bunch up it can hit everyone. Have Castor say {{\"Do stand together, it's so much more efficient,\"}} before the first one. That's their hint to spread out.",
+       "Cousin tricks that matter here: Polly's **\"The Box\"** sentry gun gives Castor another target; Silvian's **\"Off the books\"** (invisible) gets him up to the balcony; Gaius's **\"Human wrecking ball\"** throws a Reveller (or Silvian) 20 ft; Gaius's **\"Get behind me\"** soaks a hit meant for Silvian.",
+       "If someone is about to die, press **Easier +** mid-fight (Reduced 140 HP, then Light 115 HP with 2 legendary actions); damage already taken is kept. Too easy: launch the Void-Warden wave."
+      ]
+     },
+     {
+      "h": "Phase 1: the gentleman (until he's at half HP)"
+     },
+     {
+      "ul": [
+       "He stays up on the **balcony** (20 ft up, behind a railing) and fights with his cane and a gold laspistol.",
+       "**His shield halves all damage from guns**, so somebody has to get up there: take the stairs, climb (Athletics DC 12), or Misty Step. (Polly's shotgun and Silvian's pistols are halved too. Silvian is the climber.)",
+       "Every turn he uses a bonus action to talk someone down (disadvantage on their next attack against him): {{\"Think of the margins, son.\"}}",
+       "His **legendary actions** (3 per round tonight): hit back with the cane; order the reveller to move and attack (\"Staff meeting\"); or, for both, a short speech that deals psychic damage to everyone near him and stops them using reactions (Founder's Address)."
+      ]
+     },
+     {
+      "h": "Phase 2: the third eye (when he drops to half HP)"
+     },
+     {
+      "ul": [
+       "Launch the wave **\"The third eye opens\"**: he drinks the last bottle of Ilsabet's blood (heals 2d10, the app does it), rips the cloth off his forehead, and his own third eye opens. His gun shield shorts out.",
+       "New attack: **Navigator's Gaze**, a 30-foot cone (Wisdom save). Anyone who fails by 5 or more is stunned for a turn.",
+       "He teleports up to 30 feet every turn.",
+       "{{\"Do you know what I SEE? I see the price of you. It isn't much.\"}}",
+       "Antonio hears the cult's voice under the singing as the eye opens: {{\"Welcome, guests. We kept your room.\"}} (The same words as Mr. Spotless.) Wisdom save DC 12 or 1 Insanity.",
+       "The eye looks at Garrus a heartbeat longer than anyone else. {{\"Oh. Interesting.\"}} Don't explain it."
+      ]
+     },
+     {
+      "h": "Room tricks (lair actions, once per round on initiative 20)"
+     },
+     {
+      "ul": [
+       "**Tonic mist:** the pipes spray violet mist on a 20-foot square. Con save DC 14 or poisoned for a turn, and they hear the singing.",
+       "**Lights out:** the room goes dark until the next round. Castor can still see. (Polly's Gloom Stalker darkvision ignores this: give him the spotlight.)",
+       "**The party goes on:** a Gilded Reveller rises from the corpses at the edge of the room (once tonight)."
+      ]
+     },
+     {
+      "h": "Things the players can use"
+     },
+     {
+      "ul": [
+       "**The tonic vats** (the hazard squares along the walls) can be shot. Each bursts in a 10-foot radius: Con save DC 13 or 2d6 poison and poisoned. If Castor is next to one when it bursts, his gun shield shuts off early.",
+       "**The vault** behind his desk. The dial runs 0 to 360 like a compass. **1-1-2** opens it: Crake's wall said \"Vault 112\", Sabine said heading 112, and Garrus already put those two together at the table. Let them feel clever.",
+       "**The throne** holds Ilsabet's body and her log book."
+      ]
+     },
+     {
+      "h": "Ending it"
+     },
+     {
+      "ul": [
+       "At 20 HP he begs and offers everything: the vault code, his gold pin, his cane. He swears the vault is unguarded. It isn't: 2 Gilded Reveller are inside. (Crake's wall said \"He always says it's empty\", so they already know he's lying.)",
+       "Killing him in the middle of his last speech is very satisfying. Let them.",
+       "If they take him alive to Ironjaw, she hangs him from a dock crane by morning, and the bank sells tickets."
+      ]
+     }
+    ]
+   },
+   {
+    "id": "7-loot-and-rewards",
+    "title": "7 · Loot and rewards",
+    "blocks": [
+     {
+      "h": "Weapons and items (all in the app)"
+     },
+     {
+      "p": "Give them from the GM screen (**Give items**, search the name). Each one has full rules on its Codex card."
+     },
+     {
+      "table": [
+       [
+        "Item (search this name)",
+        "From",
+        "What it does (short)",
+        "Sells for"
+       ],
+       [
+        "**The Founder's Cane** (very rare power weapon)",
+        "Castor",
+        "+2 to hit and damage, 1d8 bludgeoning, ignores armour resistance, stops reactions. Once per short rest, when someone next to you misses you, strike back for an extra 2d6 lightning.",
+        "16,000"
+       ],
+       [
+        "**Founder's gilded laspistol** (very rare pistol)",
+        "Castor",
+        "+2 to hit and damage, 2d6, +2 more to hit if you didn't move. Once per long rest, a hit can charm the target for a turn.",
+        "15,000"
+       ],
+       [
+        "**Castor's gold Founder's pin**",
+        "Castor",
+        "Opens any Vey family door. Once per long rest, advantage on Persuasion or Deception with a rich person.",
+        "800"
+       ],
+       [
+        "**Void-Warden breaching auger** (rare two-handed)",
+        "Void-Warden",
+        "2d6 piercing drill. A hit can grab the target and keep drilling it (1d6 each turn).",
+        "6,000"
+       ],
+       [
+        "**Hull-rivet gun** (rare)",
+        "Void-Warden",
+        "2d6 piercing, 60 ft. Slows the target; next to a wall, it nails them to it.",
+        "5,500"
+       ],
+       [
+        "**Vial-Cherub syringe-staff**",
+        "Vial-Cherub",
+        "1d6 reach weapon that can poison.",
+        "900"
+       ],
+       [
+        "**Gala derringer**",
+        "Any reveller",
+        "A tiny hidden two-shot pistol.",
+        "500"
+       ],
+       [
+        "**Clarity tonics**",
+        "Vending machine, or 1–2 on a Prodigy",
+        "One-use spells (section 8)",
+        "750 / 1,250"
+       ],
+       [
+        "**Vial of Pure Clarity** ×2 (Legendary)",
+        "Harvesting the girl",
+        "Random permanent gift (below)",
+        "Unknown"
+       ]
+      ]
+     },
+     {
+      "h": "The Vial of Pure Clarity (two in the world)"
+     },
+     {
+      "p": "Give the vials from the GM screen (**Give items**, \"Vial of Pure Clarity\"). Nobody knows what one is worth: no shop stocks it, and any buyer's offer is a guess. The vial sits in the **Stims** tab of the sheet. When a player presses **Use**, the app rolls a d20 for a permanent gift. A gift they already have (darkvision from their species, a skill they're trained in, poison resistance) is rerolled automatically, so no vial is wasted."
+     },
+     {
+      "ul": [
+       "Both of you get a toast with the result. On your GM screen a purple card appears bottom-left. **🎲 Reroll** it, pick a different gift from the list, or **✓ Confirm** it.",
+       "Confirming writes it onto their sheet. Ability scores, speed, max HP, saves and skills change for real, and every gift is added to their features text. Then a full-screen reveal plays on their screen, with a sound."
+      ]
+     },
+     {
+      "table": [
+       [
+        "d20",
+        "Gift",
+        "What it does"
+       ],
+       [
+        "1",
+        "**Warp-Quick**",
+        "+3 to your initiative rolls. You move a heartbeat before anyone else."
+       ],
+       [
+        "2",
+        "**Iron Gut**",
+        "Resistance to poison damage, and advantage on saving throws against being Poisoned."
+       ],
+       [
+        "3",
+        "**Shadow of the Gala**",
+        "Proficiency in Stealth."
+       ],
+       [
+        "4",
+        "**Not Today**",
+        "Once per long rest, when you drop to 0 HP but aren't killed outright, you drop to 1 HP instead."
+       ],
+       [
+        "5",
+        "**Navigator's Gift**",
+        "They choose any level 3 power on their Spells tab (a dropdown appears there). They can cast it once per long rest without a slot, and it never risks Perils of the Warp."
+       ],
+       [
+        "6",
+        "**Violet Sight**",
+        "Darkvision 60 ft. Your pupils glow faint violet in the dark."
+       ],
+       [
+        "7",
+        "**Warp-Sight**",
+        "Blindsight 10 ft: you perceive anything within 10 ft, invisible or not, even blind."
+       ],
+       [
+        "8",
+        "**Navigator's Glimpse**",
+        "Once per long rest, as a bonus action, you gain truesight 60 ft for 1 minute."
+       ],
+       [
+        "9",
+        "**Fleet of Foot**",
+        "Your walking speed increases by 5 ft."
+       ],
+       [
+        "10",
+        "**Tonic-Hardened**",
+        "Your max HP increases by your level, and by 1 more every level you gain."
+       ],
+       [
+        "11",
+        "**Iron Mind**",
+        "Proficiency in one saving throw you lacked."
+       ],
+       [
+        "12",
+        "**Clarity of Sight**",
+        "Proficiency in Perception."
+       ],
+       [
+        "13",
+        "**Read the Room**",
+        "Proficiency in Insight. You see the price of people."
+       ],
+       [
+        "14",
+        "**Psychic Callus**",
+        "Resistance to psychic damage."
+       ],
+       [
+        "15",
+        "**Unshaken**",
+        "Advantage on saving throws against being Frightened."
+       ],
+       [
+        "16",
+        "**Whisper-Link**",
+        "Telepathy 30 ft: you can speak mind to mind with any creature that knows a language."
+       ],
+       [
+        "17",
+        "**Warp Step**",
+        "Once per long rest you can cast Misty Step without a slot or components."
+       ],
+       [
+        "18",
+        "**Foresight Flinch**",
+        "Once per long rest, when you fail a saving throw, you can reroll it and must use the new roll."
+       ],
+       [
+        "19",
+        "**Ever-Awake**",
+        "You can't be surprised while you're conscious."
+       ],
+       [
+        "20",
+        "**The Market Provides**",
+        "+2 to one of their six ability scores (Str, Dex, Con, Int, Wis or Cha), picked at random among those under 19, max 20. You can switch it to another ability on your GM card before confirming. The jackpot."
+       ]
+      ]
+     },
+     {
+      "p": "No price beyond Pim. Their eyes catch the light violet for a moment when the gift lands."
+     },
+     {
+      "h": "Other rewards"
+     },
+     {
+      "ul": [
+       "**Free repairs** for their ship (Ironjaw's crew fits the drive in 3 days) and **a free month of docking**.",
+       "Loose Thrones from the rooms (1d6 × 10 per room), the vault (4,000₮ and the letter below), throne fittings (600₮ to Granny Ferris), a case of real wine (200₮), and Ilsabet's ring (her family seal: a clue first, money second).",
+       "**The star-map clue** from Ilsabet's log, and Ironjaw's son's coordinates (she'll want to go there someday).",
+       "**Ironjaw's friendship:** from now on she warns them whenever someone asks about their ship.",
+       "**The tourists:** saving Junia Quill knocks 1 off their bank debt clock. Saving Percival means Strand owes them a favour. Tobble's recording makes them famous for a day (advantage on one Persuasion roll on Footfall). Kettle, the tour pod's pilot, will sell them the pod for 300₮."
+      ]
+     },
+     {
+      "h": "What they read (read these out)"
+     },
+     {
+      "p": "**Ilsabet's log** (in her lap; it's in pilot's code: Investigation DC 14, or Silvian helps, since he reads pilot's charts):"
+     },
+     {
+      "read": "\"Day 311. The Lord-Captain's man came aboard at Port Wander with a letter in the old handwriting. He asked for the Ashgrave route. I told him the Ashgrave pilot took that route to his grave. He smiled and said, 'Yes. He did.'\"\n\"Day 318. Something is singing past the Maw. Grandfather says the guests love it. My eye won't close. The verse in the letter is only half a course: seventh light, three to the dark, bearing one hundred and twelve. It never says how far. I worked it out tonight with my eye open. Four jumps on the bearing, to a star that doesn't twinkle. An eye that never blinks. Past that, the verse says nothing. Someone split this course on purpose.\"\n\"Day 320. The Lord-Captain's man has promised Grandfather a market that never ends. He wants me to steer for the singing star. I won't. If you're reading this, I didn't.\""
+     },
+     {
+      "p": "**What this adds to the star map:** Sabine gave them where to start (the seventh beacon out of the Maw, three jumps from the Emperor's light) and the heading (112), but no distance. Ilsabet gives the **distance of the first leg: four jumps on 112**, and where it ends: **the eye that never blinks**, a dead star. Past that the route is in other hands (the next piece is on the wall in the Hush). They still need a Navigator to fly it, and theirs is dead on this throne. When Garrus touches the log he feels the same faint pull from the Warp he felt from the hymn-book. (The \"four jumps\" and the dead star are Claude's details, not settled canon. Change the number freely.)"
+     },
+     {
+      "p": "**The letter in the vault** (Vox \"S7 Lament · the letter in the vault\" is the handout). Thick cream paper, folded small, in the same slanted hand as the notes in the margins of Deacon Morrow's hymn-book:"
+     },
+     {
+      "read": "\"Castor. The market is real, and it never ends. Bring the yacht and the girl to the hundred and twelfth and you will sell to it forever. She will refuse. Do not let her refuse. Burn this. — O.\"\nSomeone has circled **112** twice, hard enough to tear the paper."
+     },
+     {
+      "ul": [
+       "Hold it next to the hymn-book: same hand, no roll. This is the \"letter in the old handwriting\" Ilsabet's log talks about.",
+       "**Who \"O.\" is stays a mystery tonight.** It's Oriel Ashgrave's hand (the man behind the Choir, and Talia's old patron), but nobody aboard can say so. Talia can: showing her this letter is the trigger for her last secret (stage 5 in her bible). Talia isn't here tonight, so they carry it home.",
+       "Garrus or Antonio touching it while thinking about the singing: Wisdom save DC 12 or 1 Corruption, and they hear a warm, patient man's voice say {{\"We kept your room.\"}}",
+       "The letter is Claude's addition. If you don't want the Oriel thread moving yet, leave it out: the vault is just money and two Revellers."
+      ]
+     },
+     {
+      "p": "**The radio log** (room 5):"
+     },
+     {
+      "read": "\"Scout ship Hesper's Due, Lieutenant Cael Mabrenn. Position follows. We've found the source of the singing. It's not a signal. It's a voice. It's beautiful. We're following it in. Tell Mother I'm sorry. Tell her I'll be home for—\" (static)"
+     },
+     {
+      "h": "Back to Ironjaw"
+     },
+     {
+      "p": "The drive goes on the tug. If Garrus gives her the message, play it quiet. She reads it twice. {{\"Get out of my office.\"}} Later that night a bottle of real amasec shows up at their ship (the Vox is loaded)."
+     },
+     {
+      "h": "If they skip the yacht or sell out"
+     },
+     {
+      "ul": [
+       "**Sell the drive to Strand:** 3,000₮. Ironjaw hears within a day; no free repairs, no free docking, full price forever.",
+       "**Pay Nix to fetch the drive for them:** 1,000₮ on top of her fee. They miss the logs, and Castor is still out there (he'll be back with a new yacht and a new sales pitch).",
+       "**Take Castor's deal:** any crew there draw on him themselves. If they really go through with it, it's a campaign-changing betrayal: stop and talk about it.",
+       "**Never go:** Strand strips it in 3 days. Tobble's last recording shows up for sale in the night market. Repairs cost 6,000–8,000₮."
+      ]
+     }
+    ]
+   },
+   {
+    "id": "8-the-tonic-menu",
+    "title": "8 · The tonic menu",
+    "blocks": [
+     {
+      "p": "Sold by the vending machine in the tonic bar (room 4), for Thrones. In the app: Shops → **The Clarity Bar (vending shrine)**. After the yacht, the night market in the Hush sells one random tonic at 1,000₮ each visit."
+     },
+     {
+      "p": "**How a tonic works:** drink it as a bonus action. Within the next minute, cast its spell once as an action (no components; save DC 15, spell attack +7). Afterward roll a d20: on a 1, gain 1 Insanity and hear three notes for an hour."
+     },
+     {
+      "table": [
+       [
+        "Tonic",
+        "Spell",
+        "Level",
+        "What it does",
+        "Price"
+       ],
+       [
+        "Spark",
+        "Lightning Bolt",
+        "3",
+        "100-ft line, 8d6 lightning, Dex save for half",
+        "750"
+       ],
+       [
+        "Kindle",
+        "Fireball",
+        "3",
+        "20-ft radius up to 150 ft away, 8d6 fire, Dex save for half",
+        "750"
+       ],
+       [
+        "Lullaby",
+        "Hypnotic Pattern",
+        "3",
+        "30-ft cube; anyone who fails a Wis save is dazed and does nothing for up to a minute",
+        "750"
+       ],
+       [
+        "Molasses",
+        "Slow",
+        "3",
+        "Up to 6 enemies make a Wis save or move and act at half speed for a minute",
+        "750"
+       ],
+       [
+        "Encore",
+        "Mass Healing Word",
+        "3",
+        "Up to 6 allies heal 2d4+3 each (bonus action)",
+        "750"
+       ],
+       [
+        "Hailstorm",
+        "Ice Storm",
+        "4",
+        "20-ft radius, 2d10 bludgeoning + 4d6 cold, Dex save for half",
+        "1,250"
+       ],
+       [
+        "Undertow",
+        "Evard's Black Tentacles",
+        "4",
+        "20-ft square of grabbing tentacles: 3d6 and restrained on a failed Str save",
+        "1,250"
+       ],
+       [
+        "Doorway",
+        "Dimension Door",
+        "4",
+        "Teleport up to 500 ft, bringing one friend",
+        "1,250"
+       ],
+       [
+        "Gone",
+        "Greater Invisibility",
+        "4",
+        "Invisible for a minute, even while attacking",
+        "1,250"
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "id": "9-tonight-s-fights-and-how-hard-they-are",
+    "title": "9 · Tonight's fights and how hard they are",
+    "blocks": [
+     {
+      "p": "**Five characters at level 6:** Antonio, Garrus, Gaius, Polly and Silvian. With those five ticked in **⚔ Encounter → Who's here**, the app sets the yacht fights one step up (Tougher) and Castor As written. That was checked against the app's own numbers. If Talia comes too, nothing changes: the yacht fights stay Tougher and Castor stays As written."
+     },
+     {
+      "table": [
+       [
+        "Fight",
+        "Map (🗺 Maps, search)",
+        "Enemies (all in the Bestiary)",
+        "Step",
+        "How hard"
+       ],
+       [
+        "Nix (only if they insult or attack her)",
+        "\"Saint Ossian's Lament (derelict yacht)\"",
+        "**Crowmother Nix** + **5 Rustcrow Scavenger**",
+        "Tougher",
+        "Medium. Nix gives up at half HP."
+       ],
+       [
+        "The gala (Promenade)",
+        "\"Lament: the Founder's Promenade\"",
+        "**5 Gilded Reveller** + **Third-Eye Prodigy**, then **4 Gilded Reveller** on the galleries (wave)",
+        "Tougher",
+        "Medium: lots of weak enemies. Gaius loves it. Skipped if they use the servants' door."
+       ],
+       [
+        "Strand's men (race at 3)",
+        "Same map, wave \"Strand's men\"",
+        "**4 House Trooper**",
+        "As written",
+        "Easy. They retreat at half strength, and talking works."
+       ],
+       [
+        "Cargo hold",
+        "\"Saint Ossian's Lament (derelict yacht)\"",
+        "**3 Rustcrow Scavenger**",
+        "Tougher",
+        "Talk them down (DC 12)."
+       ],
+       [
+        "Engine room (only if they touch the girl)",
+        "\"Lament: the engine room\"",
+        "**Void-Warden** + **Vial-Cherub** (+3 **Gilded Reveller** if Castor's alarm is full)",
+        "As written",
+        "Hard for one monster: two drill hits are about 32 damage, about 50 once it's enraged. **Keep Silvian off its front**; Gaius is the one to stand there. It stops if everyone backs 30 ft away from the girl."
+       ],
+       [
+        "**Castor (boss)**",
+        "\"Lament: the Founder's sanctum\"",
+        "**Patriarch Castor Vey, the Founder** + **2 Gilded Reveller** + **Third-Eye Prodigy** (+2 twice from his room trick)",
+        "As written",
+        "Hard, as a boss should be. Section 6 has the numbers and the safety valves."
+       ],
+       [
+        "The vault (after Castor)",
+        "Same map",
+        "**2 Gilded Reveller** inside",
+        "As written",
+        "Easy. A last laugh."
+       ]
+      ]
+     },
+     {
+      "h": "So nobody gets wiped"
+     },
+     {
+      "ul": [
+       "A realistic night is **three fights**: the gala (or Strand's men), maybe the engine room, and Castor. Skip the optional ones if the clock is past 2:00.",
+       "They start the yacht fresh from the long rest, with Heroic Inspiration. **The short rest** while the drive comes out (section 5) is the heal before the boss. Remind them.",
+       "Crake's \"Doorway\" tonic (Garrus) and the Clarity Bar's \"Encore\" (mass heal, 750₮) are the panic buttons.",
+       "When someone drops to 0, Castor stops to gloat instead of finishing them: {{\"Write that down, someone. That's what the market thinks of you.\"}}",
+       "Mid-fight, **Easier +** in ⚔ Encounter drops the step at once and keeps the damage already done."
+      ]
+     }
+    ]
+   },
+   {
+    "id": "10-the-cousins-in-combat-three-cousins-t",
+    "title": "10 · The cousins in combat: three cousins, two players",
+    "blocks": [
+     {
+      "p": "Out of combat you voice all three. In combat, each player runs their own character plus one cousin, the same pairs as last game, and you run Silvian."
+     },
+     {
+      "table": [
+       [
+        "Cousin",
+        "Run in combat by",
+        "Why"
+       ],
+       [
+        "**Gaius** (brute, 77 HP)",
+        "Izzi (Antonio's player)",
+        "Izzi ran him last game. Simple to play: rage, hit, \"Get behind me\"."
+       ],
+       [
+        "**Polly** (techie, 52 HP)",
+        "Gabe (Garrus's player)",
+        "Gabe ran him last game. \"The Box\" sentry, darkvision, the drive rolls."
+       ],
+       [
+        "**Silvian** (sneak, 39 HP)",
+        "You",
+        "He's the pilot and the fragile one. You keep him out of the Warden's way, and it means three tokens each is never asked of anyone."
+       ]
+      ]
+     },
+     {
+      "p": "If a player is bored, or one player goes quiet, hand them Silvian: it's one click and works mid-fight."
+     },
+     {
+      "h": "To change who's coming or who runs whom (GM screen)"
+     },
+     {
+      "ol": [
+       "**Bring a cousin along, or leave one home:** on the Party list, each companion has a button: **🚀 Leave on ship** or **↩ Bring back**. On the ship means no map token, no initiative, and not counted in Who's here.",
+       "**Hand a cousin to a player:** click the cousin's name in the Party list (or their token on the map) to open their drawer, then open its **Controls** tab. There is **RUN IN COMBAT BY**, a dropdown with every player character. Pick one. The party card then says \"Run by Antonio\" (or Garrus).",
+       "**Take a cousin back:** same dropdown, pick **You (GM)**. It takes effect straight away.",
+       "The dropdown warns you if a player \"already runs\" someone, but it doesn't stop you. One player can run two cousins."
+      ]
+     },
+     {
+      "h": "What the players see and do"
+     },
+     {
+      "ul": [
+       "On the map, they can **drag their cousin's token** exactly like their own. **Clicking it** opens that cousin's actions panel: Loadout (with \"Target on map\"), Spells, Features (the signature moves are under Feats & doctrine), Stims and Skills.",
+       "Their party panel shows the cousin under **\"Yours to command\"**. Each cousin rolls its own initiative. You apply enemy damage to a cousin like anyone else."
+      ]
+     },
+     {
+      "h": "Before the first fight on the Lament (one minute)"
+     },
+     {
+      "ol": [
+       "Load the map. In **🛠 Map tools**, press **👥 Place the party**. Five tokens appear: Antonio, Garrus, Gaius, Paulianus, Silvian.",
+       "Open **⚔ Encounter** and check **Who's here** shows those five. That's what sets the difficulty."
+      ]
+     }
+    ]
+   },
+   {
+    "id": "11-random-events",
+    "title": "11 · Random events",
+    "blocks": [
+     {
+      "p": "Quick moments. Both tables also live in the app as standing tables, each with a 🎲 Roll button on the Tonight's session page. Roll the tug once on the way out; roll the Lament table whenever the pace drops between rooms, two or three times a night."
+     },
+     {
+      "h": "On the tug out (d6)"
+     },
+     {
+      "ol": [
+       "Hold music. Silvian insists the tug has \"the good vox\". It only plays the Ledger House's hold music: \"Your debt is important to us. You are caller number... four hundred... and twelve.\" For the whole trip.",
+       "Space toll. An Ork toll-drone pulls alongside: \"SPACE ROAD TAX. TWENTY FRONES.\" Silvian outflies it (Dex DC 12), or they pay, or it slaps a parking clamp on the tug. The tug flies fine; it just honks every ten seconds until someone shoots the clamp off.",
+       "Champagne debris. Frozen bottles from the yacht drift past the window. One is real amasec (150₮). Garrus's mag boots let him walk out on the hull and grab it (Athletics DC 10); anyone else, DC 15 or they're dangling on a tether.",
+       "Overtaken. Strand's shuttle flashes past, all cream and gold, and its pilot says on the open channel: \"On your left.\" (Tonight this is the gate race in section 3: if you roll it, they lost the race.)",
+       "Space-sick. Polly throws up in his helmet. He blames the sandwiches. His Founding Member pin floats off; catching it is a Dex DC 10. If nobody catches it, Polly sulks: disadvantage on his first attack aboard, and he can't use the servants' door.",
+       "A beacon. Nix's little tour pod is drifting loose with its pilot, Kettle, inside, out of fuel and terrified. Towing it costs ten minutes. Kettle tells them three tourists are still alive in the radio room, and one of them is \"a Strand\"."
+      ]
+     },
+     {
+      "h": "Aboard the Lament (d10)"
+     },
+     {
+      "ol": [
+       "The ship's speakers play an ad: \"Tired of paying for things? Become the thing people pay for. Founding Membership: because the Throne never sent YOU a thank-you card.\" Castor's voice. Nothing else happens.",
+       "A cleaning servitor has polished the same brass statue of Castor for a year and worn its face off. If anyone talks to it, it follows them politely offering warm towels, which helps nobody, all night.",
+       "The tipping machine. A gilded automat at the next doorway asks: \"Would you like to leave a tip? 18% · 22% · 25%.\" Ignoring it locks the door for one round. Punching it opens it. It says \"Thank you!\" either way.",
+       "Lights out for a minute. A little girl giggles from inside a vent. When the lights come back, a trail of Thrones leads toward the engine room (1d6 × 10₮ if they pick it up).",
+       "A frozen guest at a table is still holding a full bottle of Clarity. Taking it: one random tonic (section 8). The hand comes with it.",
+       "A camera-skull follows them and reads out each person's estimated net worth. Garrus scores highest. Antonio comes out negative. Polly's says \"BRONZE\". Silvian's says \"UNDISCLOSED\", and he looks very pleased.",
+       "Gravity hiccup. The deck tilts ten degrees for a moment. Glasses, chairs and Thrones slide; 1d6 × 10₮ ends up at someone's feet, and anyone on a railing or gallery makes a Dex save DC 10 or falls prone.",
+       "Two Gilded Revellers waltz past, oblivious. They only fight if someone interrupts: \"Excuse me, we're DANCING.\" (On whatever map you're on: ⚔ Encounter → quick add → \"Gilded Reveller\" × 2.)",
+       "A brass plaque plays one of Castor's speeches by itself. Under it, Antonio hears the three notes. Wisdom save DC 12 or 1 Insanity.",
+       "A Void-Warden's whale-groan shakes the whole deck. Somewhere far off, a girl's voice: \"Mister Warden! More guests!\" Tick Strand's race if they're dawdling."
+      ]
+     }
+    ]
+   },
+   {
+    "id": "12-vox-endings-and-table-tools",
+    "title": "12 · Vox, endings and table tools",
+    "blocks": [
+     {
+      "h": "Vox ready on the GM screen (Vox tab)"
+     },
+     {
+      "p": "The ones for tonight start with **\"S7\"**. The spent Session 6 ones (the Coffin Stack, Nessa's check-in, the cleaners, Strand's race 1 and 2) are gone."
+     },
+     {
+      "ul": [
+       "**Opening:** S7 · Footfall Traffic Control: ground stop (everyone) · S7 · Oskar: held at the gate",
+       "**The Claw:** Ironjaw: no pilot · Silvian: family rate",
+       "**Strand:** have you seen my nephew? (any time now) · Strand: my permit (race 3)",
+       "**The yacht:** the Founder's welcome · Nix · the servants' door reader (Polly's pin) · Castor: a bronze member · Castor: Crake's pin at the grand airlock · Castor live 1–4 (live 4 now pours five glasses) · Antonio only: the sanctum · **the letter in the vault** (handout, send to whoever reads it)",
+       "**Talia:** S7 · Talia: sold (send mid-session, about when they reach the engine room)",
+       "**After:** Ironjaw: thank you · Antonio only: she sang beautifully · Thank you for bringing her home · Nessa: your review",
+       "**Side threads:** Pit fight 2 promo · Brennick: no hard feelings, plus the Pit, Luigi, Hush and street-event Voxes, which are untouched."
+      ]
+     },
+     {
+      "h": "Back at the Claw"
+     },
+     {
+      "ul": [
+       "The drive goes on the tug's clamp; Silvian flies it home. Ironjaw's crew fit it in 3 days: free repairs and a free month's berth.",
+       "If Garrus gives Ironjaw her son's message, play it quiet. She reads it twice. {{\"Get out of my office.\"}} Later that night a bottle of real amasec shows up at their ship (Vox \"Ironjaw: thank you\").",
+       "If they bring Percival back, Strand owes them a favour. If they bring Junia Quill back, knock 1 off the debt clock."
+      ]
+     },
+     {
+      "h": "Ending the night (pick one)"
+     },
+     {
+      "ul": [
+       "**After the yacht:** as the tug pulls away, every light on the dead yacht comes on at once, the big-band record starts again, and on every channel a voice that isn't Castor's: {{\"Thank you for bringing her home.\"}} Cut.",
+       "**If they never got there:** end on the tug ride out. The violet light in the dome turns toward them. {{\"Welcome, Founder.\"}} Cut.",
+       "**The review:** back at their ship, Antonio gets a Vox from the Coffin Stack: {{\"Thanks for staying at 14C! Your host left you a review: ONE STAR. Guests did not complete checkout chores. Guests brought a cult.\"}} Cut.",
+       "**The letter:** if they opened the vault, end on Talia on the ramp of their ship, counting Strand's money. Someone hands her the letter. She reads one line, goes very still, and folds it up again. {{\"Where did you get this?\"}} Cut. (Next session opens on that question.)"
+      ]
+     },
+     {
+      "h": "Names on the fly (d10)"
+     },
+     {
+      "ol": [
+       "Mags Ottenbrau",
+       "Brother Fenn",
+       "\"Two-Shots\" Darr",
+       "Pell Hask",
+       "Old Sorrow",
+       "Teska Vane",
+       "\"Rat-King\" Ollo",
+       "Dorrit Vey (a Founder's widow)",
+       "Snikrot the ticket grot",
+       "Lady Amalthea Crane (Founding Member #3)"
+      ]
+     }
+    ]
+   },
+   {
+    "id": "13-if-talia-comes-instead",
+    "title": "13 · If Talia comes instead",
+    "blocks": [
+     {
+      "p": "If the players won't sell Dask, or you'd rather use Talia tonight:"
+     },
+     {
+      "ul": [
+       "**Someone has to guard Dask.** Silvian did it last game and will do it again with a sigh. Then Ironjaw flies the tug herself, grumbling, drops them at the door and backs off a hundred metres: {{\"Vox me when you've got it. I'm not parking next to that thing.\"}} The gate race is Ironjaw's roll (Dex +4) instead of Silvian's.",
+       "**In the app:** press **🚀 Leave on ship** on Silvian and **↩ Bring back** on Talia. Five again (Antonio, Garrus, Gaius, Polly, Talia): every fight comes out the same as in section 9. All six (no Dask guard, Dask locked in the brig): same steps too.",
+       "**Talia runs herself** (you). She's meant to feel overpowered: let her have the big shot that ends a fight.",
+       "**What changes in the story:** the night-watch scene can still happen before they leave. Aboard, Talia goes quiet every time the three notes play (Insight DC 13: she's heard them before, and she won't say where). In the vault she reads the letter first: {{\"...Burn this.\"}} She doesn't. She folds it and puts it inside her jacket, and if anyone asks: {{\"Later. Not here.\"}} That starts her stage 5 early, so only do it if you want it.",
+       "Castor goes for her: {{\"A Sister. In my house. How delightfully lapsed of you.\"}}"
+      ]
+     }
+    ]
+   },
+   {
+    "id": "14-after-the-lament-and-loose-ends",
+    "title": "14 · After the Lament, and loose ends",
+    "blocks": [
+     {
+      "h": "What they can do next (Session 8 and on)"
+     },
+     {
+      "ul": [
+       "**The Hush** (main line, Act 1 stop 2): Sabine's 3,000₮ to bring her flock home. The siege has been going for 40 days. The wall in the singing room holds the next piece of the route. Prepped in the app already (the siege map, Voxes, Hollis).",
+       "**Their ship** needs 3 days to get the drive fitted (free, if they brought it back for Ironjaw). That's three days on Footfall for side threads.",
+       "**Side threads still open:** Gristle's banner (Second Skin armour, 15,000₮ value), Pit fight 2, the Wazbolt bounty, Venn's collection, Luigi's Final Appeal, the scams and side hustles page, and Marus's d6 every session.",
+       "**A Navigator:** Sabine said they'll need one and doesn't know any on Footfall. Theirs is dead on the throne. Leave this open; it's a good question for them to chase."
+      ]
+     },
+     {
+      "h": "Say out loud at the table (so the transcript job catches it)"
+     },
+     {
+      "p": "Which door they used, what happened to Pim, whether Castor is dead, whether they opened the vault and kept the letter, whether Ironjaw got her son's message, whether Talia sold Dask, and how much of Talia's story they heard."
+     }
+    ]
+   }
+  ]
  }
 ]/*END*/;
