@@ -336,6 +336,7 @@ html{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:10
 <script src="minimap.js"></script>
 <script src="footfall-maps.js"></script>
 <script src="map-foes.js"></script>
+<script src="dice3d.js" data-lazy></script>
 <script src="ai.js"></script>
 <script src="bestiary-data.js"></script>
 <script src="bestiary.js"></script>
@@ -447,11 +448,12 @@ function openBeast(id,t){const b=RTM_BESTIARY.byId[id];const u=RTM_BESTIARY.img(
   :`<p class="muted">No Bestiary entry for this type yet.</p>`}${u?'':`<p class="muted" style="margin:8px 0 0;font-size:13px">No portrait yet. Upload <b>${esc(id)}.png</b> to the monster-images bucket.</p>`}</div>`;
  d.addEventListener('click',e=>{if(e.target===d||e.target.closest('[data-x]')){d.remove();return;}
   const r=e.target.closest('[data-act="broll"]');if(r&&b){const x=RTM_BESTIARY.rollRule(RTM_BESTIARY.ruleAt(b,r.dataset.s,r.dataset.i));
-   const o=d.querySelector('#bRoll');if(o)o.innerHTML=`<div style="position:sticky;bottom:0;margin-top:8px;padding:6px 8px;background:#2b1214;border:1px solid var(--blood);font:600 14px 'Share Tech Mono',monospace">\u{1F3B2} ${esc(x)}</div>`;}});
+   const o=d.querySelector('#bRoll');if(o)o.innerHTML='';RTM_DICE.show(()=>{if(o)o.innerHTML=`<div style="position:sticky;bottom:0;margin-top:8px;padding:6px 8px;background:#2b1214;border:1px solid var(--blood);font:600 14px 'Share Tech Mono',monospace">\u{1F3B2} ${esc(x)}</div>`;});}});
  document.body.appendChild(d);}
 // Inside the GM Command Center (map.html?embed=1 in an iframe) the GM's token panel lives in the Command Center, not in this sidebar:
 // clicking a token or a turn-order portrait tells the host page, which opens its right-hand panel.
 const EMBED=!!new URLSearchParams(location.search).get('embed')&&window.parent!==window;
+try{if(EMBED&&window.parent.Dice3D)window.Dice3D=window.parent.Dice3D;}catch(e){} // the GM screen already has 3D dice running: roll on its table, over the whole screen
 const hostPanel=()=>EMBED&&S.gm;
 function tellHost(id){if(!hostPanel())return;try{window.parent.postMessage({rtm:'pick',id:id||null},location.origin);}catch(e){}}
 function hostSay(msg){if(!EMBED)return;try{window.parent.postMessage(msg,location.origin);}catch(e){}}
@@ -494,17 +496,20 @@ function toggleOverlay(id){const o=(S.meta.overlays||[]).find(x=>x.id===id);if(!
 // GM-only stat card for the selected enemy. token.sheet={abilities:[{n,t:'atk'|'dmg'|'use'|'trait',hit?,dmg?,uses?,used?,text?}],tactics?}
 // Fallback: token.stat = plain text, one line per trait.
 function rollExpr(e){let tot=0;const parts=[];String(e).replace(/\s+/g,'').replace(/([+-]?)(\d*)d(\d+)|([+-]?)(\d+)/g,(m,s1,n,d,s2,k)=>{
- if(d){const c=+(n||1),sg=s1==='-'?-1:1,r=[];for(let i=0;i<c;i++)r.push(1+Math.floor(Math.random()*+d));const v=r.reduce((a,b)=>a+b,0)*sg;tot+=v;parts.push((sg<0?'−':'')+'['+r.join(',')+']');}
+ if(d){const c=+(n||1),sg=s1==='-'?-1:1,r=[];for(let i=0;i<c;i++)r.push(RTM_DICE.die(+d));const v=r.reduce((a,b)=>a+b,0)*sg;tot+=v;parts.push((sg<0?'−':'')+'['+r.join(',')+']');}
  else{const v=+k*(s2==='-'?-1:1);tot+=v;parts.push((v<0?'−':'+')+Math.abs(v));}return m;});return{tot,txt:parts.join(' ')};}
 function critExpr(e){return String(e).replace(/(\d*)d(\d+)/g,(m,n,d)=>(2*(+(n||1)))+'d'+d);}
+function rollShow(id,i,txt){S.lastRoll={id,i,txt:'Rolling…'};RTM_DICE.show(()=>{S.lastRoll={id,i,txt};renderPanel(true);});renderPanel(true);}
 function sheetRoll(t,i){const a=RTM_BESTIARY.rowOf(t,t.sheet.abilities[i]||{});if(!a.n)return;let out=a.n+': ';
- if(a.multi){const A=t.sheet.abilities.map(x=>RTM_BESTIARY.rowOf(t,x));const L=[];a.multi[0].forEach(p=>{const r=A.find(x=>x.n===p.n);if(r)for(let k=0;k<p.k;k++){const d=1+Math.floor(Math.random()*20),c=d===20;const dm=r.dmg?rollExpr(c?critExpr(r.dmg):r.dmg):null;
-   L.push(`${r.n} ${d+(+r.hit||0)}${c?' CRIT':''}${dm?' / '+dm.tot:''}`);}});S.lastRoll={id:t.id,i,txt:out+L.join(' · ')};renderPanel(true);return;}
- if(a.t==='atk'||a.hit!=null){const d=1+Math.floor(Math.random()*20),tot=d+(+a.hit||0),crit=d===20,miss1=d===1;
+ if(a.multi){const A=t.sheet.abilities.map(x=>RTM_BESTIARY.rowOf(t,x));const L=[];a.multi[0].forEach(p=>{const r=A.find(x=>x.n===p.n);if(r)for(let k=0;k<p.k;k++){const d=RTM_DICE.die(20),c=d===20;const dm=r.dmg?rollExpr(c?critExpr(r.dmg):r.dmg):null;
+   L.push(`${r.n} ${d+(+r.hit||0)}${c?' CRIT':''}${dm?' / '+dm.tot:''}`);}});rollShow(t.id,i,out+L.join(' · '));return;}
+ if(a.t==='atk'||a.hit!=null){const d=RTM_DICE.die(20),tot=d+(+a.hit||0),crit=d===20,miss1=d===1;
   out+=`to hit ${tot} (d20 ${d}${a.hit>=0?'+':''}${a.hit})${crit?' CRIT!':miss1?' natural 1':''}`;
   if(a.dmg){const r=rollExpr(crit?critExpr(a.dmg):a.dmg);out+=` · damage ${r.tot} ${r.txt}`;}}
  else{if(a.dc)out+=`DC ${a.dc} ${a.ab} save · `;const r=rollExpr(a.dmg||'0');out+=`${r.tot} ${r.txt}`;}
- S.lastRoll={id:t.id,i,txt:out};if(a.t==='use'&&(+a.used||0)<(+a.uses||1))sheetUse(t,i);else renderPanel(true);}
+ rollShow(t.id,i,out);if(a.t==='use'&&(+a.used||0)<(+a.uses||1))sheetUse(t,i);}
+// Initiative for a list of enemies: the dice land, then each token gets its number.
+function rollInits(L,msg){const R=L.map(t=>[t.id,RTM_DICE.die(20)+(+(t.sheet&&t.sheet.init)||0)]);RTM_DICE.show(()=>{R.forEach(([id,init])=>{const t=S.tokens[id];if(t)saveToken(Object.assign({},t,{init}));});toast(msg);});}
 function sheetUse(t,i){const ab=t.sheet.abilities.map(x=>Object.assign({},x));const a=ab[i];if(!a)return;a.used=(+a.used||0)>=(+a.uses||1)?0:(+a.used||0)+1;
  saveToken(Object.assign({},t,{sheet:Object.assign({},t.sheet,{abilities:ab})}));}
 function sheetReset(t){const ab=t.sheet.abilities.map(x=>Object.assign({},x,{used:0}));saveToken(Object.assign({},t,{sheet:Object.assign({},t.sheet,{abilities:ab})}));}
@@ -524,7 +529,7 @@ function statCard(){const t=S.gm&&S.sel&&S.tokens[S.sel];if(!t||!(t.stat||t.shee
 // Roll initiative for every visible enemy in one room (d20 + sheet.init).
 function roomFoes(r){return Object.values(S.tokens).filter(t=>t.kind!=='pc'&&!t.hidden&&inRoom(r,t.x,t.y,0));}
 function rollRoomInit(id){const r=(S.meta.rooms||[]).find(x=>x.id===id);if(!r)return;const f=roomFoes(r);if(!f.length){toast('No visible enemies in '+r.name+'.');return;}
- f.forEach(t=>saveToken(Object.assign({},t,{init:1+Math.floor(Math.random()*20)+(+(t.sheet&&t.sheet.init)||0)})));toast('Rolled initiative for '+f.length+' in '+r.name+'.');}
+ rollInits(f,'Rolled initiative for '+f.length+' in '+r.name+'.');}
 function roomsPanel(){const m=S.meta;if(!S.gm||!m||!(m.rooms||[]).length&&!(m.overlays||[]).length)return'';
  return`<h3>Rooms</h3><div class="chips">${(m.rooms||[]).map(r=>`<button data-act="room" data-id="${esc(r.id)}" class="${r.on?'on':''}">${r.on?'👁 ':'🔒 '}${esc(r.name)}</button>`).join('')}</div>
  ${(m.overlays||[]).map(o=>`<button data-act="ovl" data-id="${esc(o.id)}" style="width:100%;margin-top:6px" class="${o.on?'':'pri'}">${o.on?'Close':'Open'} ${esc(o.name)}</button>`).join('')}
@@ -1490,7 +1495,7 @@ function ffSeed(key){const G=(window.FF_FOES||{})[key],m=S.meta;if(!G||!m)return
  const toks=RTM_ENC.build(m,S.tokens,G);toks.forEach(tk=>{S.tokens[tk.id]=tk;saveToken(tk);});if(m.waves){delete m.waves;saveMeta(true);}return toks.length;}
 // Scripted waves for this map (map-foes.js FF_WAVES): one click reveals / spawns the enemies, rolls initiative, adds them to the turn order.
 function launchWave(id){const m=S.meta;const w=RTM_ENC.waves(m).find(x=>x.id===id);if(!w)return'';m.init=m.init||{on:false,order:[],turn:0,round:1};
- const r=RTM_ENC.launch(m,S.tokens,w);if(!r.meta){toast(r.msg);return r.msg;}r.toks.forEach(tk=>{S.tokens[tk.id]=tk;saveToken(tk);});terrainDirty();saveMeta(true);changed();toast(r.msg);return r.msg;}
+ const r=RTM_ENC.launch(m,S.tokens,w);if(!r.meta){toast(r.msg);return r.msg;}r.toks.forEach(tk=>{S.tokens[tk.id]=tk;saveToken(tk);});terrainDirty();saveMeta(true);changed();RTM_DICE.show(()=>toast(r.msg));return r.msg;}
 function wavesPanel(){const m=S.meta;if(!S.gm||!m)return'';const W=RTM_ENC.waves(m);if(!W.length)return'';const done=m.waves||{};
  return`<h3>⚔ Scripted waves</h3>${W.map(w=>{const n=+done[w.id]||0,max=w.max||1,out=n>=max;return`<div style="background:var(--sunk);border:1px solid var(--line);padding:6px 8px;margin-bottom:6px;${out?'opacity:.6':''}">
   <div class="row" style="justify-content:space-between"><b>${esc(w.name)}</b>${out?'<span class="muted">✓ launched</span>':`<button class="pri" data-act="wave" data-id="${esc(w.id)}">▶ ${n?'Again':'Launch'}</button>`}</div>
@@ -1534,10 +1539,10 @@ function onPanelClick(e){
   case'tokentab':S.tab='token';S.min=false;S.cardOn=false;renderPanel(true);break;
   case'rollfoes':{const f=Object.values(S.tokens).filter(x=>x.kind!=='pc'&&!x.bystander&&!x.hidden&&!isDead(x)&&cellOpen(x.x,x.y));const todo=f.filter(x=>x.init==null||x.init==='');const go=todo.length?todo:f;
    if(!go.length){toast('No enemies the players can see.');return;}
-   go.forEach(x=>saveToken(Object.assign({},x,{init:1+Math.floor(Math.random()*20)+(+(x.sheet&&x.sheet.init)||0)})));toast(`Rolled initiative for ${go.length} enem${go.length>1?'ies':'y'}.`);break;}
+   rollInits(go,`Rolled initiative for ${go.length} enem${go.length>1?'ies':'y'}.`);break;}
   case'center':if(t)centerOn(t);break;
   case'pin':{const v=$('#pin').value;if(v.length<4){toast('PIN needs 4 or more characters.');return;}claimGM(v);break;}
-  case'ffev':{const t=(window.FF_EVENTS||[]).find(x=>x.key===b.dataset.key);if(!t)return;S.ffEv={k:t.key,n:1+Math.floor(Math.random()*t.rows.length)};renderPanel(true);break;}
+  case'ffev':{const t=(window.FF_EVENTS||[]).find(x=>x.key===b.dataset.key);if(!t)return;const n=RTM_DICE.die(t.rows.length);RTM_DICE.show(()=>{S.ffEv={k:t.key,n};renderPanel(true);});break;}
   case'reroll':S.gen={theme:$('#gTheme').value,size:$('#gSize').value,seed:String(1000+Math.floor(Math.random()*9000))};renderPanel(true);break;
   case'gen':{S.gen={theme:$('#gTheme').value,size:$('#gSize').value,seed:$('#gSeed').value.trim()||'1'};
    if(S.meta&&!confirm('Replace the current map for everyone? Tokens stay and get moved to open squares.'))return;

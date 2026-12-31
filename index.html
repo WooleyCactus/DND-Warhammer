@@ -2608,7 +2608,7 @@ function buildClick(a,v,btn){
   case 'bbg':if(b.bg!==v){b.bg=v;autoAsi(b);const bg=BG(v);b.skills=b.skills.filter(k=>!bg.skills.includes(k));b.extra=b.extra.filter(k=>!bg.skills.includes(k));b.miCan=[];b.miSp='';trimToLimits(b);}break;
   case 'borg':b.origin=v;b.extra=[];trimToLimits(b);break;
   case 'bmethod':b.method=v;if(v==='roll'&&!b.rolls.length)rollStats(b);if(v!=='buy')autoAssign(b);break;
-  case 'broll':rollStats(b);autoAssign(b);break;
+  case 'broll':rollStats(b);break;
   case 'b-opt':toggleOpt(b.opts,btn.dataset.g,v,b.cls,b.level,bSubNow(b),b.can);if(btn.dataset.g==='order')trimToLimits(b);break;
   case 'bstyle':b.style=b.style===v?'':v;break;
   case 'bskill':tg(b.skills,v,bSkillState(b).classN);b.expertise=b.expertise.filter(k=>bSkillState(b).prof.has(k));break;
@@ -2624,7 +2624,7 @@ function buildClick(a,v,btn){
  }
  render();return true;
 }
-function rollStats(b){b.rolls=Array.from({length:6},()=>{const r=Array.from({length:4},()=>1+Math.floor(Math.random()*6)).sort((x,y)=>y-x);return r[0]+r[1]+r[2];});}
+function rollStats(b){const R=Array.from({length:6},()=>{const r=Array.from({length:4},()=>die(6)).sort((x,y)=>y-x);return r[0]+r[1]+r[2];});rollThen(()=>{b.rolls=R;if(b.method==='roll')autoAssign(b);if(S.build===b)render();});}
 function setPick(picks,L,k,v){const p=picks[L]=picks[L]||{type:'asi'};if(k==='type'){picks[L]={type:v};return;}p[k]=v;if(k==='key')p.abil=FEATS[v]&&FEATS[v].abil.length===1?FEATS[v].abil[0]:'';}
 function pqInput(t,stateObj,key){clearTimeout(pqInput.t);pqInput.t=setTimeout(()=>{stateObj[key]=t.value;const pos=t.selectionStart;const sel=`[data-pq="${t.dataset.pq}"]`;render();const n=document.querySelector(sel);if(n){n.focus();try{n.setSelectionRange(pos,pos);}catch(e){}}},250);}
 function buildInput(t,isChange){
@@ -2776,7 +2776,7 @@ function luClick(a,v,btn){
   case 'luquit':S.lu=null;go('sheet');return true;
   case 'lucls':lu.cls=v;lu.mc=false;lu.opts=clone(Object.assign({order:'',masteries:[],invocations:[],metamagic:[],maneuvers:[]},ch.src.opts||{}));lu.sub='';lu.pick={type:'asi'};lu.style='';lu.expertise=[];lu.extra=[];luInitPowers(lu,ch.src);break;
   case 'lumc':lu.cls=v;lu.mc=true;lu.sub='';lu.pick={type:'asi'};lu.style='';lu.expertise=[];lu.extra=[];luInitPowers(lu,ch.src);break;
-  case 'luhp':lu.hpMode=v;if(v==='roll')lu.roll=1+Math.floor(Math.random()*i.d.hd);break;
+  case 'luhp':lu.hpMode=v;if(v==='roll'){const hd=i.d.hd,r=die(hd);lu.roll=0;pushRoll({label:`Level up: hit points (d${hd})`,total:r,detail:`d${hd}[${r}]`,ch,done(){lu.roll=r;if(S.lu===lu)render();}});}break;
   case 'lusub':lu.sub=v;luInitPowers(lu,ch.src);break;
   case 'lu-opt':toggleOpt(lu.opts,btn.dataset.g,v,lu.cls,i.newL,i.sub,lu.can);break;
   case 'lustyle':lu.style=lu.style===v?'':v;break;
@@ -3965,10 +3965,10 @@ function lootPanel(){
   ${r?`<div class="loot-res">${r.map(id=>CURIO_ITEMS.find(x=>x.id===id)).filter(Boolean).map(card).join('')}</div>`:''}</div>`;
 }
 function lootRoll(kind){
- if(kind==='cur'){S.loot=[CURIOS[Math.floor(Math.random()*CURIOS.length)].id];return;}
- if(kind==='rc'){S.loot=[CURIOS_D100[Math.floor(Math.random()*CURIOS_D100.length)].id];return;}
- const it=LOOT_D20[Math.floor(Math.random()*20)];S.loot=[it.id];
- if(it.loot===20)S.loot.push(CURIOS[Math.floor(Math.random()*CURIOS.length)].id);
+ const pick=L=>L[die(L.length)-1].id;let L;
+ if(kind==='cur')L=[pick(CURIOS)];else if(kind==='rc')L=[pick(CURIOS_D100)];
+ else{const it=LOOT_D20[die(20)-1];L=[it.id];if(it.loot===20)L.push(pick(CURIOS));}
+ rollThen(()=>{S.loot=L;render();});
 }
 
 /* ===== Hololith: 3D star chart (three.js r128), same data and actions as the flat chart ===== */
@@ -4362,8 +4362,9 @@ function gmSnap(ch){if(!ch||ch.example||!ch.src)return;try{const d=derive(ch);co
  const wpn=d.weapons.map((w,i)=>bs.on[i]?{n:w.to,kind:w.kind,clip:+w.clip||0,left:w.clip?(am[i]==null?+w.clip:Math.min(+am[i],+w.clip)):null,spare:w.clip?spareOf(ch,i,w):null,ld:w.clip&&loadedOf(ch,i)?loadedOf(ch,i).n:undefined}:null).filter(Boolean);
  const ammo=(st.inv||[]).filter(x=>x.cat==='ammo'&&(+x.qty||0)>0).map(x=>({n:x.name,q:+x.qty||0}));
  ch.gmv={v:GMV,at:Date.now(),slots,pact,res,wpn,ammo,raging:!!st.raging};}catch(e){}}
-function logRoll(r){const ch=S.view==='sheet'&&cur();if(!ch||ch.example||r.total===''||r.total==null)return;const st=ch.state=ch.state||{};
- st.rollLog=[{l:String(r.label||'Roll').slice(0,80),t:r.total,d:String(r.detail||'').slice(0,80),c:r.crit?1:r.fail?-1:0,at:Date.now()},...(st.rollLog||[])].slice(0,5);persist(ch);}
+const ROLLS_KEPT=100; // per character, newest first; the GM reads them in the character's drawer
+function logRoll(r){const ch=r.ch||S.view==='sheet'&&cur();if(!ch||ch.example||r.total===''||r.total==null)return;const st=ch.state=ch.state||{};
+ st.rollLog=[{l:String(r.label||'Roll').slice(0,80),t:r.total,d:String(r.detail||'').slice(0,80),c:r.crit?1:r.fail?-1:0,at:Date.now()},...(st.rollLog||[])].slice(0,ROLLS_KEPT);persist(ch);}
 function persist(ch,now){
  ch.updatedAt=Date.now();gmSnap(ch);if(window.codexTrack)codexTrack(ch);
  if(!DB){lsSave();return;}
@@ -4490,7 +4491,9 @@ function rollExpr(expr){
 }
 function d20(label,mod){const r=die(20);pushRoll({label,total:r+mod,detail:`d20[${r}] ${sgn(mod)}`,crit:r===20,fail:r===1});return r;}
 function pushRoll(r){logRoll(r);const tape=TAPE.splice(0);if(tape.length)r.dice=tape;if(tape.length&&window.Dice3D&&Dice3D.on()){Dice3D.roll(tape).then(()=>showRoll(r));return;}showRoll(r);}
-function showRoll(r){S.rolls.unshift(r);S.rolls=S.rolls.slice(0,4);drawDice();clearTimeout(showRoll.t);showRoll.t=setTimeout(()=>{S.rolls=[];drawDice();},9000);}
+// Rolls that aren't the character's own (GM loot, new-character stats): play the dice, then show the result. Not saved to the roll log.
+function rollThen(fn){const tape=TAPE.splice(0);if(tape.length&&window.Dice3D&&Dice3D.on())Dice3D.roll(tape).then(fn);else fn();}
+function showRoll(r){if(r.done)r.done();S.rolls.unshift(r);S.rolls=S.rolls.slice(0,4);drawDice();clearTimeout(showRoll.t);showRoll.t=setTimeout(()=>{S.rolls=[];drawDice();},9000);}
 function toastMsg(t){pushRoll({label:t,total:'',detail:''});}
 function drawDice(){$('#dice').innerHTML=S.rolls.map(rollCard).join('');}
 function rollCard(r){if(r.total===''||r.total==null)return `<div class="die msg">${esc(r.label)}</div>`;

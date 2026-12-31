@@ -16,11 +16,11 @@ const T=TEAM.toUpperCase();
 const SQUAD={2:['surgeon','veteran'],3:['surgeon','veteran','longshot'],4:['commander','surgeon','veteran','longshot'],
  5:['commander','surgeon','veteran','veteran','longshot'],6:['commander','surgeon','veteran','veteran','veteran','longshot']};
 const squad=n=>{const c={};SQUAD[Math.max(2,Math.min(6,n))].forEach(k=>c[k]=(c[k]||0)+1);return Object.entries(c).map(([k,m])=>({id:'trauma-'+k,n:m,exact:true}));};
-function muster(){const d=1+Math.floor(Math.random()*6);return{d,k:Math.max(2,d)};}
+function muster(){const d=RTM_DICE.die(6);return{d,k:Math.max(2,d)};}
 /* Kevin's pricing (2026-12-23): 10,000 Thrones calls the team at 0 HP, and every further 5 HP costs another 10,000. at = the HP the call goes
    out at. Everything else is the same for every policy: 1d4 rounds to land, one rescue, up to four friends covered, wakes at full HP.
    pitch = what players read, flo = the seller's line, gm = how it runs. */
-const ARRIVE='1d4 rounds',roll=()=>1+Math.floor(Math.random()*4);
+const ARRIVE='1d4 rounds',roll=()=>RTM_DICE.die(4);
 const TIERS=[
  {id:'hp0',n:'0 HP',at:0,col:'#c98a54',price:10000,name:'Thoughts & Prayers',
   pitch:"TRAUMA COVER: \"THOUGHTS & PRAYERS\"\n\nYou're dying. We're sorry to hear that. We're on our way.\n\n10,000 Thrones. We come when you hit the floor. Good for one rescue. Name up to four friends we promise not to shoot.*\n\n*Please hold still.",
@@ -50,7 +50,7 @@ const due=(t,hp,max)=>hp<=t.at&&(hp<=0||!max||hp<max);
 const cr=b=>{const s=String(b&&b.cr||0);return s.includes('/')?1/+s.split('/')[1]:+s||0;};
 const insurable=b=>!b||!/beast|undead|fiend|swarm|ooze|plant|construct/i.test(b.type||'');
 function odds(b){if(!insurable(b))return 0;if(b&&b.legendary)return 60;const c=cr(b);return c>=6?45:c>=4?30:c>=2?15:c>=1?8:3;}
-function pick(b){const p=odds(b),d=1+Math.floor(Math.random()*100);if(d>p)return{d,p,t:null};const c=cr(b),r=Math.random()+(b&&b.legendary?.5:c>=6?.3:c>=4?.15:0);return{d,p,t:r>1.05?'hp10':r>.7?'hp5':'hp0'};}
+function pick(b){const p=odds(b),d=RTM_DICE.die(100);if(d>p)return{d,p,t:null};const c=cr(b),r=Math.random()+(b&&b.legendary?.5:c>=6?.3:c>=4?.15:0);return{d,p,t:r>1.05?'hp10':r>.7?'hp5':'hp0'};}
 // The Vox everyone nearby hears.
 const vox={
  call:(n,t)=>`THE ${T} HAVE RECEIVED A SIGNAL.\n\nClient: ${n}. Plan: ${t.name}.\nA rescue team is on its way. Please don't move the client. Please don't improve the client. Please don't loot the client.`,

@@ -69,17 +69,17 @@
 
  /* Dice */
  function roll(expr){let tot=0;const parts=[];String(expr||'').replace(/\s+/g,'').replace(/([+-]?)(\d*)d(\d+)|([+-]?)(\d+)/g,(m,s1,n,d,s2,k)=>{
-  if(d){const c=+(n||1),sg=s1==='-'?-1:1,r=[];for(let i=0;i<c;i++)r.push(1+Math.floor(Math.random()*+d));tot+=r.reduce((a,x)=>a+x,0)*sg;parts.push((sg<0?'−':'')+'['+r.join(',')+']');}
+  if(d){const c=+(n||1),sg=s1==='-'?-1:1,r=[];for(let i=0;i<c;i++)r.push(RTM_DICE.die(+d));tot+=r.reduce((a,x)=>a+x,0)*sg;parts.push((sg<0?'−':'')+'['+r.join(',')+']');}
   else{const v=+k*(s2==='-'?-1:1);tot+=v;parts.push((v<0?'−':'+')+Math.abs(v));}return m;});return{tot,txt:parts.join(' ')};}
  const crit=e=>String(e).replace(/(\d*)d(\d+)/g,(m,n,d)=>(2*(+(n||1)))+'d'+d);
  // Roll one rule: attack (d20 + hit, damage, crits double dice) or save damage. Returns a one-line result.
  function rollRule(r){if(!r)return'';let out=r.n.replace(/\s*\(.*\)$/,'')+': ';
-  if(r.k==='atk'){const d=1+Math.floor(Math.random()*20),t=d+(+r.hit||0),c=d===20;
+  if(r.k==='atk'){const d=RTM_DICE.die(20),t=d+(+r.hit||0),c=d===20;
    out+=`to hit ${t} (d20 ${d}${r.hit>=0?'+':''}${r.hit})${c?' CRIT!':d===1?' natural 1':''}`;
    if(r.dmg){const x=roll(c?crit(r.dmg):r.dmg);out+=` · damage ${x.tot} ${x.txt}`;}return out;}
   if(r.k==='save'){out+=`DC ${r.dc} ${r.ab} save`;if(r.dmg){const x=roll(r.dmg);out+=` · damage ${x.tot} ${x.txt}${r.half?` (half: ${Math.floor(x.tot/2)})`:''}`;}return out;}
   if(r.dmg){const x=roll(r.dmg);return out+`${x.tot} ${x.txt}`;}return out+(r.text||'');}
- function rollInit(b){const d=1+Math.floor(Math.random()*20);return{tot:d+(b.init||0),d};}
+ function rollInit(b){const d=RTM_DICE.die(20);return{tot:d+(b.init||0),d};}
 
  /* Sourcebook-style stat block (HTML). opts.esc = escape fn; opts.roll = add Roll buttons (data-act="broll" data-b data-s data-i). */
  const AB=['STR','DEX','CON','INT','WIS','CHA'];
