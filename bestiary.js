@@ -130,8 +130,8 @@
 
  // Portraits: files in the public bucket "monster-images", listed once through monster_images().
  let files=null;const urls={};
- async function loadImages(client,base){try{const{data}=await client.rpc('monster_images');files={};
-  (data||[]).forEach(f=>{const m=String(f).match(/^(.+)\.(webp|png|jpe?g)$/i);if(m)files[m[1].toLowerCase()]=base+'/storage/v1/object/public/monster-images/'+encodeURIComponent(f);});
+ async function loadImages(client,base){try{const[{data}]=await Promise.all([client.rpc('monster_images'),RTM_PICS.ready]);files={};
+  (data||[]).forEach(f=>{const m=String(f).match(/^(.+)\.(webp|png|jpe?g)$/i);if(m)files[m[1].toLowerCase()]=RTM_PICS.small(base+'/storage/v1/object/public/monster-images/'+encodeURIComponent(f));});
   }catch(e){files={};}return files;}
  // Named NPCs (group "Named NPCs", ids ffn-*) have no monster-images portrait: they use the NPC's own portrait from
  // character-images (portraits.js), matched by name, wherever portraits.js is loaded.
@@ -147,7 +147,7 @@
  // Cached <img> elements for canvas drawing; onReady fires when one finishes loading.
  let onReady=null;
  function image(id,t){const u=img(id,t);if(!u)return null;let e=urls[u];
-  if(!e){e=urls[u]=new Image();e.decoding='async';e.onload=()=>{e.ok=true;onReady&&onReady();};e.onerror=()=>{e.bad=true;};e.src=u;}
+  if(!e)e=urls[u]=RTM_PICS.image(u,()=>onReady&&onReady());
   return e.ok?e:null;}
  window.RTM_BESTIARY={list:B,byId,factions:F,faction:id=>facById[id]||null,find,idFor,slug,glyph:f=>GLYPH[f]||GLYPH.other,
   sheetOf,textOf,tacticsOf,rowOf,statBlock,tokExtras,css,ruleAt,rollRule,rollInit,roll,loadImages,img,image,looks,newLook,set onReady(f){onReady=f;}};

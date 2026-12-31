@@ -954,6 +954,7 @@ html{touch-action:manipulation;-webkit-text-size-adjust:100%;text-size-adjust:10
 <div class="dice" id="dice" aria-live="polite"></div>
 <script src="corruption.js"></script>
 <script src="insanity.js"></script>
+<script src="pics.js"></script>
 <script src="portraits.js"></script>
 <script src="item-images.js"></script>
 <script src="halo.js"></script>
@@ -3540,7 +3541,7 @@ function imgFile(...names){if(!ITEM_IMGS){loadItemImgs();return null;}const keys
  for(const k of names)if(ITEM_IMGS[k])return ITEM_IMGS[k];
  for(const k of names){let best='';keys.forEach(x=>{if(x.length>=5&&x.length>best.length&&k.includes(x))best=x;});if(best)return ITEM_IMGS[best];}
  return null;}
-function imgUrl(f){return `${SUPA_URL}/storage/v1/object/public/item-images/${encodeURIComponent(f)}`;}
+function imgUrl(f){return rtmItemUrl(f);}
 /* Every picture is a 768x512 sheet with a wide empty margin, so the item itself drew small. Once a picture loads, the margin is cut off
    (loose specks don't count) and the cut picture takes its place. rot: a long weapon is also stood on end, for the tall hand slots. */
 const ART={};

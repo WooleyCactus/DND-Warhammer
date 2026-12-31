@@ -73,8 +73,8 @@
  const pn=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/(.)\1+/g,'$1');
  const words=s=>pn(s).split(/[^a-z0-9]+/).filter(Boolean);
  async function loadPicts(){if(pictLoading||!client)return;pictLoading=true;
-  try{const{data,error}=await client.rpc('vox_portraits');if(error)throw error;picts={};
-   (data||[]).forEach(f=>{const m=String(f).match(/^(.+)\.(webp|png|jpe?g)$/i);if(m)picts[m[1].toLowerCase()]=URL+'/storage/v1/object/public/'+BUCKET+'/'+encodeURIComponent(f);});
+  try{const[{data,error}]=await Promise.all([client.rpc('vox_portraits'),RTM_PICS.ready]);if(error)throw error;picts={};
+   (data||[]).forEach(f=>{const m=String(f).match(/^(.+)\.(webp|png|jpe?g)$/i);if(m)picts[m[1].toLowerCase()]=RTM_PICS.small(URL+'/storage/v1/object/public/'+BUCKET+'/'+encodeURIComponent(f));});
    Object.values(picts).forEach(u=>{const i=new Image();i.decoding='async';i.src=u;});   // warm the cache so the pict is there when it rings
   }catch(e){picts={};}
   try{window.dispatchEvent(new Event('rtm-vox-picts'));}catch(e){}}
