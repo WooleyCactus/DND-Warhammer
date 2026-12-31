@@ -61,7 +61,7 @@
  #rtm-shop .p{margin-top:auto;padding-top:6px;border-top:1px dashed #3a3226;font:700 20px ui-monospace,Menlo,monospace;color:#F1D27A}`;
  function ensureDom(){if(document.getElementById('rtm-shopcss'))return;const st=document.createElement('style');st.id='rtm-shopcss';st.textContent=css;document.head.appendChild(st);}
  function img(it){const f=imgs&&imgs[iN(it.name)];const ph=PH[it.cat==='weapon'?(it.cls||'melee'):it.cat]||'📦';
-  return f?`<img src="${URL}/storage/v1/object/public/item-images/${encodeURIComponent(f)}" alt="" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('span'),{textContent:'${ph}'}))">`:`<span>${ph}</span>`;}
+  return f?`<img src="${rtmItemUrl(f)}" alt="" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('span'),{textContent:'${ph}'}))">`:`<span>${ph}</span>`;}
  function stats(it){const B=(k,v)=>`<div><em>${k}</em><strong>${v}</strong></div>`;
   if(it.cat==='weapon'&&it.dice){const fl=(it.props||[]).includes('Flame');return B('Damage',`${esc(it.dice)}${it.bonus?'+'+it.bonus:''} <small>${esc(it.dtype||'')}</small>`)+B(fl?'Cone':'Range',it.range?`${esc(it.range)}<small> ft</small>`:'Melee')+(it.clip?B('Clip',esc(it.clip)):'');}
   if(it.use){const u=it.use;let h='';

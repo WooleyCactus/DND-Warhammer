@@ -6,6 +6,7 @@
  *     "talia-voss.png" fits "Captain Talia", "antonio-sopranius.png" fits "Lord-Captain Antoniio Sopranius, ...".
  *   Doubled letters are ignored when comparing (Antoniio = Antonio). When several files fit, the one with
  *   more matching words wins. Files ending in "-full" are full-body versions and are not used for faces.
+ * The addresses given out are the small copies (pics.js); RTM_PICS.full(url) is the original.
  * Anything without a portrait keeps the old look (token colour + initials).
  */
 (function(){
@@ -14,8 +15,8 @@
  const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/(.)\1+/g,'$1');
  const words=s=>norm(s).split(/[^a-z0-9]+/).filter(Boolean);
  function load(client,url){if(loading)return loading;base=url;
-  loading=(async()=>{try{const{data}=await client.rpc('character_images');files={};
-   (data||[]).forEach(f=>{const m=String(f).match(/^(.+)\.(webp|png|jpe?g)$/i);if(m)files[m[1].toLowerCase()]=url+'/storage/v1/object/public/'+BUCKET+'/'+encodeURIComponent(f);});
+  loading=(async()=>{try{const[{data}]=await Promise.all([client.rpc('character_images'),RTM_PICS.ready]);files={};
+   (data||[]).forEach(f=>{const m=String(f).match(/^(.+)\.(webp|png|jpe?g)$/i);if(m)files[m[1].toLowerCase()]=RTM_PICS.small(url+'/storage/v1/object/public/'+BUCKET+'/'+encodeURIComponent(f));});
   }catch(e){files={};}return files;})();return loading;}
  const memo={};
  // The file name (without extension) of the bust that fits c, or null.
@@ -31,7 +32,7 @@
  function full(c){const k=fileKey(c);return k&&files[k+'-full']||null;}
  // Loaded <img> for canvas drawing, or null until it has loaded (onReady fires then).
  function image(c){const u=url(c);if(!u)return null;let e=els[u];
-  if(!e){e=els[u]=new Image();e.decoding='async';e.onload=()=>{e.ok=true;onReady&&onReady();};e.onerror=()=>{e.bad=true;};e.src=u;}
+  if(!e)e=els[u]=RTM_PICS.image(u,()=>onReady&&onReady());
   return e.ok?e:null;}
  window.RTM_PORTRAITS={load,url,full,image,get loaded(){return!!files;},set onReady(f){onReady=f;}};
 })();

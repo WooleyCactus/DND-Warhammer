@@ -10,5 +10,7 @@
    if(!r.ok)throw new Error('Item pictures: '+r.status);
    const list=await r.json();if(!Array.isArray(list))throw new Error('Item pictures: unexpected answer');
    list.forEach(n=>{const x=String(n).match(/^(.*)\.(webp|png|jpe?g)$/i);if(x&&!m[squash(x[1])])m[squash(x[1])]=n;});
-   if(list.length<PAGE)return m;}};
+   if(list.length<PAGE){await RTM_PICS.ready;return m;}}};
+ // The address of an item picture: its small copy when there is one (same size, about a fifth of the download).
+ window.rtmItemUrl=f=>RTM_PICS.small(URL+'/storage/v1/object/public/item-images/'+encodeURIComponent(f));
 })();

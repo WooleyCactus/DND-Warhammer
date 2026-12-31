@@ -541,6 +541,7 @@ details.qg-twists{border-color:var(--blood-dk)}details.qg-truth{border-color:#45
 <script src="corruption.js"></script>
 <script src="insanity.js"></script>
 <script src="perils.js"></script>
+<script src="pics.js"></script>
 <script src="bestiary-data.js"></script>
 <script src="bestiary.js"></script>
 <script src="map-foes.js"></script>
@@ -594,6 +595,7 @@ async function unlock(code,pin){
   send:()=>{try{G.mchan.send({type:'broadcast',event:'know',payload:{}});}catch(e){}}});}
  try{const ok=await rpc('map_claim_gm',{p_party:code,p_pin:pin});if(!ok){$('#lErr').textContent='That PIN doesn’t match this party.';return;}}
  catch(e){$('#lErr').textContent=e.message||'Couldn’t check the PIN.';return;}
+ RTM_PICS.fill();   // new uploads get their small copies
  G.code=code;G.pin=pin;lsSet('rtm.party.code',code);lsSet('rtm.map.pin.'+code,pin);lsSet('rtm.map.role.'+code,'gm');
  $('#lock').hidden=true;$('#codeLbl').textContent=code;
  if(!PCMODE&&!$('#mapf').src)$('#mapf').src='map.html?embed=1';
@@ -1024,7 +1026,7 @@ function npcRow(n,here){const att=ATT.find(a=>+a[0]===+n.attitude)||ATT[2];retur
  * Vox picts match like vox.js does: any name word of 3+ letters, most matching words wins. Click a picture to see it large. */
 let voxPicts=null,voxPictsBusy=false;
 function loadVoxPicts(){if(voxPicts||voxPictsBusy||!G.client)return;voxPictsBusy=true;
- G.client.rpc('vox_portraits').then(({data})=>{voxPicts={};(data||[]).forEach(f=>{const m=String(f).match(/^(.+)\.(webp|png|jpe?g)$/i);if(m)voxPicts[m[1].toLowerCase()]=SUPA_URL+'/storage/v1/object/public/vox-portraits/'+encodeURIComponent(f);});})
+ Promise.all([G.client.rpc('vox_portraits'),RTM_PICS.ready]).then(([{data}])=>{voxPicts={};(data||[]).forEach(f=>{const m=String(f).match(/^(.+)\.(webp|png|jpe?g)$/i);if(m)voxPicts[m[1].toLowerCase()]=RTM_PICS.small(SUPA_URL+'/storage/v1/object/public/vox-portraits/'+encodeURIComponent(f));});})
   .catch(()=>{voxPicts={};}).then(()=>{voxPictsBusy=false;if(G.drawer&&(G.drawer.type==='npc'||G.drawer.type==='npcx'))render();});}
 function voxPict(name){if(!voxPicts)return null;const ws=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').split(/[^a-z0-9]+/).filter(Boolean);
  const have=new Set(ws(name));let best=null,score=0,bl=99;for(const k in voxPicts){const w=ws(k);const s=w.filter(x=>x.length>2&&have.has(x)).length;if(s>score||(s===score&&s&&w.length<bl)){score=s;best=voxPicts[k];bl=w.length;}}return best;}
@@ -1035,7 +1037,7 @@ function vNpcPics(n){loadVoxPicts();const c={id:n.id,name:n.name};
   :`<div class="npcpic none"><i>none yet</i><span>${esc(l)}</span></div>`).join('')}</div>`;}
 function picBig(u,l){let o=$('#picBig');if(!o){o=document.createElement('div');o.id='picBig';document.body.appendChild(o);
   o.addEventListener('click',()=>o.hidden=true);document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!o.hidden)o.hidden=true;});}
- o.innerHTML=`<figure><img src="${esc(u)}" alt=""><figcaption>${esc(l||'')}</figcaption></figure>`;o.hidden=false;}
+ o.innerHTML=`<figure><img src="${esc(RTM_PICS.full(u))}" alt=""><figcaption>${esc(l||'')}</figcaption></figure>`;o.hidden=false;}
 function vNpcs(){const q=G.npcq.toLowerCase();const metN=G.data.npcs.filter(n=>n.met).length;if(G.npcMet&&!metN)G.npcMet=false;
  const list=G.data.npcs.filter(n=>(!G.npcMet||n.met)&&(!q||[n.name,n.faction,n.where,n.role].join(' ').toLowerCase().includes(q)));
  const loc=mapLoc();const isHere=n=>loc&&(n.maps||[]).includes(loc.key);
@@ -1726,7 +1728,7 @@ function descStat(c){const d=String(c.desc||'');const out=[];let x;
 function cxImg(c){if(!IMGS)loadImgs();let f=null;if(IMGS){const k=iN(c.name);f=IMGS[k]||(c.base&&IMGS[iN(c.base)])||null;
   if(!f){let best='';Object.keys(IMGS).forEach(x=>{if(x.length>=5&&x.length>best.length&&k.includes(x))best=x;});if(best)f=IMGS[best];}}
  if(!f)return `<div class="cx-img"><span class="ph">${phFor(c)}</span></div>`;
- return `<div class="cx-img"><img src="${SUPA_URL}/storage/v1/object/public/item-images/${encodeURIComponent(f)}" alt="" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'ph',textContent:'${phFor(c)}'}))"></div>`;}
+ return `<div class="cx-img"><img src="${rtmItemUrl(f)}" alt="" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'ph',textContent:'${phFor(c)}'}))"></div>`;}
 function cxCard(c){const pt=(G.catalog&&G.catalog.propText)||{};const r=c.rarity||'common';const at=c.cat==='attachment'?attSpecs(c):null;
  return `<div class="cx" style="--rc:${RARC[r]||RARC.common}">${cxImg(c)}<div class="row" style="gap:6px"><b class="grow">${esc(c.name)}</b><span class="rr" style="color:${RARC[r]||RARC.common}">${esc(RLAB[r]||r)}</span>${c.hb?'<span class="tag">Homebrew</span>':''}</div>
   ${at?at.html:c.cat==='weapon'&&c.dice?wSpecs(c):c.use?useSpecs(c.cat==='grenade'&&!c.use.dmg?Object.assign({dmg:'None'},c.use,{dt:'(effect only)'}):c.use):statLine(c)?`<div class="st">${statLine(c)}</div>`:''}
@@ -2053,7 +2055,7 @@ let IMGS=null,imgsLoading=false;
 async function loadImgs(){if(IMGS||imgsLoading||!G.client)return;imgsLoading=true;try{IMGS=await rtmItemImages();}catch(e){IMGS={};}imgsLoading=false;render();}
 function imgTag(it){const slug=imgSlug(it);if(!IMGS)loadImgs();const f=IMGS&&IMGS[slug];
  if(!f)return `<span class="ph">${phFor(it)}</span>`;
- return `<img src="${SUPA_URL}/storage/v1/object/public/item-images/${encodeURIComponent(f)}" alt="" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'ph',textContent:'${phFor(it)}'}))">`;}
+ return `<img src="${rtmItemUrl(f)}" alt="" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'ph',textContent:'${phFor(it)}'}))">`;}
 function statBoxes(it){const B=(k,v)=>`<div class="ic-stat"><span class="k">${k}</span><span class="v">${v}</span></div>`;
  if(isWpn(it)&&it.dice){const flame=(it.props||[]).includes('Flame');return B('Damage',`${esc(it.dice)}${+it.bonus?'+'+it.bonus:''} <small>${esc(it.dtype||'')}</small>`)+B(flame?'Cone':'Range',it.range?`${esc(it.range)}<small> ft</small>`:'Melee')+(it.clip?B('Clip',esc(it.clip)):'');}
  if(it.use)return useBoxes(it.use,B);
