@@ -2391,6 +2391,28 @@ parts.push(sec('start','How it works','Your character keeps every 5e number: lev
 <li><b>At the table:</b> tap any bonus to see exactly what to roll, with tick boxes for situational extras (raging, Killing Strike, a marked target, Bless, critical hits). Roll your own dice, or tap <b>Roll</b>. The <b>Your turn</b> panel lists what you can do with your action, bonus action and reaction, and tracks limited uses.</li></ol>
 <p class="note">Join the party with the code your GM gives you (Party page) and your sheet is saved online, so it follows you to any device. A character made without a party code is saved only in that browser.</p>`));
 
+parts.push(sec('basics','New to D&amp;D?','The few rules you need for a first session. The GM and the app handle the rest.',
+`<h3 class="sub-h">The one roll</h3><p>Roll a d20, add the number from your sheet, and compare it to a target. Equal or higher succeeds. Attacks aim at a foe's <b>Armour Class (AC)</b>; everything else aims at a <b>Difficulty Class (DC)</b> the GM sets. <b>Advantage</b> means roll two d20s and keep the higher; <b>disadvantage</b> keeps the lower. A natural 20 on an attack is a critical hit (roll the damage dice twice), and a natural 1 on an attack always misses.</p>
+<h3 class="sub-h">Your turn in a fight</h3>`+T(['Part','What it is'],[
+['<b>Move</b>','Up to your speed. 30 ft is 6 squares. You can move, act, then move again.'],
+['<b>Action</b>','One main thing: Attack, use a power, Dash (move again), Disengage (leave a foe safely), Dodge, Help, Hide, Ready, or use an item.'],
+['<b>Bonus action</b>','Only if something on your sheet says it takes one.'],
+['<b>Reaction</b>','One per round, outside your turn, when something triggers it.']])+
+`<h3 class="sub-h">Getting hurt and resting</h3><ul class="g-list">
+<li><b>At 0 HP</b> you fall unconscious. Each turn roll a d20: 10 or more is a success. Three successes and you are stable; three failures and you die. Any healing gets you back up.</li>
+<li><b>Short rest</b> (an hour): spend Hit Dice to heal, and some abilities come back. <b>Long rest</b> (a night): full HP and nearly everything back. Press the buttons only when the GM says the party rests.</li></ul>`));
+
+parts.push(sec('table','Table rulings','How this table plays things that differ from the book, or that the book leaves open.',
+T(['Rule','At this table'],[
+['<b>Opportunity attacks</b>','They don\'t use your reaction. You get one against each enemy that leaves your reach.'],
+['<b>Ties</b>','When you roll a check against somebody defending, a tie goes to whoever is rolling.'],
+['<b>Swapping weapons</b>','Changing between your bonded weapons takes no action.'],
+['<b>Reloading</b>','Costs your action, and any rounds left in the old clip are lost.'],
+['<b>Burst fire</b>','Takes your whole Attack action, extra attacks included. Action Surge gives you another action, so it can buy a second burst.'],
+['<b>Shield and a two-handed gun</b>','A shield you wear in your off-hand keeps its AC bonus.'],
+['<b>Heroic Inspiration</b>','You gain it on every long rest, and the GM hands it out for great moments. Spend it to reroll a die.'],
+['<b>Levels</b>','Everyone levels up together at story milestones. There is no XP to track.']])));
+
 parts.push(sec('app','Using the app','A tour of the sheet, the battle map and the extras your GM uses at the table.',
 `<h3 class="sub-h">Put it on your home screen</h3><ul class="g-list">
 <li><b>iPad or iPhone:</b> open the character sheets page in Safari, tap <b>Share</b>, then <b>Add to Home Screen</b> (leave <b>Open as Web App</b> on). It opens full screen from its own icon. Type the party code once the first time, because the app doesn't share Safari's saved code.</li>
@@ -2409,10 +2431,16 @@ parts.push(sec('app','Using the app','A tour of the sheet, the battle map and th
 <h3 class="sub-h">Dice</h3><ul class="g-list">
 <li>Every roll has a <b>Roll</b> button, or roll real dice and use the numbers it shows.</li>
 <li>The dice tray at the bottom left rolls any free dice: tap dice to add them, then Roll.</li>
-<li>3D dice and dice sound can be turned on or off for your device with the links at the top of your sheet. They work on iPhone too.</li></ul>
+<li>3D dice and dice sound can be turned on or off for your device with the links at the top of your sheet. They work on iPhone too.</li>
+<li>The app keeps each character's last 100 rolls, and the GM can look back through them.</li></ul>
 <h3 class="sub-h">The battle map</h3><ul class="g-list">
 <li>Open <b>Map</b> from the top bar while your sheet is open. The panel on the left lists the party and any companions with you.</li>
 <li><b>Click your own token</b> to open your Loadout and Spells over the map, without leaving it.</li>
+<li><b>View:</b> the map is 3D. Use the buttons in the corner to zoom, fit the whole map, find your token (◎), switch to a flat top-down view (▦), turn the 3D view (⟳), or change how walls and ceilings are drawn. These only change your own screen.</li>
+<li><b>Height and cover:</b> floors can sit at different heights, joined by stairs and ladders. Range counts height. You can see and shoot over a railing, and it gives half cover; you can see through armourglass but not shoot through it.</li>
+<li><b>Running a companion:</b> the GM can hand you one of the crew for a fight. It shows as yours to command in the party list: drag its token and click it, or press <b>Actions</b>, to use its weapons, powers and gear like your own.</li>
+<li><b>Exits:</b> where one map leads to another there is a door tile with a sign. Click it to see where it goes. The GM moves everyone.</li>
+<li><b>Faint marks on the floor</b> show where something happened in an earlier session. Zoom in, then hover or tap for the story.</li>
 <li><b>Buildings and landmarks:</b> on the Footfall town map and the big dungeon maps, shops, bars and landmarks are small buildings with a sign and a glowing door tile. Click one to read what it is. To go in, move your token onto the door tile; the GM takes the party inside and brings you back out at the same door.</li>
 <li><b>Mini map:</b> large maps have one in the bottom-right corner. The gold frame is what your screen shows; click or drag to jump there. You are the dot with the white ring, and only rooms the GM has opened appear. The – button folds it away.</li>
 <li><b>Target on map:</b> every weapon, grenade and area spell has a Target on map button. It draws your range or reach, or the cone, line or blast of the effect, and lists who is inside. Others at the table see the shape too. A target at long range ticks Disadvantage for you.</li>
@@ -2503,7 +2531,7 @@ T(['5e rarity','40k term'],[['Common','Common'],['Uncommon','Uncommon'],['Rare',
 `<p class="note"><b>Currency:</b> 1 gp = 1 Throne Gelt. <b>Influence:</b> the dynasty starts at 3. Big purchases are a d20 + Influence check against DC 10 (common) to 25 (unique). Fail by 5 or more and Influence drops by 1; profitable ventures raise it by 1–3.</p>`));
 
 document.getElementById('guide').innerHTML=parts.join('');
-const toc=[['start','How it works'],['app','Using the app'],['careers','Careers'],['features','Features'],['subclasses','Subclasses'],['choices','Choices'],['origins','Origins'],['backgrounds','Backgrounds'],['crew','Crew roles'],['skills','Skills'],['weapons','Weapons'],['armour','Armour'],['powers','Powers'],['corruption','Corruption'],['armoury','Armoury'],['wealth','Relics']];
+const toc=[['start','How it works'],['basics','New to D&amp;D?'],['table','Table rulings'],['app','Using the app'],['careers','Careers'],['features','Features'],['subclasses','Subclasses'],['choices','Choices'],['origins','Origins'],['backgrounds','Backgrounds'],['crew','Crew roles'],['skills','Skills'],['weapons','Weapons'],['armour','Armour'],['powers','Powers'],['corruption','Corruption'],['armoury','Armoury'],['wealth','Relics']];
 document.getElementById('toc').innerHTML=toc.map(([id,l])=>`<a href="#${id}">${l}</a>`).join('');
 
 const all=Object.values(SPELLS).filter((s,i,a)=>a.indexOf(s)===i).sort((a,b)=>a.lvl-b.lvl||a.name.localeCompare(b.name));
